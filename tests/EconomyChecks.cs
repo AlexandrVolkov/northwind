@@ -73,7 +73,7 @@ public partial class TestRunner
             Check(battle.Wood == before && worker.Record[0x31] == 3 && battle.ProducedWood == 0,
                 "Chopping and waiting without a sawmill do not credit the stock");
             battle.Stop([worker.Id]);
-            Check(worker.GatherTree == null && worker.Record[0x31] == 3, "Stop retains a loaded worker for a manual delivery order");
+            Check((worker.Record[0x14] & 0x78) == 0x40 && worker.Record[0x31] == 3 && battle.GatherTimber([worker.Id], tree) == 0, "«Стоять» keeps the load; a carrier has no button «Рубить лес» (its slot 3 is empty)");
             var cell = EconomyMillCell(battle, tree);
             var mill = battle.BuildMill(cell) ?? throw new InvalidOperationException("Could not build sawmill");
             Check(mill.ConstructionRemaining > 0 && battle.Wood == before - Skirmish.Price(battle.MillTemplate).Second &&
@@ -90,7 +90,7 @@ public partial class TestRunner
                 battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             }
             Check(battle.Hero.Cell == entryCell && !battle.Hero.Stepping, $"Entrance blocker reaches its cell before delivery begins (worker {worker.Cell} hero {battle.Hero.Cell} stepping {battle.Hero.Stepping} goal {battle.Hero.Goal} route {battle.Hero.Route.Count} to {entryCell} from {heroHome})");
-            Check(battle.DeliverTimber([worker.Id], mill.Id), "A loaded worker accepts an explicit receiver order without a gathering task");
+            Check(battle.CarryLoad([worker.Id]) && (worker.Record[0x14] & 0x78) == 0x60, "«Отнести бревно» (61C7, the slot 4 of the carrier) sends the loaded worker to a sawmill");
             for (int i = 0; i < 1200 && battle.Hero.Cell == entryCell; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             Check(battle.Hero.Cell != entryCell && worker.Record[0x31] == 3 && battle.ProducedWood == 0,
                 "The sawmill script sends away an object standing at its entrance that carries nothing (+17 |= 20h, 8B37), the cargo is kept");
@@ -113,10 +113,10 @@ public partial class TestRunner
             uint handoffStock = battle.Wood; battle.Paused = true; var waiting = worker.Record.ToArray(); var waitingMill = mill.Record.ToArray(); battle.Advance(10);
             Check(worker.Record.SequenceEqual(waiting) && mill.Record.SequenceEqual(waitingMill), "Pause freezes a pending two-object handoff");
             battle.Paused = false; battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-            Check(worker.Record[0x31] == 0 && worker.Source.TemplateIndex == 10 && worker.Record[0x0f] == 0x3f && worker.Record[0x14] == 0x58 &&
+            Check(worker.Record[0x31] == 0 && worker.Source.TemplateIndex == 10 && worker.Record[0x0f] == 0x3f && worker.Record[0x14] == 3 && worker.Record[0x15] == 0 &&
                 mill.Record[0x24] == 1 && battle.Wood == handoffStock,
-                "Receiver acknowledges on its update; WRK return restores empty-worker fields before stock processing");
-            Check(worker.GatherTree == null && battle.GatherTimber([worker.Id], tree) == 1, "Manual delivery returns to idle and the worker can resume forestry");
+                $"Receiver acknowledges on its update; WRK return restores empty-worker fields before stock processing, and the same 8227 takes the request 58h of 9B2 ({worker.Record[0x14]:X}/{worker.Record[0x15]:X})");
+            Check(Skirmish.TreeOf(worker) == tree && battle.HasTimberOrder(worker), "After the delivery 9B2 sends the worker back to the tree of his order (58h, +32/+33)");
             for (int i = 0; i < 3600 && battle.ProducedWood < 30; i++) battle.Advance(.1);
             Check(battle.ProducedWood == 30 && battle.Wood == initial - Skirmish.Price(battle.WorkerTemplate).Second - Skirmish.Price(battle.MillTemplate).Second + 30 &&
                 worker.Record[0x31] == 0 && mill.Record[0x24] == 0 && battle.Harvestable(tree),
@@ -126,12 +126,12 @@ public partial class TestRunner
             for (int i = 0; i < 3600 && battle.ProducedWood < 70; i++) battle.Advance(.1);
             Check(battle.ProducedWood == 70 && battle.TerrainRevision > 0 && battle.ClearedGroves.Contains(tree) && !battle.Harvestable(tree),
                 $"Seventh load applies native terrain blending: produced={battle.ProducedWood}, job={worker.JobText}");
-            for (int i = 0; i < 180 && (worker.GatherTree == null || worker.GatherTree == tree); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-            Check(worker.GatherTree is { } next && next != tree && battle.Harvestable(next), $"Worker automatically finds another grove after source terrain replacement: tree={worker.GatherTree}, job={worker.JobText}");
+            for (int i = 0; i < 180 && (!battle.HasTimberOrder(worker) || Skirmish.TreeOf(worker) == tree); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            Check(battle.HasTimberOrder(worker) && Skirmish.TreeOf(worker) is var next && next != tree && battle.Harvestable(next), $"Worker automatically finds another grove after source terrain replacement: tree={Skirmish.TreeOf(worker)}, job={worker.JobText}");
             for (int i = 0; i < 2700 && (worker.Record[0x2d] & 15) != 3; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             Check((worker.Record[0x2d] & 15) == 3, "Automatic next-grove task starts another native swing");
             battle.Stop([worker.Id]); before = battle.Wood; battle.Advance(5);
-            Check(!OriginalWorkerAnimation.Pending(worker.Record) && worker.GatherTree == null && worker.Record[0x31] == 0,
+            Check(!OriginalWorkerAnimation.Pending(worker.Record) && !battle.HasTimberOrder(worker) && worker.Record[0x31] == 0,
                 "Stop lets the current swing finish, then stays idle without granting cargo");
             Check(battle.Wood == before && battle.ProducedWood == 70, "Stopping the worker prevents further loads");
             var second = EconomyMillCell(battle, tree, worker);
@@ -140,7 +140,7 @@ public partial class TestRunner
                 "Delivered wood participates in a subsequent construction transaction");
             var nextTree = EconomyTree(battle, worker); battle.GatherTimber([worker.Id], nextTree);
             for (int i = 0; i < 1800 && worker.Record[0x31] != 3; i++) battle.Advance(.1);
-            battle.Stop([worker.Id]); Check(worker.Record[0x31] == 3 && battle.DeliverTimber([worker.Id], mill.Id), "Another cargo starts a delivery to the original receiver");
+            battle.Stop([worker.Id]); Check(worker.Record[0x31] == 3 && battle.CarryLoad([worker.Id]), "Another cargo starts a delivery to the original receiver");
             // 8659 chooses the receiver itself (the nearer of the two sawmills may replace the one of the order): the one it approaches is lost, the other must take the cargo.
             uint Receiver() => BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
             for (int i = 0; i < 3600 && ((worker.Record[0x30] & 15) != 1 || (Receiver() != mill.Id && Receiver() != reserveMill!.Id)); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
@@ -168,7 +168,7 @@ public partial class TestRunner
         Check(hired.Worker, "Castle UI hires and selects the new worker");
         var forest = EconomyTree(scene.Battle, hired);
         scene.IssueOrder((Vector2)(forest * 32) + Vector2.One * 16);
-        Check(hired.GatherTree == forest, "Context right-click on forest assigns the selected worker");
+        Check(scene.Battle.HasTimberOrder(hired) && Skirmish.TreeOf(hired) == forest, "Context right-click on forest assigns the selected worker");
         scene.SelectCastle(); scene.BeginMillPlacement();
         Check(scene.PlacingMill, "Castle UI enters placement mode");
         var site = EconomyMillCell(scene.Battle, forest); scene.Camera.Zoom = Vector2.One * 2; scene.FocusWorld((Vector2)(site * 32));
@@ -182,6 +182,9 @@ public partial class TestRunner
             DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
             GetViewport().GetTexture().GetImage().SavePng("res://build/delivery-entry.png");
         }
+        // AD5F reads all three planes: a bird over the site refuses the building, as in the original. The scene runs by the clock, so wait until it has flown on.
+        for (int i = 0; i < 600 && scene.Battle.ProbeMill(site).Status != ConstructionPlacementStatus.Clear; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(scene.Battle.ProbeMill(site).Status == ConstructionPlacementStatus.Clear, "The site is free for the click");
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = screen });
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = screen });
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

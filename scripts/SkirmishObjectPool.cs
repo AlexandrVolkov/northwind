@@ -9,7 +9,7 @@ namespace Northwind;
 /// that die are not marked (D1BA), the state record 0x11 is not written from it.</summary>
 public sealed class SkirmishObjectPool
 {
-    public const int Owners = 8, Span = 0x10000;
+    public const int Owners = 9, Span = 0x10000;
     private readonly AllocMemory _m;
     private readonly Dictionary<ObjectRecord, int> _offsets = [];
 
@@ -44,7 +44,11 @@ public sealed class SkirmishObjectPool
         if (at + size - (uint)owner * Span >= Span) throw new InvalidOperationException("The chain of the owner is full");
         _m.Pool[at] = army; _m.Pool[at + 3] = (byte)owner; _m.Pool[at + 0xe] = template; _m.Put(_m.PoolBase + at + 0x10, size);
         _m.End[owner] = at + size;
-        if (source != null) _offsets[source] = (int)at;
+        if (source != null)
+        {   // 2EA0 reads the whole record of the file: what lies behind the size of the template (the free room of a deleted neighbour) stays in the pool
+            _offsets[source] = (int)at; uint own = _m.Size[army][template];
+            if (size > own && source.RawRecordHex.Length >= 2 * size) Convert.FromHexString(source.RawRecordHex.AsSpan(2 * (int)own, 2 * (int)(size - own))).CopyTo(_m.Pool.AsSpan((int)(at + own)));
+        }
         return at;
     }
 
@@ -73,7 +77,7 @@ public sealed class SkirmishObjectPool
 
     /// <summary>D1BA (<see cref="OriginalObjectAllocator.Transfer"/>): the record at <paramref name="offset"/> is copied into the first-fit block of the chain of the new owner (the copy gets the owner and loses the flags
     /// 80h and 200h of +17), the old record is marked dead (+17 |= 280h, &amp;= FEFFh, health 0). Returns the offset of the copy, or -1 when the chain of the new owner is full (the original answers AL = FFh). The notification
-    /// 9A8E that the original makes first for templates without the flags 148008h is not made here (ADAPTER: the skirmish has no listener of it).</summary>
+    /// 9A8E that the original makes first for templates without the flags 148008h is made by the caller on the record of the actor (<see cref="Skirmish.HandOver"/>).</summary>
     public int Transfer(int offset, byte newOwner)
     {
         int copy = -1;

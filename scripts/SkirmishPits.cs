@@ -23,18 +23,16 @@ public sealed partial class Skirmish
                 OriginalPit.Initialize(record); record[0x15] = 0; record[0x14] &= 0x7f;
                 _pits.Add(record); if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _pitRecords[at] = record;   // FS:14F finds the trap by its place in the chain of the owner
                 _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
+                int place = ObjectPool.OffsetOf(obj); Script(record, place, ScriptKind.Pit);
             }
         _pitWorld = new SkirmishPitWorld(this);
     }
 
-    private void TickPits()
+    /// <summary>The pit on its turn. While it is open its own reference (87E: ESI - fs:[8], the place in the pool) stands on the plane of the walkers, so nobody walks over the hole; the journals before the version 16 have 0 there.</summary>
+    private void StepPit(byte[] pit, int place)
     {
-        if (_pitWorld == null) return;
-        foreach (var pit in _pits)
-        {
-            if (pit[0x0e] == 31) MultiPitWrapper(pit);
-            OriginalPit.Step(_pitWorld, pit, (byte)_globalTick, 0);
-        }
+        if (pit[0x0e] == 31) MultiPitWrapper(pit);
+        OriginalPit.Step(_pitWorld!, pit, (byte)_globalTick, Rules.OldPits || place < 0 ? 0 : (uint)place);
     }
 
     /// <summary>The wrapper 2B74 of the multi-pit (ARMY__03 31) at AH = 1, as the ported <see cref="OriginalArmy03Effects.Wrapper"/>: +22 (the trap's hostile mask) is the field +12h of the owner's
@@ -81,7 +79,7 @@ public sealed partial class Skirmish
         public byte[] Ds { get; } = new byte[0x10000];
         private const uint Base = 0x1000;
         public uint PlanePointer(uint k) => Base + k * (uint)(battle.Occupancy.Width * battle.Occupancy.Height) * 4;
-        public uint PlaneRead(uint address) => battle.Occupancy.Cells[(int)((address - Base) / 4)];
+        public uint PlaneRead(uint address) => (int)((address - Base) / 4) is var index && index < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[index] : battle.FogWord(index - battle.Occupancy.Cells.Length);
         public void PlaneWrite(uint address, uint value) => battle.Occupancy.SetCell((int)((address - Base) / 4), value);
         public uint PoolBase => 0;
         public const uint SelfPointer = 0x7ffffff0, SelfTemplatePointer = 0x7fffff00, TemplateBase = 0x80000000;
@@ -133,7 +131,7 @@ public sealed partial class Skirmish
         public byte Fs13D { get; set; } public byte Fs10 { get; set; } public byte G525 => 0; public byte G526 => 0; public byte G1C61 { get; set; } public uint G2730 => 0;
         public byte[] Route => throw new NotSupportedException();
         public uint TileDescriptor(uint cell) => cell < battle.Map.Cells.Length ? battle._properties[(int)(battle.Map.Cells[cell] & 0xffff) * 8] : 0u;
-        public uint TileProperty(uint cell, int offset) => 0;
+        public uint TileProperty(uint cell, int offset) => cell < battle.Map.Cells.Length ? BinaryPrimitives.ReadUInt32LittleEndian(battle._properties.AsSpan((int)(battle.Map.Cells[cell] & 0xffff) * 8 + offset)) : 0;
         public uint Fs17F { get; set; }
         public byte[] L3 { get; } = new byte[0x4000];
         public void CallHandler(uint mode, ActionRegs g) { }

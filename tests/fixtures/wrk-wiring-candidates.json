@@ -570,7 +570,7 @@
         },
         {
           "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "OreLed / AiMinerLed / OreScript / EmptyWorkerScript",
+          "symbol": "RecordLed / OreScript / EmptyWorkerScript",
           "anchor_resolved": true
         },
         {
@@ -584,14 +584,14 @@
           "anchor_resolved": true
         },
         {
-          "file": "scripts/Skirmish.cs",
-          "symbol": "OreLed || aiMiner (A9B / CB0)",
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "RecordWorkerStep (A9B / CB0)",
           "anchor_resolved": true
         }
       ],
       "readiness": "wired_wood_ore_open",
       "readiness_label": "Частично: дерево подключено (21.12), руда C1C/86B6 открыта",
-      "missing_for_call": "**Подключено (21.12, G29 — дерево):** таблицы `HordeWorkerHandlers`/`HordeCarrierHandlers`/`HordeOreCarrierHandlers`, состояние 0 `HordeCarrierZero = 0xf0000bd1` (`0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` в `OriginalCarrierRules`, `123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`AiFellerLed`/`WorkerLed`/`CarrierLed`/`IdleLed` и `AiMinerLed` (`OreScript`). **Осталось открытым (руда орды `C1C`/`86B6`):** (1) `SkirmishActionWorld.OreLed` всё ещё ограничен `ARMY__02.DAT` (нужно перевести на `OreScript(actor)`); (2) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); (3) ветка `A9B` в `Skirmish.cs` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). Также в `tools/prepare_skirmish_frames.py` (G4) проверить кадры шаблонов `ARMY__01:15..17`.",
+      "missing_for_call": "**Подключено (21.12, G29 — дерево):** таблицы `HordeWorkerHandlers`/`HordeCarrierHandlers`/`HordeOreCarrierHandlers`, состояние 0 `HordeCarrierZero = 0xf0000bd1` (`0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` в `OriginalCarrierRules`, `123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`OreScript`; с 24.12 всех рабочих ведёт `RecordLed`. **Осталось открытым (руда орды `C1C`/`86B6`):** (1) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); (2) ветка `A9B` в `RecordWorkerStep` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). Также в `tools/prepare_skirmish_frames.py` (G4) проверить кадры шаблонов `ARMY__01:15..17`.",
       "verify_modes": [
         {
           "mode": "wrk-worker",
@@ -612,8 +612,8 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishActionWorld.cs, scripts/SkirmishMining.cs, scripts/Skirmish.cs",
-        "methods": "OreLed, WorkerVariant, MineExtract, UpdateUnit (ветка A9B/CB0)",
-        "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md)."
+        "methods": "WorkerVariant, MineExtract, RecordWorkerStep (ветка A9B/CB0)",
+        "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в RecordWorkerStep по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md)."
       }
     },
     {
@@ -870,7 +870,7 @@
         },
         {
           "file": "scripts/SkirmishRockfall.cs",
-          "symbol": "TickRockfalls / RockfallWorld",
+          "symbol": "AddTrap / RockfallWorld",
           "anchor_resolved": true
         }
       ],
@@ -893,8 +893,8 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishCaptives.cs",
-        "methods": "InitializeStoryObjects, TickCaptives",
-        "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется."
+        "methods": "InitializeStoryObjects, StepCaptive",
+        "change": "Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется."
       }
     },
     {
@@ -1178,8 +1178,8 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishCaptives.cs",
-        "methods": "InitializeStoryObjects, TickCaptives",
-        "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется."
+        "methods": "InitializeStoryObjects, StepCaptive",
+        "change": "Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется."
       }
     },
     {
@@ -1265,7 +1265,7 @@
       "skirmish_hooks": [
         {
           "file": "scripts/SkirmishHorde.cs",
-          "symbol": "TickCamps",
+          "symbol": "StepCamp",
           "anchor_resolved": true
         },
         {
@@ -1276,7 +1276,7 @@
       ],
       "readiness": "ready_now",
       "readiness_label": "Частично — готов к доподключению сразу (тривиальная обёртка ~5 строк)",
-      "missing_for_call": "Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! Единственное расхождение с G11: `TickCamps()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`.",
+      "missing_for_call": "Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! Единственное расхождение с G11: `StepCamp()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`.",
       "verify_modes": [
         {
           "mode": "horde-shot",
@@ -1292,8 +1292,8 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishHorde.cs",
-        "methods": "TickCamps, SkirmishCampWorld.Create",
-        "change": "Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в TickCamps (и ah=0 при создании маяка)."
+        "methods": "StepCamp, SkirmishCampWorld.Create",
+        "change": "Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в StepCamp (и ah=0 при создании маяка)."
       }
     },
     {
@@ -1429,8 +1429,8 @@
           "anchor_resolved": true
         },
         {
-          "file": "scripts/SkirmishEconomy.cs",
-          "symbol": "TickGates",
+          "file": "scripts/SkirmishBuildingScripts.cs",
+          "symbol": "StepBuilding",
           "anchor_resolved": true
         },
         {
@@ -1446,7 +1446,7 @@
       ],
       "readiness": "ready_now",
       "readiness_label": "Частично — готов к доподключению сразу (2 точечные правки: AH=0 и Collapsing)",
-      "missing_for_call": "Переводить x86 не нужно — `TickGate` уже вызывает `OriginalBuildingScripts.Run(..., 1, 0, kind, ...)` для живых ворот! Остались два реальных пробела: (1) `SkirmishEconomy.TickGates` фильтрует `a.Alive` без `|| a.Collapsing`, поэтому при `+19 <= 0` разрушенные ворота не доходят до ветки `0xE53..0xE62` (отсчёт `FF..FA → FS:15` удаление) и `TailLed` исключает `k is 5 or 15`; (2) `SkirmishEconomy.BuildIndex` для `index == 14` зовёт `MarkConstruction` (`+14=0x81`), а не `OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...)` (`+0F=4, +0C=0x0A, +14=0x84`).",
+      "missing_for_call": "Переводить x86 не нужно — `TickGate` уже вызывает `OriginalBuildingScripts.Run(..., 1, 0, kind, ...)` для живых ворот! Остались два реальных пробела: (1) `SkirmishBuildingScripts.StepBuilding` зовёт `TickGate` только при `building.Alive`, без `|| Collapsing`, поэтому при `+19 <= 0` разрушенные ворота не доходят до ветки `0xE53..0xE62` (отсчёт `FF..FA → FS:15` удаление) и `TailLed` исключает `k is 5 or 15`; (2) `SkirmishEconomy.BuildIndex` для `index == 14` зовёт `MarkConstruction` (`+14=0x81`), а не `OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...)` (`+0F=4, +0C=0x0A, +14=0x84`).",
       "verify_modes": [
         {
           "mode": "building-services",
@@ -1462,8 +1462,8 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishEconomy.cs, scripts/SkirmishGates.cs, scripts/SkirmishBuildingScripts.cs",
-        "methods": "BuildIndex, TickGates, TickGate, TailLed",
-        "change": "Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в TickGates тикать (a.Alive || a.Collapsing) с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed."
+        "methods": "BuildIndex, StepBuilding, TickGate, TailLed",
+        "change": "Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в StepBuilding вести ворота и при Collapsing с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed."
       }
     },
     {
@@ -1901,7 +1901,7 @@
       "skirmish_hooks": [
         {
           "file": "scripts/SkirmishContainers.cs",
-          "symbol": "IsPhantomJug / TickContainers / PhantomJugWorld",
+          "symbol": "IsPhantomJug / StepContainer / PhantomJugWorld",
           "anchor_resolved": true
         },
         {
@@ -1917,7 +1917,7 @@
       ],
       "readiness": "wired",
       "readiness_label": "Подключён (21.12): JugPhantom (2C6D) + Phantom32 (2BA7, таблица 2BFC)",
-      "missing_for_call": "**Подключено (21.12):** `SkirmishContainers.TickContainers` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` (43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`.",
+      "missing_for_call": "**Подключено (21.12):** `SkirmishContainers.StepContainer` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` (43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitScript` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`.",
       "verify_modes": [
         {
           "mode": "scenery-shot",
@@ -1929,7 +1929,7 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishContainers.cs, scripts/SkirmishActionWorld.cs",
-        "methods": "TickContainers, Phantom32Handlers",
+        "methods": "StepContainer, Phantom32Handlers",
         "change": "Уже подключён 21.12 (JugPhantom 2C6D + Phantom32 2BA7 / Phantom32Handler 0xf0002c1d); новых действий не требуется."
       }
     },

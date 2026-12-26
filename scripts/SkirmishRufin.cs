@@ -4,7 +4,7 @@ namespace Northwind;
 
 /// <summary>The mages of the forest (ARMY__03 13 «Руфин» … 21 «Кочет») run their quest script (<see cref="OriginalRufin"/>, ARMY__03.WRK 8EC): they say what they want to the player
 /// through the message queue (the dialog window shows it), take the answers and switch the traps off. ADAPTERS in the world below: the creation of
-/// the switch object (FS:45), the unit step of the mage (DD/E1: he stands) and the reveal of the map (clears the fog of the player).</summary>
+/// the switch object (FS:45) and the reveal of the map (clears the fog of the player). His turn stands in the pass of the pool (<see cref="StepMage"/>).</summary>
 public sealed partial class Skirmish
 {
     private SkirmishRufinWorld? _rufinWorld;
@@ -16,12 +16,13 @@ public sealed partial class Skirmish
     public static bool IsFirstMage(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 0 or 22 or 23;
     public static bool IsHermit(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
 
-    /// <summary>A mage at war with the player is led as a unit (DAT of ARMY__03 13: reach 10, strike 7). A phantom always is, whoever owns him: the AH = 1 of the phantoms 3 (246) and 32 (2BA7) runs FS:E1 every update.</summary>
+    /// <summary>A mage at war with the player, or a phantom: the player's side of it only (the marks, the checks). The script itself does not ask: 82C3 looks for the enemies of his participant at every eighth update, and at peace there are none.</summary>
     public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
     public static bool IsHiddenPhantom(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 32;
 
-    /// <summary>The flashes of the mages' strikes (ARMY__03 effect type 0, 22h-byte records): 72×72, F0h + 4·heading + stage.</summary>
-    public List<byte[]> MageFlashes { get; } = [];
+    /// <summary>The flashes of the mages' strikes (ARMY__03 effect type 0, 22h-byte records): 72×72, F0h + 4·heading + stage. They stand in the pool of the effects; in the journals before the version 16 apart from it.</summary>
+    public IEnumerable<byte[]> MageFlashes => _looseFlashes.Concat(Stones.Where(r => r[0] == 0 && ArmyFileName(r[1]) == "ARMY__03.DAT"));
+    private readonly List<byte[]> _looseFlashes = [];
     private SkirmishSpellWorld? _spellWorld;
 
     /// <summary>9727 with BL = DAT[70] = 0 for an attacker of army 3: the mage's strike creates the effect type 0 of ARMY__03 (<see cref="OriginalMageSpell"/>); its ending decides between
@@ -29,16 +30,17 @@ public sealed partial class Skirmish
     private void MageDischarge(SkirmishActor mage, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return;
+        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
+        if (!Rules.OldEffectPass) { Fx.Flash(impact.Army, impact.Layer, impact.X, impact.Y, r => OriginalMageSpell.Create(_spellWorld, r, mage.Record, impact.TargetX, impact.TargetY)); return; }
         var flash = new byte[0x22]; flash[1] = impact.Army; flash[5] = impact.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), impact.Y);
-        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
         OriginalMageSpell.Create(_spellWorld, flash, mage.Record, impact.TargetX, impact.TargetY);
-        MageFlashes.Add(flash);
+        _looseFlashes.Add(flash);
     }
     private void TickMageFlashes()
     {
-        foreach (var flash in MageFlashes) OriginalMageSpell.Step(flash);
-        MageFlashes.RemoveAll(f => f[0] == 0xff);
+        foreach (var flash in _looseFlashes) OriginalMageSpell.Step(flash);
+        _looseFlashes.RemoveAll(f => f[0] == 0xff);
     }
 
     private sealed class SkirmishSpellWorld(Skirmish battle) : IMageSpellWorld
@@ -65,19 +67,19 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
-        private BuilderProbe Probe(byte[] template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
-            battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), template, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
+        public byte Towards { get; private set; } = 4;
         public (bool Found, byte Layer, uint X, uint Y) FindSpot(byte template, byte army)   // 9064 beside the mage
         {
             var phantom = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[template].RawRecordHex);
             var spot = OriginalSpotFinder.Find(Attacker.Record, phantom, Attacker.Parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) =>
             {   // AC63 (OriginalCreationPlacement.Probe): the plane is empty under the footprint and the terrain bears the phantom
-                return Probe(phantom, layer, x, y) == BuilderProbe.Clear;
+                return battle.ExitPlace(phantom, layer, x, y, out _) == 0;   // with the cells the walkers have taken for the step (8114 writes the footprint there at once)
             });
+            Towards = (byte)(spot.Direction + 4 & 7);   // ARMY__03.WRK 2EF3..2EFB
             return (spot.Found, spot.Layer, spot.X, spot.Y);
         }
         public byte[]? CreateObject(byte army, byte owner, byte template, byte layer, uint x, uint y)
-        { var phantom = battle.SpawnPhantom(owner, template, layer, x, y); if (phantom != null) battle.Log("Руфин призывает фантома."); return null; }   // A758; the set-up 43E5 is the script's AH = 0
+        { var phantom = battle.SpawnPhantom(owner, template, layer, x, y, Towards); if (phantom != null) battle.Log("Руфин призывает фантома."); return null; }   // A758; the set-up 43E5 is the script's AH = 0
         public void Setup(byte[] created) { }
         public byte Random() => battle._terrainCatalog.NextRandomByte();
         public byte[] Inventory(int owner) => battle.ItemWorld.Inventory(owner);
@@ -88,26 +90,20 @@ public sealed partial class Skirmish
     { public void DropItems(byte cellX, byte cellY, byte owner) => battle.DropItems(owner, cellX, cellY); }
     private MageDrop? _mageDrop;
 
-    public void MageVitals(SkirmishActor mage) { (_vitalsWorld ??= new(this)).Current = mage; OriginalCombatRules.Vitals(mage.Record, mage.Parameters, (byte)_globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld); }
-
-    /// <summary>FS:E1 (8227): the counter +2E, the state machine of the unit (state 3 is the vanishing, FS:105; a pending request — bit 40h of +14 — ends any other state at once),
-    /// then the continuation of the script (<see cref="OriginalMageCloak"/>). The other actions (ED, E9, F1: stand, walk, strike) are done by UpdateUnit.</summary>
-    public void MageStandardStep(SkirmishActor mage)
+    /// <summary>FS:DD (90E9) of a mage: the living one is wounded, healed and draws his random byte by <see cref="TickVitals"/> (the motion 9210 follows in <see cref="OriginalBrainUpdate"/>, nothing stands between them);
+    /// a health of 0 or less goes to 95D3, the death, as for any unit.</summary>
+    private void MageVitals(SkirmishActor mage)
     {
-        var r = mage.Record; if ((IsHermit(mage) || IsFirstMage(mage)) && !MageFights(mage)) r[0x2e]++;   // UpdateUnit counts the updates of a fighting mage and of a phantom (8227)
-        if ((sbyte)r[0x19] > 0 && (r[0x17] & 0x80) == 0)
-        {
-            bool done = false;
-            if ((r[0x14] & 7) == 3)
-            {
-                if ((r[0x2d] & 15) is not (0 or 5)) { mage.Stepping = false; r[0x2d] &= 0xf0; }   // the walk or the swing is cut short (the action goes on its own motion, state 5)
-                done = VanishStep(mage);
-            }
-            else if ((r[0x14] & 0x40) != 0) done = true;
-            if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
-        }
-        if (!MageFights(mage) || IsVanishing(mage)) { SwingStep(mage, null); if (!mage.Alive) return; }   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
-        if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // the hidden phantom 32 (2BA7): AH = 1 ends with FS:E1, no continuation
+        if (mage.Alive) { TickVitals(mage); return; }
+        if (StruckDown(mage)) Bury(mage);
+        if (mage.Dying) LieDown(mage);
+    }
+    /// <summary>FS:E1 (8227) with the table of the script and the continuation after it. 8227 counts the updates of the dead too, and the continuation runs for them: that is where a dead hermit drops his items (FS:197).</summary>
+    private void MageUnitStep(SkirmishActor mage)
+    {
+        var r = mage.Record;
+        if (mage.Alive) OriginalBrainUpdate(mage); else r[0x2e]++;
+        if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // 28B: his life has run out, +19 = 0; he dies on his next turn. The hidden phantom 32 (2BA7) ends with FS:E1
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
         switch (mage.Source.TemplateIndex)
@@ -119,54 +115,36 @@ public sealed partial class Skirmish
         }
     }
 
-    /// <summary>FS:105 (<see cref="OriginalVanishAction"/>) and the playback of its frames (the state-5 slice of 9210).</summary>
-    private bool VanishStep(SkirmishActor mage) => OriginalVanishAction.Step(mage.Record, mage.Parameters);
-
     /// <summary>The frame of the vanishing animation while it plays (state 5 of the motion byte), null otherwise.</summary>
     public int? VanishFrame(SkirmishActor mage) => IsMageUnit(mage) && (mage.Record[0x2d] & 15) == 5 ? BinaryPrimitives.ReadUInt16LittleEndian(mage.Record.AsSpan(1)) : null;
     /// <summary>A hidden mage (+32 ≠ 0, visibility mask +20 = 0) is seen and targeted by nobody.</summary>
     public static bool IsHidden(SkirmishActor actor) => IsHermit(actor) && actor.Record[0x20] == 0;
-    /// <summary>A mage or a phantom in state 3 (the vanishing action): UpdateUnit leaves him alone.</summary>
+    /// <summary>A mage or a phantom in state 3 (the vanishing action): he plays the frames and does nothing else.</summary>
     public bool IsVanishing(SkirmishActor actor) => IsMageUnit(actor) && ((actor.Record[0x14] & 7) == 3 || (actor.Record[0x2d] & 15) == 5 || (actor.Record[0x2d] >> 4) == 5);
 
     /// <summary>FS:16F = 11C73 of the hermit for the participant (tests).</summary>
     internal void MageSweep(SkirmishActor mage, byte participant) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); _rufinWorld.Sweep(participant); }
+    /// <summary>FS:163 = 11C1A of the hermit (tests).</summary>
+    internal IReadOnlyList<byte[]> HermitLand(SkirmishActor mage) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); return _rufinWorld.Territory(); }
     internal byte[] AiBlockRaw(int slot) => _aiBlocks[slot];
 
-    private void TickMages()
+    /// <summary>AH = 1 of a mage or a phantom at his turn of the pass (42BB), living or dead: the start of his script (ARMY__03.WRK; the quest part of a hermit), FS:DD, FS:E1 with the table of the script, the continuation.</summary>
+    internal void StepMage(SkirmishActor mage)
     {
-        TickMageFlashes();
-        if (_phantoms.Count == 0 && (!Rules.Fauna || _scenery.Count == 0)) return;
-        foreach (var mage in _scenery.Where(a => IsHermit(a) || IsFirstMage(a)).ToArray())
+        if (IsPhantom(mage)) { _phantomWorld ??= new PhantomWorld(this); _phantomWorld.Phantom = mage; OriginalPhantom.Update(_phantomWorld, mage.Record); return; }   // 246, 2BDB
+        _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage);
+        switch (mage.Source.TemplateIndex)
         {
-            _rufinWorld ??= new SkirmishRufinWorld(this);
-            _rufinWorld.Prepare(mage);
-            if (mage.Alive)
-            {
-                // each hermit has his own script (ARMY__03.WRK); all eight hermits (13..21) run their own
-                switch (mage.Source.TemplateIndex)
-                {
-                    case 14: OriginalOnis.Step(_rufinWorld, mage.Record); break;
-                    case 15: OriginalIrvil.Step(_rufinWorld, mage.Record); break;
-                    case 16: OriginalMiron.Step(_rufinWorld, mage.Record); break;
-                    case 17: OriginalMagus.Step(_rufinWorld, mage.Record); break;
-                    case 18: OriginalKevin.Step(_rufinWorld, mage.Record); break;
-                    case 19: OriginalGarik.Step(_rufinWorld, mage.Record); break;
-                    case 20: OriginalEfil.Step(_rufinWorld, mage.Record); break;
-                    case 21: OriginalKochet.Step(_rufinWorld, mage.Record); break;
-                    case 0 or 22 or 23: OriginalMage0.Step(_rufinWorld, mage.Record); break;   // ARMY__03.WRK 0: the redraw, then the standard step (vitals, FS:E1, the cloak 79..C5)
-                    default: OriginalRufin.Step(_rufinWorld, mage.Record); break;
-                }
-            }
-            if (!MageFights(mage)) { mage.Target = 0; continue; }   // at peace he stands
-            if (!mage.Alive || (mage.Record[0x14] & 7) == 3 || mage.Record[0x32] != 0) { mage.Route.Clear(); mage.Goal = null; continue; }   // vanishing or hidden: he does nothing
-            // the target of a mage at war is picked by the idle search of the unit step (D895) under the brain
-        }
-        foreach (var phantom in _phantoms.ToArray())
-        {
-            if (phantom.Alive) MageStandardStep(phantom);
-            if (!phantom.Alive) { if (!phantom.Removed) Kill(phantom); _phantoms.Remove(phantom); continue; }   // his life has run out (28B): he dies as any unit (90EF → 95D3)
-            if ((phantom.Record[0x14] & 7) == 3) { phantom.Route.Clear(); phantom.Goal = null; continue; }   // still appearing
+            case 14: OriginalOnis.Step(_rufinWorld, mage.Record); break;
+            case 15: OriginalIrvil.Step(_rufinWorld, mage.Record); break;
+            case 16: OriginalMiron.Step(_rufinWorld, mage.Record); break;
+            case 17: OriginalMagus.Step(_rufinWorld, mage.Record); break;
+            case 18: OriginalKevin.Step(_rufinWorld, mage.Record); break;
+            case 19: OriginalGarik.Step(_rufinWorld, mage.Record); break;
+            case 20: OriginalEfil.Step(_rufinWorld, mage.Record); break;
+            case 21: OriginalKochet.Step(_rufinWorld, mage.Record); break;
+            case 0 or 22 or 23: OriginalMage0.Step(_rufinWorld, mage.Record); break;   // ARMY__03.WRK 0: the redraw, then the standard step (vitals, FS:E1, the cloak 79..C5)
+            default: OriginalRufin.Step(_rufinWorld, mage.Record); break;
         }
     }
 
@@ -175,16 +153,17 @@ public sealed partial class Skirmish
     {
         _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
         var spot = _spellWorld.FindSpot(3, mage.Record[0]);
-        return spot.Found ? SpawnPhantom(mage.Record[3], 3, spot.Layer, spot.X, spot.Y) : null;
+        return spot.Found ? SpawnPhantom(mage.Record[3], 3, spot.Layer, spot.X, spot.Y, _spellWorld.Towards) : null;
     }
     public IReadOnlyList<SkirmishActor> Phantoms => _phantoms;
     private readonly List<SkirmishActor> _phantoms = [];
     private sealed class PhantomWorld(Skirmish battle) : IPhantomWorld
     {
-        public void Appearance(byte army) { }   // FS:4D (AE3A): the pictures of the object, not needed
+        public SkirmishActor? Phantom;
+        public void Appearance(byte direction) => battle.Face(Phantom!, direction);   // FS:4D (AE3A)
         public void Redraw() { }
-        public void Vitals() { }               // FS:DD is run by UpdateUnit
-        public void UnitStep() { }             // FS:E1 is MageStandardStep
+        public void Vitals() => battle.MageVitals(Phantom!);      // FS:DD
+        public void UnitStep() => battle.MageUnitStep(Phantom!);  // FS:E1 and the continuation after its table
         public byte Random() => battle._terrainCatalog.NextRandomByte();
     }
     private PhantomWorld? _phantomWorld;
@@ -204,7 +183,7 @@ public sealed partial class Skirmish
     }
 
     /// <summary>FS:45 (A758) for the phantom: a new unit of the mage's settlement at the point, then AH = 0 of its script (<see cref="OriginalPhantom"/>).</summary>
-    private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y)
+    private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y, byte direction = 4)
     {
         if (x >= Map.Width * 32 || y >= Map.Height * 32) return null;
         var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
@@ -212,7 +191,7 @@ public sealed partial class Skirmish
         var r = phantom.Record; r[3] = owner; r[0x0d] = layer;
         BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(8), y);
         _phantomWorld ??= new PhantomWorld(this);
-        OriginalPhantom.Initialize(_phantomWorld, r, owner);
+        _phantomWorld.Phantom = phantom; OriginalPhantom.Initialize(_phantomWorld, r, direction);
         phantom.Route.Attach(_routes, r);
         Actors.Add(phantom); _phantoms.Add(phantom);
         Occupancy.WriteFootprint(phantom.Parameters[3], phantom.Parameters[4], r[0x0d], x, y, phantom.Id);
@@ -249,7 +228,7 @@ public sealed partial class Skirmish
     /// journal keeps every change, so a loaded battle hears the same answers of the mages.</summary>
     private byte[] _freeRegions = new byte[0x15];
     public void TakeFreeRegions(byte[] regions) =>
-        SetFreeRegions(Enumerable.Range(0, _freeRegions.Length).Select(army => OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, (byte)army)).ToArray());
+        SetFreeRegions(Enumerable.Range(0, _freeRegions.Length).Select(army => OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, _participantCount, (byte)army)).ToArray());
     internal void SetFreeRegions(byte[] counts)
     {
         if (counts.AsSpan().SequenceEqual(_freeRegions)) return;
@@ -279,6 +258,7 @@ public sealed partial class Skirmish
         public byte CountFreeRegions(byte army) => army < battle._freeRegions.Length ? battle._freeRegions[army] : (byte)0;
         public byte[]? NearestUnit(byte[] hermit, uint mask, uint value)   // C439: the nearest living object of the participant in +3 whose template flags & mask = value
         {
+            if (!battle.Rules.OldHermits) return battle.NearestOf(hermit, mask, value)?.Record;   // the chain of the participant; of equal distances the later (C4BA)
             var self = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, hermit)); if (self == null) return null;
             return battle.Actors.Where(a => a.Alive && a.Record[3] == hermit[3] && !ReferenceEquals(a, self) && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & mask) == value && (sbyte)a.Record[0x19] > (sbyte)a.Parameters[0x46])
                 .OrderBy(a => Math.Max(Math.Abs(a.Position.X - self.Position.X), Math.Abs(a.Position.Y - self.Position.Y))).FirstOrDefault()?.Record;
@@ -296,8 +276,7 @@ public sealed partial class Skirmish
             var template = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[3].RawRecordHex);
             var found = OriginalCreationPlacement.Search(battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, (px, py) =>
             {   // AC63 on the plane of the flag
-                return OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(flag & 3), (byte)2),
-                    template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
+                return battle.ExitPlace(template, flag, px, py, out _) switch { 0 => BuilderProbe.Clear, 2 => BuilderProbe.Blocked, _ => BuilderProbe.Rejected };
             });
             return found;
         }
@@ -318,15 +297,18 @@ public sealed partial class Skirmish
             var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
             OriginalVisibilityRules.Clear(battle.FogMap, (byte)battle.Map.Width, area.Left, area.Top, (byte)(area.Right - area.Left + 1), (byte)(area.Bottom - area.Top + 1), (byte)battle.Rules.PlayerSlot);
         }
+        /// <summary>11C1A, and the head of 11C73: the objects D7B1 finds on the planes in the territory of the participant of the mage, the corners [+63..+66] of its block (1EAD8). Every object, the units too.</summary>
+        private IReadOnlyList<uint> Land()
+        {
+            var ai = battle._aiBlocks[_mage.Record[3]]; byte left = ai?[0x63] ?? 0, top = ai?[0x64] ?? 0, right = ai?[0x65] ?? 0, bottom = ai?[0x66] ?? 0;
+            return OriginalTargetRules.Collect(new SearchWorld(battle, _mage.Record[3]), left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
+        }
         public void Sweep(byte participant)   // FS:16F = 11C73: the objects of the participant in the territory of the mage whose template has the bit 8 of +40 pass to the last participant (D1BA, AL = [6C6] - 1)
         {
             // 11C73 (ported F11C73): the area is the territory of the participant of the mage, the corners [+63..+66] of its block of the statistics (1EAD8); D7B1 lists the occupants of the
             // rectangle (ECX = the corner, EDX = the far corner - the corner + 101h: right - left + 1 by bytes); an object of the participant AL whose template has the bit 8 of +40 passes to
             // the last participant ([6C6] - 1). Before the first census the corners are zero: the area is the cell (0, 0), as in the original (19.12; before: a circle of 20 cells, adapter).
-            var ai = battle._aiBlocks[_mage.Record[3]];
-            byte left = ai?[0x63] ?? 0, top = ai?[0x64] ?? 0, right = ai?[0x65] ?? 0, bottom = ai?[0x66] ?? 0;
-            var list = OriginalTargetRules.Collect(new SearchWorld(battle, _mage.Record[3]), left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
-            foreach (uint reference in list)
+            foreach (uint reference in Land())
             {
                 if (battle.Find(reference) is not { } a || a.Record[3] != participant || (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) == 0) continue;
                 TakeOver(a.Record, (byte)(battle.ParticipantCount - 1));   // AL = [6C6] - 1
@@ -339,19 +321,20 @@ public sealed partial class Skirmish
         }
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
-            if (army == 0 && template == 1) { var sw = battle.PlaceLoose(owner, army, template, layer, x, y); return (sw != null, sw); }   // FS:45 = A758: the switch of ARMY__00 (WRK 52) in the chain of the owner
+            if (army == 0 && (template == 1 || template == 0x17 && !battle.Rules.OldHermits)) { var sw = battle.PlaceLoose(owner, army, template, layer, x, y); return (sw != null, sw); }   // FS:45 = A758: the switch of ARMY__00 (WRK 52; 17h of Магус, 1C30: WRK 371) in the chain of the owner
             if (army == 3 && template == 3 && layer == 1) { var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return (phantom != null, phantom?.Record); }   // Miron's phantom
             return (false, null);   // the scripts of the hermits create nothing else
         }
         // FS:18F = 103EC: the switch leaves for the place (CL, CH) of the campaign (Rufin (1, 0), Miron (1, 1), ...: ARMY__03.WRK C31, 17D0) through the record (place, 0x22) of the file
-        // of the campaign; it opens the traps of the hermit's army on that map when the map is entered (Skirmish.TickSwitches). A failed send (AL = FFh) is not looked at by the scripts.
+        // of the campaign; it opens the traps of the hermit's army on that map when the map is entered (Skirmish.StepStandingSwitch). A failed send (AL = FFh) is not looked at by the scripts.
         public void Initialize(byte[] record, uint eax, uint ecx) => battle.SendLoose(record, (byte)ecx, (byte)(ecx >> 8), eax, 0);
         public void Remove(byte[] record) => battle.RemoveLoose(record);   // FS:15 = 98CC: the switch leaves the chain of its owner
         public void Redraw() { }
         public IReadOnlyList<byte[]> Territory()
         {
             _byRecord.Clear();
-            foreach (var a in battle.Actors.Where(a => a.Alive && a.Structure && a.Position.DistanceTo(_mage.Position) < 20 * 32)) _byRecord[a.Record] = a;
+            if (battle.Rules.OldHermitLand) { foreach (var a in battle.Actors.Where(a => a.Alive && a.Structure && a.Position.DistanceTo(_mage.Position) < 20 * 32)) _byRecord[a.Record] = a; }   // before the version 15: a circle of 20 cells, buildings only
+            else foreach (uint reference in Land()) if (battle.Find(reference) is { } a) _byRecord[a.Record] = a;
             return _byRecord.Keys.ToList();
         }
         public uint ObjectFlags(byte[] record, out byte threshold)
@@ -364,8 +347,8 @@ public sealed partial class Skirmish
             threshold = 0; if (!_byRecord.TryGetValue(record, out var a)) return false;
             threshold = a.Parameters[0x46]; uint flags = BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)); return (flags & 8) != 0 && (flags & 0x20) == 0;
         }
-        public void StandardVitals() { if (!battle.MageFights(_mage)) battle.MageVitals(_mage); }   // FS:DD (UpdateUnit runs it for a fighting mage)
-        public void StandardActions() => battle.MageStandardStep(_mage);                              // FS:E1 and the continuation after its table
+        public void StandardVitals() => battle.MageVitals(_mage);        // FS:DD
+        public void StandardActions() => battle.MageUnitStep(_mage);     // FS:E1 and the continuation after its table
         public void Voice(ushort id) { }
         public void Appearance(byte army) { }
         public byte Random() => battle._terrainCatalog.NextRandomByte();

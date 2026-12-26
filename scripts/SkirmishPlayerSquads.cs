@@ -75,14 +75,34 @@ public sealed partial class Skirmish
         if (PlayerSquad(id).IsEmpty || !DeclareWarByOrder(foe)) return false;
         return Commit(id, new(9, 0x50, 0x4e40), foe.Cell, new(foe.Id, new((byte)foe.Cell.X, (byte)foe.Cell.Y)));
     }
+    /// <summary>50F4 for a group: 1F62B, the state 9: the squad gathers in the 10 × 10 cells around the point (1ED87), then 1F476 sends one idle worker to a tree every 32 steps.</summary>
+    public bool SquadTimber(byte id, Vector2I cell)
+    {
+        LogOrder("SquadTimber", null, id, cell.X, cell.Y);
+        if (Paused || Outcome != "" || !Harvestable(cell)) return false;
+        return Commit(id, new(9, 0x58, 0x50f4), cell, default);
+    }
+    /// <summary>53D3 for a group: 1F71A, the state 10: 1F653 sends one idle worker into the mine every 32 steps while it has ore.</summary>
+    public bool SquadMine(byte id, uint mineId)
+    {
+        LogOrder("SquadMine", null, id, (int)mineId);
+        if (Paused || Outcome != "" || !MineForOrder(mineId, out var mine) || !mine.Alive) return false;
+        return Commit(id, new(9, 0x60, 0x53d3), mine.Cell, new(mine.Id, new((byte)mine.Cell.X, (byte)mine.Cell.Y)));
+    }
+    /// <summary>52A6 for a group: 1FB9C with 96h, the state 5: the squad goes to the object and fights whom it meets there; no unit gets the order of the capture itself.</summary>
+    public bool SquadCapture(byte id, uint targetId)
+    {
+        LogOrder("SquadCapture", null, id, (int)targetId);
+        if (Paused || Outcome != "" || Find(targetId) is not { Alive: true } target || IsHidden(target)) return false;
+        byte cl = PlayerObjectClass(target); if ((cl & 0x10) == 0 || (cl & 3) == 2) return false;
+        return Commit(id, new(9, 0x70, 0x52a6), target.Cell, new(target.Id, new((byte)target.Cell.X, (byte)target.Cell.Y)));
+    }
     private bool Commit(byte id, OriginalPointerCommands.Tool tool, Vector2I cell, OriginalPointerCommands.Destination target)
     {
         if (PlayerBlock is not { } block) return false;
-        if (!OriginalPointerCommands.TryCommitSquadOrder(tool, block, id, new((byte)cell.X, (byte)cell.Y), target, new((byte)Map.Width, (byte)Map.Height))) return false;
-        foreach (var unit in SquadMembers(id)) unit.VisitTarget = 0;
-        return true;
+        return OriginalPointerCommands.TryCommitSquadOrder(tool, block, id, new((byte)cell.X, (byte)cell.Y), target, new((byte)Map.Width, (byte)Map.Height));
     }
-    /// <summary>ADAPTER: 1F3E9 before an order the port still gives to every member by itself (timber, mine, items), so that the old order of the squad does not call them back.</summary>
+    /// <summary>ADAPTER: 1F3E9 before an order the port still gives to every member by itself (items, the workers of a mixed squad), so that the old order of the squad does not call them back.</summary>
     public void SquadIdle(byte id)
     {
         LogOrder("SquadIdle", null, id);
@@ -91,7 +111,7 @@ public sealed partial class Skirmish
     }
 
     /// <summary>1E837, 1E83C for the block of the player. The commands the squads write into +14 are read by the units themselves (8227).
-    /// ADAPTER: the workers and the units no table of the original leads take them through the orders of the port.</summary>
+    /// ADAPTER: a worker forgets the job he would take up again (<see cref="SkirmishActor.LastJob"/>); the units no table of the original leads take the orders through those of the port.</summary>
     private void TickPlayerSquads(byte player)
     {
         if (PlayerBlock is not { } block || block[OriginalAiSquads.List] == 0) return;
@@ -101,7 +121,8 @@ public sealed partial class Skirmish
         foreach (var (unit, order) in before)
         {
             var now = OrderOf(unit); if (now == order) continue;
-            if (!unit.Worker && TakesOrders(unit)) { unit.Target = now.Target; unit.ResumeGoal = null; continue; }   // Target is the mirror of +1C
+            if (unit.Worker) { unit.LastJob = null; unit.Goal = unit.ResumeGoal = null; if (RecordLed(unit)) { unit.Target = now.Target; continue; } }
+            else if (TakesOrders(unit)) { unit.Target = now.Target; unit.ResumeGoal = null; continue; }   // Target is the mirror of +1C
             unit.Record[0x14] = order.State; BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(0x1c), order.Target);
             unit.Record[0x22] = (byte)order.Point; unit.Record[0x23] = (byte)(order.Point >> 8);
             switch (now.State & 0xf8)

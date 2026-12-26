@@ -20,19 +20,24 @@ public sealed partial class Skirmish
         foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 27 or 29 or 34))
         {
             // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
-            var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
+            var shown = _scenery.FirstOrDefault(a => a.Source == obj); var record = shown?.Record ?? Convert.FromHexString(obj.RawRecordHex); AddTrap(record, obj, shown != null);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
             if (obj.TemplateIndex is 4 or 5 or 7 or 27 or 29 or 34) _trapKinds[record] = obj.TemplateIndex;
-            if (obj.TemplateIndex == 27) continue;   // the dragon: the loader 2EA0 runs no script; its scenario record already holds what AH = 0 writes (+22 = FFFFFFFFh, the frame 2E5h), a second AH = 0 would move it by 16 px
-            RunRockfall(new RockfallWorld(this, record), record, 0);
+            // The loader 2EA0 runs no script: the record of the scenario already holds what AH = 0 writes (the dragon: +22 = FFFFFFFFh, the frame 2E5h; a second AH = 0 would move it by 16 px). A stone wall would draw a byte 9E41 besides.
+            if (Rules.OldLoad && obj.TemplateIndex != 27) RunRockfall(new RockfallWorld(this, record), record, 0);
         }
         // The exit (ARMY__00 24, WRK 3A9, map 10): the loader 2EA0 runs no script, the scenario record already holds the mask +22 = 7 that AH = 0 writes
         foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__00.DAT" && o.TemplateIndex == ExitTemplate))
         {
-            var record = Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
+            var record = Convert.FromHexString(obj.RawRecordHex); AddTrap(record, obj, false);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
             _trapKinds[record] = ExitKind;
         }
+    }
+
+    private void AddTrap(byte[] record, ObjectRecord source, bool shown)
+    {
+        _rockfalls.Add(record); Script(record, ObjectPool.OffsetOf(source), ScriptKind.Rockfall, shown);
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
@@ -60,22 +65,24 @@ public sealed partial class Skirmish
         }
     }
 
-    private void TickRockfalls()
+    /// <summary>The rocks (ARMY__00 type 18h) and the remains of the jugs (ARMY__03 type 7): their scripts run here, in the pass of the pool (<see cref="StepRock"/>).</summary>
+    private bool IsOwnScript(byte[] effect) => effect[0] == RockType && effect[1] == 0 || effect[0] == 7 && ArmyFileName(effect[1]) == "ARMY__03.DAT";
+    private void StepRock(byte[] effect, int step)
     {
-        for (int step = 0; step < 2; step++)   // 96CD runs twice per object update (see Tick); the rocks and the remains of the jugs are records of the same pool
-        {
-            foreach (var remains in Stones.Where(r => r[0] == 7 && r[1] == 3).ToArray())   // ARMY__03 type 7: the remains of a jug (30A0), counted down 1000 updates
+        // The creator is asked for by AH = 0 only, so an effect of a loaded image does without it.
+        var world = new RockfallWorld(this, _rockParents.GetValueOrDefault(effect) ?? new byte[0x40]) { Rock = effect, Step = step };
+        if (effect[0] == RockType) OriginalObjectScripts.Fx1012(world, effect, 1, 0); else OriginalObjectScripts.MageFx30a0(world, effect, 1);
+        if (effect[0] == 0xff) _rockParents.Remove(effect);
+    }
+
+    /// <summary>The journals before the version 16: the rocks and the remains of the jugs step apart from the other effects, both steps before the world step; the traps run in the pass (<see cref="WalkPool"/>).</summary>
+    private void TickRocks()
+    {
+        for (int step = 0; step < 2; step++)
+            foreach (var effect in Stones.Where(r => r[0] == 7 && r[1] == 3).ToArray().Concat(Rocks))
             {
-                OriginalObjectScripts.MageFx30a0(new RockfallWorld(this, _rockParents[remains]) { Rock = remains, Step = step }, remains, 1);
-                if (remains[0] == 0xff) { Stones.Remove(remains); _rockParents.Remove(remains); }
+                StepRock(effect, step); if (effect[0] == 0xff) Stones.Remove(effect);
             }
-            foreach (var rock in Rocks.ToArray())
-            {
-                OriginalObjectScripts.Fx1012(new RockfallWorld(this, _rockParents[rock]) { Rock = rock, Step = step }, rock, 1, 0);
-                if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
-            }
-        }
-        foreach (var fall in _rockfalls.ToArray()) RunRockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189 (2B9 of the face): every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
     }
 
     /// <summary>The services of the rockfall script (ARMY__03.WRK 189, <see cref="OriginalObjectScripts.Rockfall"/>, verified against the x86): FS:109/FS:10D are the two random streams, FS:14B the ported 11DDE
@@ -134,8 +141,8 @@ public sealed partial class Skirmish
             var rock = Rock!; uint x = U32(rock, 7), y = U32(rock, 0xc);
             int plane = battle.Occupancy.Width * battle.Occupancy.Height;
             var found = OriginalCombatRules.FindStruck(x, y, rock[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
-                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            if (battle.Find(found.Reference) is { } victim && !victim.Scenery && !IsBird(victim))
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+            if (battle.FindStanding(found.Reference) is { } victim && !victim.Scenery && !IsBird(victim))
             {
                 OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8));
                 if (!victim.Alive) battle.Kill(victim);
@@ -156,14 +163,14 @@ public sealed partial class Skirmish
         /// the point of their stone.</summary>
         public void Sound(uint id)
         {
-            if (id == 0 || battle.Sounds.Count >= 64) return;
+            if (id == 0) return;
             var at = Rock == null ? new Vector2((U32(record, 4) >> 5) * 32 + 16, (U32(record, 8) >> 5) * 32 + 16) : _point;
-            battle.Sounds.Add(new("ARMY__03.FX", (int)id, battle.SoundRandom(), at));
+            battle.Raise("ARMY__03.FX", (int)id, at);
         }
         /// <summary>The counter [19E9] (fs:[10]): 9BF9 raises it in every world step (11087 runs 96CD and 9BF9 together, docs/continuation.md 5.12), and an object update is two world steps, so the step
         /// of the pool <see cref="Step"/> (0 or 1) sees twice the update counter plus the step.</summary>
-        /// <summary>FS:10: the object scripts (the trap itself, Rock = null) read fs:[10] = [19EA], raised in 42BB before each object update (= _globalTick); the scripts of the pool's effects (the rocks, the remains) read [19E9] of their world step.</summary>
-        public byte Tick => Rock == null ? battle._globalTick : battle.Tick19E9(Step);
+        /// <summary>FS:10: the object scripts (the trap itself, Rock = null) read fs:[10] = [19EA], raised in 42BB before each object update (= _globalTick); the scripts of the pool's effects (the rocks, the remains) read the same byte (<see cref="ScriptTick"/>).</summary>
+        public byte Tick => Rock == null ? battle._globalTick : battle.ScriptTick(Step);
         public int Step { get; init; }
         private static T No<T>() => throw new NotSupportedException("a service the rockfall script does not call");
         /// <summary>ESI − FS:8: the reference of the object = the id of its actor (the decorations of SkirmishScenery share the record).</summary>
@@ -194,9 +201,9 @@ public sealed partial class Skirmish
         /// <summary>FS:15 = 98CC: the object leaves (the chest with the birds after its health ran out): its actor of the decorations goes, as a broken jug's (SkirmishContainers).</summary>
         public void Remove(byte[] r)
         {
-            battle._rockfalls.Remove(r);
+            battle._rockfalls.Remove(r); battle.EndScript(r);
             if (battle._scenery.FirstOrDefault(a => ReferenceEquals(a.Record, r)) is not { } actor) return;
-            battle.Occupancy.ClearReference(actor.Id); battle.Actors.Remove(actor); battle._scenery.Remove(actor);
+            battle.Occupancy.ClearReference(actor.Id); battle.RemoveActor(actor); battle._scenery.Remove(actor);
         }
         public void Vitals() => No<int>(); public void Actions() => No<int>();
         /// <summary>EDI of AH = 1 is the template of the object (6877 = FS:6D leaves it there): DAT[3] and the base frame DAT[48].</summary>
@@ -217,8 +224,8 @@ public sealed partial class Skirmish
         {
             var rock = Rock!; int plane = battle.Occupancy.Width * battle.Occupancy.Height;
             var found = OriginalCombatRules.FindStruck(U32(rock, 7), U32(rock, 0xc), rock[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
-                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            return (found.Reference == 0, found.TerrainClass, battle.Find(found.Reference)?.Record ?? new byte[0x40], found.Reference);
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+            return (found.Reference == 0, found.TerrainClass, battle.FindStanding(found.Reference)?.Record ?? new byte[0x40], found.Reference);
         }
         /// <summary>The object behind the reference (its id); one that is gone is a dead record, as the freed block of the pool.</summary>
         public byte[]? ObjectAt(uint reference) => battle.Find(reference)?.Record ?? new byte[0x40];
@@ -268,10 +275,10 @@ public sealed partial class Skirmish
                     reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status);
         }
         public (bool Found, byte Al, byte Ah, byte Bl) Beside(byte al, byte ah) => No<(bool, byte, byte, byte)>();
-        /// <summary>FS:45 = A758 for the ravens of the chest (<see cref="SpawnRaven"/>): the first-fit block of the chain of the owner and the actor of the bird.</summary>
+        /// <summary>FS:45 = A758 for the ravens of the chest (<see cref="SpawnFlyer"/>): the first-fit block of the chain of the owner and the actor of the bird.</summary>
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
-            var raven = battle.SpawnRaven(army, owner, template, layer, x, y);
+            var raven = battle.SpawnFlyer(army, owner, template, layer, x, y);
             return (raven != null, raven?.Record);
         }
         public void Occupy(byte[] r) { }   // FS:19B = 43E5: AddBird writes the footprint

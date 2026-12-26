@@ -62,25 +62,29 @@ public sealed partial class Skirmish
     /// <summary>12588 (FS:197): every item of the participant falls on the cell (<see cref="OriginalItemRules.DropAll"/>).</summary>
     public void DropItems(int owner, byte cellX, byte cellY) => ItemRules.DropAll(ItemWorld, owner, cellX, cellY);
 
-    /// <summary>AH = 1 of the script of every item on the ground, in the order they were made.</summary>
-    private void TickGroundItems()
+    /// <summary>AH = 1 of the script of an item on the ground.</summary>
+    private void StepGroundItem(SkirmishActor item)
     {
-        if (_groundItems.Count == 0) return;
-        _groundItemWorld ??= new GroundItemWorld(this);
-        foreach (var item in _groundItems.ToArray())
-        {
-            _groundItemWorld.Current = item; _groundItemWorld.Removed = false;
-            OriginalObjectScripts.GroundItem(_groundItemWorld, item.Record, 1, BinaryPrimitives.ReadUInt32LittleEndian(item.Parameters.AsSpan(0x3b)));
-            if (_groundItemWorld.Removed) RemoveGroundItem(item);
-        }
+        _groundItemWorld ??= new GroundItemWorld(this); _groundItemWorld.Current = item; _groundItemWorld.Removed = false;
+        OriginalObjectScripts.GroundItem(_groundItemWorld, item.Record, 1, BinaryPrimitives.ReadUInt32LittleEndian(item.Parameters.AsSpan(0x3b)));
+        if (_groundItemWorld.Removed) RemoveGroundItem(item);
+    }
+
+    /// <summary>The manuscripts 1 to 3 of the scenarios (ARMY__03 24..26, scripts 2710, 2780, 278D; the maps 1, 7 and 9). They answer AH = 8 with the page only to a participant the hermit of the map has allowed (+28) or when the hermits are beaten.</summary>
+    public static bool IsManuscript(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 24 or 25 or 26;
+    /// <summary>AH = 1 of a manuscript (<see cref="OriginalObjectScripts.Manuscript"/>, 2759): the state 81h of the scenario falls to 0 at the first turn, a page that was taken (+19 = 0) leaves the map after six updates.</summary>
+    private void StepManuscript(SkirmishActor page)
+    {
+        _groundItemWorld ??= new GroundItemWorld(this); _groundItemWorld.Current = page; _groundItemWorld.Removed = false;
+        OriginalObjectScripts.Manuscript(_groundItemWorld, page.Record, 1, 0, 0);
+        if (_groundItemWorld.Removed) RemoveGroundItem(page);
     }
 
     /// <summary>FS:15 (98CC): the object leaves the map and the chain of its owner.</summary>
     private void RemoveGroundItem(SkirmishActor item)
     {
         Occupancy.ClearReference(item.Id); DetachFromPool(item);
-        Actors.Remove(item); _scenery.Remove(item); _groundItems.Remove(item);
-        foreach (var unit in Actors.Where(a => a.VisitTarget == item.Id)) unit.VisitTarget = 0;
+        RemoveActor(item); _scenery.Remove(item); _groundItems.Remove(item); _chainChanged = true;
     }
 
     /// <summary>The services of the item scripts (ARMY__00.WRK 86..4F3): FS:8 (the reference), FS:157 = D2D1 (the ported <see cref="OriginalUnitActions.FD2D1"/> over the occupancy planes with the footprint DAT[3]×DAT[4] of
@@ -98,7 +102,7 @@ public sealed partial class Skirmish
             foreach (var a in world.Touched.ToArray()) if (!a.Alive) battle.Kill(a);
             return g.Eax;
         }
-        public byte Tick => battle.Tick19E9(0);
+        public byte Tick => battle.ScriptTick(0);
         public ushort TemplateBase => BinaryPrimitives.ReadUInt16LittleEndian(Current.Parameters.AsSpan(0x48));
         public void Remove(byte[] r) => Removed = true;
 
@@ -106,7 +110,7 @@ public sealed partial class Skirmish
         public byte Random() => No<byte>(); public byte Random2() => No<byte>();
         public (uint Count, uint Hostile, byte[]? Object) Area(uint center, uint size) => No<(uint, uint, byte[]?)>();
         public byte Distance(uint x, uint y) => No<byte>();
-        public void Spawn(ushort eax, byte bl, ushort cx, uint edx) => No<int>(); public void Redraw() => No<int>();
+        public void Spawn(ushort eax, byte bl, ushort cx, uint edx) => No<int>(); public void Redraw() { }   // FS:1D of a manuscript: its footprint stands on the plane from the loading
         public void Vitals() => No<int>(); public void Actions() => No<int>();
         public void Effect(byte[] r, byte type, byte layer, uint x, uint y) => No<int>(); public void Sound(uint id) => No<int>();
         public byte TemplateByte3 => No<byte>();

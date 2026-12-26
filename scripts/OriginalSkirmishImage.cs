@@ -38,11 +38,11 @@ public sealed class OriginalSkirmishImage
             battle.ParticipantRecord(p).CopyTo(Ds.AsSpan(0x97a + 0xf5 * p));
             battle.AiBlock(p).CopyTo(Ds.AsSpan((int)Parts + p * 0x1a35));
         }
-        // The routes [6B6]: 2000h bytes per segment, the route pool of the port holds the same 8192 bytes per owner; the global tick [1CA9] counts the updates run.
+        // The routes [6B6]: 2000h bytes per segment, the route pool of the port holds the same 8192 bytes per owner; the time [1CA9] counts the world steps.
         var routes = battle.RoutePool.Bytes; routes[..Math.Min(routes.Length, Segments * 0x2000)].CopyTo(Ds.AsSpan((int)Routes));
-        P(0x1ca9, (uint)battle.UpdatesRun);
+        var clock = battle.Clock; P(0x1ca9, clock.Time);
         P(0x1906, view.X); P(0x190e, view.X << 5); P(0x190a, view.Y); P(0x1912, view.Y << 5);   // the view corner (A320: [1906]/[190A] in cells, [190E]/[1912] in pixels = cells << 5)
-        Ds[0x19e8] = (byte)battle.UpdatesRun; Ds[0x19e9] = (byte)battle.UpdatesRun;   // 9BF9: [19E8]++ every tick and [19E9]++ while the game runs (the skirmish always runs): both are the updates run, modulo 256
+        Ds[0x19e8] = clock.Wind; Ds[0x19e9] = clock.Running; Ds[0x19ea] = clock.Objects;   // 9BF9, 42BB
         // The table of the cells [18EE]: one dword per cell, the map word of the cell (the map of the skirmish, with the craters and the felled trees).
         var map = battle.Map.Cells; for (int i = 0; i < map.Length && i < cells; i++) P(Cells + 4 * (uint)i, map[i]);
         // The fog [18DA]: one byte per cell, bit n set while participant n has not seen the cell (all set until the first update of the fog).

@@ -43,15 +43,17 @@ public partial class TestRunner
                 return far > 0 ? Way(unit, direction, far - 3) : throw new InvalidOperationException($"No way from {unit.Cell} to the edge {direction}");
             }
             // walks until all of them have left (or the updates are over); the orders are repeated: a soldier on the way turns to every enemy he sees, and a crowd at the edge ends some walks beside the goal
+            var lastHealth = new Dictionary<uint, int>();   // a man heals on the way: the health of his last update on the map
             int WalkOff(List<SkirmishActor> units, int direction, int limit, bool untilEdge = false)
             {
                 var way = Way(scene.Battle.Hero, direction, 9); int spent = 0, at = 0, last = -1000;
                 for (; spent < limit && units.Any(u => u.Alive) && !(untilEdge && units[0].Cell == way[^1] && (units[0].Record[0x2d] & 15) == 0); spent++)
                 {
-                    var alive = units.Where(u => u.Alive).ToList();
-                    if (at < way.Count - 1 && alive.Any(u => ((Vector2)(u.Cell - way[at])).Length() < 5)) { at++; last = -1000; }
-                    if (spent - last >= 60) { last = spent; scene.Battle.Move(alive.Select(u => u.Id), way[at]); }
-                    Play(1);
+                    var alive = units.Where(u => u.Alive).OrderByDescending(u => (u.Cell - way[^1]).LengthSquared()).ToList();   // the last one leads: the others wait at his point, nobody meets the wolves alone
+                    if (at < way.Count - 1 && ((Vector2)(alive[0].Cell - way[at])).Length() < 5) { at++; last = -1000; }   // the one the way starts from: with the others at his point he would get a new order every update
+                    if (spent - last >= 60) { last = spent; if (!untilEdge && spent > 0) { way = Way(alive[0], direction, 9); at = 0; }   // the beasts walk about: a new way past them
+                        scene.Battle.Move(alive.Select(u => u.Id), way[at]); }
+                    Play(1); foreach (var u in units) if (u.Alive) lastHealth[u.Id] = u.Health;
                 }
                 return spent;
             }
@@ -62,7 +64,7 @@ public partial class TestRunner
                 {
                     if (at < way.Count - 1 && ((Vector2)(hero.Cell - way[at])).Length() < 4) { at++; last = -1000; }
                     if (spent - last >= 400) { last = spent; scene.Battle.Move([hero.Id], way[at]); }
-                    Play(1); if (scene.Battle.TakeLeaderExit() && scene.CheckBorderCrossing()) return MapAssets.Current == map;
+                    var was = scene.Battle; Play(1); if (!was.TakeLeaderExit()) continue; Check(was.HalfStep, "The loop 319F ends with the step in which the leader left"); if (scene.CheckBorderCrossing()) return MapAssets.Current == map;
                 }
                 return false;
             }
@@ -76,7 +78,7 @@ public partial class TestRunner
             var picked = home.FormSquad(soldiers.Select(s => s.Id)); int own = home.Actors.Count(a => a.Team == 0 && a.Alive); uint gold = home.Gold;
             scene.Selection.Clear(); foreach (var s in soldiers) scene.Selection.Add(s.Id);
             static int Cells(Skirmish b, List<SkirmishActor> units) => b.Occupancy.Cells.ToArray().Count(c => units.Any(u => c == u.Id)); int men = Cells(home, soldiers);
-            var health = soldiers.ToDictionary(s => s.Id, s => s.Health); int spent = WalkOff(soldiers, 4, 6000);
+            int spent = WalkOff(soldiers, 4, 6000); var health = soldiers.ToDictionary(s => s.Id, s => lastHealth[s.Id]);
             GD.Print($"B08: the soldiers have left after {spent} updates: {string.Join(" ", soldiers.Select(s => $"{s.Cell} alive {s.Alive}"))}");
             Check(soldiers.All(s => !s.Alive && s.Removed && !s.Dying && Row(s) == height - 1), "B08: the soldiers have left by the southern row, they are not dead bodies");
             Play(1); Check(!home.Actors.Any(a => soldiers.Contains(a) && a.Alive) && men > 0 && Cells(home, soldiers) == 0, "B08: no cell keeps them");
@@ -118,7 +120,7 @@ public partial class TestRunner
             Check(LeaderOff(4, 4), $"B08: the leader comes to rest on the border and goes to the map 4 ({MapAssets.Current})"); var next = scene.Battle;
             var came = next.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure).ToList();
             Check(came.Count(a => a.Hero) == 1 && came.Count(a => a.Worker) == 1 && came.Count == 5, $"B08: three soldiers and a worker meet him there ({string.Join(", ", came.Select(a => $"{a.Source.TemplateName} {a.Cell}"))})");
-            Check(came.Where(a => !a.Hero && !a.Worker).Select(a => a.Health).Order().SequenceEqual(health.Values.Order()), "B08: with the health they left with");
+            Check(came.Where(a => !a.Hero && !a.Worker).Select(a => a.Health).Order().SequenceEqual(health.Values.Order()), $"B08: with the health they left with ({string.Join(" ", health.Values.Order())} / {string.Join(" ", came.Where(a => !a.Hero && !a.Worker).Select(a => a.Health).Order())})");
             Check(came.All(a => a.Cell.Y < 40 && a.Record[0x1b] == 0), "B08: near the northern border, in no squad");
             Check(next.DevelopmentTree(next.Rules.PlayerSlot).SequenceEqual(known), "B08: the inventions go with the leader (10A1E)");
             Play(20); var man = came.First(a => !a.Hero && !a.Worker && a.Alive); var step = man.Cell + new Vector2I(0, 4); next.Move([man.Id], step); var from = man.Cell; Play(150);

@@ -138,10 +138,10 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "skirmish_hooks": [
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "HordeWorkerHandlers / HordeCarrierHandlers / HordeOreCarrierHandlers", "anchor_regex": r"public static readonly uint\[\] HordeWorkerHandlers"},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers", "anchor_regex": r"private uint\[\]\? BrainHandlers\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "OreLed / AiMinerLed / OreScript / EmptyWorkerScript", "anchor_regex": r"private bool OreScript\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "RecordLed / OreScript / EmptyWorkerScript", "anchor_regex": r"private bool OreScript\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ReturnToWorker", "anchor_regex": r"void ReturnToWorker\("},
             {"file": "scripts/SkirmishMining.cs", "symbol": "WorkerVariant / MineExtract", "anchor_regex": r"private byte\[\] WorkerVariant\("},
-            {"file": "scripts/Skirmish.cs", "symbol": "OreLed || aiMiner (A9B / CB0)", "anchor_regex": r"OriginalOreRules\.ReturnEmpty\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "RecordWorkerStep (A9B / CB0)", "anchor_regex": r"OriginalOreRules\.ReturnEmpty\("},
         ],
         "extra_subcalls": [0x82C3, 0x8273, 0x839F, 0x84AA, 0x86B6, 0x8659, 0x123D3],
         "spawned_scripts": [
@@ -151,19 +151,18 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "missing_for_call": (
             "**Подключено (21.12, G29 — дерево):** таблицы `HordeWorkerHandlers`/`HordeCarrierHandlers`/`HordeOreCarrierHandlers`, "
             "состояние 0 `HordeCarrierZero = 0xf0000bd1` (`0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` в `OriginalCarrierRules`, "
-            "`123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`AiFellerLed`/`WorkerLed`/`CarrierLed`/`IdleLed` и `AiMinerLed` (`OreScript`). "
+            "`123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`OreScript`; с 24.12 всех рабочих ведёт `RecordLed`. "
             "**Осталось открытым (руда орды `C1C`/`86B6`):** "
-            "(1) `SkirmishActionWorld.OreLed` всё ещё ограничен `ARMY__02.DAT` (нужно перевести на `OreScript(actor)`); "
-            "(2) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); "
-            "(3) ветка `A9B` в `Skirmish.cs` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). "
+            "(1) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); "
+            "(2) ветка `A9B` в `RecordWorkerStep` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). "
             "Также в `tools/prepare_skirmish_frames.py` (G4) проверить кадры шаблонов `ARMY__01:15..17`."
         ),
         "verify_modes": ["wrk-worker", "ai-workers", "horde-shot"],
         "verify_python": ["python3 tools/army01_worker_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishActionWorld.cs, scripts/SkirmishMining.cs, scripts/Skirmish.cs",
-            "methods": "OreLed, WorkerVariant, MineExtract, UpdateUnit (ветка A9B/CB0)",
-            "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md).",
+            "methods": "WorkerVariant, MineExtract, RecordWorkerStep (ветка A9B/CB0)",
+            "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в RecordWorkerStep по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md).",
         },
     },
     {
@@ -185,7 +184,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "skirmish_hooks": [
             {"file": "scripts/SkirmishScenery.cs", "symbol": "SceneryTemplates / InitializeScenery", "anchor_regex": r"SceneryTemplates\s*="},
             {"file": "scripts/Skirmish.cs", "symbol": "UpdateUnit (ручная ветка 0xf64)", "anchor_regex": r"0xf64"},
-            {"file": "scripts/SkirmishRockfall.cs", "symbol": "TickRockfalls / RockfallWorld", "anchor_regex": r"private void TickRockfalls\("},
+            {"file": "scripts/SkirmishRockfall.cs", "symbol": "AddTrap / RockfallWorld", "anchor_regex": r"private void AddTrap\("},
         ],
         "extra_subcalls": [],
         "spawned_scripts": [
@@ -196,8 +195,8 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/scenario_load_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishCaptives.cs",
-            "methods": "InitializeStoryObjects, TickCaptives",
-            "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется.",
+            "methods": "InitializeStoryObjects, StepCaptive",
+            "change": "Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется.",
         },
     },
     {
@@ -230,8 +229,8 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/scenario_load_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishCaptives.cs",
-            "methods": "InitializeStoryObjects, TickCaptives",
-            "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется.",
+            "methods": "InitializeStoryObjects, StepCaptive",
+            "change": "Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется.",
         },
     },
     {
@@ -251,22 +250,22 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
             "notes": "AH=0 вызывает CampInit (FS:109 = 9E41), AH=1 — прямой переход jmp FS:131 (LE:1 11943 = OriginalCamp.Step).",
         },
         "skirmish_hooks": [
-            {"file": "scripts/SkirmishHorde.cs", "symbol": "TickCamps", "anchor_regex": r"private void TickCamps\("},
+            {"file": "scripts/SkirmishHorde.cs", "symbol": "StepCamp", "anchor_regex": r"private void StepCamp\("},
             {"file": "scripts/SkirmishHorde.cs", "symbol": "SkirmishCampWorld.Create", "anchor_regex": r"OriginalObjectScripts\.CampInit\("},
         ],
         "extra_subcalls": [],
         "spawned_scripts": [],
         "missing_for_call": (
             "Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! "
-            "Единственное расхождение с G11: `TickCamps()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. "
+            "Единственное расхождение с G11: `StepCamp()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. "
             "Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`."
         ),
         "verify_modes": ["horde-shot", "original-campaign"],
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishHorde.cs",
-            "methods": "TickCamps, SkirmishCampWorld.Create",
-            "change": "Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в TickCamps (и ah=0 при создании маяка).",
+            "methods": "StepCamp, SkirmishCampWorld.Create",
+            "change": "Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в StepCamp (и ah=0 при создании маяка).",
         },
     },
     {
@@ -287,7 +286,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         },
         "skirmish_hooks": [
             {"file": "scripts/SkirmishGates.cs", "symbol": "TickGate", "anchor_regex": r"private void TickGate\(SkirmishActor gate\)"},
-            {"file": "scripts/SkirmishEconomy.cs", "symbol": "TickGates", "anchor_regex": r"private void TickGates\("},
+            {"file": "scripts/SkirmishBuildingScripts.cs", "symbol": "StepBuilding", "anchor_regex": r"void StepBuilding\("},
             {"file": "scripts/SkirmishEconomy.cs", "symbol": "BuildIndex", "anchor_regex": r"public SkirmishActor\? BuildIndex\("},
             {"file": "scripts/SkirmishBuildingScripts.cs", "symbol": "TailLed", "anchor_regex": r"internal bool TailLed\("},
         ],
@@ -295,7 +294,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "spawned_scripts": [],
         "missing_for_call": (
             "Переводить x86 не нужно — `TickGate` уже вызывает `OriginalBuildingScripts.Run(..., 1, 0, kind, ...)` для живых ворот! "
-            "Остались два реальных пробела: (1) `SkirmishEconomy.TickGates` фильтрует `a.Alive` без `|| a.Collapsing`, поэтому при `+19 <= 0` "
+            "Остались два реальных пробела: (1) `SkirmishBuildingScripts.StepBuilding` зовёт `TickGate` только при `building.Alive`, без `|| Collapsing`, поэтому при `+19 <= 0` "
             "разрушенные ворота не доходят до ветки `0xE53..0xE62` (отсчёт `FF..FA → FS:15` удаление) и `TailLed` исключает `k is 5 or 15`; "
             "(2) `SkirmishEconomy.BuildIndex` для `index == 14` зовёт `MarkConstruction` (`+14=0x81`), а не `OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...)` (`+0F=4, +0C=0x0A, +14=0x84`)."
         ),
@@ -303,8 +302,8 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishEconomy.cs, scripts/SkirmishGates.cs, scripts/SkirmishBuildingScripts.cs",
-            "methods": "BuildIndex, TickGates, TickGate, TailLed",
-            "change": "Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в TickGates тикать (a.Alive || a.Collapsing) с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed.",
+            "methods": "BuildIndex, StepBuilding, TickGate, TailLed",
+            "change": "Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в StepBuilding вести ворота и при Collapsing с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed.",
         },
     },
     {
@@ -359,7 +358,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
             "notes": "Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1, ZF=0), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7, таблица 0x2BFC) последнего участника и кидает эффект пыли 7.",
         },
         "skirmish_hooks": [
-            {"file": "scripts/SkirmishContainers.cs", "symbol": "IsPhantomJug / TickContainers / PhantomJugWorld", "anchor_regex": r"OriginalObjectScripts\.JugPhantom\("},
+            {"file": "scripts/SkirmishContainers.cs", "symbol": "IsPhantomJug / StepContainer / PhantomJugWorld", "anchor_regex": r"OriginalObjectScripts\.JugPhantom\("},
             {"file": "scripts/SkirmishRufin.cs", "symbol": "IsHiddenPhantom / SpawnPhantom", "anchor_regex": r"public static bool IsHiddenPhantom\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "Phantom32Handlers / Phantom32Handler (0xf0002c1d)", "anchor_regex": r"Phantom32Handler\s*=\s*0xf0002c1d"},
         ],
@@ -368,8 +367,8 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
             {"army_dat": "ARMY__03.DAT", "template_index": 32, "wrk_file": "ARMY__03.WRK", "wrk_start": 0x2BA7, "wrk_end": 0x2C6D, "name": "Скрытый фантом (0x2BA7, таблица 0x2BFC — подключён 21.12 через Phantom32Handlers)"},
         ],
         "missing_for_call": (
-            "**Подключено (21.12):** `SkirmishContainers.TickContainers` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` "
-            "(43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) "
+            "**Подключено (21.12):** `SkirmishContainers.StepContainer` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` "
+            "(43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitScript` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) "
             "ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). "
             "Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`."
         ),
@@ -377,7 +376,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishContainers.cs, scripts/SkirmishActionWorld.cs",
-            "methods": "TickContainers, Phantom32Handlers",
+            "methods": "StepContainer, Phantom32Handlers",
             "change": "Уже подключён 21.12 (JugPhantom 2C6D + Phantom32 2BA7 / Phantom32Handler 0xf0002c1d); новых действий не требуется.",
         },
     },

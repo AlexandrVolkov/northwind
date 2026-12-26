@@ -78,6 +78,76 @@ public partial class TestRunner
         using var again = CreateFundedSkirmish(); again.AiEnabled = false; again.Replay([.. battle.Journal], [.. battle.SearchCuts]);
         Check(WorldFingerprint(again) == WorldFingerprint(battle) && battle.Journal.All(e => e.Op is not ("Move" or "Stop" or "Attack")), "The commands the squad gives its workers are not orders of the journal, the replay gives them again");
     }
+    /// <summary>The squad of four workers: 50F4 → 1F62B (the state 9), 53D3 → 1F71A (the state 10), 52A6 → 1FB9C (the state 5): the orders go into the record of the squad, 1F476 and 1F653 give them to the workers, whose records lead them.</summary>
+    private void PlayerSquadJobChecks()
+    {
+        using var battle = CreateFundedSkirmish(); battle.Recording = true; battle.AiEnabled = false; for (int i = 0; i < 4; i++) battle.QueueWorker();
+        for (int i = 0; i < 4000 && battle.Actors.Count(a => a.Team == 0 && a.Worker) < 4; i++) battle.Advance(SquadStep);
+        var workers = battle.Actors.Where(a => a.Team == 0 && a.Worker && a.Alive).ToArray(); Check(workers.Length == 4, $"Four workers for the squad ({workers.Length})");
+        byte[] States() => workers.Select(w => (byte)(w.Record[0x14] & 0x7f)).ToArray();
+        bool Sent(SkirmishActor w, byte order) => (w.Record[0x14] & 0x78) == order || (w.Record[0x14] & 0x47) == (order >> 3 & 7);
+        var tree = EconomyTree(battle, workers[0]); var mill = battle.BuildMill(EconomyMillCell(battle, tree)) ?? throw new InvalidOperationException("No sawmill");
+        for (int i = 0; i < 3000 && mill.ConstructionRemaining > 0; i++) battle.Advance(SquadStep); Check(mill.ConstructionRemaining == 0, "The sawmill is ready");
+        battle.GatherTimber([workers[0].Id], tree); for (int i = 0; i < 4000 && workers[0].Record[0x31] != 3; i++) battle.Advance(SquadStep); Check(workers[0].LastJob != null && workers[0].Record[0x31] == 3, "One of them has a job of its own and carries a load");
+        byte id = battle.FormSquad(workers.Select(w => w.Id)).Squad; var rest = States();
+        Check(!battle.SquadTimber(id, battle.PlayerCastle.Cell) && battle.PlayerSquad(id)[2] == 0, "No order without a tree");
+        Check(battle.SquadTimber(id, tree) && States().SequenceEqual(rest), "50F4 for a group writes no member");
+        var q = battle.PlayerSquad(id).ToArray(); int w0 = battle.Map.Width, h0 = battle.Map.Height;
+        Check(q[2] == 9 && q[5] == 1 && q[0x4b] == 2 && q[0x1f] == 0 && BitConverter.ToUInt32(q, 0x0f) == 0 && q[0x4d] == Math.Max(0, tree.X - 5) && q[0x4e] == Math.Max(0, tree.Y - 5) && q[0x4f] == Math.Min(w0, tree.X + 5) - 1 && q[0x50] == Math.Min(h0, tree.Y + 5) - 1,
+            $"1F62B: the state 9, the step 1, the gathering in the cells around the tree {tree} ({Convert.ToHexString(q)})");
+        battle.Advance(SquadStep); Check(workers.All(w => w.LastJob == null && battle.IsRecordLed(w)), $"1ED87 calls all to the place: the job to retry is forgotten ({SquadText(battle, id)})"); Check((workers[0].Record[0x14] & 0x78) == 0x48 || (workers[0].Record[0x14] & 7) == 1, $"The one with a load is called too (+14 {workers[0].Record[0x14]:X}, +31 {workers[0].Record[0x31]})");
+        uint wood = battle.ProducedWood; var first = new Dictionary<uint, uint>(); bool carried = false; int most = 0, felling = 0, swept = 0;
+        var idle = typeof(Skirmish).GetMethod("IdleForFlow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        for (int i = 0; i < 12000 && (first.Count < 4 || battle.ProducedWood < wood + 200); i++)
+        {
+            battle.Advance(SquadStep); uint step = BitConverter.ToUInt32(battle.PlayerSquad(id)[0x1b..]);
+            int now = 0; foreach (var w in workers) { if (!first.ContainsKey(w.Id) && Sent(w, 0x58)) { first[w.Id] = step; now++; } carried |= w.Record[0x31] == 3 && w.Record[0x14] is 4; if ((w.Record[0x14] & 0x47) == 3 && w.Record[0x31] == 0) { felling++; if ((bool)idle.Invoke(battle, [w])!) swept++; } }
+            most = Math.Max(most, now);
+        }
+        Check(first.Count == 4 && most == 1 && first.Values.Distinct().Count() == 4, $"1F476: one idle worker is sent to a tree at a time, at least 32 steps apart (steps {string.Join(' ', first.Values)}, together {most}; {SquadText(battle, id)})");
+        Check(felling > 0 && swept == 0, $"The flow adapter does not take a worker who fells for an idle one ({swept} of {felling})");
+        Check(carried && battle.ProducedWood > wood, $"The timber is felled and brought to the sawmill ({wood} → {battle.ProducedWood})");
+        var given = battle.Journal.SkipWhile(e => e.Op != "SquadTimber").Where(e => e.Op is "Move" or "Stop" or "Attack" or "GatherTimber" or "WorkMine").ToArray(); Check(workers.All(w => battle.IsRecordLed(w) && battle.IsBrainLed(w)) && given.Length == 0, $"The records lead the workers, no order of the port is given for them ({string.Join(' ', workers.Select(w => $"{battle.IsRecordLed(w)}:{w.LastJob}"))}; {string.Join(' ', given.Select(e => e.Op))})");
+
+        var site = (from y in Enumerable.Range(battle.PlayerCastle.Cell.Y - 20, 41) from x in Enumerable.Range(battle.PlayerCastle.Cell.X - 20, 41) let cell = new Vector2I(x, y)
+                    where battle.ProbeMine(cell).Status == ConstructionPlacementStatus.Clear orderby battle.MineDepositAt(cell).Count descending select cell).First();
+        var mine = battle.BuildMine(site) ?? throw new InvalidOperationException("No mine"); for (int i = 0; i < 3000 && mine.ConstructionRemaining > 0; i++) battle.Advance(SquadStep);
+        uint ore = battle.Metal + battle.Gold; Check(!battle.SquadMine(id, mill.Id) && battle.SquadMine(id, mine.Id), "53D3 takes a mine only"); q = battle.PlayerSquad(id).ToArray();
+        Check(q[2] == 10 && q[5] == 0 && BitConverter.ToUInt32(q, 0x0f) == mine.Id, $"1F71A: the state 10 with the mine in +0F ({Convert.ToHexString(q)})");
+        for (int i = 0; i < 400; i++) battle.Advance(SquadStep); Check(battle.PlayerSquad(id)[2] == 10 && workers.All(w => (w.Record[0x14] & 7) != 4 || w.Record[0x31] == 3), $"206D5: the workers at the trees are not idle and stay with them ({SquadText(battle, id)})");
+        battle.Stop(workers.Select(w => w.Id)); Check(workers.All(w => (w.Record[0x14] & 0x78) == 0x40), $"B8A2: «Стоять» is the request of the state 0 ({SquadText(battle, id)})");
+        battle.Advance(SquadStep); Check(workers.All(w => (w.Record[0x14] & 7) != 3 || w.Record[0x31] == 3), $"B8A2: nobody fells after it; the flow adapter (TickFlow, docs/flow.md) may move an idle worker aside on this very update ({SquadText(battle, id)})");
+        bool dug = false; for (int i = 0; i < 12000 && battle.Metal + battle.Gold < ore + 40; i++) { battle.Advance(SquadStep); dug |= workers.Any(w => w.Record[0x31] is 1 or 2); }
+        Check(dug && battle.Metal + battle.Gold > ore, $"1F653: the workers dig the ore and bring it to the castle ({ore} → {battle.Metal + battle.Gold}; {SquadText(battle, id)})");
+        battle.LeaveSquad([workers[1].Id]); battle.Move([workers[1].Id], workers[1].Cell + new Vector2I(3, 0)); for (int i = 0; i < 200; i++) battle.Advance(SquadStep);
+        string played = WorldFingerprint(battle); using var again = CreateFundedSkirmish(); again.AiEnabled = false; again.Replay([.. battle.Journal], [.. battle.SearchCuts]);
+        Check(WorldFingerprint(again) == played && again.PlayerSquad(id).SequenceEqual(battle.PlayerSquad(id)), "The journal gives the orders of the squad again");
+        var busy = workers.FirstOrDefault(w => w.Target != 0); for (int i = 0; i < 3000 && busy == null; i++) { battle.Advance(SquadStep); busy = workers.FirstOrDefault(w => w.Target != 0); }
+        Array.Clear(busy!.Record, 0x1c, 4); battle.Advance(SquadStep); Check((busy.Record[0x14] & 7) != 2 && (busy.Record[0x14] & 0x78) != 0x50, $"The world may take the mine from +1C (the castle has the load): the worker does not get an attack for it (+14 {busy.Record[0x14]:X})");
+
+        using var war = DeathBattle(1); using var twin = DeathBattle(1); war.Advance(SquadStep); twin.Advance(SquadStep); var all = WholeMap(war); byte me = (byte)war.Rules.PlayerSlot; var home = war.Hero.Cell; Vector2I? at = null;
+        for (int r = 9; r <= 14 && at == null; r++) for (int dx = -r; dx <= r && at == null; dx++) { var c = home + new Vector2I(dx, r); if (war.Inside(c) && war.CanStand(war.Hero, c)) at = c; }
+        var engine = war.SpawnForTest(16, at!.Value, 1); engine.Record[0x19] = (byte)((engine.Parameters[0x45] >> 1) - 1); twin.SpawnForTest(16, at!.Value, 1).Record[0x19] = engine.Record[0x19]; twin.Diplomacy.Hostile[me] |= 1u << engine.Record[3]; war.Recording = true; byte army = war.SelectBox(all[0], all[1]).Squad;
+        war.Diplomacy.Hostile[me] &= ~(1u << engine.Record[3]); Check(!war.SquadCapture(army, engine.Id) && !war.SquadCapture(army, war.Hero.Id) && !war.SquadCapture(army, 1u << 30) && war.PlayerSquad(army)[2] == 0, "52A6 for a group refuses the machine of a peaceful neighbour, a unit and nothing");
+        war.Diplomacy.Hostile[me] |= 1u << engine.Record[3]; var before = war.SquadMembers(army).Select(a => a.Record[0x14]).ToArray(); Check(war.SquadCapture(army, engine.Id), "and takes that of an enemy"); q = war.PlayerSquad(army).ToArray();
+        Check(q[2] == 5 && q[4] == 0x96 && q[5] == 0 && BitConverter.ToUInt32(q, 0x0f) == engine.Id && war.SquadMembers(army).Select(a => a.Record[0x14]).SequenceEqual(before), $"1FB9C: the state 5 with the priority 96h, no member is written ({Convert.ToHexString(q)})");
+        war.Advance(SquadStep); war.Advance(SquadStep); Check(war.PlayerSquad(army)[2] == 5 && war.PlayerSquad(army)[5] == 1 && war.PlayerSquad(army)[0x0d] == at.Value.X && war.PlayerSquad(army)[0x0e] == at.Value.Y, $"1FAD9 leads the squad to the machine at {at} ({SquadText(war, army)})");
+        var crew = war.SquadMembers(army).ToArray(); var orders = crew.ToDictionary(a => a, _ => (byte)0); bool fought = false;
+        for (int i = 0; i < 1500 && war.PlayerSquad(army)[2] == 5; i++)
+        {
+            war.Advance(SquadStep); fought |= war.PlayerSquad(army)[5] == 2;
+            foreach (var a in crew) if (BitConverter.ToUInt32(a.Record, 0x1c) == engine.Id && orders[a] == 0 && (a.Record[0x14] & 0x78) is 0x50 or 0x58) orders[a] = (byte)(a.Record[0x14] & 0x78);
+        }
+        Check(fought && crew.All(a => orders[a] == ((BitConverter.ToUInt32(a.Parameters, 0x40) & 0x1000) != 0 && (a.Record[0x0f] & 8) != 0 ? 0x58 : 0x50)) && orders.Values.Distinct().Count() == 2, $"1EE02: at the machine those who can enter it get 58h, the others attack it ({string.Join(' ', crew.Select(a => $"{a.Source.TemplateName}:{orders[a]:X}"))})");
+        Check(!engine.Alive && engine.Team == 1, $"The leader breaks the machine before the militia is in it (alive {engine.Alive}, team {engine.Team})");
+        Check(war.SquadMembers(army).Count(a => (a.Cell - at.Value).Abs() is var d && Math.Max(d.X, d.Y) <= 8) >= war.SquadMembers(army).Count - 1, "The squad has come to the machine");
+        twin.Replay([.. war.Journal], [.. war.SearchCuts]); Check(WorldFingerprint(twin) == WorldFingerprint(war), "The journal gives the capture of a squad again");
+
+        using var peace = DeathBattle(1); peace.Advance(SquadStep); var empty = peace.SpawnForTest(16, at!.Value, 1); empty.Record[0x19] = (byte)((empty.Parameters[0x45] >> 1) - 1); peace.Diplomacy.Hostile[me] |= 1u << empty.Record[3];
+        byte guard = peace.FormSquad(peace.Actors.Where(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Ополченец").Select(a => a.Id)).Squad; int men = peace.SquadMembers(guard).Count; Check(men > 1 && peace.SquadCapture(guard, empty.Id), $"A squad of the militia alone ({men})");
+        int taken = 0; for (; taken < 1500 && empty.Team == 1 && empty.Alive; taken++) peace.Advance(SquadStep); for (int i = 0; i < 8; i++) peace.Advance(SquadStep);
+        Check(empty.Alive && empty.Team == 0 && empty.Record[0x31] == 0 && peace.SquadMembers(guard).Count == men - 1, $"One of them takes the machine (after {taken} steps, alive {empty.Alive}, team {empty.Team}, +31 {empty.Record[0x31]:X}, the squad {men} → {peace.SquadMembers(guard).Count})");
+    }
     /// <summary>The squads with the whole game around them: the settlements play, the squad is sent at every enemy in turn (gathering, the fight, the retreat, the call for help: 1F1DF, 1F72C, the requests of 209B0) for the three heroes.</summary>
     private void PlayerSquadSoak()
     {
@@ -186,15 +256,22 @@ public partial class TestRunner
 
         // The bearer falls: the nearest one takes the flag; with one unit left the flag goes.
         flag = scene.SquadFlags[0]; bearer = battle.Find(BitConverter.ToUInt32(flag, 0x18))!; var others = battle.SquadMembers(squad).Where(a => a != bearer).ToList(); Vector2 place = bearer.Position; scene.SelectSquad(squad);
-        bearer.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
+        bearer.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz); var last = others[0]; bool heroOfTest = who.StartsWith("Игорь");
         if (others.Count > 1)
         {
             var next = battle.Find(BitConverter.ToUInt32(flag, 0x18))!; float Far(SkirmishActor a) => Math.Max(Math.Abs(a.Position.X - place.X), Math.Abs(a.Position.Y - place.Y));
             Check(scene.SquadFlags.Contains(flag) && others.Contains(next) && Far(next) <= others.Min(Far) + 0x40 && !scene.Selection.Contains(bearer.Id) && scene.SelectedSquad == squad, $"BA60: the flag goes to the nearest one ({next.Source.TemplateName}), the fallen one leaves the selection");
-            foreach (var unit in others.Skip(1)) unit.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
+            if (heroOfTest)
+            {   // Everyone but the new bearer falls: 65DF looks for others only when the bearer is dead or out of the squad (65E8..65F8), so the flag stays over the last one, who is selected as a single unit; it goes with him.
+                foreach (var unit in others.Where(o => o != next)) unit.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
+                Check(scene.SquadFlags.Contains(flag) && scene.SelectedSquad == 0 && scene.Selection.SetEquals([next.Id]), $"65DF: the flag stays over the bearer who has outlived the squad (flags {scene.SquadFlags.Count}, selected {scene.Selection.Count})");
+                next.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz); Check(scene.SquadFlags.Count == 0, "and goes when he falls"); return;
+            }
+            // The new bearer falls too: BA60 finds one unit left, and the flag goes.
+            last = others.First(o => o != next); foreach (var unit in others.Where(o => o != last)) unit.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
         }
-        Check(scene.SquadFlags.Count == 0 && scene.SelectedSquad == 0 && scene.Selection.SetEquals([others[0].Id]), $"{who}: the last one is selected alone and has no flag (flags {scene.SquadFlags.Count}, selected {scene.Selection.Count})");
-        others[0].Health = 10;
+        Check(scene.SquadFlags.Count == 0 && scene.SelectedSquad == 0 && scene.Selection.SetEquals([last.Id]), $"{who}: the last one is selected alone and has no flag (flags {scene.SquadFlags.Count}, selected {scene.Selection.Count})");
+        last.Health = 10;
     }
     /// <summary>For the eye (a graphical renderer): the leader of each hero alone and the squad with its flag, build/squad-N-leader.png and build/squad-N.png.</summary>
     private async Task PlayerSquadShots()
@@ -225,6 +302,31 @@ public partial class TestRunner
         }
         (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.NewGame, GameSession.StartMap, MapAssets.Current) = before; System.IO.Directory.Delete(root, true);
         Check(true, "Shots of the squads");
+    }
+    /// <summary>The orders of a squad by the mouse: the right button and the buttons 4, 8 and 6 of the panel; a mixed squad gives the work to its workers only.</summary>
+    private void SquadWorkMouse()
+    {
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); scene.ProcessMode = ProcessModeEnum.Disabled; AddChild(scene);
+        try
+        {
+            var b = scene.Battle; var spots = new List<Vector2I>(); for (int r = 2; r < 9; r++) for (int d = -r; d <= r; d++) { var c = b.PlayerCastle.Cell + new Vector2I(d, 5 + r); if (b.Inside(c) && spots.Count < 3 && spots.All(q => q != c) && b.CanStand(b.Hero, c) && b.At(c * 32 + Vector2I.One * 16) == null) spots.Add(c); }
+            var workers = spots.Select(c => b.SpawnForTest(OriginalOreRules.EmptyWorker, c, 0)).ToArray(); b.Advance(SquadStep); var tree = EconomyTree(b, workers[0]); Array.Fill(b.FogMap, (byte)0);
+            Vector2 At(Vector2I c) => c * 32 + Vector2.One * 16; byte State() => b.PlayerSquad(scene.SelectedSquad)[2]; string Ops(int from) => string.Join(' ', b.Journal.Skip(from).Select(e => e.Op).Distinct());
+            byte id = b.FormSquad(workers.Select(w => w.Id)).Squad; scene.SelectSquad(id); b.Recording = true; int mark = b.Journal.Count;
+            scene.IssueOrder(At(tree)); Check(State() == 9 && Ops(mark) == "SquadTimber", $"The right button over a tree: the state 9 of the squad ({State()}, {Ops(mark)})");
+            var site = (from y in Enumerable.Range(b.PlayerCastle.Cell.Y - 20, 41) from x in Enumerable.Range(b.PlayerCastle.Cell.X - 20, 41) let c = new Vector2I(x, y) where b.ProbeMine(c).Status == ConstructionPlacementStatus.Clear orderby b.MineDepositAt(c).Count descending select c).First();
+            b.GrantPeople(5); var mine = b.BuildMine(site)!; Check(scene.Pick(mine.Position) == mine, "The mine is under the pointer"); mark = b.Journal.Count;
+            scene.IssueOrder(mine.Position); Check(State() == 10 && Ops(mark) == "Stop SquadMine", $"The right button over a mine: «Стоять», then the state 10 ({State()}, {Ops(mark)})");
+            void Button(byte mode, byte group, Vector2 at) { scene.OrderSlot(workers[0], new InterfaceSlot { Mode = mode, RawGroup = group, Label = "" }); Check(scene.PendingOrder == mode, $"The button {mode} is armed"); scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = scene.GetViewport().GetCanvasTransform() * at }); }
+            scene.FocusWorld(At(tree)); scene.Camera.ForceUpdateScroll(); mark = b.Journal.Count; Button(4, 4, At(tree)); Check(State() == 9 && Ops(mark) == "SquadTimber" && scene.PendingOrder == 0, $"50F4 ({State()}, {Ops(mark)})");
+            scene.FocusWorld(mine.Position); scene.Camera.ForceUpdateScroll(); mark = b.Journal.Count; Button(8, 7, mine.Position); Check(State() == 10 && Ops(mark) == "SquadMine", $"53D3 ({State()}, {Ops(mark)})");
+            Vector2I? place = null; for (int r = 8; r < 14 && place == null; r++) for (int d = -r; d <= r && place == null; d++) { var c = b.PlayerCastle.Cell + new Vector2I(d, r); if (b.Inside(c) && b.CanStand(b.Hero, c) && b.Actors.All(a => (a.Position - At(c)).Length() > 120)) place = c; }
+            var engine = b.SpawnForTest(16, place!.Value, 1); b.Diplomacy.Hostile[b.Rules.PlayerSlot] |= 1u << engine.Record[3];
+            scene.FocusWorld(engine.Position); scene.Camera.ForceUpdateScroll(); mark = b.Journal.Count; Button(6, 6, engine.Position); Check(State() == 5 && Ops(mark) == "SquadCapture", $"52A6 ({State()}, {Ops(mark)}; class {b.PlayerObjectClass(engine):X}, owner {engine.Record[3]}, picked {scene.Pick(engine.Position)?.Source.TemplateName} at {scene.Pick(engine.Position)?.Cell}, engine {engine.Cell} {engine.Alive})");
+            byte mixed = b.FormSquad(workers.Select(w => w.Id).Append(b.Hero.Id)).Squad; scene.SelectSquad(mixed); mark = b.Journal.Count; scene.IssueOrder(At(tree));
+            Check(State() == 0 && Ops(mark) == "SquadIdle GatherTimber" && workers.All(w => b.HasTimberOrder(w) && Skirmish.TreeOf(w) == tree), $"A squad with the leader: only the workers go to the trees ({State()}, {Ops(mark)})");
+        }
+        finally { RemoveChild(scene); scene.QueueFree(); }
     }
     private void SquadFlagLimit()
     {

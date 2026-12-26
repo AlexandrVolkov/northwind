@@ -128,6 +128,9 @@ public partial class TestRunner
         var engine = battle.SpawnForTest(16, at!.Value, 1); engine.Record[0x31] = 0xff;
         var militia = battle.SpawnForTest(0, at.Value + new Vector2I(3, 0), 0);
         battle.Diplomacy.Hostile[battle.Rules.PlayerSlot] |= 1u << engine.Record[3];
+        byte health = militia.Record[0x19]; militia.Record[0x19] = 0;   // a blow between his turns
+        Check(!militia.Dying && scene.DrawnObjects.Contains(militia), "A unit struck down is drawn until his own turn, where he lies down");
+        militia.Record[0x19] = health;
         scene.Selection.Clear(); scene.Selection.Add(militia.Id);
         var slot = scene.Hud.Commands()[3];
         Check(slot is { Mode: 6, Label: "Захватить" }, $"The militia's slot 3 is «Захватить», mode 6 ({slot?.Label}, {slot?.Mode})");
@@ -228,6 +231,50 @@ public partial class TestRunner
             castle = scene.Battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate && a.Cell == site);
         }
         Check(found && ordered && castle != null, $"520B: the click on the valid place {site} ends the mode, writes +32/+33 ({hero.Record[0x32]},{hero.Record[0x33]}) and the state 4 founds the castle there ({castle?.Cell})");
+        scene.QueueFree();
+    }
+
+    /// <summary>«Вырыть яму» on the screen (docs/worker-orders.md): the button of the slot 5, the preview of the pit, the click, the pit under the units on the layer of the ground.</summary>
+    private async Task WorkerPitSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene); scene.SetProcess(true);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var battle = scene.Battle; var home = battle.PlayerCastle.Cell; SkirmishActor? worker = null; Vector2I site = default;
+        foreach (var c in Enumerable.Range(0, 41 * 41).Select(k => home + new Vector2I(k % 41 - 20, k / 41 - 20)).OrderBy(c => c.DistanceSquaredTo(home)).Where(c => battle.PitGround((uint)c.X << 5, (uint)c.Y << 5) && Enumerable.Range(0, 81).All(k => Free(battle, c + new Vector2I(k % 9 - 4, k / 9 - 4)))))
+        {
+            worker = battle.SpawnForTest(10, c + new Vector2I(3, 0), 0); worker.Record[0x0f] = 0x3f; battle.Advance(1 / 18.2);   // +0F as AH = 0 of 7F5 leaves it: all six buttons
+            if (battle.ProbePlaceable(worker, c).Status == ConstructionPlacementStatus.Clear) { site = c; break; }
+            battle.Occupancy.ClearReference(worker.Id); worker.Record[0x19] = 0; worker = null;
+        }
+        Check(worker != null, "A place for the pit near the castle"); if (worker == null) { scene.QueueFree(); return; }
+        battle.SetWallet(0, new ResourceQuad(1000, 1000, 1000, 5));
+        scene.Selection.Clear(); scene.Selection.Add(worker.Id); var button = scene.Hud.Commands()[5];
+        Check(button is { Mode: 5, Present: true }, $"The worker's slot 5 is «Вырыть яму» (mode {button?.Mode}, {button?.Label})"); if (button == null) { scene.QueueFree(); return; }
+        scene.OrderSlot(worker, button);
+        Check(scene.PlacingLeader && scene.PlacingTemplate?.RawRecordHex == battle.TemplateOf(Skirmish.PitTemplate).RawRecordHex, $"51AC previews the pit ({scene.PlacingTemplate?.Name})");
+        scene.Camera.Zoom = Vector2.One * 2; scene.FocusWorld((Vector2)(site * 32));
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var screen = scene.GetViewport().GetCanvasTransform() * ((Vector2)(site * 32) + Vector2.One * 16);
+        async Task Shot(string name)
+        {
+            if (DisplayServer.GetName() == "headless") return;
+            for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build")); GetViewport().GetTexture().GetImage().SavePng($"res://build/{name}.png");
+        }
+        if (DisplayServer.GetName() != "headless") Input.WarpMouse(screen);
+        await Shot("pit-preview");
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = screen });
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = screen });
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(!scene.PlacingLeader && worker.Record[0x32] == site.X && worker.Record[0x33] == site.Y && (worker.Record[0x14] & 0x68) == 0x68 | (worker.Record[0x14] & 7) == 5, $"520B: the click ends the mode and gives the order ({worker.Record[0x32]},{worker.Record[0x33]}, {worker.Record[0x14]:X})");
+        SkirmishActor? pit = null; void Run(Func<bool> until) { for (int t = 0; t < 600 && !until(); t++) battle.Advance(1 / 18.2); }
+        Run(() => (pit ??= battle.Actors.FirstOrDefault(Skirmish.IsWorkerPit)) != null && (sbyte)pit.Record[0x19] >= 10); await Shot("pit-digging");
+        Run(() => pit?.Record[0x15] == 1); Check(pit?.Record[0x15] == 1 && !scene.DrawnObjects.Contains(pit), "The pit is dug and drawn on the ground, not among the units");
+        battle.Move([worker.Id], site + new Vector2I(3, 1)); for (int t = 0; t < 60; t++) battle.Advance(1 / 18.2); await Shot("pit-ready");
+        int enemy = battle.Rules.EnemySlot; battle.Diplomacy.Hostile[battle.Rules.PlayerSlot] |= 1u << enemy; battle.Diplomacy.Hostile[enemy] |= 1u << battle.Rules.PlayerSlot;
+        battle.SpawnForTest(18, site, 1); Run(() => pit!.Record[0x15] == 3); await Shot("pit-open"); Check(pit!.Record[0x15] == 3, $"A knight has opened it (phase {pit.Record[0x15]}, {battle.Outcome}, paused {battle.Paused})");
         scene.QueueFree();
     }
 

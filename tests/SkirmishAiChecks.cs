@@ -7,44 +7,69 @@ public partial class TestRunner
     /// <summary>Mode "skirmish-ai": the enemy settlement driven by the original AI (scripts/SkirmishAi.cs). In peace it builds a
     /// barracks, hires units with its own resources, guards its buildings and patrols; it attacks nobody. After the player
     /// declares war it raises military requests, and its guards fight the player's army at the castle.</summary>
-    /// <summary>Under the original AI the command 58h of an enemy worker goes to the unit step 8227 (the next state 3 = 84AA of the table 7F5): the record leads the felling, no job of the port
-    /// (GatherTree) is set — EnemyWorkerCommand no longer turns 58h into a job (20.12).</summary>
+    /// <summary>Under the original AI the command 58h of an enemy worker goes to the unit step 8227 (the next state 3 = 84AA of the table 7F5): the record leads the felling.</summary>
     private void AiFellerChecks()
     {
         using var battle = CreateSkirmish(); battle.ImprovedAi = false;
-        bool led = false, felled = false, walked = false, portJob = false;
+        bool led = false, felled = false, walked = false;
         for (int t = 0; t < (int)(300 * 18.2) && !(felled && walked); t++)
         {
             battle.Advance(1 / 18.2);
             foreach (var w in battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker))
             {
-                if (battle.IsAiFellerLed(w)) { led = true; if ((w.Record[0x34] & 31) != 0 && (w.Record[0x14] & 7) == 3) felled = true; if ((w.Record[0x14] & 0x78) == 0x48 || (w.Record[0x14] & 0x47) == 1) walked = true; }
-                if (w.GatherTree != null) portJob = true;
+                if (battle.IsRecordLed(w)) { led = true; if ((w.Record[0x34] & 31) != 0 && (w.Record[0x14] & 7) == 3) felled = true; if ((w.Record[0x14] & 0x78) == 0x48 || (w.Record[0x14] & 0x47) == 1) walked = true; }
             }
         }
-        Check(led && felled && !portJob, $"An enemy worker fells by its record (58h → 8227 → state 3 = 84AA), with no job of the port (led {led}, felling {felled}, port job {portJob})");
+        Check(led && felled, $"An enemy worker fells by its record (58h → 8227 → state 3 = 84AA) (led {led}, felling {felled})");
         Check(walked, "An enemy worker walks by its record too (48h → 8227 → state 1 = 8273)");
+    }
+
+    /// <summary>The turning points of the felling cycle, update by update as in the original (tools/compare_soak_with_original.py over a dump of the map 5, 23.12): the update after the load 8659 has its sawmill (+15 = 1),
+    /// the next one asks for the walk (+30 = 91h, 8F70); the update that takes the load away also takes the request 58h (+14 = 3): the table of the carrier 8FE still serves it.</summary>
+    private void AiCarrierCycleChecks()
+    {
+        using var battle = CreateSkirmish(); battle.ImprovedAi = false;
+        var age = new Dictionary<uint, int>(); int loads = 0, returns = 0; string wrong = "";
+        for (int t = 0; t < (int)(900 * 18.2) && (loads < 3 || returns < 3); t++)
+        {
+            var before = battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker && a.Record[0x31] == 3).Select(a => a.Id).ToHashSet();
+            battle.Advance(1 / 18.2);
+            foreach (var w in battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker))
+            {
+                bool carries = w.Record[0x31] == 3; string now = $"{w.Record[0x14]:X2}/{w.Record[0x15]:X2}/{w.Record[0x30]:X2}";
+                if (carries && !before.Contains(w.Id)) { age[w.Id] = 0; continue; }
+                if (carries && age.TryGetValue(w.Id, out int n))
+                {
+                    age[w.Id] = ++n; bool mill = BinaryPrimitives.ReadUInt32LittleEndian(w.Record.AsSpan(0x1c)) != 0;
+                    if (!mill) { age.Remove(w.Id); continue; }   // no sawmill stands yet: C439 has nothing to give
+                    if (n == 1 && w.Record[0x15] != 1 || n == 2 && w.Record[0x30] != 0x91) wrong = $"{t}: load + {n}: {now}";
+                    if (n == 2) { loads++; age.Remove(w.Id); }
+                }
+                if (!carries && w.Source.TemplateIndex == OriginalOreRules.EmptyWorker && before.Contains(w.Id))
+                { returns++; if ((w.Record[0x14] & 0x47) != 3) wrong = $"{t}: return: {now}"; }
+            }
+        }
+        Check(loads >= 3 && returns >= 3 && wrong == "", $"The carrier of timber loses no update between the load, the sawmill and the next tree ({loads} loads, {returns} returns; {wrong})");
     }
 
     private void AiMinerChecks()
     {
         using var battle = CreateSkirmish(); battle.ImprovedAi = false;
-        bool led = false, ore = false, delivered = false, portJob = false;
+        bool led = false, ore = false, delivered = false;
         for (int t = 0; t < (int)(600 * 18.2) && !delivered; t++)
         {
             battle.Advance(1 / 18.2);
             foreach (var w in battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker))
             {
-                if (w.MineJob) portJob = true;
-                if (!battle.IsAiMinerLed(w)) continue;
+                if (!battle.HasMineOrder(w)) continue;
                 led = true;
                 if (w.Record[0x31] is 1 or 2) ore = true;
                 else if (ore && (w.Record[0x15] & 15) == 1) delivered = true;   // the carrier gave the bag in the castle and went back to the mine (86B6 phase 2 → 1)
             }
         }
-        Check(led && ore && delivered && !portJob, $"An enemy worker mines by its record (60h → 8227 → state 4 = 86B6), with no job of the port (led {led}, ore {ore}, delivered {delivered}, port job {portJob})");
+        Check(led && ore && delivered, $"An enemy worker mines by its record (60h → 8227 → state 4 = 86B6) (led {led}, ore {ore}, delivered {delivered})");
         // The AI sends the miner elsewhere (1F701: +1C = the new building, +14 = (+14 & 7) | 60h): the record leads, Target does not write the old mine back with the attack request 50h.
-        var miner = battle.Actors.First(a => a.Team == 1 && a.Alive && battle.IsAiMinerLed(a) && (a.Record[0x14] & 7) == 4);
+        var miner = battle.Actors.First(a => a.Team == 1 && a.Alive && battle.HasMineOrder(a) && (a.Record[0x14] & 7) == 4);
         uint old = BinaryPrimitives.ReadUInt32LittleEndian(miner.Record.AsSpan(0x1c));
         var other = battle.Actors.First(a => a.Team == 1 && a.Alive && a.Structure && a.Id != old);
         BinaryPrimitives.WriteUInt32LittleEndian(miner.Record.AsSpan(0x1c), other.Id); miner.Record[0x14] = (byte)((miner.Record[0x14] & 7) | 0x60);
@@ -123,7 +148,7 @@ public partial class TestRunner
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(4), (uint)building.Position.X);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(8), (uint)building.Position.Y);
         int before = unit.Health; building.Record[0x19] = 0;
-        typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [building]);
+        typeof(Skirmish).GetMethod("Bury", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [building]);
         for (int t = 0; t < 10 && building.Collapsing; t++) battle.Advance(1 / 18.2);   // a building led by its script falls when its frame tail's countdown FFh→FAh ends
         Check(unit.Health < before || !unit.Alive, $"The debris of a collapsed building hurts the unit under it ({before} → {unit.Health})");
     }
@@ -174,8 +199,9 @@ public partial class TestRunner
             var workers = battle.Actors.Where(a => a.Worker && source.Any(o => o.RuntimeReference == a.Source.RuntimeReference)).ToList();
             Check(source.Count == 1 && workers.Count == 1 && workers[0].Team == 1 && workers[0].Record.AsSpan(0, 0x28).SequenceEqual(Convert.FromHexString(source[0].RawRecordHex).AsSpan(0, 0x28)), $"The enemy's worker of map 1 is loaded with its scenario record (+0..+27; +28 is the route of the port; {workers.Count} of {source.Count})");
             var start = workers.FirstOrDefault()?.Position;
-            for (int t = 0; t < 18 * 60; t++) battle.Advance(1 / 18.2);
-            Check(workers.Count == 1 && (!workers[0].Alive || workers[0].Position != start || workers[0].Record[0x31] != 0), $"The enemy's worker of the scenario works (moves or carries; {start} → {workers.FirstOrDefault()?.Position})");
+            int began = 0;   // the AI's first order comes by its random byte: at the updates 646..1671 over 16 starts of the stream (804..1667 before the mages drew theirs)
+            for (; began < 18 * 200 && workers.Count == 1 && workers[0].Alive && workers[0].Position == start && workers[0].Record[0x31] == 0; began++) battle.Advance(1 / 18.2);
+            Check(workers.Count == 1 && workers[0].Alive && (workers[0].Position != start || workers[0].Record[0x31] != 0), $"The enemy's worker of the scenario works (moves or carries from the update {began} on; {start} → {workers.FirstOrDefault()?.Position})");
         }
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.HordeSlot = 4;
         using var horde = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),

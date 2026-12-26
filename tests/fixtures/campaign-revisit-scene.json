@@ -77,8 +77,8 @@
       "state11Target": false,
       "expectedHealth": 39,
       "actualHealth": 39,
-      "expectedCell": 66076,
-      "actualCell": 66076,
+      "expectedCell": 540,
+      "actualCell": 540,
       "restored": true,
       "error": ""
     },
@@ -173,8 +173,8 @@
       "state11Target": false,
       "expectedHealth": 45,
       "actualHealth": 45,
-      "expectedCell": 66046,
-      "actualCell": 66046,
+      "expectedCell": 510,
+      "actualCell": 510,
       "restored": true,
       "error": ""
     },
@@ -269,8 +269,8 @@
       "state11Target": false,
       "expectedHealth": 45,
       "actualHealth": 45,
-      "expectedCell": 66046,
-      "actualCell": 66046,
+      "expectedCell": 510,
+      "actualCell": 510,
       "restored": true,
       "error": ""
     },

@@ -1,0 +1,1414 @@
+{
+  "format_version": 2,
+  "total": 100,
+  "counts": {
+    "partial": 54,
+    "оставить ported": 15,
+    "не доказано": 0,
+    "диапазона нет": 31
+  },
+  "items": [
+    {
+      "file": "scripts/CampaignMapWindow.cs",
+      "line": 112,
+      "symbol": "Sprite",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-block-g1852d-1864d"
+      ],
+      "cited_addresses": [
+        "0x186C6"
+      ],
+      "difference": "186C6: the HISTORY sprite of a mark at its corner. ADAPTER: for the armies 3..7 the sprite 20h + army is a picture 182x182 of the free squares, whi…",
+      "reason": "scripts/CampaignMapWindow.cs:112 (`Sprite`) подменяет/ограничивает `LE:1 0x186C6` (`le1-block-g1852d-1864d`, `0x1864D..0x186F7`): 186C6: the HISTORY sprite of a mark at its corner. ADAPTER: for the armies 3..7 the sprite 20h + army is a picture 182x182 of the free squares, whi…"
+    },
+    {
+      "file": "scripts/CampaignWindowFont.cs",
+      "line": 46,
+      "symbol": "Draw",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-blit-6ba3",
+        "le1-text-6c66"
+      ],
+      "cited_addresses": [
+        "0x6BA3",
+        "0x6C66",
+        "0x6C6D"
+      ],
+      "difference": "6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6BA3 adds…",
+      "reason": "scripts/CampaignWindowFont.cs:46 (`Draw`) подменяет/ограничивает `LE:1 0x6BA3` (`le1-blit-6ba3`, `0x6BA3..0x6C04`): 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6BA3 adds…"
+    },
+    {
+      "file": "scripts/OriginalAiSquads.cs",
+      "line": 1034,
+      "symbol": "IAiMilitaryWorld",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "ai-military-requests",
+        "tech-223b4"
+      ],
+      "cited_addresses": [
+        "0x20DD0",
+        "0x223B4"
+      ],
+      "difference": "223B4 for the settlement: open templates of the class (DAT[40] &amp; mask = value, DAT[9C] ≠ FFh, tree allows).</summary> The templates the army re…",
+      "reason": "scripts/OriginalAiSquads.cs:1034 (`IAiMilitaryWorld`) подменяет/ограничивает `LE:1 0x20DD0` (`ai-military-requests`, `0x20DD0..0x21459`): 223B4 for the settlement: open templates of the class (DAT[40] &amp; mask = value, DAT[9C] ≠ FFh, tree allows).</summary> The templates the army re…"
+    },
+    {
+      "file": "scripts/OriginalWorldStep.cs",
+      "line": 3,
+      "symbol": "OriginalWorldStep",
+      "kind": "временный адаптер",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "One 319F..3221 mission frame. Service calls use the same adapter as the timer helpers.</summary>",
+      "reason": "scripts/OriginalWorldStep.cs:3 (`OriginalWorldStep`): тестовая/сервисная заглушка проверок — One 319F..3221 mission frame. Service calls use the same adapter as the timer helpers.</summary>"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 10,
+      "symbol": "RivalSlot",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "A second AI settlement for observation: its slot (−1 none). It is a copy of the enemy settlement shifted by cells and at war with it from the start…",
+      "reason": "scripts/Skirmish.cs:10 (`RivalSlot`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — A second AI settlement for observation: its slot (−1 none). It is a copy of the enemy settlement shifted by cells and at war with it from the start…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 16,
+      "symbol": "TestMode",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The wolves and bears of slots 6 and 7 (docs/fauna.md); off by default.</summary> The test mode of the campaign (an exception the user asked for, 20…",
+      "reason": "scripts/Skirmish.cs:16 (`TestMode`): исключение пользователя — The wolves and bears of slots 6 and 7 (docs/fauna.md); off by default.</summary> The test mode of the campaign (an exception the user asked for, 20…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 19,
+      "symbol": "PlayerStartBoost",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "/<see cref=\"Skirmish.TestPeople\"/>, the leader gets his full condition back every update, and the port's own skirmish victory does not stop the wor…",
+      "reason": "scripts/Skirmish.cs:19 (`PlayerStartBoost`): исключение пользователя — /<see cref=\"Skirmish.TestPeople\"/>, the leader gets his full condition back every update, and the port's own skirmish victory does not stop the wor…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 106,
+      "symbol": "ResumeGoal",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11).</summary>",
+      "reason": "scripts/Skirmish.cs:106 (`ResumeGoal`): исключение пользователя — The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11).</summary>"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 108,
+      "symbol": "Target",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11).</summary> Closest the actor has come…",
+      "reason": "scripts/Skirmish.cs:108 (`Target`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11).</summary> Closest the actor has come…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 111,
+      "symbol": "MirroredTarget",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Skirmish.ExecuteAiCommands</c>).</summary> ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original br…",
+      "reason": "scripts/Skirmish.cs:111 (`MirroredTarget`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Skirmish.ExecuteAiCommands</c>).</summary> ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original br…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 172,
+      "symbol": "EffectRequests",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-effect-pool-96cd"
+      ],
+      "cited_addresses": [
+        "0x96CD"
+      ],
+      "difference": "The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. T…",
+      "reason": "scripts/Skirmish.cs:172 (`EffectRequests`) подменяет/ограничивает `LE:1 0x96CD` (`le1-effect-pool-96cd`, `0x96CD..0x97C6`): The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. T…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 237,
+      "symbol": "Strike",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "effect-struck-object",
+        "le1-unit-actions-d740"
+      ],
+      "cited_addresses": [
+        "0x982B",
+        "0xD740"
+      ],
+      "difference": "FS:A9 = D740 (<see cref=\"OriginalBuildingEffectServices.Strike\"/>): the blow of the strength AL and the kind AH on the object 982B finds under the…",
+      "reason": "scripts/Skirmish.cs:237 (`Strike`) подменяет/ограничивает `LE:1 0x982B` (`effect-struck-object`, `0x982B..0x98CC`): FS:A9 = D740 (<see cref=\"OriginalBuildingEffectServices.Strike\"/>): the blow of the strength AL and the kind AH on the object 982B finds under the…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 302,
+      "symbol": "ProvisionalGuidance",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "route-prepare",
+        "route-contact-action"
+      ],
+      "cited_addresses": [
+        "0x73F5",
+        "0x80A4"
+      ],
+      "difference": "The shared blocked-cell grid is rebuilt this often (seconds). The original AI's mode keeps the exact per-search rebuild (its checks depend on the t…",
+      "reason": "scripts/Skirmish.cs:302 (`ProvisionalGuidance`) подменяет/ограничивает `LE:1 0x80A4` (`route-contact-action`, `0x809D..0x8120`): The shared blocked-cell grid is rebuilt this often (seconds). The original AI's mode keeps the exact per-search rebuild (its checks depend on the t…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 428,
+      "symbol": "Objective",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The scenario has a castle of the enemy (the maps 10 and 21 have none): the hint of the port about its fall makes sense.</summary> public SkirmishAc…",
+      "reason": "scripts/Skirmish.cs:428 (`Objective`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The scenario has a castle of the enemy (the maps 10 and 21 have none): the hint of the port about its fall makes sense.</summary> public SkirmishAc…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 526,
+      "symbol": "BuildObjectPool",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "if (rules.RivalSlot >= 0 && !ScenarioRival) CreateRival(scenario, templates); the observation adapter of the first map; a settlement of the scenari…",
+      "reason": "scripts/Skirmish.cs:526 (`BuildObjectPool`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (rules.RivalSlot >= 0 && !ScenarioRival) CreateRival(scenario, templates); the observation adapter of the first map; a settlement of the scenari…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 724,
+      "symbol": "GoesRound",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "ADAPTER, an exception the user asked for (25.12, «Убрать хождение кругами»; docs/route-circles.md): 73F5 looks 16 cells far, and between two dead e…",
+      "reason": "scripts/Skirmish.cs:724 (`GoesRound`): исключение пользователя — ADAPTER, an exception the user asked for (25.12, «Убрать хождение кругами»; docs/route-circles.md): 73F5 looks 16 cells far, and between two dead e…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 735,
+      "symbol": "StandingGrid",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "ADAPTER (docs/route-circles.md): the guidance grid without the units, for a goal the first one gives no way to. A troop in a narrow passage half th…",
+      "reason": "scripts/Skirmish.cs:735 (`StandingGrid`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER (docs/route-circles.md): the guidance grid without the units, for a goal the first one gives no way to. A troop in a narrow passage half th…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 907,
+      "symbol": "Attackable",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-tool-attack-4e40"
+      ],
+      "cited_addresses": [
+        "0x4E6F",
+        "0x4E76",
+        "0x4F04"
+      ],
+      "difference": "4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…",
+      "reason": "scripts/Skirmish.cs:907 (`Attackable`) подменяет/ограничивает `LE:1 0x4E6F` (`le1-tool-attack-4e40`, `0x4E40..0x4FCE`): 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1262,
+      "symbol": "OriginalWalkEnd",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-walk-70b0",
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x70B0",
+        "0x7FA7"
+      ],
+      "difference": "When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…",
+      "reason": "scripts/Skirmish.cs:1262 (`OriginalWalkEnd`) подменяет/ограничивает `LE:1 0x70B0` (`le1-unit-walk-70b0`, `0x70B0..0x72FE`): When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1317,
+      "symbol": "RebuildRoute",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "route-prepare",
+        "route-consumer-contact",
+        "route-allocation-packing"
+      ],
+      "cited_addresses": [
+        "0x73F5",
+        "0x7FA7",
+        "0x7FF0",
+        "0x7FF5"
+      ],
+      "difference": "[1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…",
+      "reason": "scripts/Skirmish.cs:1317 (`RebuildRoute`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): [1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1336,
+      "symbol": "BindWalk",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "route-prepare",
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x73F5",
+        "0x7FF0",
+        "0x800F"
+      ],
+      "difference": "A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…",
+      "reason": "scripts/Skirmish.cs:1336 (`BindWalk`) подменяет/ограничивает `LE:1 0x7FF0` (`route-consumer-contact`, `0x7FA7..0x802C`): A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1388,
+      "symbol": "MoveTick",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x7FA7"
+      ],
+      "difference": "Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…",
+      "reason": "scripts/Skirmish.cs:1388 (`MoveTick`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1394,
+      "symbol": "MoveTick",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-actions-9a8e"
+      ],
+      "cited_addresses": [
+        "0x9A8E"
+      ],
+      "difference": "EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…",
+      "reason": "scripts/Skirmish.cs:1394 (`MoveTick`) подменяет/ограничивает `LE:1 0x9A8E` (`le1-unit-actions-9a8e`, `0x9A8E..0x9B0D`): EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…"
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1637,
+      "symbol": "ChopHit",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-actions-c0f6"
+      ],
+      "cited_addresses": [
+        "0xC0F6"
+      ],
+      "difference": "The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…",
+      "reason": "scripts/Skirmish.cs:1637 (`ChopHit`) подменяет/ограничивает `LE:1 0xC0F6` (`le1-unit-actions-c0f6`, `0xC0F6..0xC331`): The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…"
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 116,
+      "symbol": "BirdBrain",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-animal-12ae1",
+        "le1-animal-12b29"
+      ],
+      "cited_addresses": [
+        "0x12AE1",
+        "0x12B29"
+      ],
+      "difference": "The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to…",
+      "reason": "scripts/SkirmishActionWorld.cs:116 (`BirdBrain`) подменяет/ограничивает `LE:1 0x12AE1` (`le1-animal-12ae1`, `0x12AE1..0x12B29`): The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to…"
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 143,
+      "symbol": "FaunaBrain",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttac…",
+      "reason": "scripts/SkirmishActionWorld.cs:143 (`FaunaBrain`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttac…"
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 235,
+      "symbol": "OriginalBrainUpdate",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-orders-8ca1"
+      ],
+      "cited_addresses": [
+        "0x8CA1"
+      ],
+      "difference": "A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port drops it at…",
+      "reason": "scripts/SkirmishActionWorld.cs:235 (`OriginalBrainUpdate`) подменяет/ограничивает `LE:1 0x8CA1` (`le1-unit-orders-8ca1`, `0x8CA1..0x8CF3`): A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port drops it at…"
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 238,
+      "symbol": "OriginalBrainUpdate",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "else if (actor.Team == 0 && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null; ADAPTER: Goal is a mirror of the port (the mark on the map, Blocks…",
+      "reason": "scripts/SkirmishActionWorld.cs:238 (`OriginalBrainUpdate`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — else if (actor.Team == 0 && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null; ADAPTER: Goal is a mirror of the port (the mark on the map, Blocks…"
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 393,
+      "symbol": "Call",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33])); every load: the falling tree may strike a worker in its cell (the flow adapt…",
+      "reason": "scripts/SkirmishActionWorld.cs:393 (`Call`): исключение пользователя — battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33])); every load: the falling tree may strike a worker in its cell (the flow adapt…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 96,
+      "symbol": "InitializeAi",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI…",
+      "reason": "scripts/SkirmishAi.cs:96 (`InitializeAi`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 110,
+      "symbol": "InitializeAi",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "if (Actors.Count == 0) return; adapter: a place without movable objects has no AI to start",
+      "reason": "scripts/SkirmishAi.cs:110 (`InitializeAi`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (Actors.Count == 0) return; adapter: a place without movable objects has no AI to start"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 122,
+      "symbol": "InitializeAi",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The observed rival of the first map mirrors the enemy (adapter): character and starting resources of the enemy's slot; a rival of the scenario keep…",
+      "reason": "scripts/SkirmishAi.cs:122 (`InitializeAi`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The observed rival of the first map mirrors the enemy (adapter): character and starting resources of the enemy's slot; a rival of the scenario keep…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 221,
+      "symbol": "_aiSecondPass",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "ai-main-loop"
+      ],
+      "cited_addresses": [
+        "0x1E7EA"
+      ],
+      "difference": "One turn of 1E7EA for the enemy settlement, a census for the player's block.</summary> 1E7EA runs in every world step, twice per object update: the…",
+      "reason": "scripts/SkirmishAi.cs:221 (`_aiSecondPass`) подменяет/ограничивает `LE:1 0x1E7EA` (`ai-main-loop`, `0x1E7EA..0x1E87A`): One turn of 1E7EA for the enemy settlement, a census for the player's block.</summary> 1E7EA runs in every world step, twice per object update: the…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 303,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Carries out the commands the AI wrote into OBE +14 of the enemy's units (adapter, see the class summary). A command (bit 40h: 40h stand, 48h move t…",
+      "reason": "scripts/SkirmishAi.cs:303 (`ExecuteAiCommands`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Carries out the commands the AI wrote into OBE +14 of the enemy's units (adapter, see the class summary). A command (bit 40h: 40h stand, 48h move t…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 312,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a s…",
+      "reason": "scripts/SkirmishAi.cs:312 (`ExecuteAiCommands`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a s…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 316,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-block-rest-a879",
+        "queued-action-complete",
+        "lab-research-cccb"
+      ],
+      "cited_addresses": [
+        "0xA879",
+        "0xC8C9",
+        "0xCCCB",
+        "0x22F76"
+      ],
+      "difference": "the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript produce (22F76: +22 = the template, +14 = (…",
+      "reason": "scripts/SkirmishAi.cs:316 (`ExecuteAiCommands`) подменяет/ограничивает `LE:1 0xA879` (`le1-block-rest-a879`, `0xA879..0xAA5A`): the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript produce (22F76: +22 = the template, +14 = (…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 320,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "cx-c42-afdb"
+      ],
+      "cited_addresses": [
+        "0xAFDB"
+      ],
+      "difference": "or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (Step…",
+      "reason": "scripts/SkirmishAi.cs:320 (`ExecuteAiCommands`) подменяет/ограничивает `LE:1 0xAFDB` (`cx-c42-afdb`, `0xAFDB..0xB030`): or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (Step…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 510,
+      "symbol": "SkirmishLabWorld",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "castle-create-outer",
+        "construction-place"
+      ],
+      "cited_addresses": [
+        "0xA758",
+        "0xAD5F"
+      ],
+      "difference": "The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…",
+      "reason": "scripts/SkirmishAi.cs:510 (`SkirmishLabWorld`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 575,
+      "symbol": "EnemyConstruct",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "castle-create-outer"
+      ],
+      "cited_addresses": [
+        "0xA758"
+      ],
+      "difference": "A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary>",
+      "reason": "scripts/SkirmishAi.cs:575 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary>"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 585,
+      "symbol": "EnemyConstruct",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7; adapter for the buildings without a script: the bit 80h is cleared at once (t…",
+      "reason": "scripts/SkirmishAi.cs:585 (`EnemyConstruct`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7; adapter for the buildings without a script: the bit 80h is cleared at once (t…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 690,
+      "symbol": "Improved",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Adapter: siege engines (16, 26) do not march with the campaign's army yet (they stay idle at home and the army never reports ready), so the fill of…",
+      "reason": "scripts/SkirmishAi.cs:690 (`Improved`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Adapter: siege engines (16, 26) do not march with the campaign's army yet (they stay idle at home and the army never reports ready), so the fill of…"
+    },
+    {
+      "file": "scripts/SkirmishBirds.cs",
+      "line": 7,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The birds of the first map (ARMY__05 0) and their generators (ARMY__05 1, six on the map; docs/world.md). WRK 70 (the generator): every 256th updat…",
+      "reason": "scripts/SkirmishBirds.cs:7 (`Skirmish`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The birds of the first map (ARMY__05 0) and their generators (ARMY__05 1, six on the map; docs/world.md). WRK 70 (the generator): every 256th updat…"
+    },
+    {
+      "file": "scripts/SkirmishBirds.cs",
+      "line": 61,
+      "symbol": "StepAdapterBird",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-animal-12b29"
+      ],
+      "cited_addresses": [
+        "0x12B29"
+      ],
+      "difference": "ADAPTER of BIRD_BRAIN=0 only (diagnosis): with the brain the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request).</summary>",
+      "reason": "scripts/SkirmishBirds.cs:61 (`StepAdapterBird`) подменяет/ограничивает `LE:1 0x12B29` (`le1-animal-12b29`, `0x12B29..0x12BA3`): ADAPTER of BIRD_BRAIN=0 only (diagnosis): with the brain the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request).</summary>"
+    },
+    {
+      "file": "scripts/SkirmishBorder.cs",
+      "line": 11,
+      "symbol": "LeaderExit",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-block-beacon-103ec"
+      ],
+      "cited_addresses": [
+        "0x103EC"
+      ],
+      "difference": "[1972] for the unit machine: the player's units look at the border only in the campaign (a test skirmish has no neighbouring places).</summary> The…",
+      "reason": "scripts/SkirmishBorder.cs:11 (`LeaderExit`) подменяет/ограничивает `LE:1 0x103EC` (`le1-block-beacon-103ec`, `0x103EC..0x10AD2`): [1972] for the unit machine: the player's units look at the border only in the campaign (a test skirmish has no neighbouring places).</summary> The…"
+    },
+    {
+      "file": "scripts/SkirmishBorder.cs",
+      "line": 39,
+      "symbol": "TypeTree",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The record of the port with the development tree of the player on the map he has left. ADAPTER of the storage: the original reads it from the army…",
+      "reason": "scripts/SkirmishBorder.cs:39 (`TypeTree`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The record of the port with the development tree of the player on the map he has left. ADAPTER of the storage: the original reads it from the army…"
+    },
+    {
+      "file": "scripts/SkirmishBridge.cs",
+      "line": 33,
+      "symbol": "BridgeEnd",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "builder-line-step"
+      ],
+      "cited_addresses": [
+        "0x69FE"
+      ],
+      "difference": "The second point snaps to the axis of the longer side (adapter: the line step 69FE is verified for axis lines).</summary>",
+      "reason": "scripts/SkirmishBridge.cs:33 (`BridgeEnd`) подменяет/ограничивает `LE:1 0x69FE` (`builder-line-step`, `0x69FE..0x6A73`): The second point snaps to the axis of the longer side (adapter: the line step 69FE is verified for axis lines).</summary>"
+    },
+    {
+      "file": "scripts/SkirmishBuildingScripts.cs",
+      "line": 10,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "building-maintenance",
+        "queued-action-complete"
+      ],
+      "cited_addresses": [
+        "0xC80D",
+        "0xC8C9"
+      ],
+      "difference": "maintenance kernel C80D (FS:3D, <see cref=\"OriginalBuildingRules.StepMaintenance\"/>) and, when that finishes, the handler of the kind marks the don…",
+      "reason": "scripts/SkirmishBuildingScripts.cs:10 (`Skirmish`) подменяет/ограничивает `LE:1 0xC80D` (`building-maintenance`, `0xC80D..0xC88C`): maintenance kernel C80D (FS:3D, <see cref=\"OriginalBuildingRules.StepMaintenance\"/>) and, when that finishes, the handler of the kind marks the don…"
+    },
+    {
+      "file": "scripts/SkirmishBuildingScripts.cs",
+      "line": 13,
+      "symbol": "StartBuildingScripts",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the leve…",
+      "reason": "scripts/SkirmishBuildingScripts.cs:13 (`StartBuildingScripts`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the leve…"
+    },
+    {
+      "file": "scripts/SkirmishBuildingScripts.cs",
+      "line": 87,
+      "symbol": "ConstructionScriptKind",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref=\"StepConstruction\"/> leads it…",
+      "reason": "scripts/SkirmishBuildingScripts.cs:87 (`ConstructionScriptKind`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref=\"StepConstruction\"/> leads it…"
+    },
+    {
+      "file": "scripts/SkirmishCampaign.cs",
+      "line": 329,
+      "symbol": "ArrivalFile",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "occupancy-write-caller"
+      ],
+      "cited_addresses": [
+        "0x43B0"
+      ],
+      "difference": "The arrival: <see cref=\"OriginalCampaignArrive.Arrive\"/> reads the record (place, 0x22) of the save file for the place of this map and the objects…",
+      "reason": "scripts/SkirmishCampaign.cs:329 (`ArrivalFile`) подменяет/ограничивает `LE:1 0x43B0` (`occupancy-write-caller`, `0x43B0..0x43E5`): The arrival: <see cref=\"OriginalCampaignArrive.Arrive\"/> reads the record (place, 0x22) of the save file for the place of this map and the objects…"
+    },
+    {
+      "file": "scripts/SkirmishCampaignMap.cs",
+      "line": 10,
+      "symbol": "WindowOverMap",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-saved-game-screen-9d87"
+      ],
+      "cited_addresses": [
+        "0x9D87"
+      ],
+      "difference": "9D87 returns at once while another window holds L3[0]. ADAPTER: the port asks its own windows; the codes 28h, 2Eh, 32h and 33h of the orders and th…",
+      "reason": "scripts/SkirmishCampaignMap.cs:10 (`WindowOverMap`) подменяет/ограничивает `LE:1 0x9D87` (`le1-saved-game-screen-9d87`, `0x9D87..0x9E41`): 9D87 returns at once while another window holds L3[0]. ADAPTER: the port asks its own windows; the codes 28h, 2Eh, 32h and 33h of the orders and th…"
+    },
+    {
+      "file": "scripts/SkirmishCampaignMap.cs",
+      "line": 33,
+      "symbol": "RecordMission",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-tick-events-9c57",
+        "le1-state-writer-fab4",
+        "le1-block-save-fc63"
+      ],
+      "cited_addresses": [
+        "0x9D39",
+        "0xFAB4",
+        "0xFEC6",
+        "0x10CA0"
+      ],
+      "difference": "10CA0: the running mission is written into its region of the campaign. The original does it when the map opens and, through the autosave 9D39 → FEC…",
+      "reason": "scripts/SkirmishCampaignMap.cs:33 (`RecordMission`) подменяет/ограничивает `LE:1 0x9D39` (`le1-tick-events-9c57`, `0x9C57..0x9D87`): 10CA0: the running mission is written into its region of the campaign. The original does it when the map opens and, through the autosave 9D39 → FEC…"
+    },
+    {
+      "file": "scripts/SkirmishCaptives.cs",
+      "line": 59,
+      "symbol": "ReviveBewitched",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "E69: struck down while +32 is set, the bewitched one stands up anew near the place, the old body falls. ADAPTER: the blow of the port has already c…",
+      "reason": "scripts/SkirmishCaptives.cs:59 (`ReviveBewitched`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — E69: struck down while +32 is set, the bewitched one stands up anew near the place, the old body falls. ADAPTER: the blow of the port has already c…"
+    },
+    {
+      "file": "scripts/SkirmishContainers.cs",
+      "line": 151,
+      "symbol": "PlacementFree",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "castle-create-outer"
+      ],
+      "cited_addresses": [
+        "0xA758"
+      ],
+      "difference": "A758 for the phantom jug (army 3, template 3): the phantom of <see cref=\"Skirmish.SpawnPhantom\"/> (its own set-up, AH = 0 of its script, is done th…",
+      "reason": "scripts/SkirmishContainers.cs:151 (`PlacementFree`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): A758 for the phantom jug (army 3, template 3): the phantom of <see cref=\"Skirmish.SpawnPhantom\"/> (its own set-up, AH = 0 of its script, is done th…"
+    },
+    {
+      "file": "scripts/SkirmishEffects.cs",
+      "line": 8,
+      "symbol": "IEffectCursor",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-effect-pool-96cd"
+      ],
+      "cited_addresses": [
+        "0x96CD"
+      ],
+      "difference": "The effect pool of the skirmish (LE:1 9727 and 96CD over <see cref=\"OriginalEffectPool\"/>): the records of 22h bytes live in <see cref=\"EffectMemor…",
+      "reason": "scripts/SkirmishEffects.cs:8 (`IEffectCursor`) подменяет/ограничивает `LE:1 0x96CD` (`le1-effect-pool-96cd`, `0x96CD..0x97C6`): The effect pool of the skirmish (LE:1 9727 and 96CD over <see cref=\"OriginalEffectPool\"/>): the records of 22h bytes live in <see cref=\"EffectMemor…"
+    },
+    {
+      "file": "scripts/SkirmishFauna.cs",
+      "line": 13,
+      "symbol": "IsFaunaSlot",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The beasts are the last participant of the scenario (n − 1, character 6: docs/campaign-plan.md); map 5 has nine participants, so its beasts are in…",
+      "reason": "scripts/SkirmishFauna.cs:13 (`IsFaunaSlot`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The beasts are the last participant of the scenario (n − 1, character 6: docs/campaign-plan.md); map 5 has nine participants, so its beasts are in…"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 5,
+      "symbol": "WorkerJob",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The last work order a worker was given (user, 22.11): the tree cell of a felling job or the mine of a mining job.</summary>",
+      "reason": "scripts/SkirmishFlow.cs:5 (`WorkerJob`): исключение пользователя — The last work order a worker was given (user, 22.11): the tree cell of a felling job or the mine of a mining job.</summary>"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 17,
+      "symbol": "FlowDefault",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The port adapters of docs/flow.md (user, 22.11): recruits step off the exit, a full exit is cleared, service rings, retry of worker jobs, the choic…",
+      "reason": "scripts/SkirmishFlow.cs:17 (`FlowDefault`): исключение пользователя — The port adapters of docs/flow.md (user, 22.11): recruits step off the exit, a full exit is cleared, service rings, retry of worker jobs, the choic…"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 20,
+      "symbol": "FlowAdapters",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "modes economy, production, population and skirmish keep (TestRunner switches <see cref=\"FlowDefault\"/> off for them).</summary> public bool FlowAda…",
+      "reason": "scripts/SkirmishFlow.cs:20 (`FlowAdapters`): исключение пользователя — modes economy, production, population and skirmish keep (TestRunner switches <see cref=\"FlowDefault\"/> off for them).</summary> public bool FlowAda…"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 74,
+      "symbol": "HelpWorker",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The template of the unit has the order «Рубить лес» (the empty worker 7F5).</summary> The two flow adapters of the workers (user, 22.11; docs/flow.…",
+      "reason": "scripts/SkirmishFlow.cs:74 (`HelpWorker`): исключение пользователя — The template of the unit has the order «Рубить лес» (the empty worker 7F5).</summary> The two flow adapters of the workers (user, 22.11; docs/flow.…"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 99,
+      "symbol": "NearestFreeTree",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The nearest tree (by rings around <paramref name=\"around\"/>, ties by the distance from the worker) that nobody fells and that has a free side to st…",
+      "reason": "scripts/SkirmishFlow.cs:99 (`NearestFreeTree`): исключение пользователя — The nearest tree (by rings around <paramref name=\"around\"/>, ties by the distance from the worker) that nobody fells and that has a free side to st…"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 119,
+      "symbol": "TreeKillPercent",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).</summary>",
+      "reason": "scripts/SkirmishFlow.cs:119 (`TreeKillPercent`): исключение пользователя — Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).</summary>"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 175,
+      "symbol": "WorkerRetryTick",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "A worker that has no job any more keeps its last order: after a pause it takes it up again (a felled grove → the nearest trees, a mine that was ful…",
+      "reason": "scripts/SkirmishFlow.cs:175 (`WorkerRetryTick`): исключение пользователя — A worker that has no job any more keeps its last order: after a pause it takes it up again (a felled grove → the nearest trees, a mine that was ful…"
+    },
+    {
+      "file": "scripts/SkirmishFog.cs",
+      "line": 24,
+      "symbol": "Pick",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-cursor-target-67bd"
+      ],
+      "cited_addresses": [
+        "0x67BD",
+        "0x685E"
+      ],
+      "difference": "67BD..6867: over a cell the player has not seen the pointer finds nothing; an object of somebody else is not found on a tile of the class 1 (the fo…",
+      "reason": "scripts/SkirmishFog.cs:24 (`Pick`) подменяет/ограничивает `LE:1 0x67BD` (`le1-cursor-target-67bd`, `0x67BD..0x6877`): 67BD..6867: over a cell the player has not seen the pointer finds nothing; an object of somebody else is not found on a tile of the class 1 (the fo…"
+    },
+    {
+      "file": "scripts/SkirmishHorde.cs",
+      "line": 21,
+      "symbol": "SpecOf",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Unit rules of a template of another army. ARMY__02 names are in the rule table; for ARMY__01 the DAT decides: flag 8 of +40 is a building (no damag…",
+      "reason": "scripts/SkirmishHorde.cs:21 (`SpecOf`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Unit rules of a template of another army. ARMY__02 names are in the rule table; for ARMY__01 the DAT decides: flag 8 of +40 is a building (no damag…"
+    },
+    {
+      "file": "scripts/SkirmishInventory.cs",
+      "line": 77,
+      "symbol": "DrawManuscript",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-clear-picture-677f",
+        "le1-widget-draw-e08b"
+      ],
+      "cited_addresses": [
+        "0x677F",
+        "0xE28F"
+      ],
+      "difference": "677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no colour)…",
+      "reason": "scripts/SkirmishInventory.cs:77 (`DrawManuscript`) подменяет/ограничивает `LE:1 0x677F` (`le1-clear-picture-677f`, `0x677F..0x67BD`): 677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no colour)…"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 138,
+      "symbol": "CheckBorderCrossing",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "if (next == 0 || !MapAssets.Exists(next)) return false; outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter",
+      "reason": "scripts/SkirmishMain.cs:138 (`CheckBorderCrossing`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (next == 0 || !MapAssets.Exists(next)) return false; outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 198,
+      "symbol": "_leaderRecorded",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-block-load-307f"
+      ],
+      "cited_addresses": [
+        "0x32AA"
+      ],
+      "difference": "F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the playe…",
+      "reason": "scripts/SkirmishMain.cs:198 (`_leaderRecorded`) подменяет/ограничивает `LE:1 0x32AA` (`le1-block-load-307f`, `0x307F..0x37CC`): F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the playe…"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 601,
+      "symbol": "StartClock",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-block-rest-2cda",
+        "le1-block-load-307f",
+        "timing-a10b"
+      ],
+      "cited_addresses": [
+        "0x2D9E",
+        "0x319F",
+        "0xA10B"
+      ],
+      "difference": "2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anyth…",
+      "reason": "scripts/SkirmishMain.cs:601 (`StartClock`) подменяет/ограничивает `LE:1 0x2D9E` (`le1-block-rest-2cda`, `0x2CDA..0x2DF8`): 2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anyth…"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 639,
+      "symbol": "PendingOrder",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.</summary>",
+      "reason": "scripts/SkirmishMain.cs:639 (`PendingOrder`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.</summary>"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 814,
+      "symbol": "ProcessBody",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-tick-events-9c57"
+      ],
+      "cited_addresses": [
+        "0x9D39"
+      ],
+      "difference": "if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…",
+      "reason": "scripts/SkirmishMain.cs:814 (`ProcessBody`) подменяет/ограничивает `LE:1 0x9D39` (`le1-tick-events-9c57`, `0x9C57..0x9D87`): if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 834,
+      "symbol": "OrderTimber",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-tool-goto2-50f4",
+        "le1-tool-spell-thing-53d3",
+        "group-command-panel-filter"
+      ],
+      "cited_addresses": [
+        "0x50F4",
+        "0x53D3",
+        "0xB72D",
+        "0x1F62B"
+      ],
+      "difference": "50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…",
+      "reason": "scripts/SkirmishMain.cs:834 (`OrderTimber`) подменяет/ограничивает `LE:1 0x50F4` (`le1-tool-goto2-50f4`, `0x50F4..0x51AC`): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 837,
+      "symbol": "StopAndMine",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-tool-spell-thing-53d3",
+        "group-orders",
+        "ai-worker-state-10"
+      ],
+      "cited_addresses": [
+        "0x53D3",
+        "0xB8A2",
+        "0x1F653",
+        "0x206D5"
+      ],
+      "difference": "ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…",
+      "reason": "scripts/SkirmishMain.cs:837 (`StopAndMine`) подменяет/ограничивает `LE:1 0x53D3` (`le1-tool-spell-thing-53d3`, `0x53D3..0x54B4`): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 849,
+      "symbol": "Each",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>",
+      "reason": "scripts/SkirmishMain.cs:849 (`Each`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 858,
+      "symbol": "IssueOrder",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-click-release-4c46"
+      ],
+      "cited_addresses": [
+        "0x4CC2",
+        "0x4D3B"
+      ],
+      "difference": "4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать». ADA…",
+      "reason": "scripts/SkirmishMain.cs:858 (`IssueOrder`) подменяет/ограничивает `LE:1 0x4CC2` (`le1-click-release-4c46`, `0x4C46..0x4D41`): 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать». ADA…"
+    },
+    {
+      "file": "scripts/SkirmishMainSquads.cs",
+      "line": 52,
+      "symbol": "SelectAlso",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.</summary>",
+      "reason": "scripts/SkirmishMainSquads.cs:52 (`SelectAlso`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.</summary>"
+    },
+    {
+      "file": "scripts/SkirmishMainSquads.cs",
+      "line": 59,
+      "symbol": "ResetSquads",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the orig…",
+      "reason": "scripts/SkirmishMainSquads.cs:59 (`ResetSquads`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the orig…"
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 35,
+      "symbol": "CheckLeader",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-actions-cb77"
+      ],
+      "cited_addresses": [
+        "0xCC0C"
+      ],
+      "difference": "ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A buil…",
+      "reason": "scripts/SkirmishMessages.cs:35 (`CheckLeader`) подменяет/ограничивает `LE:1 0xCC0C` (`le1-unit-actions-cb77`, `0xCB77..0xCC7B`): ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A buil…"
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 53,
+      "symbol": "SendMessage",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "if (type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0); ADAPTER, as in DeclareWarByOrder: war o…",
+      "reason": "scripts/SkirmishMessages.cs:53 (`SendMessage`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0); ADAPTER, as in DeclareWarByOrder: war o…"
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 92,
+      "symbol": "PlayerPurse",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "ai-census-1e87a"
+      ],
+      "cited_addresses": [
+        "0x1E87A"
+      ],
+      "difference": "ADAPTER: the purse of the player lies in the port outside his record: +18 metal, +1C wood, +20 gold, +24 free people go into it before the turn of…",
+      "reason": "scripts/SkirmishMessages.cs:92 (`PlayerPurse`) подменяет/ограничивает `LE:1 0x1E87A` (`ai-census-1e87a`, `0x1E87A..0x1EAD8`): ADAPTER: the purse of the player lies in the port outside his record: +18 metal, +1C wood, +20 gold, +24 free people go into it before the turn of…"
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 118,
+      "symbol": "StartTribute",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-block-g19ae-19a9",
+        "diplomacy-edd5",
+        "le1-alliance-offer-f09c"
+      ],
+      "cited_addresses": [
+        "0x1A28",
+        "0x1A2C",
+        "0x1A30",
+        "0xEDD5"
+      ],
+      "difference": "F0B6 of F09C: the resources of the vassal at his last tribute (+1A28, +1A2C, +1A30) are set from [ECX + 20h/18h/1Ch], but ECX is the count of the l…",
+      "reason": "scripts/SkirmishMessages.cs:118 (`StartTribute`) подменяет/ограничивает `LE:1 0x1A28` (`le1-block-g19ae-19a9`, `0x19A9..0x1AB9`): F0B6 of F09C: the resources of the vassal at his last tribute (+1A28, +1A2C, +1A30) are set from [ECX + 20h/18h/1Ch], but ECX is the count of the l…"
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 126,
+      "symbol": "Surrender",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-object-transfer-d1ba",
+        "owner-population-recount",
+        "diplomacy-eefa"
+      ],
+      "cited_addresses": [
+        "0xD1BA",
+        "0xD453",
+        "0xEEFA",
+        "0xF154"
+      ],
+      "difference": "F154 after EEFA, the offer of a capitulation: a participant without a territory ([+CB] = 0: D453 found no standing building of it) that is not out…",
+      "reason": "scripts/SkirmishMessages.cs:126 (`Surrender`) подменяет/ограничивает `LE:1 0xD1BA` (`le1-object-transfer-d1ba`, `0xD1BA..0xD2D1`): F154 after EEFA, the offer of a capitulation: a participant without a territory ([+CB] = 0: D453 found no standing building of it) that is not out…"
+    },
+    {
+      "file": "scripts/SkirmishPlayerSquads.cs",
+      "line": 41,
+      "symbol": "FormSquad",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-actions-b616"
+      ],
+      "cited_addresses": [
+        "0xB616"
+      ],
+      "difference": "ADAPTER: a squad of the given units (Ctrl+A and Shift of the port, the original has only the box and the key Enter): the same marks as B616 leaves.…",
+      "reason": "scripts/SkirmishPlayerSquads.cs:41 (`FormSquad`) подменяет/ограничивает `LE:1 0xB616` (`le1-unit-actions-b616`, `0xB616..0xB6F1`): ADAPTER: a squad of the given units (Ctrl+A and Shift of the port, the original has only the box and the key Enter): the same marks as B616 leaves.…"
+    },
+    {
+      "file": "scripts/SkirmishPlayerSquads.cs",
+      "line": 105,
+      "symbol": "SquadIdle",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "ai-squad-states"
+      ],
+      "cited_addresses": [
+        "0x1F3E9"
+      ],
+      "difference": "ADAPTER: 1F3E9 before an order the port still gives to every member by itself (items, the workers of a mixed squad), so that the old order of the s…",
+      "reason": "scripts/SkirmishPlayerSquads.cs:105 (`SquadIdle`) подменяет/ограничивает `LE:1 0x1F3E9` (`ai-squad-states`, `0x1F078..0x1F476`): ADAPTER: 1F3E9 before an order the port still gives to every member by itself (items, the workers of a mixed squad), so that the old order of the s…"
+    },
+    {
+      "file": "scripts/SkirmishPlayerSquads.cs",
+      "line": 114,
+      "symbol": "TickPlayerSquads",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "ai-main-loop"
+      ],
+      "cited_addresses": [
+        "0x1E837",
+        "0x1E83C"
+      ],
+      "difference": "1E837, 1E83C for the block of the player. The commands the squads write into +14 are read by the units themselves (8227). ADAPTER: a worker forgets…",
+      "reason": "scripts/SkirmishPlayerSquads.cs:114 (`TickPlayerSquads`) подменяет/ограничивает `LE:1 0x1E837` (`ai-main-loop`, `0x1E7EA..0x1E87A`): 1E837, 1E83C for the block of the player. The commands the squads write into +14 are read by the units themselves (8227). ADAPTER: a worker forgets…"
+    },
+    {
+      "file": "scripts/SkirmishPopulation.cs",
+      "line": 45,
+      "symbol": "PopulationStep",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-participant-stats-d3e5"
+      ],
+      "cited_addresses": [
+        "0xD3E5"
+      ],
+      "difference": "TickEnemyPopulation(); the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)",
+      "reason": "scripts/SkirmishPopulation.cs:45 (`PopulationStep`) подменяет/ограничивает `LE:1 0xD3E5` (`le1-participant-stats-d3e5`, `0xD3E5..0xD5B1`): TickEnemyPopulation(); the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)"
+    },
+    {
+      "file": "scripts/SkirmishRevisit.cs",
+      "line": 14,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-block-load-307f",
+        "le1-state-writer-fab4",
+        "le1-block-save-fc63"
+      ],
+      "cited_addresses": [
+        "0x335B",
+        "0x336F",
+        "0xFAB4",
+        "0xFC63"
+      ],
+      "difference": "The map the leader has left and comes back to (docs/campaign-revisit.md, docs/campaign-blockers.md B02). The original writes the whole world of the…",
+      "reason": "scripts/SkirmishRevisit.cs:14 (`Skirmish`) подменяет/ограничивает `LE:1 0x335B` (`le1-block-load-307f`, `0x307F..0x37CC`): The map the leader has left and comes back to (docs/campaign-revisit.md, docs/campaign-blockers.md B02). The original writes the whole world of the…"
+    },
+    {
+      "file": "scripts/SkirmishRival.cs",
+      "line": 5,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Observation adapter (not a scenario of the original): a second AI settlement in slot <see cref=\"SkirmishRules.RivalSlot\"/>, a copy of the enemy set…",
+      "reason": "scripts/SkirmishRival.cs:5 (`Skirmish`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Observation adapter (not a scenario of the original): a second AI settlement in slot <see cref=\"SkirmishRules.RivalSlot\"/>, a copy of the enemy set…"
+    },
+    {
+      "file": "scripts/SkirmishRockfall.cs",
+      "line": 89,
+      "symbol": "RockfallWorld",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "fs-14b-square-search-11dde"
+      ],
+      "cited_addresses": [
+        "0x11DDE"
+      ],
+      "difference": "The services of the rockfall script (ARMY__03.WRK 189, <see cref=\"OriginalObjectScripts.Rockfall\"/>, verified against the x86): FS:109/FS:10D are t…",
+      "reason": "scripts/SkirmishRockfall.cs:89 (`RockfallWorld`) подменяет/ограничивает `LE:1 0x11DDE` (`fs-14b-square-search-11dde`, `0x11DDE..0x11EB0`): The services of the rockfall script (ARMY__03.WRK 189, <see cref=\"OriginalObjectScripts.Rockfall\"/>, verified against the x86): FS:109/FS:10D are t…"
+    },
+    {
+      "file": "scripts/SkirmishRoute.cs",
+      "line": 5,
+      "symbol": "SkirmishRoute",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "Prototype adapter: native search prefixes in the original shared route pool.</summary>",
+      "reason": "scripts/SkirmishRoute.cs:5 (`SkirmishRoute`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Prototype adapter: native search prefixes in the original shared route pool.</summary>"
+    },
+    {
+      "file": "scripts/SkirmishRufin.cs",
+      "line": 310,
+      "symbol": "Sweep",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "search-d7b1",
+        "le1-area-objects-11c1a",
+        "ai-1ead8"
+      ],
+      "cited_addresses": [
+        "0xD7B1",
+        "0x11C73",
+        "0x1EAD8"
+      ],
+      "difference": "11C73 (ported F11C73): the area is the territory of the participant of the mage, the corners [+63..+66] of its block of the statistics (1EAD8); D7B…",
+      "reason": "scripts/SkirmishRufin.cs:310 (`Sweep`) подменяет/ограничивает `LE:1 0xD7B1` (`search-d7b1`, `0xD7B1..0xD85E`): 11C73 (ported F11C73): the area is the territory of the participant of the mage, the corners [+63..+66] of its block of the statistics (1EAD8); D7B…"
+    },
+    {
+      "file": "scripts/SkirmishScenery.cs",
+      "line": 36,
+      "symbol": "InitializeScenery",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "movement-admission"
+      ],
+      "cited_addresses": [
+        "0x7C63"
+      ],
+      "difference": "if (obj.TemplateFile == \"ARMY__03.DAT\" && obj.TemplateIndex == 27 && record.Length < 0x50) Array.Resize(ref record, 0x50); ADAPTER: the dragon's re…",
+      "reason": "scripts/SkirmishScenery.cs:36 (`InitializeScenery`) подменяет/ограничивает `LE:1 0x7C63` (`movement-admission`, `0x7C63..0x7F34`): if (obj.TemplateFile == \"ARMY__03.DAT\" && obj.TemplateIndex == 27 && record.Length < 0x50) Array.Resize(ref record, 0x50); ADAPTER: the dragon's re…"
+    },
+    {
+      "file": "scripts/SkirmishStepShadow.cs",
+      "line": 6,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "movement-admission",
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x7C63",
+        "0x7FA7"
+      ],
+      "difference": "Shadow run of the ported route step 7FA7 (<see cref=\"OriginalUnitActions.F7FA7\"/>) beside <see cref=\"SkirmishWalkWorld.NextStep\"/>: on every step o…",
+      "reason": "scripts/SkirmishStepShadow.cs:6 (`Skirmish`) подменяет/ограничивает `LE:1 0x7C63` (`movement-admission`, `0x7C63..0x7F34`): Shadow run of the ported route step 7FA7 (<see cref=\"OriginalUnitActions.F7FA7\"/>) beside <see cref=\"SkirmishWalkWorld.NextStep\"/>: on every step o…"
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 4,
+      "symbol": "SkirmishWalkWorld",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-walk-70b0",
+        "route-consumer-contact",
+        "fog-reveal"
+      ],
+      "cited_addresses": [
+        "0x70B0",
+        "0x7FA7",
+        "0x813E",
+        "0x9B0D"
+      ],
+      "difference": "The services of the walk step (<see cref=\"OriginalUnitWalk\"/>, LE:1 70B0) over the skirmish's occupancy plane for ONE unit: the route is the list o…",
+      "reason": "scripts/SkirmishWalkWorld.cs:4 (`SkirmishWalkWorld`) подменяет/ограничивает `LE:1 0x70B0` (`le1-unit-walk-70b0`, `0x70B0..0x72FE`): The services of the walk step (<see cref=\"OriginalUnitWalk\"/>, LE:1 70B0) over the skirmish's occupancy plane for ONE unit: the route is the list o…"
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 17,
+      "symbol": "Admission",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "movement-admission",
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x7C63",
+        "0x7FA7"
+      ],
+      "difference": "True when the route step was refused (a blocked cell): the step ends with BL = 80h.</summary> The 7C63 code of the step (0 free, 2 wait, 3 contact,…",
+      "reason": "scripts/SkirmishWalkWorld.cs:17 (`Admission`) подменяет/ограничивает `LE:1 0x7C63` (`movement-admission`, `0x7C63..0x7F34`): True when the route step was refused (a blocked cell): the step ends with BL = 80h.</summary> The 7C63 code of the step (0 free, 2 wait, 3 contact,…"
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 27,
+      "symbol": "OriginalStep",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x7FA7"
+      ],
+      "difference": "No route is allocated but the unit walks to the point of its order: 7FA7 starts with the search (the cursor stands at FFFFFFFFh).</summary> The rou…",
+      "reason": "scripts/SkirmishWalkWorld.cs:27 (`OriginalStep`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): No route is allocated but the unit walks to the point of its order: 7FA7 starts with the search (the cursor stands at FFFFFFFFh).</summary> The rou…"
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 91,
+      "symbol": "GiveBackEarlyRoute",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-unit-walk-70b0",
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x70EF",
+        "0x7FA7"
+      ],
+      "difference": "ADAPTER (until the port's planner Skirmish.Plan is gone). 70EF: a walk that starts from the state 0 writes +28 = FFFFFFFFh over the cursor without…",
+      "reason": "scripts/SkirmishWalkWorld.cs:91 (`GiveBackEarlyRoute`) подменяет/ограничивает `LE:1 0x70EF` (`le1-unit-walk-70b0`, `0x70B0..0x72FE`): ADAPTER (until the port's planner Skirmish.Plan is gone). 70EF: a walk that starts from the state 0 writes +28 = FFFFFFFFh over the cursor without…"
+    },
+    {
+      "file": "scripts/SkirmishWorkerPit.cs",
+      "line": 35,
+      "symbol": "OrderDig",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "worker.LastJob = null; the flow adapter (docs/flow.md): a new order of the player, the worker does not go back to his old tree or mine",
+      "reason": "scripts/SkirmishWorkerPit.cs:35 (`OrderDig`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — worker.LastJob = null; the flow adapter (docs/flow.md): a new order of the player, the worker does not go back to his old tree or mine"
+    },
+    {
+      "file": "scripts/StubActionWorld.cs",
+      "line": 6,
+      "symbol": "StubActionWorld",
+      "kind": "временный адаптер",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "A world for a ported LE:1 function that uses only a few services of <see cref=\"IUnitActionWorld\"/>: every member throws unless the subclass gives i…",
+      "reason": "scripts/StubActionWorld.cs:6 (`StubActionWorld`): тестовая/сервисная заглушка проверок — A world for a ported LE:1 function that uses only a few services of <see cref=\"IUnitActionWorld\"/>: every member throws unless the subclass gives i…"
+    },
+    {
+      "file": "scripts/StubObjectScriptWorld.cs",
+      "line": 7,
+      "symbol": "StubObjectScriptWorld",
+      "kind": "временный адаптер",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "A world for an object script that uses only a few services of <see cref=\"IObjectScriptWorld\"/>: every member throws unless the subclass gives it, s…",
+      "reason": "scripts/StubObjectScriptWorld.cs:7 (`StubObjectScriptWorld`): тестовая/сервисная заглушка проверок — A world for an object script that uses only a few services of <see cref=\"IObjectScriptWorld\"/>: every member throws unless the subclass gives it, s…"
+    }
+  ]
+}

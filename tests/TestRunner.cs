@@ -24,7 +24,12 @@ public partial class TestRunner : Node
             switch (mode)
             {
                 case "footprint-scene": await FootprintSceneChecks(); break;
-                case "scene": AtlasChecks(); await SceneChecks(); await SaveLoadSceneChecks(); await Map2SceneChecks(); await LeaderBuildSceneChecks(); await CaptureSceneChecks(); await FootprintSceneChecks(); await BorderCrossingSceneChecks(); await TestModeSceneChecks(); await FadeSceneChecks(); break;
+                case "campaign-soak": CampaignSoakChecks(); break;
+                case "teymur-roles": TeymurRoleChecks(); WalkContactChecks(); break;
+                case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
+                case "map5-slots": Map5SlotChecks(); await Map5SceneChecks(); break;
+                case "fade-scene": await FadeSceneChecks(); break;
+                case "scene": AtlasChecks(); await SceneChecks(); await SaveLoadSceneChecks(); await Map2SceneChecks(); await LeaderBuildSceneChecks(); await WorkerPitSceneChecks(); await CaptureSceneChecks(); await FootprintSceneChecks(); await BorderCrossingSceneChecks(); await TestModeSceneChecks(); await FadeSceneChecks(); break;
                 case "hud": await HudChecks(); break;
                 case "pause": await PauseChecks(); break;
                 case "shots": await Shots(); break;
@@ -63,8 +68,9 @@ public partial class TestRunner : Node
                 case "player-away-ai-scene": await PlayerAwayAiSceneChecks(); break;
                 case "start-phantom": StartPhantomChecks(); break;
                 case "start-phantom-scene": await StartPhantomSceneChecks(); break;
-                case "campaign-time": CampaignTimeChecks(); break;
+                case "campaign-time": CampaignTimeChecks(); ClockStepChecks(); break;
                 case "campaign-time-scene": await CampaignTimeSceneChecks(); break;
+                case "arrival-world": ArrivalWorldChecks(); break;
                 case "container-world": ContainerWorldChecks(); break;
                 case "template-pointer": TemplatePointerChecks(); break;
                 case "campaign-map-ui": await CampaignMapUiChecks(); break;
@@ -83,6 +89,17 @@ public partial class TestRunner : Node
                 case "story-items": await StoryItemChecks(); break;
                 case "story-items-shot": await StoryItemShot(); break;
                 case "campaign-walk": await CampaignWalkChecks(); break;
+                case "hermit-passages": HermitPassageChecks(); break;
+                case "handover-pass": HandOverPassChecks(); break;
+                case "first-turn": FirstTurnChecks(); break;
+                case "hermit-land": HermitLandChecks(); break;
+                case "flow-birds": FlowBirdChecks(); break;
+                case "battle-turn": BattleTurnChecks(); break;
+                case "hermit-offers": await HermitOfferChecks(); break;
+                case "world-image": WorldImageChecks(); break;
+                case "campaign-tour": await CampaignTourChecks(); break;
+                case "campaign-finish": await CampaignFinishChecks(); break;
+                case "route-circles": RouteCircleChecks(); break;
                 case "campaign-army": await CampaignArmyChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;
@@ -92,6 +109,10 @@ public partial class TestRunner : Node
                 case "horde-ore-cycle": HordeOreCycleChecks(); WrkTailCallChecks(); break;
                 case "phantom-appearance": PhantomAppearanceChecks(); break;
                 case "capture-cursor": CaptureCursorChecks(); break;
+                case "step-footprint": StepFootprintChecks(); break;
+                case "new-unit-facing": NewUnitFacingChecks(); break;
+                case "player-clicks": await PlayerClickChecks(); break;
+                case "building-capture": CaptureChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HandOverStepChecks(); StepKeptChecks(); break;
                 case "order-capture": OrderCaptureChecks(); CaptureCursorChecks(); break;
                 case "leader-buildcheck": BuildCheckOracleChecks(); break;
                 case "carrier-prologue": CarrierPrologueChecks(); break;
@@ -137,7 +158,7 @@ public partial class TestRunner : Node
                 case "replay-audit": ReplayMutationChecks(); break;
                 case "occupied-routes": OccupiedRouteChecks(); break;
                 case "motion-dispatch": OriginalUnitMotionChecks(); break;
-                case "original-route-search": OriginalRouteSearchChecks(); RouteSearchIntegrationChecks(); RouteOracleChecks(); WalkOracleChecks(); WalkOracleRealChecks(); FightOracleChecks(); break;
+                case "original-route-search": OriginalRouteSearchChecks(); RouteSearchIntegrationChecks(); RouteOracleChecks(); GuidanceOwnerChecks(); WalkOracleChecks(); WalkOracleRealChecks(); FightOracleChecks(); break;
                 case "c27-strings": OriginalStringBoundsChecks(); break;
                 case "original-route-pool": OriginalRoutePoolChecks(); PackedRouteIntegrationChecks(); break;
                 case "original-movement-admission": OriginalMovementAdmissionChecks(); OriginalProbeChecks(); MovementBridgeChecks(); break;
@@ -148,10 +169,11 @@ public partial class TestRunner : Node
                 case "production": Skirmish.FlowDefault = false; await ProductionChecks(); break;
                 case "mine": await MineChecks(); break;
                 case "player-orders": PlayerOrderChecks(); break;
-                case "player-squads": PlayerSquadBattleChecks(); PlayerSquadWorkerChecks(); break;
+                case "pool-pass": PoolPassChecks(); break;
+                case "player-squads": PlayerSquadBattleChecks(); PlayerSquadWorkerChecks(); PlayerSquadJobChecks(); break;
                 case "player-squad-soak": PlayerSquadSoak(); break;
                 case "squad-shot": await PlayerSquadShots(); break;
-                case "player-squad-scene": SquadFlagLimit(); await PlayerSquadSceneChecks(); break;
+                case "player-squad-scene": SquadFlagLimit(); SquadWorkMouse(); await PlayerSquadSceneChecks(); break;
                 case "death-effects": DeathEffectChecks(); break;
                 case "death-shot": await DeathEffectShot(); break;
                 case "population": Skirmish.FlowDefault = false; await PopulationChecks(); break;
@@ -219,11 +241,13 @@ public partial class TestRunner : Node
                 case "original-ai": OriginalAiChecks(); OriginalAiInitChecks(); OriginalAiTurnChecks(); OriginalAiPlanChecks(); OriginalAiUpkeepChecks(); OriginalAiResearchChecks(); OriginalAiSquadChecks(); OriginalAiSquadStepChecks(); OriginalAiSquadStateChecks(); OriginalAiMilitaryChecks(); OriginalAiGarrisonChecks(); OriginalAiOrderChecks(); OriginalAiEconomyChecks(); OriginalAiWorkerChecks(); OriginalAiFormationChecks(); break;
                 case "missing-assets": MissingAssetsChecks(); break;
                 case "aiperf": Perf(); break;
-                case "skirmish-ai": AiFellerChecks(); AiMinerChecks(); DeadTargetSwingChecks(); HordeWorkerChecks(); LeaderDeathChecks(); ScenarioRivalChecks(); HordeSettlementChecks(); ScenarioWorkerChecks(); SiegeChecks(); SiegeCrewChecks(); SiegeBoardingChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); IdleWorkerChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); AiScriptProductionChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); CaptureChecks(); SmokeChecks(); FrameTailChecks(); DamageExplosionChecks(); GateChecks(); ContainerChecks(); PhantomJugChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
+                case "worker-pit": PitPlaceChecks(); WorkerPitChecks(); await WorkerPitSceneChecks(); break;
+                case "skirmish-ai": GuidanceWayChecks(); AiFellerChecks(); AiCarrierCycleChecks(); AiMinerChecks(); DeadTargetSwingChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HordeWorkerChecks(); LeaderDeathChecks(); ScenarioRivalChecks(); HordeSettlementChecks(); ScenarioWorkerChecks(); SiegeChecks(); SiegeCrewChecks(); SiegeBoardingChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); IdleWorkerChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); AiScriptProductionChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); CaptureChecks(); SmokeChecks(); FrameTailChecks(); DamageExplosionChecks(); GateChecks(); ContainerChecks(); PhantomJugChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
                 default: throw new ArgumentException($"Unknown test mode: {mode}");
             }
             GD.Print($"C# {mode}: PASS ({_checks} checks)");
             await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // freed scenes and the audio server drop their stopped playbacks (the looped channels of the menus and the mission)
+            GC.Collect(); GC.WaitForPendingFinalizers(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);   // no finalizer of a Godot object is left for the closing of the engine
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }

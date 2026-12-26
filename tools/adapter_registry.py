@@ -248,8 +248,8 @@ SYMBOL_TO_CONTINUATION_TOKENS: dict[str, tuple[str, ...]] = {
     "FlowDefault": ("FlowAdapters",),
     "WorkerRetryTick": ("FlowAdapters", "WorkerRetryTick"),
     "WorkerJob": ("FlowAdapters",),
-    "PlayerStartBoost": ("PlayerStartBoost", "x20 / x10"),
-    "AiStartBoost": ("AiStartBoost", "x20 / x10"),
+    "PlayerStartBoost": ("PlayerStartBoost", "запасы сценария"),
+    "AiStartBoost": ("AiStartBoost", "запасы сценария"),
     "Restart": ("PlayerStartBoost", "x20 / x10"),
     "RivalSlot": ("RivalShiftX", "CreateRival"),
     "CreateRival": ("CreateRival", "RivalShiftX"),
@@ -264,7 +264,6 @@ SYMBOL_TO_CONTINUATION_TOKENS: dict[str, tuple[str, ...]] = {
     "ReleaseRecruit": ("ReleaseRecruit", "ClearExit"),
     "ExitPlace": ("ExitPlace", "AC63"),
     "ExecuteAiCommands": ("ExecuteAiCommands",),
-    "EnemyWorkerCommand": ("EnemyWorkerCommand",),
     "EnemyConstruct": ("EnemyConstruct",),
     "ArmyFill": ("ArmyFill",),
     "Demolish": ("Demolish", "Skirmish.Demolish"),
@@ -275,7 +274,6 @@ SYMBOL_TO_CONTINUATION_TOKENS: dict[str, tuple[str, ...]] = {
     "ObjectPool": ("9A8E",),
     "Place": ("9A8E",),
     "ReceiveFromMap": ("ReceiveFromMap", "Адаптер порядка"),
-    "TickSwitches": ("TickSwitches", "Адаптер порядка"),
     "InitializeScenery": ("дракон", "2Bh", "7C63"),
     "IsFaunaSlot": ("слот 7", "зверей"),
     "StepAdmission": ("резервирование клетки", "7C63"),
@@ -360,7 +358,7 @@ def find_continuation_section(
     if "69fe" in lower_sum:
         tokens = ["69FE"] + tokens
     if "ore job" in lower_sum or "skirmishmining" in file_path.lower():
-        tokens = ["EnemyWorkerCommand", "шахт"] + tokens
+        tokens = ["шахт"] + tokens
     if "use of items" in lower_sum or "inventory window" in lower_sum:
         tokens = ["окно инвентаря", "OriginalInventoryWindow"] + tokens
     if "other objects are not made" in lower_sum:
@@ -571,7 +569,7 @@ PSEUDO_HANDLER_SPECS: dict[str, dict[str, object]] = {
     "OreHandler": {
         "targets": (("LE:1", 0x86B6),),
         "target_note": "LE:1 `0x86B6` (`FS:11D`, контроллер рудокопа/носильщика руды), сост. 4",
-        "classification": "побайтный порт (`OriginalOreRules.CarrierStep` через `MiningWorld`; ветка руды орды ещё ограничена `ARMY__02` в `OreLed`)",
+        "classification": "побайтный порт (`OriginalOreRules.CarrierStep` через `MiningWorld`; выдача руды рабочим орды ещё ограничена `ARMY__02` в `WorkerVariant`)",
         "verification": "`tests/fixtures/ore-extraction.json` (`docs/ore-extraction.md`, `simulation`)",
     },
     "HordeCarrierZero": {
@@ -774,9 +772,9 @@ def render_markdown(
             "   - Файл: `scripts/SkirmishActionWorld.cs`, ветка `case LeaderBuildHandler:` и `scripts/SkirmishAi.cs` (`LeaderBuild`).",
             "   - Точное изменение: сейчас `0xf0001197` вызывает `battle.LeaderBuild(actor)` (`OriginalBuilder.RunAt`) и инлайнит `record[0x0f] &= 0xef; g.Al = 0; g.Zf = true;` вместо `OriginalObjectScripts.Leader10f1` — при унификации убедиться, что ветка `1197` проходит через единый мир предводителя.",
             "   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation` и `python3 tools/adapter_registry.py --check`.",
-            "2. **Открыть `OreLed` и `SkirmishMining.WorkerVariant` для рабочих орды (`HordeWorkerHandlers`/`HordeOreCarrierHandlers` → `OreHandler` `0xf00086b6`):**",
-            "   - Файлы: `scripts/SkirmishActionWorld.cs` (`OreLed`), `scripts/SkirmishMining.cs` (`WorkerVariant`), `scripts/Skirmish.cs` (ветка возврата `A9B`/`CB0`).",
-            "   - Точное изменение: `OreHandler` (`0xf00086b6`) уже стоит в `HordeWorkerHandlers` и `HordeOreCarrierHandlers`, но `OreLed` всё ещё ограничен `ARMY__02.DAT` (см. G38 / `docs/army01-worker-audit.md`).",
+            "2. **Открыть `SkirmishMining.WorkerVariant` и `MineExtract` для рабочих орды (`HordeWorkerHandlers`/`HordeOreCarrierHandlers` → `OreHandler` `0xf00086b6`):**",
+            "   - Файл: `scripts/SkirmishMining.cs`.",
+            "   - Точное изменение: `OreHandler` (`0xf00086b6`) уже стоит в `HordeWorkerHandlers` и `HordeOreCarrierHandlers`, но шаблоны груза берутся только из `ARMY__02.DAT` (см. G38 / `docs/army01-worker-audit.md`).",
             "   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation`, `python3 -m unittest tests/test_adapter_registry.py tests/test_army01_worker_audit.py`.",
             "3. **При добавлении любого нового `0xf000xxxx`-обработчика в `scripts/SkirmishActionWorld.cs`:**",
             "   - Файл: `tools/adapter_registry.py` (`PSEUDO_HANDLER_SPECS`), затем пересборка `python3 tools/adapter_registry.py --write`.",

@@ -345,6 +345,11 @@
   "cs_scan": {
     "manual_test_overrides": [
       {
+        "file": "tests/BattleTurnChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "battle.Diplomacy.Hostile[me] |= 1u << foe; battle.Diplomacy.Hostile[foe] |= 1u << me; battle.Diplomacy.Relations[me, foe] = battle.Diplomacy"
+      },
+      {
         "file": "tests/ContainerChecks.cs",
         "kind": "manual_relations_1",
         "snippet": "battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);"
@@ -358,6 +363,11 @@
         "file": "tests/DialogChecks.cs",
         "kind": "manual_relations_1",
         "snippet": "battle.Diplomacy.Relations[mage, player] = 1; battle.Diplomacy.Relations[player, mage] = 1;   // they have met"
+      },
+      {
+        "file": "tests/HermitOfferChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "else { b.Diplomacy.Relations[me, mage] = b.Diplomacy.Relations[mage, me] = 1; b.Inventory[0] = 0x14; }"
       },
       {
         "file": "tests/OriginalAiChecks.cs",
@@ -378,6 +388,11 @@
         "file": "tests/ShotTest.cs",
         "kind": "manual_relations_1",
         "snippet": "b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);"
+      },
+      {
+        "file": "tests/SiegeChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "bool shut = traps.All(r => (Mask(r) & 1) != 0); home.Diplomacy.Relations[mage, 0] = 1; home.Diplomacy.Relations[0, mage] = 1;"
       },
       {
         "file": "tests/SiegeChecks.cs",

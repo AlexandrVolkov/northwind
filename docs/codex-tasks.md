@@ -43,6 +43,7 @@
 
 ## Заняты Claude (не трогать)
 
+- **24.12:** рабочих всех сторон ведёт запись (`RecordLed`, [worker-orders.md](worker-orders.md)), заданий порта у них нет. Перед C126 и C128 обновите ветку от `main`. Объекты из `Actors` убирает только `Skirmish.RemoveActor`.
 Сцены и код интерфейса: `scripts/OriginalInventoryWindow.cs`, `tools/make_inventory_window_oracle.py`, `scripts/OriginalHud.cs`, `scripts/OriginalInterface.cs`, `scripts/SkirmishMain.cs`, `scripts/OriginalMenus.cs`, `scripts/DisplaySettings.cs`, `scripts/GameSession.cs`, `scenes/`, `tests/MenuChecks.cs`, `tests/DisplayChecks.cs`, `tools/interface_source.py`, `scripts/OriginalCatapultRules.cs`, `tools/verify_catapult.py`, `scripts/OriginalFireRules.cs`, `tools/verify_fire.py`, `scripts/OriginalBurnRules.cs`, `tools/verify_burn.py`, `assets/imported/interface/`, `docs/interface.md`, `tests/SkirmishChecks.cs`, код ИИ (`scripts/OriginalAi*.cs`, `scripts/SkirmishAi.cs`, `scripts/SkirmishProduction.cs`, `tests/OriginalAi*Checks.cs`, `tools/verify_ai_*.py`, `docs/ai.md`), а также `project.godot`, `AGENTS.md`, `docs/continuation.md`. С 12–13.12 также: `scripts/OriginalVictoryText.cs`, `tools/verify_victory_text.py`, `tests/OriginalVictoryTextChecks.cs`, `tests/FadeSceneChecks.cs`, `scripts/CampaignMapWindow.cs`, `scripts/CampaignMapFlags.cs`, `scripts/CampaignState.cs`, `scripts/SkirmishCampaign.cs`, `docs/campaign-audio.md`, `docs/c33-screens.md`, `docs/participant-capacity.md`. С 14.12 также: `scripts/OriginalGroupPanel.cs`, `tests/OriginalGroupPanelChecks.cs`, `tools/verify_group_panel.py`, `scripts/OriginalLabDialog.cs`, `scripts/SkirmishLab.cs`, `tests/OriginalLabScreenChecks.cs`.
 
 С 28–29.11 Claude ведёт замену адаптеров схватки перенесённым кодом и закрывает мелкие дыры в LE:1 до `12AE1`. Не трогать: `scripts/OriginalUnitActions.cs`, `tests/OriginalUnitActionChecks.cs`, `tools/verify_unit_actions.py`, `tests/fixtures/unit-actions.json`, `docs/unit-actions.md`, `docs/unit-motion.md`, `scripts/Skirmish*.cs`, `scripts/OriginalUnitMotion.cs`, `scripts/OriginalUnitWalk.cs`, `scripts/OriginalUnitMove.cs`, `tests/WalkOracleChecks.cs`, `tests/FightOracleChecks.cs`, `tests/OriginalUnit*Checks.cs`, `docs/assembly-progress.md`. В `data/reverse_engineering/annotations.json` дописывай свои записи **в конец с id вида `cx-…`**; конфликт при переносе в `main` решает Claude.
@@ -411,7 +412,7 @@ Codex снова берёт задачи — только из этого раз
 
 **Сначала эти задачи, потом C115.** Правила прежние: ветка `codex-work` от свежего `main`, игровой код не менять, расхождения записывать для Claude.
 
-### C123. Время кампании: единицы и первые пять шагов — готово, ждёт проверки
+### C123. Время кампании: единицы и первые пять шагов — принято в main (22.12)
 Что: чем меряются `[1CA9]`, `[3E83]` и вызов 10BD4 (шаг мира 31D6 или обход объектов), сколько шагов мира приходится на обход объектов 96CD, и что делает 11087(5) на новой карте до прибытия 10802 (порядок 3353..338E → 10802).
 Как: полный нативный хост C120; счётчики вызовов 42BB, 96CD, D3E5, 1E7EA, 9BF9, 10BD4 и значения `[1CA9]` после 1, 2, 5, 100 и 800h шагов; отдельно путь «запись 0x11 не найдена» и «найдена, прошло 0 / 100 / 800h / 5000 шагов».
 Готово: фикстура, отчёт с таблицей и сравнение с `scripts/SkirmishRevisit.cs` (`FirstArrival`: пять шагов = два обновления, `CatchUp`, `WorldTime`); значения [19EB]/[19EC] после загрузки 2D9E и после пяти шагов и `CampaignState.Advance`; поломки обнаруживаются.
@@ -430,6 +431,22 @@ Codex снова берёт задачи — только из этого раз
 Готово: фикстура (карты 1, 7, 9), список полей и точек подключения в `Skirmish.AiSlots`; поломки обнаруживаются.
 
 Дополнительные [материалы Codex](c125-player-away-ai.md), подготовленные до обнаружения переназначения в свежем main: шесть нативных миров по 800h шагов, C#-повтор назначения/восстановления, три мутации и замороженная диагностика сцены 898e84fa. Срез передан для G121; дальнейшую C125 Codex не продолжает и файлы Gemini не меняет.
+
+### C126. Кто и когда вызывает 10BD4 (жизнь областей кампании) — передана Gemini 25.12 ([G122](gemini-tasks.md))
+Что: в путях C123 `10BD4` не вызывалась, прямых `call 10BD4` в LE:1 нет. Найти все ссылки на неё (таблицы LE:2/LE:3, поправки LE, косвенные переходы, WRK) и условие вызова в обычном кадре 319F..3221; если её никто не вызывает — доказать это по всем поправкам и таблицам.
+Как: разбор поправок (`extract_le1_fixups`, `extract_le3_fixups`), затем нативный хост C123 на 1024–4096 шагах **обычного кадра** (не 11087) со счётчиком входов.
+Готово: отчёт с адресом вызова и частотой (или доказательство отсутствия), сравнение с `CampaignState.Advance` порта, «Что сделать Claude».
+
+### C127. (сложная) Долгий прогон всех карт кампании на порте — сделана Claude 23.12 (не брать)
+Сделано: режим `campaign-soak`, [campaign-soak.md](campaign-soak.md). Осталось: войско игрока на картах, куда герой приходит переходом (2–6, 8, 10, 21, 22); итоги — в документе, JSON-отчёта нет.
+Что: каждая карта 1–10, 21, 22 за каждого героя, который может на неё попасть, 20000 обновлений без действий игрока и второй прогон с войском игрока у вражеского замка. Искать исключения, остановившиеся ИИ (нет новых построек и людей), застрявших юнитов, отрицательные запасы, рост времени обновления и памяти.
+Как: новый диагностический режим `campaign-soak` в `tests/` (игровой код не менять), предводитель бессмертен по тестовому режиму; итоги по карте в JSON-фикстуру отчёта.
+Готово: таблица по картам, для каждой находки — карта, обновление, объект, строка кода порта и адрес оригинала; «Что сделать Claude» по важности для прохождения.
+
+### C128. (сложная) Отряд рабочих 300 шагов мира — в работе (Codex)
+Что: `1F62B` (состояние 9 → `1F476`) и `1F71A` (состояние 10 → `1F653`) с настоящими обработчиками рабочих ARMY__01/02 WRK: раздача деревьев и шахты, возвращение с грузом, поведение отряда, когда деревья рядом кончились и когда часть рабочих погибла.
+Как: нативный хост C120/C123, 300 шагов, снимки записи отряда (52h) и записей рабочих; C#-повтор через `OriginalAiSquadStates` и порт рабочих. Подключение к приказам игрока делает Claude в этом же цикле — код игры не менять.
+Готово: фикстура, три поломки, список расхождений.
 
 ## Пул Codex 3 — кампания в первую очередь (21.12, решение пользователя)
 

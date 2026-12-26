@@ -12,7 +12,7 @@ public sealed partial class Skirmish
     public byte UpdateCounter => _globalTick;
     public uint MessageTime => WorldTime;
     /// <summary>[19E9] inside a world step or between two updates.</summary>
-    public byte StepCounter(bool inStep) => inStep ? Tick19E9(_poolStep) : (byte)(2 * _globalTick);
+    public byte StepCounter(bool inStep) => inStep ? Tick19E9(_poolStep) : (byte)(2 * _globalTick - (HalfStep ? 1 : 0) - _runningShift);
 
     /// <summary>F5CE of every world step, between 44C0 and 1E7EA: the screen looks for new messages. A step whose scan sees no message that was stamped later in the same step loses it for the
     /// screen, as in the original, so the place in the step matters. Not raised by 11087 (the time spent on other maps).</summary>
@@ -32,10 +32,11 @@ public sealed partial class Skirmish
     /// [1CAD] = -1 (no rotation of the participants in the port) and the low byte of the update counter [19EA] = 0 the battle is lost: up to 256 updates later.</summary>
     private void CheckLeader()
     {
-        if (LeaderAway || !HasPlayer || Hero.Alive || Outcome != "") return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
+        // ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A building may fall to the empty participant 0 there (CC0C).
+        if (LeaderAway || Outcome != "" || _leaderTaken == null && (Hero == SkirmishActor.Nobody || Hero.Alive)) return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
         if (!_leaderGone)
         {
-            _leaderGone = true; ViewRequest = Hero.Cell; byte me = (byte)Rules.PlayerSlot;
+            _leaderGone = true; ViewRequest = _leaderTaken ?? Hero.Cell; byte me = (byte)Rules.PlayerSlot;
             _diplomacyRules.Send(Diplomacy, 0x0e, me, me, me, 0);
         }
         else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";
@@ -123,7 +124,7 @@ public sealed partial class Skirmish
     /// <summary>F154 after EEFA, the offer of a capitulation: a participant without a territory ([+CB] = 0: D453 found no standing building of it) that is not out of the game (+5) takes everything at once — the
     /// purse, the people, the items that fit and the objects (D1BA: health above DAT +46, neither class 0Fh, which keeps the leader, nor the flags C8024h) — and 23A6E runs with EDX = 0: [giver][0] = the taker, [0][giver] = 0.
     /// Otherwise the offer only waits in the queue for the answer (types 1 and 2). ADAPTER: written over the actors of the battle by the instructions of F154 (the port of the function itself,
-    /// <see cref="OriginalUnitActions.F154"/>, runs over flat memory); the objects of the chain that have no actor stay with the giver.</summary>
+    /// <see cref="OriginalUnitActions.F154"/>, runs over flat memory); the objects without an actor (pits, rockfalls, camps, generators) all carry a flag of C8024h, so F1F8 leaves them with the giver as well (docs/pool-without-actors.md).</summary>
     internal void Surrender(byte giver, byte taker)
     {
         if (_participants[taker][0xcb] != 0 || _aiBlocks[taker] is not { } block || block[5] != 0) return;

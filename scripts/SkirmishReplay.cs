@@ -13,6 +13,8 @@ public sealed partial class Skirmish
     public bool Recording { get; set; }
     public List<ReplayEvent> Journal { get; } = [];
     private bool _replaying, _inTick;
+    /// <summary>The world was read from the image of its save (<see cref="WorldImage"/>), not run again.</summary>
+    public bool LoadedFromImage { get; set; }
 
     private void LogOrder(string op, IEnumerable<uint>? ids, params int[] ints)
     {
@@ -28,14 +30,17 @@ public sealed partial class Skirmish
     }
 
     /// <summary>Runs the journal on a fresh skirmish of the same data: the same updates and the same orders in the same order.</summary>
-    public void Replay(IEnumerable<ReplayEvent> journal, IReadOnlyList<long>? searchCuts = null)
+    public void Replay(IEnumerable<ReplayEvent> journal, IReadOnlyList<long>? searchCuts = null, IReadOnlyList<long>? healKept = null)
     {
+        _healReplay = healKept == null ? null : [.. healKept];
         _replaying = true; _searchReplay = [.. searchCuts ?? []];
         try
         {
             double step = 1.0 / Rules.TicksPerSecond;
             foreach (var e in journal)
             {
+                // An order is written before it is looked at: the one to an object that is dead by then (the castle has fallen, the player still presses «Нанять») does nothing, and Find does not give the dead
+                void For(Action<SkirmishActor> order) { if (Find(e.Ids[0]) is { } actor) order(actor); }
                 switch (e.Op)
                 {
                     case "Ticks": for (int n = e.Ints[0]; n > 0 && Outcome == ""; n--) { _inTick = true; try { Tick(step); UpdatesRun++; } finally { _inTick = false; } } break;
@@ -47,25 +52,30 @@ public sealed partial class Skirmish
                     case "SquadLeave": LeaveSquad(e.Ids); break;
                     case "SquadMove": SquadMove((byte)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
                     case "SquadAttack": SquadAttack((byte)e.Ints[0], (uint)e.Ints[1]); break;
+                    case "SquadTimber": SquadTimber((byte)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
+                    case "SquadMine": SquadMine((byte)e.Ints[0], (uint)e.Ints[1]); break;
+                    case "SquadCapture": SquadCapture((byte)e.Ints[0], (uint)e.Ints[1]); break;
                     case "SquadIdle": SquadIdle((byte)e.Ints[0]); break;
                     case "GatherTimber": GatherTimber(e.Ids, new Vector2I(e.Ints[0], e.Ints[1])); break;
-                    case "DeliverTimber": DeliverTimber(e.Ids, (uint)e.Ints[0]); break;
+                    case "CarryLoad" or "DeliverTimber": CarryLoad(e.Ids); break;   // DeliverTimber: the click on a sawmill, an order of the port until 24.12
                     case "GrantPeople": GrantPeople((uint)e.Ints[0]); break;
-                    case "Queue": QueueRecruit(Find(e.Ids[0])!, (byte)e.Ints[0]); break;
-                    case "Cancel": CancelRecruitment(Find(e.Ids[0])!); break;
+                    case "Queue": For(b => QueueRecruit(b, (byte)e.Ints[0])); break;
+                    case "Produce": For(b => StartProduction(b)); break;
+                    case "Cancel": For(b => CancelRecruitment(b)); break;
                     case "BuildMill": BuildMill(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildFarm": BuildFarm(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildBarracks": BuildBarracks(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildMine": BuildMine(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildIndex": BuildIndex(e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
-                    case "OrderCapture": OrderCapture(Find(e.Ids[0])!, (uint)e.Ints[0]); break;
-                    case "OrderLeaderBuild": OrderLeaderBuild(Find(e.Ids[0])!, new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "OrderCapture": For(u => OrderCapture(u, (uint)e.Ints[0])); break;
+                    case "OrderLeaderBuild": For(u => OrderLeaderBuild(u, new Vector2I(e.Ints[0], e.Ints[1]))); break;
+                    case "OrderDig": For(u => OrderDig(u, new Vector2I(e.Ints[0], e.Ints[1]))); break;
                     case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
-                    case "Repair": StartRepair(Find(e.Ids[0])!, e.Ints[0] != 0); break;
-                    case "Demolish": Demolish(Find(e.Ids[0])!); break;
-                    case "GateMode": SetGateMode(Find(e.Ids[0])!, e.Ints[0]); break;
-                    case "Research": StartResearch(Find(e.Ids[0])!, ResearchRows().First(r => r.Id == e.Ints[0])); break;
-                    case "Visit": Visit(e.Ids, (uint)e.Ints[0]); break;
+                    case "Repair": For(b => StartRepair(b, e.Ints[0] != 0)); break;
+                    case "Demolish": For(b => Demolish(b)); break;
+                    case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;
+                    case "Research": For(b => StartResearch(b, ResearchRows().First(r => r.Id == e.Ints[0]))); break;
+                    case "Visit": break;   // the order of the port until 24.12: the "Move" it gave stands after it in the journal
                     case "WorkMine": WorkMine(e.Ids, (uint)e.Ints[0]); break;
                     case "Answer": AnswerDialog(new DialogLine(e.Ints[0], (byte)e.Ints[1], "", [], 0), (byte)e.Ints[2]); break;
                     case "Message": SendMessage((byte)e.Ints[0], (byte)e.Ints[1], (byte)e.Ints[2]); break;
@@ -80,7 +90,7 @@ public sealed partial class Skirmish
                 }
             }
         }
-        finally { _replaying = false; _searchReplay = null; if (searchCuts != null) _searchCuts.AddRange(searchCuts); }
+        finally { Sounds.Clear(); _replaying = false; _searchReplay = null; _healReplay = null; if (searchCuts != null) _searchCuts.AddRange(searchCuts); }
     }
 }
 
@@ -119,51 +129,76 @@ public sealed class FileSaveDos(string path) : ISaveDos
 }
 
 /// <summary>The save file of the port: a container of the original (docs/save-format.md) with the record 0x99 (the header of the slot) and the record 0x7001 (the skirmish by replay: the rules, the
-/// switches and the journal, docs/port-saves.md). The version is inside the record: 1.</summary>
+/// switches and the journal, docs/port-saves.md) with its version inside.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 5, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 17, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
-    private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "WorkerBrain", "CarrierBrain", "OreBrain", "BirdBrain",
+    private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
 
     /// <summary>The save of the port. Version 4 adds <paramref name="Arrival"/> — the file of the campaign as the arrival on this map read it (the record (place, 0x22) of the leader who came from
-    /// another map, <see cref="Skirmish.ReceiveFromMap"/>), with the place <paramref name="ArrivalX"/>/<paramref name="ArrivalY"/> — <paramref name="Campaign"/>, the file of the campaign at the save, and the leader's name and GAME.EPI record (<see cref="GameSession"/>).</summary>
+    /// another map, <see cref="Skirmish.ReceiveFromMap"/>), with the place <paramref name="ArrivalX"/>/<paramref name="ArrivalY"/> — <paramref name="Campaign"/>, the file of the campaign at the save, and the leader's name and GAME.EPI record (<see cref="GameSession"/>).
+    /// Version 9 adds <paramref name="Image"/> — the world itself (<see cref="WorldImage"/>, deflated): it is loaded at once when the same build of the game has written it, otherwise the journal runs again as before.
+    /// Version 10: the map is loaded as the original does it (<see cref="SkirmishRules.OldLoad"/> is off) and the clock of an arrival holds the wind; the rules of an older save get OldLoad, so that its journal runs in the world it was made in.
+    /// Version 11: an order to serve a foreign mine is obeyed (<see cref="SkirmishRules.OldOwners"/> is off); an older save keeps the old rule.
+    /// Version 12: a new unit looks in the direction its maker gives it (<see cref="SkirmishRules.NorthRecruits"/> is off).
+    /// Version 13: the answers of Магус and Кочет do all that the original does (<see cref="SkirmishRules.OldHermits"/> is off).
+    /// Version 14: an object that changes hands leaves its old record in the chain (<see cref="SkirmishRules.OldHandOver"/> is off).
+    /// Version 15: a unit killed before its first turn opens the fog around it (<see cref="SkirmishRules.OldDeathTurn"/> is off), and a hermit looks at the land of his participant, not at a circle (<see cref="SkirmishRules.OldHermitLand"/> is off).
+    /// Version 16: a bird over a building or an exit is left alone by the help of the flow (<see cref="SkirmishRules.OldBirdFlow"/> is off), and a shot is made even when its target has died during the swing (<see cref="SkirmishRules.OldLostShot"/> is off), and the beasts at rest move their state on as the original does (<see cref="SkirmishRules.OldBeastState"/> is off), and a new unit loses the bit 80h of +14 before its vitals (<see cref="SkirmishRules.OldFirstTurn"/> is off), and the scripts of the effects read fs:[10], the flash of a mage in their pool (<see cref="SkirmishRules.OldEffectPass"/> is off), and an open pit trap holds its cells (<see cref="SkirmishRules.OldPits"/> is off).
+    /// Version 17: a unit of the player whom the search of the original leads round and round is led to the goal (<see cref="SkirmishRules.OldCircles"/> is off).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
-        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false);
+        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
     public sealed record LeftMap(int X, int Y, uint Counter, byte[] Saved);
 
-    public static Data Capture(Skirmish battle, string title, int map = 0)
+    /// <summary>The save of the battle as it stands; <paramref name="image"/>: with the image of the world.</summary>
+    public static Data Capture(Skirmish battle, string title, int map = 0, bool image = false)
     {
+        byte[]? world = null;
+        if (image) try { world = Deflate(WorldImage.Write(battle)); } catch (Exception e) when (e is not OutOfMemoryException) { battle.Log($"Сохранение без образа мира (загрузка повторит журнал): {e.Message}"); }   // whatever fails in the image, the save and the way to another map go on without it
         var flags = new Dictionary<string, bool>();
         foreach (var name in Switches) flags[name] = (bool)typeof(Skirmish).GetProperty(name)!.GetValue(battle)!;
         return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts], map > 0 ? map : MapAssets.Current,
-            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y, OldArrival: battle.OldArrival);
+            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y, OldArrival: battle.OldArrival, Clock: battle.ArrivalClock, LateFootprints: battle.LateFootprints, HealKept: [.. battle.HealKept], PocketArrivals: battle.PocketArrivals, Image: world);
     }
 
     /// <summary>Builds the skirmish of the save: the same rules and switches, <paramref name="setup"/> (what the game does to a new skirmish before the first update) and the journal; the journal goes on being written.</summary>
     public static Skirmish Restore(Data data, MapData map, ScenarioData scenario, TemplatesData templates, Action<Skirmish>? setup = null)
     {
+        if (FromImage(data, templates) is { } ready) return ready;
         var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)!;
         var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
-        foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)!.SetValue(battle, value);
+        foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)?.SetValue(battle, value);   // a switch of an older save may be gone
         setup?.Invoke(battle);
-        battle.OldArrival = data.OldArrival;
+        battle.OldArrival = data.OldArrival; battle.LateFootprints = data.LateFootprints; battle.PocketArrivals = data.PocketArrivals;
         battle.CampaignPlace = data.Arrival is { Length: > 0 } ? ((byte)data.ArrivalX, (byte)data.ArrivalY) : CampaignEpisode.Load().PlaceOf(data.MapNumber) is { } place ? ((byte)place.X, (byte)place.Y) : null;
         if (data.Arrival is { Length: > 0 } arrival)
         {   // the leader came from another map: the arrival reads the same file of the campaign before the first update, as in SkirmishMain.CheckBorderCrossing
             string path = Skirmish.TempFile(); battle.CampaignFile = path;
             System.IO.File.WriteAllBytes(path, arrival);
-            var dos = new FileSaveDos(path); battle.FirstArrival((byte)data.ArrivalX, (byte)data.ArrivalY, dos); dos.Close();
+            var dos = new FileSaveDos(path); battle.FirstArrival((byte)data.ArrivalX, (byte)data.ArrivalY, dos, data.Clock); dos.Close();
             battle.ArrivalFile = arrival; battle.ArrivalPlace = ((byte)data.ArrivalX, (byte)data.ArrivalY);
         }
         // the scripts of the world send objects into the file of the campaign (FS:18F): the replay gives them a file of its own, the real one is put back by the game
         string scratch = battle.CampaignFile ??= Skirmish.TempFile();   // after an arrival: the file it has read, as in the game
-        try { battle.Replay(data.Journal, data.SearchCuts); }
+        try { battle.Replay(data.Journal, data.SearchCuts, data.HealKept); }
         finally { battle.CampaignFile = null; System.IO.File.Delete(scratch); }
         battle.TakeLeaderExit();   // an exit the game did not take (or has taken: the order Depart) is not repeated after the load
         battle.Journal.AddRange(data.Journal); battle.Recording = true;
+        return battle;
+    }
+
+    /// <summary>The world of the image of the save (it needs no setup: that is in it), or null: the save has none, a build with other fields or tables has written it or it cannot be read.</summary>
+    private static Skirmish? FromImage(Data data, TemplatesData templates)
+    {
+        if (data.Image == null) return null;
+        Skirmish? battle;
+        try { battle = WorldImage.Read(Inflate(data.Image), templates, System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)); }
+        catch (Exception e) when (e is not OutOfMemoryException) { GD.Print($"The image of the world in the save cannot be read, the journal runs again: {e.GetType().Name} {e.Message}"); return null; }
+        if (battle == null) { GD.Print($"The image of the world is of another build of the game, the journal runs again: {WorldImage.Refused}"); return null; }
+        battle.CampaignFile = null; battle.TakeLeaderExit(); battle.Journal.AddRange(data.Journal); battle.Recording = true; battle.LoadedFromImage = true;
         return battle;
     }
 
@@ -191,18 +226,23 @@ public static class SkirmishSave
         w.Write(data.MapNumber);
         WriteBytes(w, data.Arrival); w.Write(data.ArrivalX); w.Write(data.ArrivalY); WriteBytes(w, data.Campaign); w.Write(data.Hero); w.Write(data.HeroRecord);
         w.Write(data.OldArrival); w.Write(data.Left?.Count ?? 0); foreach (var left in data.Left ?? []) { w.Write(left.X); w.Write(left.Y); w.Write(left.Counter); WriteBytes(w, left.Saved); }
+        w.Write(data.Clock != null); if (data.Clock is { } clock) { w.Write(clock.Time); w.Write(clock.Wind); w.Write(clock.Running); w.Write(clock.Objects); w.Write(clock.WindX); w.Write(clock.WindY); w.Write(clock.WindTo); }   // version 6; the wind: 10
+        w.Write(data.LateFootprints); w.Write(data.HealKept?.Count ?? -1); foreach (var kept in data.HealKept ?? []) w.Write(kept);   // version 7
+        w.Write(data.PocketArrivals);   // version 8
+        WriteBytes(w, data.Image);   // version 9
         return stream.ToArray();
     }
     private static void WriteBytes(System.IO.BinaryWriter w, byte[]? bytes) { w.Write(bytes?.Length ?? -1); if (bytes != null) w.Write(bytes); }
     private static byte[]? ReadBytes(System.IO.BinaryReader r) { int n = r.ReadInt32(); return n < 0 ? null : r.ReadBytes(n);
     }
 
+    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; return System.Text.Json.JsonSerializer.Serialize(rules); }
     private static Data Decode(byte[] bytes)
     {
         using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);
         int version = r.ReadInt32();
-        if (version is not (3 or 4 or Version)) throw new System.IO.InvalidDataException($"The version {version} of the save is not supported");
-        string rules = r.ReadString(); int kill = r.ReadInt32(); string title = r.ReadString(); var flags = new Dictionary<string, bool>();
+        if (version is not (>= 3 and <= Version)) throw new System.IO.InvalidDataException($"The version {version} of the save is not supported");
+        string rules = r.ReadString(); if (version < Version) rules = WithOldRules(rules, version); int kill = r.ReadInt32(); string title = r.ReadString(); var flags = new Dictionary<string, bool>();
         for (int n = r.ReadInt32(); n > 0; n--) flags[r.ReadString()] = r.ReadBoolean();
         var journal = new List<ReplayEvent>();
         for (int n = r.ReadInt32(); n > 0; n--)
@@ -213,13 +253,17 @@ public static class SkirmishSave
         }
         var cuts = new List<long>(); for (int n = r.ReadInt32(); n > 0; n--) cuts.Add(r.ReadInt64());
         int map = r.ReadInt32();
-        if (version == 3) return new Data(rules, flags, kill, journal, title, cuts, map);
+        if (version == 3) return new Data(rules, flags, kill, journal, title, cuts, map, LateFootprints: true, PocketArrivals: true);
         var arrivalFile = ReadBytes(r); int ax = r.ReadInt32(), ay = r.ReadInt32();
         var campaign = ReadBytes(r);
         string hero = r.ReadString(); int heroRecord = r.ReadInt32(); var left = new List<LeftMap>();
         bool old = version < 5 || r.ReadBoolean();
         if (version >= 5) for (int n = r.ReadInt32(); n > 0; n--) left.Add(new LeftMap(r.ReadInt32(), r.ReadInt32(), r.ReadUInt32(), ReadBytes(r)!));
-        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old);
+        WorldClock? clock = version >= 6 && r.ReadBoolean() ? new WorldClock(r.ReadUInt32(), r.ReadByte(), r.ReadByte(), r.ReadByte(), version >= 10 ? r.ReadInt32() : 0, version >= 10 ? r.ReadInt32() : 0, version >= 10 ? r.ReadByte() : (byte)0) : null;
+        bool late = version < 7 || r.ReadBoolean(); List<long>? healKept = null;
+        if (version >= 7 && r.ReadInt32() is var count and >= 0) { healKept = []; for (; count > 0; count--) healKept.Add(r.ReadInt64()); }
+        bool pockets = version < 8 || r.ReadBoolean(); var image = version >= 9 ? ReadBytes(r) : null;
+        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old, clock, late, healKept, pockets, image);
     }
 
     /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>

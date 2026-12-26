@@ -6,12 +6,12 @@ public sealed class OriginalItemData { public List<OriginalItem> Items { get; se
 public sealed class OriginalItem { public string StaticHex { get; set; } = ""; public int Code { get; set; } public int Icon { get; set; } public string Handler { get; set; } = ""; public string Name { get; set; } = ""; public int Class { get; set; } public int Parameter { get; set; } }
 
 /// <summary>Jugs and chests of the first map (ARMY__03 1, 9, 10, 11, 30, 33; docs/campaign-items.md; the jug 33 with the phantom runs its own 2C6D, <see cref="IsPhantomJug"/>): hit by anyone of the player they break open
-/// (<see cref="OriginalContainer"/>), then a visiting unit takes the item (LE:1 902F → 12406 → 1243A): gold items (code 34, handler 11EE6) pay 5000 + 32·random into the
-/// wallet, the others go into the 20 slots of the participant's inventory (+CD). The visit is the original 902F (OriginalVisit) on a copy of the unit record, the walk to the object is an adapter; the
-/// effects of the stones, staffs and manuscripts (handlers 11F5B…122D6) are not ported — the items are only kept; the remains of a broken jug are in the pool, not drawn.</summary>
+/// (<see cref="OriginalContainer"/>), then an idle unit beside takes the item in its own turn (LE:1 82C3: 830A → 902F → 12406 → 1243A, <see cref="OriginalUnitActions"/>): gold items (code 34, handler 11EE6) pay 5000 + 32·random into the
+/// wallet, the others go into the 20 slots of the participant's inventory (+CD). There is no order to visit: the player strikes a jug (4E40) and walks to an item (4D50; 67C0 finds no object with DAT[40] 8000h under the pointer);
+/// what 902F takes is the nearest loot of the unit's own search (8D3E → DA7F → [51E], <see cref="NearestLoot"/>).</summary>
 public sealed partial class Skirmish
 {
-    public const int InventorySlots = 20, VisitRange = 56;
+    public const int InventorySlots = 20;
     private OriginalItemData? _itemData;
     public IReadOnlyList<OriginalItem> ItemTable => (_itemData ??= GameData.Read<OriginalItemData>("res://data/original_items.json")).Items;
     /// <summary>The player's inventory (participant +CD, 20 bytes of item codes; 0 is free).</summary>
@@ -61,57 +61,25 @@ public sealed partial class Skirmish
         public override void Remove(byte[] record) => services.Remove();
     }
 
-    private void TickContainers()
+    private void StepContainer(SkirmishActor container)
     {
-        if (_scenery.Count == 0) return;
-        foreach (var container in _scenery.Where(IsContainer).ToArray())
-        {
-            var services = new ContainerServices(this, container.Record);
-            if (IsPhantomJug(container)) OriginalObjectScripts.JugPhantom(new PhantomJugWorld(this, container, services), container.Record, 1);
-            else OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
-            if (!services.Removed) continue;
-            Occupancy.ClearReference(container.Id); Actors.Remove(container); _scenery.Remove(container);
-            foreach (var unit in Actors.Where(a => a.VisitTarget == container.Id)) unit.VisitTarget = 0;
-        }
-        foreach (var unit in Actors.Where(a => a.VisitTarget != 0 && a.Alive).ToArray())
-        {
-            if (Find(unit.VisitTarget) is not { } box || !IsVisitable(box)) { unit.VisitTarget = 0; continue; }
-            if (unit.Stepping) continue;
-            // 902F on a copy of the unit's record: the original's movement requests (+2D, +22) belong to its own action machine, only the turn (+25) is taken over.
-            var visitor = unit.Record.ToArray(); visitor[0x2d] &= 0xf0; visitor[0x2d] = 0;
-            var world = new VisitWorld(this, unit, box);
-            OriginalVisit.Visit(visitor, unit.Parameters, box.Record, box.Parameters, box.Id, world);
-            unit.Record[0x25] = visitor[0x25];
-            if (world.Taken) unit.VisitTarget = 0;
-            else if (IsContainer(box) && box.Record[0x14] is not (0 or 1 or 2)) unit.VisitTarget = 0;   // spent: nothing to wait for
-            else if (IsGroundItem(box) && box.Record[0x31] == 0) unit.VisitTarget = 0;   // taken by another visitor
-        }
+        var services = new ContainerServices(this, container.Record);
+        if (IsPhantomJug(container)) OriginalObjectScripts.JugPhantom(new PhantomJugWorld(this, container, services), container.Record, 1);
+        else OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
+        if (!services.Removed) return;
+        Occupancy.ClearReference(container.Id); RemoveActor(container); _scenery.Remove(container); _chainChanged = true;
     }
 
-    private sealed class VisitWorld(Skirmish battle, SkirmishActor unit, SkirmishActor box) : IVisitWorld
-    {
-        public bool Taken;
-        public (byte Al, bool Zf) Service() => IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : IsPhantomJug(box) ? ((byte)1, false) : OriginalContainer.Visit(box.Record, IsChest(box));   // 2C6D: AH = 8 is «mov al, 1; ret» after cmp ah, 1   // 12406 → WRK AH = 8 (an item on the ground answers ZF = 1)
-        public void Pickup(byte item, byte owner) { if (item != 0) { battle.PickUp(unit, item); Taken = true; } }
-    }
-
-    /// <summary>A jug, a chest or an item on the ground: the objects a unit visits for an item.</summary>
+    /// <summary>A jug, a chest or an item on the ground: the objects whose scripts answer AH = 8 (12406) with an item.</summary>
     public static bool IsVisitable(SkirmishActor actor) => IsContainer(actor) || IsGroundItem(actor);
-    /// <summary>A right click of the player on a jug, a chest or an item on the ground: the selected units walk to it and take its item once it is open.</summary>
-    public bool Visit(IEnumerable<uint> ids, uint containerId)
-    {
-        LogOrder("Visit", ids, (int)containerId);
-        if (Paused || Outcome != "" || Find(containerId) is not { } box || !IsVisitable(box)) return false;
-        var units = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker && a.Alive).ToArray();
-        if (units.Length == 0) return false;
-        foreach (var unit in units) unit.VisitTarget = containerId;
-        Move(units.Select(u => u.Id), box.Cell);
-        foreach (var unit in units) unit.VisitTarget = containerId;   // Move clears the unit's orders
-        return true;
-    }
+    /// <summary>12406 → the WRK script with AH = 8: an item on the ground answers its code with ZF = 1, the jug with the phantom (2C6D) AL = 1, ZF = 0 (MOV AL,1 / RET after CMP AH,1), the other jugs and the chests <see cref="OriginalContainer.Visit"/>.</summary>
+    private static (byte Al, bool Zf) VisitScript(SkirmishActor box) =>
+        IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : IsPhantomJug(box) ? ((byte)1, false) : OriginalContainer.Visit(box.Record, IsChest(box));
 
     private OriginalItemRules? _itemRules; private SkirmishItemWorld? _itemWorld;
-    public OriginalItemRules ItemRules => _itemRules ??= new OriginalItemRules(code => ItemTable[code].Handler, code => code < ItemTable.Count && ItemTable[code].StaticHex.Length == 26 ? Convert.FromHexString(ItemTable[code].StaticHex) : null);
+    private string ItemHandlerOf(int code) => ItemTable[code].Handler;
+    public OriginalItemRules ItemRules => _itemRules ??= new OriginalItemRules(ItemHandlerOf, code => code < ItemTable.Count && ItemTable[code].StaticHex.Length == 26 ? Convert.FromHexString(ItemTable[code].StaticHex) : null);
+    internal IQuestWorld QuestWorldForTest => ItemWorld;
     private SkirmishItemWorld ItemWorld => _itemWorld ??= new SkirmishItemWorld(this);
     /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
     public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
@@ -127,21 +95,27 @@ public sealed partial class Skirmish
     public bool PickUp(SkirmishActor unit, byte item)
     {
         if (unit.Team != 0 || item == 0 || item >= ItemTable.Count) return false;
+        return PickUp(item, (byte)Rules.PlayerSlot).Al != 0xff;
+    }
+    /// <summary>1243A for the participant <paramref name="owner"/>; the lines about it for the player are the port's own.</summary>
+    private (byte Al, bool Zf) PickUp(byte item, byte owner)
+    {
         uint gold = Gold; var before = Inventory.ToArray();
-        var (al, _) = ItemRules.Pickup(ItemWorld, item, Rules.PlayerSlot);
+        var (al, zf) = ItemRules.Pickup(ItemWorld, item, owner);
+        if (owner != Rules.PlayerSlot) return (al, zf);
         if (Gold > gold) Log($"Найдено золото: {Gold - gold}.");
         else if (al == 0xff) Log("Инвентарь полон.");
         else if (!Inventory.SequenceEqual(before)) Log($"Подобран предмет: {ItemName(item)}.");
-        return al != 0xff;
+        return (al, zf);
     }
 
     /// <summary>The participants as the item handlers see them: the player's wallet and inventory, the objects of an owner, the streams of random numbers.</summary>
     private sealed class SkirmishItemWorld(Skirmish battle) : IQuestWorld
     {
-        private readonly byte[][] _inventories = Enumerable.Range(0, 8).Select(_ => new byte[InventorySlots]).ToArray();
-        public byte[] Inventory(int owner) => owner == battle.Rules.PlayerSlot ? battle.Inventory : _inventories[owner & 7];
+        private readonly byte[][] _inventories = Enumerable.Range(0, ParticipantCapacity).Select(_ => new byte[InventorySlots]).ToArray();
+        public byte[] Inventory(int owner) => owner == battle.Rules.PlayerSlot ? battle.Inventory : _inventories[owner & (ParticipantCapacity - 1)];
         // Every participant has its purse in its record (+18 metal, +1C wood, +20 gold): the player's is the port's Metal/Gold, the others' are read and written in the record (the original credits any owner).
-        private bool Other(int owner) => owner != battle.Rules.PlayerSlot && owner >= 0 && owner < 8 && battle._participants[owner] is { Length: > 0x24 };
+        private bool Other(int owner) => owner != battle.Rules.PlayerSlot && owner >= 0 && owner < battle._participantCount && battle._participants[owner] is { Length: > 0x24 };
         public uint Gold(int owner) => owner == battle.Rules.PlayerSlot ? battle.Gold : Other(owner) ? battle.AiResources(owner).Third : 0;
         public void SetGold(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Gold = value; else if (Other(owner)) battle.SetAiResources(owner, battle.AiResources(owner) with { Third = value }); }
         // The item handler 11ECB credits participant +18 and the statistics +1A0C: the metal of the port (Wallet.First), not its wood (+1C).

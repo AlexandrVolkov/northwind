@@ -106,7 +106,7 @@ public partial class TestRunner
                     var expected = own.GetProperty("objects").EnumerateArray().Select(o => Key(o.GetProperty("army").GetInt32(), o.GetProperty("template").GetInt32(), o.GetProperty("x").GetInt64(), o.GetProperty("y").GetInt64())).Order().ToList();
                     var actual = battle.Actors.Where(a => a.Record[3] == player).Select(a => Key(a.Record[0], a.Record[14], RevisitU(a.Record, 4), RevisitU(a.Record, 8))).Order().ToList();
                     Check(expected.SequenceEqual(actual), $"C121 {name} has the objects of the original at their places ({string.Join(' ', actual)}; expected {string.Join(' ', expected)})");
-                    Check(own.GetProperty("stores").EnumerateArray().Select(x => x.GetUInt32() * 20).SequenceEqual(WalkStores(battle).Select(x => (uint)x)), $"C121 {name} has the stores of the scenario ×20 (the decision of the user)");
+                    Check(own.GetProperty("stores").EnumerateArray().Select(x => x.GetUInt32()).SequenceEqual(WalkStores(battle).Select(x => (uint)x)), $"C121 {name} has the stores of the scenario");
                     await PlayStart(scene, name, player);
                     if (hero == 0) PhantomOfOleg();
                 }
@@ -130,7 +130,8 @@ public partial class TestRunner
         var goal = start + new Vector2I(4, 0); int accepted = battle.Move([phantom.Id], goal); int walked = 0; while (phantom.Cell == start && walked < 200) { battle.Advance(step); walked++; }
         Check(accepted == 1 && phantom.Cell != start, $"B07 it walks by the order of the player ({accepted}, {start} → {phantom.Cell} after {walked})");
         int life = appeared + walked; while (phantom.Alive && life < 1200) { battle.Advance(step); life++; }
-        Check(!phantom.Alive && life is >= 1000 and <= 1030, $"B07 it lives 7Fh × 8 updates (gone after {life})"); Check(phantom.Removed && phantom.Dying, "B07 it dies as any unit");
+        Check(!phantom.Alive && life is >= 1000 and <= 1030, $"B07 it lives 7Fh × 8 updates (gone after {life})"); battle.Advance(step);   // he lies down at his own next turn (90EF)
+        Check(phantom.Removed && phantom.Dying, "B07 it dies as any unit");
         for (int i = 0; i < 40; i++) battle.Advance(step);
         Check(!battle.Actors.Any(a => a.Alive && a.Id == phantom.Id) && !battle.Occupancy.Cells.Contains(phantom.Id), $"B07 its cells are free afterwards (alive {phantom.Alive}, cells {string.Join(' ', Enumerable.Range(0, battle.Occupancy.Cells.Length).Where(i => battle.Occupancy.Cells[i] == phantom.Id))}, actors {battle.Actors.Count(a => a.Alive && a.Id == phantom.Id)}, health {(sbyte)phantom.Record[0x19]}, motion {phantom.Record[0x2d]:X2})");
         var hero = battle.Hero; battle.Move([hero.Id], start); int way = 0; while (hero.Cell != start && way < 1500) { battle.Advance(step); way++; }

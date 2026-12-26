@@ -13,21 +13,22 @@ public sealed partial class Skirmish
     private byte[] WorkerVariant(int index) => Convert.FromHexString(_templates.Armies["ARMY__02.DAT"].Templates[index].RawRecordHex);
     public static string OreName(byte cargo) => cargo switch { 1 => "золото", 2 => "металл", _ => $"тип {cargo}" };
 
+    /// <summary>5402..5411, 4CC2..4CD1: DAT[40] &amp; F00h = 400h (only ARMY__02:6).</summary>
+    public static bool IsMine(SkirmishActor obj) => (BinaryPrimitives.ReadUInt32LittleEndian(obj.Parameters.AsSpan(0x40)) & 0xf00) == 0x400;
+    /// <summary>53D3 does not look at the owner. The script of a foreign mine lets the worker come (593..5B2 looks at the visitor's class only), 86D5..86E0 forgets the mine (+32 = 0) on the way, B497 gives ore only to the owner's workers: he waits and stays idle.</summary>
+    private bool MineForOrder(uint id, out SkirmishActor mine) => (mine = Find(id)!) != null && IsMine(mine) && !IsHidden(mine) && (mine.Team == 0 || !Rules.OldOwners);
     /// <summary>Player order: WRK action 4 (86B6) with the mine in OBE[1C].</summary>
     public bool WorkMine(IEnumerable<uint> ids, uint mineId)
     {
         LogOrder("WorkMine", ids, (int)mineId);
-        if (Paused || Outcome != "" || Find(mineId) is not { Team: 0 } mine || mine.Source.TemplateName != "Шахта") return false;
+        if (Paused || Outcome != "" || !MineForOrder(mineId, out var mine)) return false;
         int count = 0;
-        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] is 0 or 1 or 2))
+        // 53D3 (mode 8 «Обслуживать шахту», the slot 4 of the empty worker): +1C = the mine, +14 = (+14 & 7) | 60h; 8227 takes the request (the state 4 = 86B6, +15 = +30 = 0) and 86B6 saves the mine in +32 itself.
+        // The slot 4 of the carriers has the mode 0 (CarryLoad): a click on a mine is no order for them.
+        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && EmptyWorkerScript(a)))
         {
-            worker.LastJob = new WorkerJob(WorkerJobKind.Mine, default, mine.Id); worker.IdleSince = -1;
-            worker.GatherTree = null; worker.PreferredMill = 0; worker.HarvestPrepared = false; worker.Goal = null; worker.Target = 0;
-            worker.Route.Clear(); worker.ReplanTimer = 0;
-            // 53D3 (mode 8 «Обслуживать шахту», slot 4 of the worker: [19C0] = 40h | 4 << 3 = 60h): +1C = the mine, +14 = (+14 & 7) | 60h; 8227 takes the request
-            // (the state 4 = 86B6, +15 = 0, +30 = 0) and 86B6 saves the mine in +32 itself. MineJob only marks the order of the port (the interface, the flow adapters).
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), mine.Id);
-            worker.Record[0x14] = (byte)((worker.Record[0x14] & 7) | 0x60); worker.MineJob = true; count++;
+            worker.LastJob = mine.Team == 0 ? new WorkerJob(WorkerJobKind.Mine, default, mine.Id) : null; worker.IdleSince = -1;
+            OrderWorker(worker, new(9, 0x60, 0x53d3), default, mine.Id); count++;
         }
         if (count > 0) Log($"В шахту: {count} раб. Руда ({OreName(mine.Record[0x23])}) пойдёт в замок.");
         return count > 0;
@@ -92,39 +93,13 @@ public sealed partial class Skirmish
         }
     }
 
-    private void TickOreWorker(SkirmishActor worker)
-    {
-        // ARMY__02.WRK A37..A43: a living ore carrier without cargo first becomes the empty worker.
-        if (worker.Source.TemplateIndex == OriginalOreRules.OreWorker && worker.Record[0x31] == 0)
-        {
-            OriginalOreRules.ReturnEmpty(worker.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte());
-            ApplyWorkerTemplate(worker);
-        }
-        if (!worker.MineJob)
-        {
-            worker.JobText = worker.Record[0x31] is 1 or 2 ? $"Несёт руду ({OreName(worker.Record[0x31])}) · ПКМ по шахте" : "Без задания";
-            MoveTick(worker); return;
-        }
-        OriginalOreRules.CarrierStep(worker.Record, false, new MiningWorld(this, worker));
-        uint target = BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
-        if ((worker.Record[0x15] & 15) == 1 && target == 0) { worker.MineJob = false; worker.JobText = "Шахта недоступна · укажите другую"; }
-        else worker.JobText = (worker.Record[0x15] & 15, worker.Record[0x31]) switch
-        {
-            (3, _) => "Ждёт и повторит попытку",
-            (2, not 0) => $"Несёт {OreName(worker.Record[0x31])} в замок",
-            (_, not 0) => "Ищет замок для сдачи руды",
-            _ => (worker.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту",
-        };
-        MoveTick(worker);
-    }
-
-    private sealed class MiningWorld(Skirmish battle, SkirmishActor worker, IUnitActionWorld? brain = null) : IOreCarrierWorld
+    private sealed class MiningWorld(Skirmish battle, SkirmishActor worker, IUnitActionWorld brain) : IOreCarrierWorld
     {
         public ReadOnlySpan<byte> Record(uint reference) => battle.Find(reference) is { } actor ? actor.Record : default;
         public OreApproach Approach()
         {
             var target = battle.Find(BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)));
-            if (target == null || target.Team != worker.Team) { worker.Record[0x17] &= 0xbf; return OreApproach.Failed; }
+            if (target == null || battle.Rules.OldOwners && target.Team != worker.Team) { worker.Record[0x17] &= 0xbf; return OreApproach.Failed; }
             bool accepts = target.Source.TemplateName switch
             {
                 "Шахта" => OriginalOreRules.MineAccepts(worker.Parameters),
@@ -133,17 +108,9 @@ public sealed partial class Skirmish
             };
             var result = OriginalWorkerApproach.Step(worker.Record, target.Record, worker.Parameters, target.Parameters,
                 (uint)(battle.Map.Width * 32), (uint)(battle.Map.Height * 32), accepts);
-            if (result.StopRequested) { worker.Route.Clear(); if (!worker.Stepping) worker.Record[0x2d] = 0; }
-            if (result.MoveRequested)
-            {
-                if (battle.BrainLed(worker))   // 8CA1 under the brain: the request of the walk (+2D high nibble 2, the point +22/+23); the state 4 stays and 7FA7 searches the route itself
-                { if ((worker.Record[0x2d] & 15) == 2) worker.Route.Clear(); worker.Record[0x2d] = (byte)((worker.Record[0x2d] & 0x0f) | 0x20); }
-                else
-                {
-                    battle.Plan(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23]));
-                    if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
-                }
-            }
+            // 8C98 has taken the request away (+2D &= 0Fh, done by the step above) and leaves the state: a turn (1) goes on to its end, a walk (2) stops in the next cell.
+            if (result.MoveRequested)   // 8CA1: the request of the walk (+2D high nibble 2, the point +22/+23); the state 4 stays and 7FA7 searches the route itself
+            { if ((worker.Record[0x2d] & 15) == 2) worker.Route.Clear(); worker.Record[0x2d] = (byte)((worker.Record[0x2d] & 0x0f) | 0x20); }
             return result.Status switch
             {
                 WorkerApproachStatus.Pending => OreApproach.Pending,
@@ -152,15 +119,8 @@ public sealed partial class Skirmish
             };
         }
         public uint FindReceiver() => OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y,
-            battle.Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate), 0x508, 0xf08);
-        // 8B0F: under the brain it is the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move by +17 bit 20h); the state +14 = 4 stays.
-        // ADAPTER (debt, 8.12): outside the brain (the port's ore job of the worker) it is still a bridge: step to the first free neighbouring cell so the entry is released.
-        public void StepAside()
-        {
-            if (brain != null) { OriginalUnitActions.F8B0F(brain, new ActionRegs { Esi = worker.Id }, worker.Record); return; }
-            worker.Route.Clear();
-            foreach (var d in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Down, Vector2I.Up, new(-1, 1), new(1, 1), new(-1, -1), new(1, -1) })
-                if (battle.CanStand(worker, worker.Cell + d) && battle.Plan(worker, worker.Cell + d)) return;
-        }
+            (battle.Rules.OldOwners ? battle.Actors.Where(a => a.Team == worker.Team) : battle.Actors.Where(a => a.Record[3] == worker.Record[3]).OrderBy(battle.PoolOrder)).Select(ReceiverCandidate), 0x508, 0xf08);   // C43E..C458: the chain of the owner; of two at the same distance the later one
+        // 8B0F, the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move by +17 bit 20h); the state +14 = 4 stays.
+        public void StepAside() => OriginalUnitActions.F8B0F(brain, new ActionRegs { Esi = worker.Id }, worker.Record);
     }
 }

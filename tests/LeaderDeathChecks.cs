@@ -24,7 +24,7 @@ public partial class TestRunner
             for (int t = 0; t < 40; t++) battle.Advance(1 / 18.2);
             byte holding = hero.Record[0x0f];
             battle.Inventory[0] = 0;
-            var kill = typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var kill = typeof(Skirmish).GetMethod("Bury", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
             foreach (var castle in battle.Actors.Where(a => a.Team == 0 && a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate).ToList()) { castle.Record[0x19] = 0; kill.Invoke(battle, [castle]); }
             for (int t = 0; t < 40; t++) battle.Advance(1 / 18.2);
             byte homeless = hero.Record[0x0f];
@@ -66,7 +66,7 @@ public partial class TestRunner
         System.Array.Clear(battle.Inventory); battle.Inventory[0] = 6; battle.Inventory[1] = 7;   // two items of a class ≠ 0 (the class-0 ones lie in no ground object)
         int before = battle.GroundItems.Count; var cell = hero.Cell;
         hero.Record[0x19] = 0;
-        typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [hero]);   // the death by any damage ends in Kill
+        battle.Advance(1 / 18.2);   // 90EF at the next turn finds the health 0
         var fallen = battle.GroundItems.Skip(before).ToList();
         Check(!hero.Alive && fallen.Count == 2 && fallen.All(i => i.Cell == cell) && battle.Inventory[0] == 0 && battle.Inventory[1] == 0,
             $"8A54 drops the owner's items on the leader's cell (12588): {fallen.Count} on {string.Join(",", fallen.Select(i => i.Cell))}, inventory {battle.Inventory[0]},{battle.Inventory[1]}");

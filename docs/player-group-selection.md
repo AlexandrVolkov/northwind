@@ -30,12 +30,12 @@
 
 | `mode` | Кнопка | Вход `mode_targets` | Обработчик клика | Одиночный (`[1C89]==0`) | Группа (`[1C89]!=0`) | Текущий адаптер схватки |
 |---:|---|---|---|---|---|---|
-| `0` | Стоять | `0x622F` (json: `0x622F`) | `0x622F` | `[1969][+14] = (+14 & 7) | [19C0]` (обычно `0x40`) | `0xB8A2(AL=[1972], AH=[19C0], BL=[1C87])` — прямая рассылка `+14` всем членам с `+1B==[1C87]` (без `+9DF`) | `Skirmish.Stop(Selection)` (очищает `Goal`/`Target`/`MineJob`/`GatherTree`) |
+| `0` | Стоять | `0x622F` (json: `0x622F`) | `0x622F` | `[1969][+14] = (+14 & 7) | [19C0]` (обычно `0x40`) | `0xB8A2(AL=[1972], AH=[19C0], BL=[1C87])` — прямая рассылка `+14` всем членам с `+1B==[1C87]` (без `+9DF`) | `Skirmish.Stop(Selection)` (`40h` каждому юниту; очищает `Goal`/`Target`/`LastJob`) |
 | `1` | Идти | `0x4D41` (json: `0x4D41`) | `0x4D50` | `[1969][+22]=cx, [+23]=cy, [+14]=(+14 & 7) | [19C0]` (`0x48`) | `20232` → **`1F464(BL=0x80, CL=cx, CH=cy)`** (`squad[+2]=1, +4=0x80, +5=0, +0D=cx, +0E=cy`) → тики `1ED26`/`1F078` ведут отряд строем | `Skirmish.Move(Selection, cell)` (кольцевой подбор клеток вокруг цели) |
 | `2` | Атаковать | `0x4E27` (json: `0x4E27`) | `0x4E40` | `[1969][+1C]=target_rel, [+14]=(+14 & 7) | [19C0]` (`0x50`) | `20232` → `219C3(cx, cy, 10, 10)` + **`1F306(BL=0x80)`** (переводит отряд в боевой режим атаки зоны вокруг цели) | `Skirmish.Attack(Selection, targetId)` (ставит `actor.Target` каждому бойцу) |
-| `4` | Рубить (лес) | `0x50E5` (json: `0x50E5`) | `0x50F4` | `[1969][+32]=cx, [+33]=cy, [+14]=(+14 & 7) | [19C0]` (`0x58`) | `20232` → **`1F62B`** (G28: `squad[+2]=9, +0D=cx, +0E=cy` → `1F476` раздаёт деревья и `0x58`) | `Skirmish.GatherTimber(Selection, cell)` (цикл по `GatherTree`) |
+| `4` | Рубить (лес) | `0x50E5` (json: `0x50E5`) | `0x50F4` | `[1969][+32]=cx, [+33]=cy, [+14]=(+14 & 7) | [19C0]` (`0x58`) | `20232` → **`1F62B`** (G28: `squad[+2]=9, +0D=cx, +0E=cy` → `1F476` раздаёт деревья и `0x58`) | `Skirmish.GatherTimber(Selection, cell)` (пишет `+32/+33` и `58h`, 24.12) |
 | `6` | Захватить / посадка | `0x5297` (json: `0x5297`) | `0x52A6` | `[1969][+1C]=target_rel, [+14]=(+14 & 7) | [19C0]` (`0x58`) | `20232` → **`1FB9C(BL=0x96, EDX=target)`** (захват здания отрядом с приоритетом `0x96`) | `SkirmishMain.ApplyPanelOrder` (только одиночный `_orderUnit` → `Battle.OrderCapture`) |
-| `8` | Обслуживать шахту | `0x53C4` (json: `0x53C4`) | `0x53D3` | `[1969][+1C]=mine_rel, [+14]=(+14 & 7) | [19C0]` (`0x60`) | `20232` → **`1F71A`** (G28: `squad[+2]=10, +0F=mine_rel` → `1F65E` раздаёт `0x60` и шахту) | `Skirmish.WorkMine(Selection, mineId)` (пишет `+1C`/`+14|=0x60` и `MineJob` каждому рабочему) |
+| `8` | Обслуживать шахту | `0x53C4` (json: `0x53C4`) | `0x53D3` | `[1969][+1C]=mine_rel, [+14]=(+14 & 7) | [19C0]` (`0x60`) | `20232` → **`1F71A`** (G28: `squad[+2]=10, +0F=mine_rel` → `1F65E` раздаёт `0x60` и шахту) | `Skirmish.WorkMine(Selection, mineId)` (пишет `+1C` и `60h` каждому рабочему) |
 
 ## 4. Результаты прогонов непатченного `LE:1` в Unicorn
 
@@ -67,8 +67,8 @@
    - `Skirmish.Move` (кольцевой подбор клеток вместо строя `1F464` → `1F078`);
    - `Skirmish.Attack` (прямой цикл `actor.Target` вместо `219C3` + `1F306`);
    - `Skirmish.Stop` (очистка полей вместо `B8A2`);
-   - `Skirmish.GatherTimber` (цикл `GatherTree` вместо `1F62B`, G28);
-   - `SkirmishMining.WorkMine` (цикл `MineJob` вместо `1F71A`, G28);
+   - `Skirmish.GatherTimber` (приказ каждому рабочему вместо `1F62B`, G28);
+   - `SkirmishMining.WorkMine` (приказ каждому рабочему вместо `1F71A`, G28);
    - одиночный `OrderCapture` в `ApplyPanelOrder` (вместо группового `1FB9C(0x96)`).
 4. **Чем проверить:**
    - Python-оракул G39: `python3 tools/player_group_selection_audit.py --check && python3 -m unittest tests/test_player_group_selection.py -v`.

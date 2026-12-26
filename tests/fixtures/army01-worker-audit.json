@@ -33,16 +33,15 @@
     },
     "ore_checks": {
       "horde_ore_carrier_handlers": true,
-      "ai_miner_led_accepts_army01": true,
+      "record_led_accepts_army01": true,
       "skirmish_cb0_return_present": true,
-      "ore_led_accepts_army01": false,
+      "ore_script_accepts_army01": true,
       "mining_worker_variant_supports_army01": false,
       "skirmish_a9b_branch_parameterized": false
     },
     "open_ore_items": [
-      "`SkirmishActionWorld.OreLed`: жёсткий фильтр `ARMY__02.DAT` (в отличие от `AiMinerLed`, который уже принимает `OreScript(actor)`)",
       "`SkirmishMining.WorkerVariant` / `MineExtract`: жёсткая индексация `_templates.Armies[\"ARMY__02.DAT\"]` вместо армии рабочего (`ARMY__01` шаблоны `15`/`16`/`17`)",
-      "`Skirmish.cs` ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена"
+      "`SkirmishActionWorld.RecordWorkerStep`, ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена"
     ]
   },
   "differences_army01_vs_army02": [

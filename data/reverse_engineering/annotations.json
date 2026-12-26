@@ -2901,7 +2901,7 @@
       "implementation": [
         "scripts/OriginalAiSquads.cs"
       ],
-      "limitations": "object visibility OBE[20] is not maintained by the skirmish yet"
+      "limitations": "the game reads OBE[20] of the record; it stays FFh unless a script of the original changes it (docs/building-animation.md)"
     },
     {
       "id": "ai-squad-hold-area",
@@ -5356,16 +5356,18 @@
       "end": 34843,
       "name": "Vanishing action of the mages (FS:105): starts the frame range, ends when it has played (vanish) or begun (return)",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/rufin.md",
-        "tests/DialogChecks.cs"
+        "tests/DialogChecks.cs",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py"
       ],
       "implementation": [
-        "scripts/OriginalVanishAction.cs",
+        "scripts/OriginalUnitActions.cs",
         "scripts/SkirmishRufin.cs"
       ],
-      "limitations": "878D целиком — OriginalUnitActions.F878D, сверен с x86 в unit-actions (tools/verify_unit_actions.py); 8D89/8D0B — перенесённые помощники приказов, 8C98 (and +2D, 0Fh; ZF) повторён одной строкой. Адаптер — воспроизведение кадров 9210 около состояния 5 (Skirmish.SwingStep)."
+      "limitations": "8227 зовёт 878D по таблице скрипта мага (Skirmish.StepMage), кадры ведёт 9210; сверка записей с x86 — docs/campaign-soak.md, «Маги и фантомы в проходе»."
     },
     {
       "id": "le1-unit-motion-9210",
@@ -6343,7 +6345,7 @@
         "scripts/SkirmishRufin.cs",
         "scripts/SkirmishScenery.cs"
       ],
-      "limitations": "FS services are recorded stubs in the check; the continuation 79..C5 is OriginalMageCloak; in the skirmish Farih 22 and Zakir 23 of map 3 (horde slot 4) run it (TickMages, team of the owner slot; HordeMageChecks)"
+      "limitations": "FS services are recorded stubs in the check; the continuation 79..C5 is OriginalMageCloak; in the skirmish Farih 22 and Zakir 23 of map 3 (horde slot 4) run it (StepMage, team of the owner slot; HordeMageChecks)"
     },
     {
       "id": "army00-switch-52",
@@ -8482,7 +8484,7 @@
       "implementation": [
         "scripts/OriginalUnitActions.cs"
       ],
-      "limitations": "The callees outside the function (8120, 43B0, 73F5, 7C63, BB26, 43B7, 802C, ...) are recorded stubs in the check; the skirmish does not drive its units with these handlers yet"
+      "limitations": "The callees outside the function (8120, 43B0, 73F5, 7C63, BB26, 43B7, 802C, ...) are recorded stubs in the check; run with its callees on the live occupancy map in tests/fixtures/step-footprint.json; the skirmish drives its walkers with it (StepShadowWorld)"
     },
     {
       "id": "le1-unit-actions-809d",
@@ -8596,7 +8598,7 @@
       "implementation": [
         "scripts/OriginalUnitActions.cs"
       ],
-      "limitations": "The callees outside the function are recorded stubs in the check; the skirmish keeps its own pace gate and walk end"
+      "limitations": "The callees outside the function are recorded stubs in the check; run with its callees on the live occupancy map in tests/fixtures/step-footprint.json (Skirmish.EndStep, before D1BA hands a walking unit over)"
     },
     {
       "id": "le1-unit-actions-da45",
@@ -9375,7 +9377,7 @@
       "implementation": [
         "scripts/OriginalUnitActions.cs"
       ],
-      "limitations": "A416, D2D1 and 43B0 are recorded stubs; the skirmish does not run this script yet (docs/combat.md: hidden traps hide with OBE[20])"
+      "limitations": "A416, D2D1 and 43B0 are recorded stubs in the fixture; the skirmish runs it for the pit of a worker (scripts/SkirmishWorkerPit.cs, docs/worker-orders.md)"
     },
     {
       "id": "le1-place-check-de0c",
@@ -9389,12 +9391,14 @@
         "docs/unit-actions.md",
         "tests/fixtures/unit-actions.json",
         "tools/verify_unit_actions.py",
+        "tools/verify_pit_place.py",
         "tests/OriginalUnitActionChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalUnitActions.cs"
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishPits.cs"
       ],
-      "limitations": "The row step advances the planes by twice the gap (EBP*2) as in the original; tile property read through TileProperty"
+      "limitations": "The row step advances the planes by twice the gap (EBP*2) as in the original; the reads behind the third plane take the fog bytes (Skirmish.FogWord)"
     },
     {
       "id": "le1-text-width-7012",

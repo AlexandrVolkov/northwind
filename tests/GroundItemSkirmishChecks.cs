@@ -41,13 +41,20 @@ public partial class TestRunner
         int plane = battle.Occupancy.Width * battle.Occupancy.Height, at = cell.Y * battle.Occupancy.Width + cell.X;
         var claimed = items.Where(i => i.Record[0x14] == 0).ToArray();
         Check(claimed.Length >= 1 && claimed.Any(i => battle.Occupancy.Cells[i.Record[0x0d] * plane + at] == i.Id), $"FS:157 (D2D1) claims the square of an item ({claimed.Length} claimed)");
-        // the hero visits the claimed item and takes it
+        // the hero is sent to the cell of the claimed item (4D50) and takes it in his own turn
         var target = claimed[0]; byte code = target.Record[0x31];
-        Check(battle.Visit([hero.Id], target.Id), "The hero is sent to the item on the ground");
+        Check(battle.Move([hero.Id], target.Cell) == 1, "The hero is sent to the cell of the item");
         int ticks = 0;
         for (; ticks < 1200 && !battle.Inventory.Contains(code); ticks++) battle.Advance(1 / 18.2);
         Check(battle.Inventory.Contains(code) && target.Record[0x31] == 0, $"902F → 12406 → AH = 8 hands the item {code:X} over and empties the object ({ticks} updates)");
         for (int t = 0; t < 10 && battle.GroundItems.Contains(target); t++) battle.Advance(1 / 18.2);
+        // The list of the objects is shorter now: the next objects must still be found by their references and by their records.
+        Check(!battle.Actors.Contains(target), "The taken item has left the list of the objects");
+        var fresh = new[] { battle.SpawnForTest(0, hero.Cell + new Vector2I(0, 3), 0), battle.SpawnForTest(0, hero.Cell + new Vector2I(1, 3), 0) };
+        var lost = battle.Actors.Where(a => battle.ActorOf(a.Id) != a || battle.ActorOfRecord(a.Record) != a).ToArray();   // here the enemy's factory, built in the update of the removal, was the first one lost
+        Check(fresh.All(f => battle.Find(f.Id) == f) && lost.Length == 0, $"The objects created after an item was taken are found (lost: {string.Join(", ", lost.Select(a => $"{a.Id:X} {a.Source.TemplateName}"))})");
+        Check(battle.Move([fresh[0].Id], fresh[0].Cell + new Vector2I(0, 2)) == 1, "and take an order");
+        foreach (var f in fresh) { f.Record[0x19] = 0; battle.Occupancy.ClearReference(f.Id); }
         Check(!battle.GroundItems.Contains(target) && battle.Find(target.Id) == null && battle.Occupancy.Cells[target.Record[0x0d] * plane + at] != target.Id,
             "The emptied object runs its health down to FAh and FS:15 removes it from the map");
         GroundItemCastleChecks();

@@ -30,10 +30,10 @@ public sealed partial class Skirmish
     /// <summary>10771..10789 on the side of the port: the cells of the object are free, its record is dead; the next object pass takes it out of the chain (<see cref="DetachDeparted"/>).</summary>
     private void LeaveWorld(SkirmishActor actor)
     {
-        Occupancy.ClearReference(actor.Id); ReleaseStep(actor.Id); actor.Route.Clear();
+        Occupancy.ClearReference(actor.Id); actor.Route.Clear();
         actor.Record[0x19] = 0; actor.Stepping = false; actor.Dying = false; actor.Removed = true; actor.Target = 0; actor.Goal = actor.ResumeGoal = null;
-        actor.GatherTree = actor.BrainTree = null; actor.MineJob = false;   // the jobs of the port
-        _departed.Add(actor);
+        if (Rules.OldHandOver) { _departed.Add(actor); return; }
+        LeaveRecord(actor, actor.Record); actor.PoolRecord = PoolDetached;   // 1077D..10789: the same bits as D298..D2A4, the record counts itself out (A5A9)
     }
 
     /// <summary>The record of the port with the development tree of the player on the map he has left. ADAPTER of the storage: the original reads it from the army tables of the record (place left, 0x11).</summary>

@@ -18,6 +18,8 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 OTHER_CHECKS = {
     "player_away_ai": "Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py)",
     "start_phantom": "Unicorn: 3 валидные поломки появления/жизни/частоты; 6×300 обновлений карты 1, реальные службы; [test_start_phantom](../tests/test_start_phantom.py)",
+    "pit_place": "Unicorn: 4 поломки DE0C (третья плоскость, оба сравнения свойства, шаг строки), 600 мест; [test_worker_pit](../tests/test_worker_pit.py)",
+
     "campaign_time": "Unicorn: 3 валидные поломки фазы/разрядности/первых шагов; 30 случаев настоящей загрузки и 11087; [test_campaign_time](../tests/test_campaign_time.py)",
     "template_pointer": "Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py)",
     "campaign_map_input": "Unicorn: 3 поломки кнопок/закрытия, реальные косвенные вызовы и 96 кадров; [test_campaign_map_input](../tests/test_campaign_map_input.py)",
@@ -35,6 +37,7 @@ OTHER_CHECKS = {
     "carrier_prologue": "Unicorn: 16 поломок четырёх WRK-прологов/возвратов; [test_carrier_prologue](../tests/test_carrier_prologue.py)",
     "leader_buildcheck": "Unicorn: 10 поломок AF07 и DAT замка; [test_leader_buildcheck](../tests/test_leader_buildcheck.py)",
     "order_capture": "Unicorn: 8 поломок 1FB9C/20232 и одиночного приказа; [test_order_capture](../tests/test_order_capture.py)",
+    "new_unit_facing": "Unicorn: 5 поломок A758, A97D, 894B и AE3A; [test_new_unit_facing](../tests/test_new_unit_facing.py)",
     "phantom_appearance": "Unicorn: 6 поломок AE3A на двух настоящих шаблонах; [test_phantom_appearance](../tests/test_phantom_appearance.py)",
     "building_calls": "Unicorn B343, обнуление маски DAT+40 при смене владельца",
     "c27_digits": "LE:1 XOR 1 в 14AB, 1547, 14F7, 1596",

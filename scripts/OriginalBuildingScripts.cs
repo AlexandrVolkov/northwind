@@ -417,10 +417,10 @@ public static class OriginalBuildingScripts
             r[0x23] = 0x10; if (al == 4) return 0;
             r[0x23] = 0; return 0;
         }
-        uint saved = Dword(r, 0x48); g.Eax = r[0x23];
-        BitConverter.GetBytes((ushort)(BitConverter.ToUInt16(r, 0x48) + r[0x23])).CopyTo(r, 0x48);
+        var t = w.DispatchTemplate(); uint saved = Dword(t, 0x48); g.Eax = r[0x23];   // EDI of the pass (432A) is the template: its first frame DAT[48] is raised for the time of the call
+        BitConverter.GetBytes((ushort)(BitConverter.ToUInt16(t, 0x48) + r[0x23])).CopyTo(t, 0x48);
         w.ServiceC5(r);
-        BitConverter.GetBytes(saved).CopyTo(r, 0x48);
+        BitConverter.GetBytes(saved).CopyTo(t, 0x48);
         if (r[0x15] != 4 || (sbyte)r[0x19] > 0) return 0;
         r[0x19]--; if (r[0x19] > 0xfa) return 0;
         w.Service(0x15, g); return 0;

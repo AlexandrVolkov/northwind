@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 248 проверок. Для 229 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 250 проверок. Для 231 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -185,6 +185,7 @@
 | [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | Unicorn 1CC0C, 01 → 02 |
 | [verify_name_lookup](../tools/verify_name_lookup.py) | [OriginalNameLookupChecks](../tests/OriginalNameLookupChecks.cs) | C# eax XOR 1 |
 | [verify_neighbors](../tools/verify_neighbors.py) | [OriginalLineNeighborChecks](../tests/OriginalLineNeighborChecks.cs) | Unicorn BC46, 05 → 06 |
+| [verify_new_unit_facing](../tools/verify_new_unit_facing.py) | [NewUnitFacingChecks](../tests/NewUnitFacingChecks.cs) | Unicorn: 5 поломок A758, A97D, 894B и AE3A; [test_new_unit_facing](../tests/test_new_unit_facing.py) |
 | [verify_object_alloc](../tools/verify_object_alloc.py) | [OriginalObjectAllocChecks](../tests/OriginalObjectAllocChecks.cs) | C# owner XOR 1 |
 | [verify_object_cycle](../tools/verify_object_cycle.py) | [ObjectCycleChecks](../tests/ObjectCycleChecks.cs) | Unicorn 42DA, 02 → 03 |
 | [verify_object_scripts](../tools/verify_object_scripts.py) | [OriginalObjectScriptChecks](../tests/OriginalObjectScriptChecks.cs) | Unicorn ARMY__03.WRK+196 BF → BE (obj-rockfall) по сохранённым входам, генератор теперь использует tflags |
@@ -200,6 +201,7 @@
 | [verify_phantom](../tools/verify_phantom.py) | [OriginalPhantomChecks](../tests/OriginalPhantomChecks.cs) | C# seed XOR 1 |
 | [verify_phantom_appearance](../tools/verify_phantom_appearance.py) | [PhantomAppearanceChecks](../tests/PhantomAppearanceChecks.cs) | Unicorn: 6 поломок AE3A на двух настоящих шаблонах; [test_phantom_appearance](../tests/test_phantom_appearance.py) |
 | [verify_pit](../tools/verify_pit.py) | [OriginalPitChecks](../tests/OriginalPitChecks.cs) | C# frame XOR 1 |
+| [verify_pit_place](../tools/verify_pit_place.py) | [WorkerPitChecks](../tests/WorkerPitChecks.cs) | Unicorn: 4 поломки DE0C (третья плоскость, оба сравнения свойства, шаг строки), 600 мест; [test_worker_pit](../tests/test_worker_pit.py) |
 | [verify_pixel_shuffles](../tools/verify_pixel_shuffles.py) | [PixelShuffleChecks](../tests/PixelShuffleChecks.cs) | Unicorn 16A91, DL → DH, меняется только 16A8E |
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |

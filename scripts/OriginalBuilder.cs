@@ -4,7 +4,9 @@ namespace Northwind;
 /// <summary>LE:1 6996: the direction byte (0 = north, clockwise, 256 steps) between two points, from the arctangent table DS:287E.</summary>
 public static class OriginalDirectionRules
 {
-    public static byte Between(byte[] arctangent, uint x1, uint y1, uint x2, uint y2)
+    public static byte Between(byte[] arctangent, uint x1, uint y1, uint x2, uint y2) => (byte)Word(arctangent, x1, y1, x2, y2);
+    /// <summary>AX of 6996: on the steep side (EDX above ECX after the swaps) AH keeps the value of the table (69D5), else it is 0 for coordinates below 100h.</summary>
+    public static uint Word(byte[] arctangent, uint x1, uint y1, uint x2, uint y2)
     {
         byte quadrant = 0x40;
         uint ecx = x2, eax = x1, edx = y2, ebx = y1;
@@ -12,7 +14,7 @@ public static class OriginalDirectionRules
         if (edx < ebx) { edx = ebx - edx; (edx, ecx) = (ecx, edx); quadrant -= 0x40; } else edx -= ebx;
         if (ecx == edx) return (byte)(0x20 + quadrant);
         if (ecx > edx) return (byte)(arctangent[(byte)((edx << 8) / (ecx & 0xffff))] + quadrant);
-        return (byte)(0x40 - arctangent[(byte)((ecx << 8) / (edx & 0xffff))] + quadrant);
+        byte ah = arctangent[(byte)((ecx << 8) / (edx & 0xffff))]; return (uint)(ah << 8) | (byte)(0x40 - ah + quadrant);
     }
 }
 

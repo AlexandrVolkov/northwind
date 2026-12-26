@@ -43,24 +43,24 @@ public sealed partial class Skirmish
     /// <summary>The ids of the objects A444 was asked about (test evidence; cleared by the tests).</summary>
     internal readonly System.Collections.Generic.HashSet<uint> VoiceAsked = [];
     /// <summary>A444 (FS:129, <see cref="OriginalUnitActions.FA444"/>) for an animal in the state 0 of its script: a creature not below 3/4 of the health DAT[45] (signed) plays the object's own sound EFFECT (A416; 0 = none) when
-    /// the low byte of (its pointer + the update counter [19EA]) has no bit of the mask (BL = FFh) and the random byte [19EB] has none of the high byte (BH = 7): about once in 2048 updates of an animal. The pointer of the pool object
-    /// stands in as its id times the record size (adapter for the pool address).</summary>
+    /// the low byte of (its pointer + the update counter [19EA]) has no bit of the mask (BL = FFh) and the random byte [19EB] has none of the high byte (BH = 7): about once in 2048 updates of an animal. The pointer is the
+    /// place of the object in the pool (<see cref="SkirmishObjectPool"/>).</summary>
     internal void FaunaVoice(SkirmishActor animal, uint effect, uint mask) { FaunaVoiceCalls++; ObjectVoice(animal, effect, mask); }
 
     /// <summary>The body of A444 for any object of the skirmish (the animals' state 0, the idle stable 12DA and factory F02 through FS:129 of their scripts): see <see cref="FaunaVoice"/>.</summary>
+    /// <summary>The low byte of [6AA] − the table of the army (A45B..A463). In the game the memory manager decides it, here it is 0; the check «arrival-world» puts the one of its x86 run.</summary>
+    internal readonly byte[] VoicePhase = new byte[8];
     internal void ObjectVoice(SkirmishActor animal, uint effect, uint mask)
     {
         if (VoiceAsked.Count < 4096) VoiceAsked.Add(animal.Id);
         byte max = animal.Parameters[0x45]; sbyte threshold = (sbyte)(max - (max >> 2));
         if ((sbyte)animal.Record[0x19] < threshold) return;
-        byte key = (byte)(animal.Id * (uint)animal.Record.Length + _globalTick);
+        // A45B..A463: ESI − [1C49] + [19EA]. The places in the pool and in the DAT are those of the original; the distance of the two DPMI blocks (one number per army for the whole battle) is not known and stands as 0 (<see cref="VoicePhase"/>).
+        byte key = (byte)((animal.PoolRecord >= 0 ? animal.PoolRecord : (int)animal.Id) - animal.Source.TemplateIndex * 0xab + _globalTick + VoicePhase[animal.Record[0] & 7]);
         if ((mask & 0xff & key) != 0) return;
         if ((((mask >> 8) & 0xff) & _terrainCatalog.NextRandomByte()) != 0) return;
         if (effect != 0) ObjectSound(animal, effect);
     }
-
-    /// <summary>The beasts hunt by the script (OriginalFauna.Hunt through the brain); they neither roam nor howl by timer: the voice is the A444 of their state 0 (<see cref="FaunaVoice"/>).</summary>
-    private void TickFauna() { }
 
     /// <summary>The death of a bear opens «Находка медвежих жил» (event 200, kind 3, A6AE) in the development tree of the settlement that stood nearest.</summary>
     private void AnimalDied(SkirmishActor animal)

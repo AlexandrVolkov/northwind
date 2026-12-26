@@ -35,8 +35,8 @@ GROUND_ITEM_OFFSETS: set[int] = {
 WIRING_RULES: dict[tuple[str, int], tuple[str, str | None, str]] = {
     # ARMY__00
     ("ARMY__00.DAT", 0x0000): (r"OriginalObjectScripts\.Camp\(", r"OriginalObjectScripts\.CampInit\(", "CampInit (AH=0) вызван, но шаг Camp (AH=1) не подключён"),
-    ("ARMY__00.DAT", 0x0052): (r"OriginalObjectScripts\.RunSwitch\(", None, "SkirmishCampaign.TickSwitches → RunSwitch"),
-    ("ARMY__00.DAT", 0x0371): (r"OriginalObjectScripts\.Switch2\(", None, "SkirmishCampaign.TickSwitches → Switch2 (посох Кочета, B11)"),
+    ("ARMY__00.DAT", 0x0052): (r"OriginalObjectScripts\.RunSwitch\(", None, "SkirmishCampaign.StepArrivedSwitch → RunSwitch"),
+    ("ARMY__00.DAT", 0x0371): (r"OriginalObjectScripts\.Switch2\(", None, "SkirmishCampaign.StepStandingSwitch → Switch2 (посох Кочета, B11)"),
     ("ARMY__00.DAT", 0x03A9): (r"OriginalObjectScripts\.Exit\(", None, "SkirmishRockfall → Exit (#927)"),
     # ARMY__01 units / workers / special
     ("ARMY__01.DAT", 0x0000): (r"OriginalObjectScripts\.Run\(", r"StandardUnitHandlers", "Через BrainHandlers (StandardUnitHandlers); WRK-обёртка OriginalObjectScripts.Run не вызывается"),
@@ -44,12 +44,12 @@ WIRING_RULES: dict[tuple[str, int], tuple[str, str | None, str]] = {
     ("ARMY__01.DAT", 0x04F0): (r"OriginalObjectScripts\.Run\(", r"CavalryUnitHandlers", "Через BrainHandlers (CavalryUnitHandlers); WRK-обёртка OriginalObjectScripts.Run не вызывается"),
     ("ARMY__01.DAT", 0x0569): (r"OriginalObjectScripts\.Fence\(", None, "SkirmishBuildingScripts.LineScripts → Fence"),
     ("ARMY__01.DAT", 0x061E): (r"OriginalObjectScripts\.Fence\(", None, "SkirmishBuildingScripts.LineScripts → Fence"),
-    ("ARMY__01.DAT", 0x0A77): (r"OreLed\([^)]*ARMY__01", r"HordeWorkerHandlers", "Дерево подключено (21.12: HordeWorkerHandlers, 123D3 → OriginalUnitScript.Worker, лесопилка 896); руда орды C1C/86B6 открыта (OreLed, SkirmishMining.WorkerVariant, Skirmish.cs A9B — только ARMY__02)"),
+    ("ARMY__01.DAT", 0x0A77): (r"WorkerVariant\([^)]*ARMY__01", r"HordeWorkerHandlers", "Дерево подключено (21.12: HordeWorkerHandlers, 123D3 → OriginalUnitScript.Worker, лесопилка 896); руда орды C1C/86B6 открыта (SkirmishMining.WorkerVariant и MineExtract — только ARMY__02)"),
     ("ARMY__01.DAT", 0x0B4F): (r"HordeCarrierHandlers", None, "SkirmishActionWorld (21.12: HordeCarrierHandlers, HordeCarrierZero=0xf0000bd1 → OriginalCarrierRules, 123D3 → OriginalUnitScript.Worker)"),
-    ("ARMY__01.DAT", 0x0C1C): (r"OreLed\([^)]*ARMY__01", r"HordeOreCarrierHandlers", "Таблица HordeOreCarrierHandlers + HordeCarrierZero (0x0C9E/0xCB0) и AiMinerLed (OreScript) подключены; руда игрока/шахты (OreLed, SkirmishMining.WorkerVariant, Skirmish.cs A9B) — только ARMY__02"),
+    ("ARMY__01.DAT", 0x0C1C): (r"WorkerVariant\([^)]*ARMY__01", r"HordeOreCarrierHandlers", "Таблица HordeOreCarrierHandlers + HordeCarrierZero (0x0C9E/0xCB0) и OreScript подключены; выдача руды (SkirmishMining.WorkerVariant, MineExtract) — только ARMY__02"),
     ("ARMY__01.DAT", 0x0DEF): (r"OriginalBuildingScripts\.Run\(new StoryWorld\(this, actor\), actor\.Record, 1, 0, 26", r"0xdef.*CavalryUnitHandlers|CavalryUnitHandlers", "Скрипт DEF (k=26) шагает SkirmishCaptives.StepBewitched, действия — BrainHandlers (CavalryUnitHandlers)"),
-    ("ARMY__01.DAT", 0x0F64): (r"OriginalBuildingScripts\.Run\(world, captive\.Record, 1, 0, captive\.Source\.TemplateIndex == 20 \? 27 : 28", None, "Закованный воин (F64, k=27): SkirmishCaptives.TickCaptives"),
-    ("ARMY__01.DAT", 0x0FD1): (r"OriginalBuildingScripts\.Run\(world, captive\.Record, 1, 0, captive\.Source\.TemplateIndex == 20 \? 27 : 28", None, "Тюрьма (FD1, k=28): SkirmishCaptives.TickCaptives"),
+    ("ARMY__01.DAT", 0x0F64): (r"OriginalBuildingScripts\.Run\(world, captive\.Record, 1, 0, captive\.Source\.TemplateIndex == 20 \? 27 : 28", None, "Закованный воин (F64, k=27): SkirmishCaptives.StepCaptive"),
+    ("ARMY__01.DAT", 0x0FD1): (r"OriginalBuildingScripts\.Run\(world, captive\.Record, 1, 0, captive\.Source\.TemplateIndex == 20 \? 27 : 28", None, "Тюрьма (FD1, k=28): SkirmishCaptives.StepCaptive"),
     # ARMY__02 units / workers / special
     ("ARMY__02.DAT", 0x0000): (r"OriginalObjectScripts\.Run\(", r"StandardUnitHandlers", "Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается"),
     ("ARMY__02.DAT", 0x007F): (r"OriginalObjectScripts\.Run\(", r"StandardUnitHandlers", "Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается"),
@@ -60,7 +60,7 @@ WIRING_RULES: dict[tuple[str, int], tuple[str, str | None, str]] = {
     ("ARMY__02.DAT", 0x08FE): (r"CarrierHandlers", None, "SkirmishActionWorld (CarrierHandlers + OriginalCarrierRules)"),
     ("ARMY__02.DAT", 0x09ED): (r"OreCarrierHandlers", None, "SkirmishActionWorld (OreCarrierHandlers + OriginalOreRules)"),
     ("ARMY__02.DAT", 0x0F86): (r"SiegeCrew\(", r"0xf86.*CavalryUnitHandlers|CavalryUnitHandlers", "SkirmishActionWorld (21.12: SiegeScript + SiegeCrew 8917 + SiegeDebris + AH=5 + CavalryUnitHandlers)"),
-    ("ARMY__02.DAT", 0x1078): (r"OriginalBuildingScripts\.Run\([^)]*22", None, "Шаблон ARMY__02 1078 (k=22): не подключён"),
+    ("ARMY__02.DAT", 0x1078): (r"OriginalBuildingScripts\.Run\(.*PitScript", None, "SkirmishWorkerPit.StepWorkerPit (k = 22) → DC91"),
     ("ARMY__02.DAT", 0x10F1): (r"LeaderHandlers", r"0x10f1.*StandardUnitHandlers", "SkirmishActionWorld (21.12: LeaderHandlers, LeaderBuildHandler=0xf0001197, Leader89F1, F8A54)"),
     ("ARMY__02.DAT", 0x11B4): (r"OriginalObjectScripts\.Run\(", r"CavalryUnitHandlers", "Через BrainHandlers (CavalryUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается"),
     ("ARMY__02.DAT", 0x1462): (r"SiegeCrew\(", r"0x1462.*CavalryUnitHandlers|CavalryUnitHandlers", "SkirmishActionWorld (21.12: SiegeScript + SiegeCrew 8917 + SiegeDebris + AH=5 + CavalryUnitHandlers)"),

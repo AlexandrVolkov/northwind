@@ -37,15 +37,12 @@ public sealed partial class Skirmish
         }
     }
 
-    private void TickCaptives()
+    private void StepCaptive(SkirmishActor captive)
     {
-        foreach (var captive in _captives.ToArray())
-        {
-            var world = new StoryWorld(this, captive);
-            OriginalBuildingScripts.Run(world, captive.Record, 1, 0, captive.Source.TemplateIndex == 20 ? 27 : 28, null, out _);
-            if (!world.Removed) continue;
-            Actors.Remove(captive); _scenery.Remove(captive); _captives.Remove(captive);
-        }
+        var world = new StoryWorld(this, captive);
+        OriginalBuildingScripts.Run(world, captive.Record, 1, 0, captive.Source.TemplateIndex == 20 ? 27 : 28, null, out _);
+        if (!world.Removed) return;
+        RemoveActor(captive); _scenery.Remove(captive); _captives.Remove(captive); _chainChanged = true;
     }
 
     /// <summary>AH = 1 of DEF before the vitals and the unit step (<see cref="UpdateUnit"/>).</summary>
@@ -139,6 +136,7 @@ public sealed partial class Skirmish
         var warrior = NewEconomyActor(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), false, true, TeamOfSlot(owner), _armyFiles[army], owner);
         var r = warrior.Record; r[0x0d] = layer; r[0x14] = 0x80;
         BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(8), y);
+        Face(warrior, 4);
         warrior.Route.Attach(_routes, r); Actors.Add(warrior);
         Occupancy.WriteFootprint(warrior.Parameters[3], warrior.Parameters[4], layer, x, y, warrior.Id);
         return warrior;

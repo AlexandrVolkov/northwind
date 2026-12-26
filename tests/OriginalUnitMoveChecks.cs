@@ -48,5 +48,13 @@ public partial class TestRunner
         var summary = root.GetProperty("results").GetProperty("move");
         Check(count == summary.GetProperty("case_count").GetInt32() && moved > 20, $"Unit move reference coverage ({count} cases, {moved} steps)");
         Check(Convert.ToHexStringLower(digest.GetHashAndReset()) == summary.GetProperty("sha256").GetString(), "Unit move step LE:1 12930 matches original x86");
+        // 6996 itself: the whole EAX, because the move step shifts it with the value of the table left in AH.
+        var arctangent = Convert.FromHexString(GameData.Read<OriginalAiData>("res://data/original_ai.json").ArctangentHex); int wrong = 0, high = 0, pairs = 0;
+        foreach (var row in root.GetProperty("direction").EnumerateArray())
+        {
+            var v = row.EnumerateArray().Select(e => e.GetUInt32()).ToArray(); pairs++; if (v[4] > 0xff) high++;
+            if (OriginalDirectionRules.Word(arctangent, v[0], v[1], v[2], v[3]) != v[4]) wrong++;
+        }
+        Check(pairs == 400 && high > 100 && wrong == 0, $"6996: EAX of {pairs} pairs of cells, {high} of them with the table value in AH, {wrong} wrong");
     }
 }

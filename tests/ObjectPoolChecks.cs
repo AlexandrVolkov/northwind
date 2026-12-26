@@ -31,8 +31,9 @@ public partial class TestRunner
         for (int i = 0; i < hero.Record.Length; i++) if (i is < 0x10 or > 0x13 && stored[i] != hero.Record[i]) same = false;
         Check(same, "The record of the hero is in the pool byte for byte (the length of the block +10h aside)");
         Check(battle.Actors.Count(a => a.PoolRecord >= 0) > battle.Actors.Count / 2, $"Most actors are in the pool ({battle.Actors.Count(a => a.PoolRecord >= 0)} of {battle.Actors.Count})");
+        Check(battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок").All(c => c.Record[0x14] == 0x81), "The loading runs no script (2EA0): a castle starts in the state 81h"); int turns = 0; while (turns < 255 && battle.Actors.Any(c => c.Structure && c.Source.TemplateName == "Замок" && (c.Record[0x14] & 7) == 1)) { battle.Advance(1 / battle.Rules.TicksPerSecond); turns++; }   // C80D counts the interval of the maintenance
         foreach (var castle in battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок"))
-            Check(castle.Record[0x0f] == 0x24 && (castle.Record[0x14] & 0x87) == 0, $"The castle script (WRK 0FE, state 1 → FS:3D maintenance → 24h) has run at the start: team {castle.Team} flags {castle.Record[0x0f]:X2} state {castle.Record[0x14]:X2}");
+            Check(castle.Record[0x0f] == 0x24 && (castle.Record[0x14] & 0x87) == 0, $"The castle script (WRK 0FE, state 1 → FS:3D maintenance → 24h) has run: team {castle.Team} after {turns} updates, flags {castle.Record[0x0f]:X2} state {castle.Record[0x14]:X2}");
         foreach (var castle in battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок"))
         {
             var r = castle.Record;
@@ -105,8 +106,8 @@ public partial class TestRunner
         Check(back.Ds.AsSpan((int)back.Fog, image.Width * image.Width).SequenceEqual(image.Ds.AsSpan((int)image.Fog, image.Width * image.Width)), "The fog comes back byte for byte");
         Check(back.Ds.AsSpan((int)back.Cells, 4 * image.Width * image.Width).SequenceEqual(image.Ds.AsSpan((int)image.Cells, 4 * image.Width * image.Width)) && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(back.Ds.AsSpan((int)back.Cells + 4 * 5)) == battle.Map.Cells[5], "The table of the cells [18EE] is the map of the skirmish and comes back byte for byte");
         Check(back.Ds.AsSpan((int)back.Routes, SkirmishObjectPool.Owners * 0x2000).SequenceEqual(image.Ds.AsSpan((int)image.Routes, SkirmishObjectPool.Owners * 0x2000)) && image.Ds.AsSpan((int)image.Routes, SkirmishObjectPool.Owners * 0x2000).ToArray().Any(b => b != 0), "The routes [6B6] are the route pool of the port and come back byte for byte");
-        Check(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(back.Ds.AsSpan(0x1ca9)) == (uint)battle.UpdatesRun && battle.UpdatesRun > 0, "The global tick [1CA9] is restored from the header (the updates run)");
-        Check(back.Ds[0x19e8] == (byte)battle.UpdatesRun && back.Ds[0x19e9] == (byte)battle.UpdatesRun, "The tick counters [19E8]/[19E9] are restored from the header");
+        Check(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(back.Ds.AsSpan(0x1ca9)) == battle.Clock.Time && battle.Clock.Time > 0, "The global tick [1CA9] is restored from the header (the steps of the world, two in an update)");
+        Check(back.Ds[0x19e8] == battle.Clock.Wind && back.Ds[0x19e9] == battle.Clock.Running && back.Ds[0x19ea] == battle.Clock.Objects, "The tick counters [19E8]/[19E9]/[19EA] are restored from the header");
         Check(U32(back.Ds, 0x190e) == 5 << 5 && U32(back.Ds, 0x1912) == 9 << 5 && U32(back.Ds, 0x1906) == 5 && U32(back.Ds, 0x190a) == 9, "The view corner comes back from the header (the cameras at +24/+28 of the header)");
         bool recordsBack = true; for (int p = 0; p < SkirmishObjectPool.Owners; p++) if (!back.Ds.AsSpan(0x97a + 0xf5 * p + 9, 0xec).SequenceEqual(image.Ds.AsSpan(0x97a + 0xf5 * p + 9, 0xec))) recordsBack = false;
         Check(recordsBack && image.Ds.AsSpan(0x97a, 0xf50).ToArray().Any(b => b != 0), "The records of the participants (DS:97A) come back from the header");

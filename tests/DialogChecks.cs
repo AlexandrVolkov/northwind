@@ -34,7 +34,7 @@ public partial class TestRunner
         battle.Hero.Health = 120;   // the leader of the original has little health: one discharge hurts a lot, the test needs him alive
         int before = battle.Hero.Health; bool targeted = false;
         for (int t = 0; t < 300 && battle.Hero.Alive && battle.Hero.Health >= before; t++) { battle.Advance(1 / 18.2); targeted |= rufin.Target == battle.Hero.Id; }
-        Check(battle.Hero.Health < before || battle.MageFlashes.Count > 0, $"Rufin strikes back with his discharge (hero health {before} → {battle.Hero.Health})");
+        Check(battle.Hero.Health < before || battle.MageFlashes.Any(), $"Rufin strikes back with his discharge (hero health {before} → {battle.Hero.Health})");
         // the blast hits every unit in its square: three workers standing together all lose health (BD0F, attack 14h minus the armour)
         var group = new List<SkirmishActor>(battle.Actors.Where(x => x.Team == 0 && x.Worker && x.Alive).Take(3));
         var home = rufin.Position - new Vector2(640, 0); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)home.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)home.Y);   // the leader is out of his sight, at home

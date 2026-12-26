@@ -36,10 +36,10 @@ public sealed partial class Skirmish
     /// <summary>The cell lies in the ring of a service building of the team.</summary>
     public bool IsServiceCell(Vector2I cell, int team) { if (!FlowAdapters) return false; EnsureServiceZones(); return _serviceCells.TryGetValue(cell, out var owner) && owner == team; }
 
-    /// <summary>A unit that is doing nothing: it may be moved out of the way. Workers busy with a job (felling, mining, carrying) are not idle.</summary>
-    private static bool IdleForFlow(SkirmishActor a) =>
-        a.Alive && !a.Structure && !a.Stepping && a.Goal == null && a.Target == 0 && a.Route.Count == 0
-        && (!a.Worker || (a.GatherTree == null && !a.MineJob && a.Record[0x31] == 0 && a.PreferredMill == 0));
+    /// <summary>A unit that is doing nothing: it may be moved out of the way. Workers busy with a job (felling, mining, carrying) are not idle. A bird (the raven of Эйрик) flies over the ground and is in nobody's way.</summary>
+    private bool IdleForFlow(SkirmishActor a) =>
+        (Rules.OldBirdFlow || !IsBird(a)) && a.Alive && !a.Structure && !a.Stepping && a.Goal == null && (a.Target == 0 || a.Worker) && a.Route.Count == 0
+        && (!a.Worker || a.Record[0x31] == 0 && (a.Record[0x14] & 0x47) == 0);   // the state 0 without an order; +1C of a worker keeps the last building he went to
 
     /// <summary>The nearest cell to <paramref name="from"/> (at least <paramref name="minDistance"/> away from <paramref name="avoid"/>) where the unit can stand outside every service ring.</summary>
     private Vector2I? ParkingCell(SkirmishActor actor, Vector2I from, int radius, Vector2I? avoid = null, int minDistance = 0)
@@ -51,7 +51,7 @@ public sealed partial class Skirmish
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
                     var c = from + new Vector2I(dx, dy);
-                    if (!Inside(c) || _serviceCells.ContainsKey(c) || !CanStand(actor, c) || _reservations.ContainsKey((c, actor.Record[0x0d] & 3))) continue;
+                    if (!Inside(c) || _serviceCells.ContainsKey(c) || !CanStand(actor, c)) continue;
                     if (avoid is { } a && Math.Max(Math.Abs(c.X - a.X), Math.Abs(c.Y - a.Y)) < minDistance) continue;
                     return c;
                 }
@@ -60,7 +60,28 @@ public sealed partial class Skirmish
 
     /// <summary>Another worker is already felling this tree.</summary>
     private bool TreeTakenByOther(SkirmishActor worker, Vector2I cell) =>
-        FlowAdapters && Actors.Any(w => w != worker && w.Alive && w.Worker && w.HarvestPrepared && w.GatherTree == cell);
+        FlowAdapters && Actors.Any(w => w != worker && w.Alive && w.Worker && Felling(w) && TreeOf(w) == cell);
+    /// <summary>The tree of the order 50F4 / 1F476 in +32/+33.</summary>
+    public static Vector2I TreeOf(SkirmishActor worker) => new(worker.Record[0x32], worker.Record[0x33]);
+    /// <summary>An empty worker with the order to fell or in the state 3 (84AA).</summary>
+    public bool HasTimberOrder(SkirmishActor actor) => actor.Worker && actor.Alive && EmptyWorkerScript(actor) && ((actor.Record[0x14] & 0x78) == 0x58 || (actor.Record[0x14] & 0x47) == 3);
+    /// <summary>A worker, empty or with ore, with the order of the mine or in the state 4 (86B6).</summary>
+    public bool HasMineOrder(SkirmishActor actor) => actor.Worker && actor.Alive && OreScript(actor) && ((actor.Record[0x14] & 0x78) == 0x60 || (actor.Record[0x14] & 0x47) == 4);
+    /// <summary>The phase 2 of 84AA (8560): the worker stands at its tree and fells it.</summary>
+    private bool Felling(SkirmishActor actor) => EmptyWorkerScript(actor) && (actor.Record[0x14] & 0x47) == 3 && (actor.Record[0x15] & 15) == 2;
+    /// <summary>The template of the unit has the order «Рубить лес» (the empty worker 7F5).</summary>
+    public bool CanFell(SkirmishActor actor) => actor.Worker && EmptyWorkerScript(actor);
+    /// <summary>The two flow adapters of the workers (user, 22.11; docs/flow.md; <see cref="FlowHelps"/>, the first for the player only) in front of the unit's own step. Both only give the order of the original again: <see cref="WorkerRetryTick"/> after a pause without a job, and
+    /// 58h with a neighbouring tree while the worker has not begun to fell its own and that one is gone, taken by another or without a free side.</summary>
+    private void HelpWorker(SkirmishActor worker)
+    {
+        if (!FlowAdapters || !FlowHelps(worker)) return;
+        WorkerRetryTick(worker);
+        if (!HasTimberOrder(worker) || Felling(worker)) return;
+        var tree = TreeOf(worker);
+        if (Harvestable(tree) && !TreeTakenByOther(worker, tree) && HasFreeApproach(worker, tree)) return;
+        if (NearestFreeTree(worker, tree, 12) is { } next && next != tree) OrderWorker(worker, new(9, 0x58, 0x50f4), next);
+    }
 
     /// <summary>A side of the tree where the worker can stand: one of the four neighbours, free of other units.</summary>
     private bool HasFreeApproach(SkirmishActor worker, Vector2I tree)
@@ -95,15 +116,6 @@ public sealed partial class Skirmish
         return null;
     }
 
-    /// <summary>Points the worker at another tree near its current one; false when there is none in <paramref name="radius"/>.</summary>
-    private bool SwitchTree(SkirmishActor worker, Vector2I around, int radius = 12)
-    {
-        if (!FlowAdapters) return false;
-        if (NearestFreeTree(worker, around, radius) is not { } next) return false;
-        worker.GatherTree = next; worker.HarvestPrepared = false; worker.Route.Clear(); worker.ReplanTimer = 0; worker.JobText = "Берёт соседнее дерево";
-        return true;
-    }
-
     /// <summary>Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).</summary>
     public int TreeKillPercent { get; set; } = 1;
     /// <summary>A load is felled in the cell: another worker standing there is struck by the falling tree with the chance <see cref="TreeKillPercent"/>.</summary>
@@ -119,17 +131,22 @@ public sealed partial class Skirmish
         }
     }
 
+    /// <summary>The flow adapters the user asked for on 22.11 (docs/flow.md: the ring of the buildings is left, a neighbouring free tree instead of waiting) work for the units of the player with either AI; the units of the AI
+    /// follow them only with the improved one, so the original AI is not changed.</summary>
+    internal bool FlowHelps(SkirmishActor unit) => ImprovedAi || unit.Team == 0 && !PlainPaths;
+    /// <summary>For the comparison with the original (campaign-soak): the units of the player get no help either.</summary>
+    internal bool PlainPaths { get; set; }
     private int _flowSweep;
     /// <summary>Once a second idle units that stand in the ring of their own service building walk to the nearest free cell outside every ring (three per sweep).</summary>
     private void TickFlow()
     {
-        if (!FlowAdapters || !ImprovedAi || (++_flowSweep % 18) != 0) return;
+        if (!FlowAdapters || (++_flowSweep % 18) != 0) return;
         EnsureServiceZones();
         int moved = 0;
         foreach (var unit in Actors.ToArray())
         {
             if (moved >= 3) break;
-            if (!IdleForFlow(unit) || !_serviceCells.TryGetValue(unit.Cell, out var owner) || owner != unit.Team || IsAnimal(unit)) continue;
+            if (!FlowHelps(unit) || !IdleForFlow(unit) || !_serviceCells.TryGetValue(unit.Cell, out var owner) || owner != unit.Team || IsAnimal(unit)) continue;
             if (ParkingCell(unit, unit.Cell, 8) is { } spot && OrderMove(unit, spot, 1)) moved++;
         }
     }
@@ -143,7 +160,7 @@ public sealed partial class Skirmish
 
     /// <summary>The exit is full: the idle unit that stands nearest to it walks away to a free cell at least three cells from the exit — one unit at a time,
     /// each retry of the producer moves the next.</summary>
-    private void ClearExit(SkirmishActor producer, TemplateEntry template)
+    internal void ClearExit(SkirmishActor producer, TemplateEntry template)
     {
         if (!FlowAdapters) return;
         var exit = RecruitExit(producer, template); var cell = new Vector2I((int)(exit.X >> 5), (int)(exit.Y >> 5));
@@ -159,7 +176,7 @@ public sealed partial class Skirmish
     {
         if (!FlowAdapters) return;
         if (worker.Team != 0 || worker.LastJob is not { } job) return;
-        bool idle = !worker.Stepping && worker.Goal == null && worker.Route.Count == 0 && worker.GatherTree == null && !worker.MineJob && worker.Record[0x31] == 0 && worker.Target == 0 && worker.PreferredMill == 0;
+        bool idle = !worker.Stepping && worker.Goal == null && worker.Route.Count == 0 && worker.Record[0x31] == 0 && (worker.Record[0x14] & 0x47) == 0;
         if (!idle) { worker.IdleSince = -1; return; }
         if (worker.IdleSince < 0) { worker.IdleSince = Elapsed; return; }
         if (Elapsed - worker.IdleSince < WorkerRetrySeconds) return;

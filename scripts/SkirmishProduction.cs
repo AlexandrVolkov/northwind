@@ -45,7 +45,8 @@ public sealed partial class Skirmish
     public bool BarracksRecruitmentBlocked(SkirmishActor barracks) => _blockedBarracks.Contains(barracks.Id);
     private static int CountQueue(SkirmishActor producer)
     { if (producer.Record.Length < 0x27) return 0; int count = 0; foreach (byte slot in producer.Record.AsSpan(0x22, 5)) if (slot != 0xff) count++; return count; }   // a short record (ARMY__01 buildings) holds no queue
-    private TemplateEntry? QueuedTemplate(SkirmishActor producer) => CountQueue(producer) == 0 ? null : _templates.Armies[producer.Source.TemplateFile].Templates[producer.Record[0x22]];
+    /// <summary>The order in work: the slot +22 alone (A87C, A8A6). A producer that falls gets +22 = FFh and +27 = FFh (ARMY__02.WRK 199, 2D1, 1295) and keeps the slots behind.</summary>
+    private TemplateEntry? QueuedTemplate(SkirmishActor producer) => CountQueue(producer) == 0 || producer.Record[0x22] == 0xff ? null : _templates.Armies[producer.Source.TemplateFile].Templates[producer.Record[0x22]];
     private string ProductionText(SkirmishActor producer)
     {
         if (QueuedTemplate(producer) is not { } template) return "Очередь найма пуста";
@@ -126,11 +127,11 @@ public sealed partial class Skirmish
     }
     private void SetBlocked(SkirmishActor producer, bool blocked)
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
-    private void TickProduction()
+    /// <summary>ADAPTER: the queue of a producer whose script does not lead it (<see cref="ScriptQueue"/>).</summary>
+    private void TickProductionOf(SkirmishActor producer)
     {
-        if (HasPlayer && !ScriptQueue(PlayerCastle)) TickProduction(PlayerCastle);
-        foreach (var barracks in Actors.Where(a => IsPlayerProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(barracks);
-        foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(producer);
+        if (!producer.Alive || !(producer.Team == 0 ? IsPlayerProducer(producer) || producer == PlayerCastle : IsEnemyProducer(producer)) || ScriptQueue(producer)) return;
+        TickProduction(producer);
     }
     /// <summary>Adapter: the skirmish fields an AI's template only when it has rules for it (a worker; a fighter with damage).
     /// The others are dropped from the AI's queue by <see cref="TickProduction"/> before they are paid (the original makes every line of the table).</summary>
@@ -144,7 +145,7 @@ public sealed partial class Skirmish
         return unitRules != null && unitRules.Damage != 0;
     }
     private ResourceQuad Wallet(int team) => team == 0 ? Resources : AiResources(SlotOfTeam(team));
-    private void SetWallet(int team, ResourceQuad value) { if (team == 0) SetResources(value); else SetAiResources(SlotOfTeam(team), value); }
+    internal void SetWallet(int team, ResourceQuad value) { if (team == 0) SetResources(value); else SetAiResources(SlotOfTeam(team), value); }
     private void TickProduction(SkirmishActor producer)
     {
         if (!producer.Alive || producer.ConstructionRemaining > 0 || QueuedTemplate(producer) is not { } template) return;
@@ -169,7 +170,7 @@ public sealed partial class Skirmish
                 for (int x = -radius; x <= radius; x++)
                 {
                     var cell = exit + new Vector2I(x, y);
-                    if (Math.Max(Math.Abs(x), Math.Abs(y)) == radius && Inside(cell) && CanStand(recruit, cell) && !_reservations.ContainsKey((cell, layer))) return cell;
+                    if (Math.Max(Math.Abs(x), Math.Abs(y)) == radius && Inside(cell) && CanStand(recruit, cell)) return cell;
                 }
         return null;
     }
@@ -184,10 +185,10 @@ public sealed partial class Skirmish
         recruit.Record[0x0d] = exit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
-        if (count && (!CanStand(recruit, cell) || _reservations.ContainsKey((cell, exit.Layer))))   // A879 (count = false) has checked the exit with AC63 already (ExitPlace)
+        if (count && !CanStand(recruit, cell))   // A879 (count = false) has checked the exit with AC63 already (ExitPlace)
         {
             // TickProduction (the legacy castle militia of the player): the exit is taken, the recruit waits while ClearExit moves the unit in the way; with FlowAdapters (the improved flows)
-            // it takes the nearest free cell within 3 of the exit (NearbyExitCell). A879 has checked the exit with AC63 (ExitPlace, the reservations of walkers included) and comes not here.
+            // it takes the nearest free cell within 3 of the exit (NearbyExitCell). A879 has checked the exit with AC63 (ExitPlace) and comes not here.
             if (!FlowAdapters || NearbyExitCell(recruit, cell, exit.Layer) is not { } free) return null;
             cell = free; exit = exit with { X = (uint)(free.X * 32 + 16), Y = (uint)(free.Y * 32 + 16) };
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
@@ -195,6 +196,7 @@ public sealed partial class Skirmish
         }
         recruit.Source.RawX = exit.X; recruit.Source.RawY = exit.Y; recruit.Source.RawLayer = exit.Layer;
         if (worker) OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte());
+        Face(recruit, producer.Parameters[0x70]);
         recruit.Record[0x17] |= 0x20;
         if (count) CountProduced(recruit);
         recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit);
@@ -254,21 +256,14 @@ public sealed partial class Skirmish
         public void Register(byte[] created) { }
         public void Event(byte al, byte ah) { var tree = battle.TreeOf(producer.Record[3]); if (tree.Length > 0) OriginalTechRules.Complete(tree, ah, al); }
     }
-    /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for a unit's template at the point on the plane layer &amp; 3 (at most 2), as A879 asks it at the producer's exit:
+    /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for a unit's template at the point on the plane layer &amp; 3 (at most 2), as A879 asks it at the producer's exit and 9064, 10AD2 for a phantom:
     /// 0 free; 2 an object on the plane (<paramref name="obstacle"/>, CF); 1 the terrain does not bear it.</summary>
     internal int ExitPlace(byte[] template, byte layer, uint x, uint y, out byte[]? obstacle)
     {
         obstacle = null;
         var probe = OriginalCreationPlacement.Probe((byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2),
             template, x, y, reference => { var o = ResolveMovementObject(reference); return (o.Record, o.Template); });
-        if (probe.Status == BuilderProbe.Clear)
-        {
-            // ADAPTER: the skirmish's cell reservations stand for the occupancy a walker takes at the start of its step (the original's map has the walker on the cell already, so AC63 finds it: 2).
-            byte fw = template[3], fh = template[4]; int left = (int)(x >> 5) - fw / 2, top = (int)(y >> 5) - fh / 2;
-            for (int cy = top; cy < top + fh; cy++) for (int cx = left; cx < left + fw; cx++)
-                if (_reservations.TryGetValue((new(cx, cy), layer & 3), out uint id) && Find(id) is { } walker) { obstacle = walker.Record; return 2; }
-            return 0;
-        }
+        if (probe.Status == BuilderProbe.Clear) return 0;   // a walker stands on the cell of its next step already (43B7), so AC63 finds it: 2
         if (probe.Status != BuilderProbe.Blocked) return 1;
         obstacle = ResolveMovementObject(probe.Blocker).Record; return 2;
     }

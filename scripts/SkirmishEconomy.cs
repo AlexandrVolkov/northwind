@@ -37,7 +37,7 @@ public sealed partial class Skirmish
         if (FreePeople < price.Fourth) missing.Add($"людей: {price.Fourth - FreePeople}");
         return missing.Count == 0 ? "" : "Не хватает " + string.Join(", ", missing) + ".";
     }
-    private void SetResources(ResourceQuad value)
+    internal void SetResources(ResourceQuad value)
     { Metal = value.First; Wood = value.Second; Gold = value.Third; FreePeople = value.Fourth; }
     private bool Spend(TemplateEntry template)
     {
@@ -56,7 +56,7 @@ public sealed partial class Skirmish
     /// The leader founds more (ARMY__02.WRK 1197): the first living one in the object order, then the first one.</summary>
     public SkirmishActor PlayerCastle => Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок") ?? Actors.FirstOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;
     /// <summary>The player has objects on the map.</summary>
-    public bool HasPlayer => Actors.Any(a => a.Team == 0);
+    public bool HasPlayer => _leaderTaken != null || Actors.Any(a => a.Team == 0);
     public TemplateEntry BarracksTemplate => _templates.Armies["ARMY__02.DAT"].Templates[3];
     public TemplateEntry MineTemplate => _templates.Armies["ARMY__02.DAT"].Templates[6];
     public TemplateEntry MillTemplate => _templates.Armies["ARMY__02.DAT"].Templates[4];
@@ -69,37 +69,28 @@ public sealed partial class Skirmish
         _templates = templates;
         var slot = scenario.Slots.Single(s => s.SlotIndex == Rules.PlayerSlot);
         var start = Rules.Economy.StartingResources ?? OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
-        SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.PlayerStartBoost
+        SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // the multiplier is 1 in a new game (SkirmishRules.PlayerStartBoost)
         _terrainCatalog = new OriginalTerrainCatalog(_properties, GameData.Read<OriginalTerrainData>("res://data/original_terrain.json"));
     }
-    /// <summary>The unit stands among trees (a timber cell): hidden from the others, visible to its owner only as a marker.</summary>
+    /// <summary>The cell has the terrain class 1 (D12C): an object there is not drawn (<see cref="HiddenFrom"/>).</summary>
     public bool InForestCell(Vector2I cell) => Inside(cell) && (_properties[(int)(Map.Cells[cell.Y * Map.Width + cell.X] & 0xffff) * 8] & 7) == 1;
+    /// <summary>1D4BD..1D4D4: whether the drawing leaves the object out for a player: not in the air layer, and on a tile of the class 1 or without his bit in +20.</summary>
+    public bool HiddenFrom(SkirmishActor actor, int player) => (actor.Record[0x0d] & 3) != 2
+        && (InForestCell(new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5))) || (actor.VisibleTo & (byte)(1 << player)) == 0);
     public bool InForest(SkirmishActor actor) => !actor.Structure && InForestCell(actor.Cell);   // terrain class 1 (LE:1 6859: a foreign object there is not pickable)
     public bool Harvestable(Vector2I cell) => Inside(cell) && OriginalForestryRules.IsTimber(
         OriginalForestryRules.Property(_properties, Map.Cells[cell.Y * Map.Width + cell.X]));
-    private bool FindNextGrove(SkirmishActor worker)
-    {
-        foreach (byte radius in new byte[] { 1, worker.Parameters[0x47] })
-        {
-            if (!OriginalForestryRules.FindTimber(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
-                (uint)worker.Position.X, (uint)worker.Position.Y, worker.Parameters[3], worker.Parameters[4], radius, out var cell)) continue;
-            worker.GatherTree = new Vector2I(cell.X, cell.Y); worker.HarvestPrepared = false;
-            worker.Route.Clear(); worker.ReplanTimer = 0; return true;
-        }
-        worker.GatherTree = null; worker.Route.Clear(); worker.JobText = "Поблизости нет леса";
-        Log("Поблизости нет подходящего леса. Укажите рабочему другой участок."); return false;
-    }
     /// <summary>A soldier of a template of an army put on the map (for the checks of the siege engines and other units that the production does not build here).</summary>
-    public SkirmishActor SpawnForTest(int template, Vector2I cell, int team, string file = "ARMY__02.DAT")
+    public SkirmishActor SpawnForTest(int template, Vector2I cell, int team, string file = "ARMY__02.DAT", byte direction = 0)
     {
-        var a = NewEconomyActor(template, cell, false, true, team, file);
-        a.Route.Attach(_routes, a.Record); Actors.Add(a);
+        var a = NewEconomyActor(template, cell, false, true, team, file); if (!a.Structure) Face(a, direction);
+        if (!a.Structure) a.Route.Attach(_routes, a.Record); Actors.Add(a);
         Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), a.Id);
         return a;
     }
     /// <summary>AH = 0 of the unit scripts of ARMY__01.WRK and ARMY__02.WRK, which A758 runs over the new record: the first frame state +0F and the random counter +2E (<see cref="OriginalUnitScript.Run"/>), +32 of the
-    /// siege machines and of the bewitched warrior. The workers have theirs in <see cref="OriginalWorkerDelivery.InitializeEmpty"/>, the phantoms in <see cref="OriginalPhantom"/>. FS:4D (AE3A) is not run: the
-    /// recruit faces north, as before (the port does not carry BL of the caller).</summary>
+    /// siege machines and of the bewitched warrior. The workers have theirs in <see cref="OriginalWorkerDelivery.InitializeEmpty"/>, the phantoms in <see cref="OriginalPhantom"/>. FS:4D (AE3A) of the same
+    /// branch is <see cref="Face"/>: the direction comes from the caller of A758.</summary>
     private void InitializeSoldier(byte[] record, byte[] parameters)
     {
         switch (record[0], BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)))
@@ -111,6 +102,15 @@ public sealed partial class Skirmish
             default: return;
         }
         record[0x2e] = _terrainCatalog.NextRandomByte();
+    }
+    /// <summary>AH = 0 of the unit scripts runs FS:4D = AE3A with AL = BL, and A85B loads EBX from the dword the caller of A758 has pushed before the call (EBP + 8), not from its register BL (the template): the direction the new unit
+    /// looks in, +25 bits 0..2, and its frame DAT[48] + direction · DAT[4A]. A98B..A991: DAT[70] of the producer (3 the castle of ARMY__02, 4 the other ones); 894B..8953: the crew of a machine looks back at it (9064 has put it to the side d, d + 4 is pushed), the phantom of the
+    /// discharge likewise (ARMY__03.WRK 2EF3..2EFB); the jugs, the hermits and the shrine push 4. Where nothing is pushed (ARMY__01.WRK E91, FC4, 1020) EBX is the return address 434C of the walk 42BB, so 4 as well.</summary>
+    private void Face(SkirmishActor unit, byte direction)
+    {
+        if (Rules.NorthRecruits) return;
+        var r = unit.Record; int way = direction & 7; r[0x25] = (byte)(r[0x25] & 0xf8 | way);
+        BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(1), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.Parameters.AsSpan(0x48)) + way * unit.Parameters[0x4a]));
     }
     private SkirmishActor NewEconomyActor(int templateIndex, Vector2I cell, bool worker, bool soldier = false, int team = 0, string file = "ARMY__02.DAT", byte? owner = null)
     {
@@ -148,8 +148,6 @@ public sealed partial class Skirmish
         var result = OriginalConstructionRules.ProbePlacement(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells,
             parameters.FootprintWidth, parameters.FootprintHeight, parameters.TerrainMask.ToArray(), (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
         if (result.Status != ConstructionPlacementStatus.Clear) return result;
-        var area = new Rect2I(cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2), new(parameters.FootprintWidth, parameters.FootprintHeight));
-        if (_reservations.Any(r => area.HasPoint(r.Key.Cell))) return new(ConstructionPlacementStatus.Occupied);
         return result;
     }
     public SkirmishActor? BuildMill(Vector2I cell)
@@ -275,30 +273,33 @@ public sealed partial class Skirmish
         Occupancy.WriteFootprint(mine.Parameters[3], mine.Parameters[4], mine.Record[0x0d], (uint)mine.Position.X, (uint)mine.Position.Y, mine.Id);
         Log($"Шахта строится. Рудных клеток вокруг: {deposit.Count}; руда: {OreName(deposit.Type)}."); return mine;
     }
+    /// <summary>50F4 for one worker («Рубить лес», the slot 3 of the empty worker 7F5): the cell into +32/+33, +14 = (+14 &amp; 7) | 58h; the rest is 8227 and 84AA. The cell itself is not tested: without timber in it
+    /// 85E2 looks for the nearest trees around the worker. The carriers have no such button (their slot 3 is empty) and do not take it.</summary>
     public int GatherTimber(IEnumerable<uint> ids, Vector2I tree)
     {
         LogOrder("GatherTimber", ids, tree.X, tree.Y);
-        if (Paused || Outcome != "" || !Harvestable(tree)) return 0;
+        if (Paused || Outcome != "" || !Inside(tree)) return 0;
         int count = 0;
-        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker))
+        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && EmptyWorkerScript(a)))
         {
             worker.LastJob = new WorkerJob(WorkerJobKind.Timber, tree, 0); worker.IdleSince = -1;
-            worker.GatherTree = tree; worker.PreferredMill = 0; worker.MineJob = false; ClearDelivery(worker); worker.Goal = null; worker.Target = 0;
-            worker.Route.Clear(); worker.HarvestPrepared = false; worker.Record[0x2d] &= 15; worker.ReplanTimer = 0; count++;
+            OrderWorker(worker, new(9, 0x58, 0x50f4), tree); count++;
         }
         if (count > 0) Log($"Рубка леса: {count} раб. Груз будет доставляться в готовую лесопилку.");
         return count;
     }
-    public bool DeliverTimber(IEnumerable<uint> ids, uint millId)
+    /// <summary>«Отнести бревно» / «Отнести мешок», the slot 4 of the carriers 8FE and 9ED (mode 0): 61C7 writes 60h into +14, and the state 4 (8659 / 86B6) looks for the receiver itself.</summary>
+    public bool CarryLoad(IEnumerable<uint> ids)
     {
-        LogOrder("DeliverTimber", ids, (int)millId);
-        if (Paused || Outcome != "" || Find(millId) is not { Team: 0 } mill || mill.Source.TemplateName != "Лесопилка") return false;
-        bool accepted = false;
-        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
-        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true;
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x15] = 1; }   // the receiver chosen: what 8659 writes after C439 (+1C = it, +15 = 1)
-        return accepted;
+        LogOrder("CarryLoad", ids);
+        if (Paused || Outcome != "") return false;
+        var carriers = ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && !EmptyWorkerScript(a)).ToArray();
+        foreach (var worker in carriers) WriteOrder(worker, 0x60);
+        return carriers.Length > 0;
     }
+    /// <summary>A confirmed click for one worker (4D50, 50F4, 53D3): <see cref="OriginalPointerCommands.CommitOrder"/> on its record.</summary>
+    private static void OrderWorker(SkirmishActor worker, OriginalPointerCommands.Tool tool, Vector2I cell, uint target = 0) =>
+        OriginalPointerCommands.CommitOrder(tool, worker.Record, false, new((byte)cell.X, (byte)cell.Y), new(target, default), default);
     /// <summary>The frame and condition tail C8E0..CA48 (<see cref="OriginalBuildingFrames.Update"/>) that ends FS:41 of every building script (ScriptWorld.AfterHandler): the working animation,
     /// the stage frame that follows the condition (also while a building is raised, its condition climbing, and while it is damaged), the slow decay of a ruin; returns its ZF. Its 9727 (the explosion of a damaged building, the ruin of a collapsed one) goes to the pool (BuildingEffect).
     /// ADAPTER: the start loop (StartBuildingScripts, itself an adapter for the updates while the level loads) keeps the frames and gives the ZF of the tail by its rule without running it,
@@ -307,7 +308,7 @@ public sealed partial class Skirmish
     {
         var r = building.Record;
         if (_scriptStart) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; KillAfterTail(building); }); }
+        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { if (!building.OldRecord) r[0x19] = 0; KillAfterTail(building); }); }
         catch (Exception e) when (e is DivideByZeroException or OverflowException) { return false; }   // the original faults on a zero DAT[45]+1 or a quotient over 255
     }
     /// <summary>9727 from the frame tail: a damaged building (C9E6..C9F7: the effect DAT[4F] — the explosion 8Ch/8Dh/8Eh of the army 0 —, BH = 2, the drop of the condition +1A - +19 pushed, so AH = 0 gets it in EBX)
@@ -322,11 +323,6 @@ public sealed partial class Skirmish
         if (building.Alive) building.Record[0x1a] = building.Record[0x19];
         else if ((sbyte)building.Record[0x19] < 0 && !building.Removed) building.Collapsing = true;
     }
-    private void TickGates()
-    {
-        foreach (var gate in Actors.Where(a => a.Structure && a.Alive && ConstructionScriptKind(a) is 5 or 15).ToArray()) TickGate(gate);
-    }
-
     /// <summary>The end of a construction: the player's message and the events of the tech tree (AFDB's end: farm support 28h..32h is event (0, 2), as for the AI), the AI's bookkeeping; false for an enemy building.</summary>
     private bool FinishConstruction(SkirmishActor building)
     {
@@ -334,35 +330,27 @@ public sealed partial class Skirmish
         EnemyBuildingFinished(building); return false;
     }
 
-    private void TickBuildings()
+    /// <summary>ADAPTER: the construction of the buildings no WRK script leads (C80D, C8C9 without the script).</summary>
+    private void StepConstruction(SkirmishActor building)
     {
-        foreach (var building in Actors.Where(a => a.Alive && a.Structure && a.ConstructionRemaining > 0).ToArray())
-        {
-                if (ConstructionScriptKind(building) >= 0 || LineScript(building)) continue;   // the WRK script leads it (StepConstructionScript; the fences and bridges by OriginalObjectScripts.Fence)
-                var maintenance = OriginalBuildingRules.StepMaintenance(new(building.Record[0x19], building.Record[0x16], building.Record[0x0f],
-                        BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17))),
-                    new(building.Template.InitialCondition, building.Parameters[0x57], new(
-                        BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x8c)),
-                        BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x90)),
-                        BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x94)))), default, false);
-                building.Record[0x19] = maintenance.State.Condition; building.Record[0x16] = maintenance.State.Counter; building.Record[0x0f] = maintenance.State.WorkFlags;
-                BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), maintenance.State.ObjectFlags);
-                building.ConstructionRemaining = maintenance.ContinueAction
-                    ? ((building.Template.InitialCondition - maintenance.State.Condition + 1) * Math.Max(1, (int)building.Parameters[0x57]) - maintenance.State.Counter) / (double)Rules.TicksPerSecond : 0;
-                // While the action goes on the handler answers ZF = 0 and the script jumps to C8E0: the stage frame follows the condition there (FrameTail, OriginalBuildingFrames).
-                if (maintenance.ContinueAction) continue;
-                var completed = OriginalBuildingLifecycle.CompleteCurrentAction(new(building.Record[0x14], building.Record[0x15], building.Record[0x0f]));
-                building.Record[0x14] = completed.EncodedState; building.Record[0x15] = completed.Auxiliary; building.Record[0x0f] = completed.WorkFlags;
-                BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
-                if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
-                if (!FinishConstruction(building)) continue;
-            // The finished lumbermills (and the rest) are led by their WRK script (TickBuildingScripts: the state 0 handler 909 / 3C7).
-        }
-    }
-    private static void ClearDelivery(SkirmishActor worker)
-    {
-        BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), 0);
-        worker.Record[0x30] = 0; worker.Record[0x17] &= 0xbf;
+        if (ConstructionScriptKind(building) >= 0 || LineScript(building)) return;   // the WRK script leads it (StepConstructionScript; the fences and bridges by OriginalObjectScripts.Fence)
+        var maintenance = OriginalBuildingRules.StepMaintenance(new(building.Record[0x19], building.Record[0x16], building.Record[0x0f],
+                BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17))),
+            new(building.Template.InitialCondition, building.Parameters[0x57], new(
+                BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x8c)),
+                BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x90)),
+                BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x94)))), default, false);
+        building.Record[0x19] = maintenance.State.Condition; building.Record[0x16] = maintenance.State.Counter; building.Record[0x0f] = maintenance.State.WorkFlags;
+        BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), maintenance.State.ObjectFlags);
+        building.ConstructionRemaining = maintenance.ContinueAction
+            ? ((building.Template.InitialCondition - maintenance.State.Condition + 1) * Math.Max(1, (int)building.Parameters[0x57]) - maintenance.State.Counter) / (double)Rules.TicksPerSecond : 0;
+        // While the action goes on the handler answers ZF = 0 and the script jumps to C8E0: the stage frame follows the condition there (FrameTail, OriginalBuildingFrames).
+        if (maintenance.ContinueAction) return;
+        var completed = OriginalBuildingLifecycle.CompleteCurrentAction(new(building.Record[0x14], building.Record[0x15], building.Record[0x0f]));
+        building.Record[0x14] = completed.EncodedState; building.Record[0x15] = completed.Auxiliary; building.Record[0x0f] = completed.WorkFlags;
+        BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
+        if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
+        FinishConstruction(building);
     }
     private void ApplyWorkerTemplate(SkirmishActor worker)
     {
@@ -371,80 +359,5 @@ public sealed partial class Skirmish
     }
     private static DeliveryCandidate ReceiverCandidate(SkirmishActor actor) => new(actor.Id, (uint)actor.Position.X, (uint)actor.Position.Y,
         BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), actor.Alive ? actor.Record[0x19] : (byte)0, actor.Parameters[0x46]);
-    private void TickWorker(SkirmishActor worker, double dt)
-    {
-        WorkerRetryTick(worker);
-        // WRK 883 calls the animation core before the work dispatcher; 856C waits while state 3 is active.
-        if (OriginalWorkerAnimation.Pending(worker.Record))
-        {
-            var impact = SwingStep(worker, null); if (!worker.Alive) return;   // over the border
-            if (impact is { } hit) ChopHit(worker, hit);
-            if (OriginalWorkerAnimation.Pending(worker.Record))
-            { worker.JobText = (worker.Record[0x2d] & 15) == 1 ? "Поворачивается к лесопилке" : "Рубит дерево"; return; }
-        }
-        if (worker.MineJob || worker.Index02 == OriginalOreRules.OreWorker) { TickOreWorker(worker); return; }
-        if (worker.Stepping && worker.Record[0x31] != 3) { MoveTick(worker); return; }
-        if (worker.GatherTree == null && worker.PreferredMill == 0)
-        {
-            worker.JobText = worker.Record[0x31] == 3 ? "Несёт древесину · укажите лесопилку" : "Без задания · ПКМ по лесу";
-            if (worker.Goal is { } goal && worker.Route.Count == 0 && worker.ReplanTimer <= 0)
-            { if (worker.Cell == goal) worker.Goal = null; else { Plan(worker, goal); worker.ReplanTimer = ReplanDelay; } }
-            MoveTick(worker); return;
-        }
-        if (worker.Record[0x31] == 3) return;   // a loaded carrier is led by the brain (CarrierLed); no adapter delivery is left
-        var tree = worker.GatherTree!.Value;
-        // Before (re)starting a load the worker checks that the tree can be felled: it still stands, nobody else fells it and a side is free to stand on; if not it
-        // takes the nearest neighbouring free tree instead of waiting (user, 22.11).
-        // (Improved AI mode only: the original AI's checks depend on the old timing.)
-        if (!Harvestable(tree) || (ImprovedAi && !worker.HarvestPrepared && (TreeTakenByOther(worker, tree) || !HasFreeApproach(worker, tree))))
-        {
-            if (!(ImprovedAi && SwitchTree(worker, tree)) && !Harvestable(tree) && !FindNextGrove(worker)) return;
-            tree = worker.GatherTree!.Value;
-        }
-        var point = new Vector2(tree.X * 32 + 16, tree.Y * 32 + 16);
-        worker.JobText = "Идёт к лесу";
-        // 84F0..8535: exact Chebyshev stand-off for the selected footprint, not a circular radius.
-        float distance = Math.Max(Math.Abs(worker.Position.X - point.X), Math.Abs(worker.Position.Y - point.Y));
-        int standOff = ((worker.Parameters[3] << 4) + 16) & 255;
-        if (distance == standOff)
-        {
-            worker.Route.Clear();
-            byte heading = OriginalMotionPreparation.DirectionToward((uint)worker.Position.X, (uint)worker.Position.Y, (uint)point.X, (uint)point.Y);
-            if (!OriginalMotionPreparation.TurnToward(worker.Record, heading, worker.Parameters)) { worker.JobText = "Поворачивается к дереву"; return; }
-            if (!worker.HarvestPrepared)
-            {
-                worker.Record[0x32] = (byte)tree.X; worker.Record[0x33] = (byte)tree.Y;
-                OriginalForestryRules.InitializeWork(worker.Record, worker.Parameters);
-                worker.HarvestPrepared = true; worker.JobText = "Готовится рубить";
-                return; // 8542 increments the work phase and returns before the first gate update.
-            }
-            worker.JobText = $"Рубит дерево · {worker.Record[0x34] & 31}";
-            if ((worker.Record[0x34] & 31) != 0)
-            {
-                OriginalForestryRules.AdvanceWork(worker.Record, worker.Parameters);
-            }
-            else
-            {
-                FellOnWorkers(worker, tree);
-                bool clear = OriginalForestryRules.FinishLoad(worker.Record);
-                if (clear && _terrainCatalog.ClearTimber(Map.Cells, Occupancy.Width, Occupancy.Height, tree.X, tree.Y) > 0)
-                { TerrainRevision++; if (!Harvestable(tree)) ClearedGroves.Add(tree); }
-                var loaded = Convert.FromHexString(_templates.Armies["ARMY__02.DAT"].Templates[11].RawRecordHex);
-                if (!OriginalWorkerDelivery.GrantTimber(worker.Record, worker.Parameters, loaded, _terrainCatalog.NextRandomByte()))
-                    throw new InvalidOperationException("Harvest callback rejected the worker");
-                ApplyWorkerTemplate(worker); ClearDelivery(worker);
-                OriginalForestryRules.ApplyLoadModifier(worker.Record); worker.HarvestPrepared = false;
-            }
-        }
-        else if (worker.ReplanTimer <= 0)
-        {
-            var candidates = new[] { Vector2I.Up, Vector2I.Down, Vector2I.Left, Vector2I.Right }.Select(d => tree + d).OrderBy(c => ((Vector2)c).DistanceSquaredTo(worker.Cell));
-            bool planned = false;
-            foreach (var cell in candidates) if (Plan(worker, cell)) { planned = true; break; }
-            // No side can be reached: go to a neighbouring free tree rather than standing and waiting.
-            if (!planned && !SearchTimeUp && ImprovedAi) SwitchTree(worker, tree);
-            worker.ReplanTimer = ReplanDelay;
-        }
-        MoveTick(worker);
-    }
+
 }
