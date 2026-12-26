@@ -46,6 +46,8 @@ public partial class TestRunner
         Check(!struck && wolf.Alive && hero.Health == heroBefore, "In peace the hero and the wolf beside him leave each other alone");
         DeclareWarOnRufin(battle);
         Check(wolf.Record[3] == 6 && wolf.Source.TemplateIndex == 4 && battle.Diplomacy.AtWar(6, 0) && !battle.Diplomacy.AtWar(7, 0), "War on Rufin is war with his own wolves (template 4, slot 6), not with the forest (21459 joins the two of the message)");
+        for (int t = 0; t < 60 && (hero.Stepping || (hero.Record[0x14] & 0x47) != 0); t++) battle.Advance(1 / 18.2);   // the step after «Стоять» ends first: a wolf put beside a hero who leaves is left alone
+        Check(!hero.Stepping && (hero.Record[0x14] & 0x47) == 0, "The hero stands before the wolf is put beside him");
         foreach (var d in new[] { Vector2I.Right, Vector2I.Left, Vector2I.Down, Vector2I.Up }) if (battle.CanStand(wolf, hero.Cell + d)) { Place(wolf, hero.Cell + d); break; }
         wolf.Goal = null; wolf.Route.Clear(); wolf.Stepping = false;
         Run(40);
