@@ -139,17 +139,17 @@ public sealed partial class Skirmish
     }
     /// <summary>NOT the original's (the remake alone gives this order): takes one order out of the queue and leaves the others, where «Отмена» of the original gives back the first and 6562 empties the whole queue.
     /// The order in work is paid back like there (AA65), and the building goes on with the next one.</summary>
-    public bool CancelOrderAt(SkirmishActor producer, int slot)
+    public bool CancelOrderAt(SkirmishActor producer, int place)
     {
-        LogOrder("CancelOne", [producer.Id], slot);
-        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || slot is < 0 or > 4 || producer.Record[0x22 + slot] == 0xff) return false;
+        LogOrder("CancelOne", [producer.Id], place);
+        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || place is < 0 or > 4 || producer.Record[0x22 + place] == 0xff) return false;
         if (CountQueue(producer) == 1) return CancelRecruitment(producer, false);
-        if (slot == 0)
+        if (place == 0)
         {
             var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
             OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); return true;
         }
-        producer.Record.AsSpan(0x23 + slot, 4 - slot).CopyTo(producer.Record.AsSpan(0x22 + slot)); producer.Record[0x26] = 0xff; return true;
+        producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; return true;
     }
     private void SetBlocked(SkirmishActor producer, bool blocked)
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
