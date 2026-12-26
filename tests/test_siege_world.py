@@ -41,6 +41,17 @@ class SiegeWorldTests(unittest.TestCase):
             hit = next(e for e in row["events"] if e[1:3] == [1, 25])
             self.assertEqual(hit, [first, 1, 25, 50, 49, "0xbffe"])
 
+    def test_aims(self):
+        aims = json.loads((ROOT / "tests/fixtures/siege-aims.json").read_text())
+        towers = {r["map"]: r["actors"][2]["ref"] for r in ASSAULT}
+        self.assertEqual([r[0] for r in aims if r[1:3] == [31, 0x9A1B]], [2, 7, 9])
+        for start, end in zip(aims[::2], aims[1::2], strict=True):
+            self.assertEqual([start[2], end[2]], [0x9A1B, 0x9A8D])
+            self.assertEqual(start[:2] + start[3:6], end[:2] + end[3:6])
+            self.assertEqual([(i + 1) % 256 for i in start[8:]], end[8:])
+            if start[1] == 31:
+                self.assertEqual(start[3], towers[start[0]])
+
     def test_arrows(self):
         from siege_arrows import compare
 
@@ -88,6 +99,7 @@ class SiegeWorldTests(unittest.TestCase):
     def test_native(self):
         from siege_world import capture
 
+        aims = []
         arrows = []
         paths = []
         for row, step in zip(ASSAULT, [63, 75, 67], strict=True):
@@ -100,10 +112,12 @@ class SiegeWorldTests(unittest.TestCase):
                     hits=hits,
                     paths=paths,
                     arrows=arrows,
+                    aims=aims,
                 ),
                 row,
             )
             self.assertEqual(next(hit for hit in hits if hit[3] == 1), [row["map"], step, 3, 1, 50, 49])
+        self.assertEqual(aims, json.loads((ROOT / "tests/fixtures/siege-aims.json").read_text()))
         self.assertEqual(arrows, json.loads((ROOT / "tests/fixtures/siege-arrows.json").read_text()))
         self.assertEqual(paths, json.loads((ROOT / "tests/fixtures/siege-paths.json").read_text()))
         for row in ROWS:
