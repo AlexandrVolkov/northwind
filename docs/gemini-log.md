@@ -1226,3 +1226,21 @@
 - Убрать адаптер 6→7 в `Skirmish.DeclareWarByOrder` (`scripts/Skirmish.cs`) и `Skirmish.SendMessage` (`scripts/SkirmishMessages.cs`) (ломает Кевина на карте 5 и противоречит оригиналу `F000`).
 - Заменить `battle.Diplomacy.Dead[owner & 7]` в `Skirmish.SkirmishItemWorld.Stat5` (`scripts/SkirmishContainers.cs`) на проверку длины `Dead` без `& 7`.
 - Заменить `Team = record[3] == Rules.PlayerSlot ? 0 : 4` в `Skirmish.AddBird` (`scripts/SkirmishBirds.cs`) на `TeamOfSlot(record[3])`, а `IsFaunaSlot` разделить на магов (`SCN +13h == 2`) и зверей (`_lastSlot` / `SCN +13h == 6`).
+
+## G142: Конец миссии и кампании: все пути — 2026-12-26
+Коммиты: см. следующий коммит `G142:` в `gemini-work`.
+Сделано: создан инструмент `tools/mission_outcomes_audit.py` (`--write`/`--check` с повторным исполнением Unicorn при наличии `NORTHWIND_GAME`), фикстура `tests/fixtures/mission-outcomes.json` (**34** случая Unicorn: 24 на все записи в `[1EC6]`, 8 на диспетчер конца кадра `3221..3302`, 2 на сравнение таблицы регионов `[3E87]` без `10BD4` и с `10BD4`), отчёт `docs/mission-outcomes.md` и тест `tests/test_mission_outcomes.py`.
+Доказательства (исполнено в Unicorn на реальном коде `NORWIND.EXE` и `ARMY__00.WRK`):
+- По сырым байтам `NORWIND.EXE` (`LE:1`) найдены все **16** записей в `[1EC6]`: все 13 из задания (`3198`, `453C`, `9CDF`, `FCA6`, `1006D`, `10756`, `11087`, `11148`, `11316`, `115FE`, `11D2E`, `18834`, `19953`) плюс 3 в экранах меню (`19C7D`, `19CCC`, `1BD90`). Каждая исполнена в Unicorn.
+- Во всех `ARMY__00..05.WRK` найден ровно **1** вызов `FS:1A3` (`LE:1 11D2E`): **`ARMY__00.WRK:0x3E9`** (шаблон 24 «Выход» карты 10, `mov al, 3`). Проверено в защищённом режиме (настоящий дескриптор GDT/FS) — ставит `[1EC6] = 3`.
+- Диспетчер `3221..3302` исполнен для всех 8 значений (`0, 1, 2, 3, 4, 5, FFh, 6`): только `3` пишет запись `66h` (`FA79`), `1` уходит в `FAB4 → 3321 → 316F`, `5` в `30E7`, `4` пропускает `11460`, `2`/`FFh` выходят через `32DB` (`FEC6`, `11460(0)`).
+- Процедуры `10BD4`, `10ECE` и `110C8` (`11148`) имеют **0** прямых вызовов, **0** сырых указателей в `LE:1..3` и `0xC3` (`ret`) прямо перед входом.
+- Прогон `10CA0 → (0 или 10 тиков 10BD4) → 10E82..10E8D (10FDE) → 11CC9 → 1A14E` в Unicorn показал: если убрать рост регионов (`10BD4` и `110C8`) из `CampaignState.Advance`, (1) исчезнет ложная победа по 7 регионам, (2) при возврате на посещённую карту `10E19` перестанет вызывать `10FDE` (в оригинале разность `[esi+19E9] - [edi+11]` всегда `0`), (3) на карте кампании (`1A14E..1A60A`) и в диалоге Магуса (`11CC9`, `FS:18B`) ничего не изменится (`+17 > 0x7CF` инвариантен относительно `10BD4`).
+Команда построения: `NORTHWIND_GAME=... python3 tools/mission_outcomes_audit.py --write`.
+Поломка: (1) патч `LE1:0x3257` (`cmp [1EC6], 3 → 9`) отменяет запись `66h` (`FA79`) и возвращает кадр в `0x319F`; (2) патч `ARMY__00.WRK:0x3E8` (`mov al, 3 → 2`) превращает выход карты 10 в поражение `[1EC6]=2`; (3) патч `LE1:0x4542` (`mov [1EC6], 2 → 0`) отключает поражение при гибели предводителя. Все 3 поломки ловятся в `tests/test_mission_outcomes.py`.
+Не подтверждено / допущения: символы порта и список недостающих C#-проверок в `tests/` проверены чтением `scripts/*.cs` и `tests/*.cs` на актуальном `main`; Godot не запускался.
+Проверки: `mission_outcomes_audit.py --check` (OK, повторное исполнение Unicorn), `unittest tests/test_mission_outcomes.py -v` (2/2 OK), `docs_link_audit.py --check` (OK).
+Находки для Claude:
+- Убрать вызов мёртвых `OriginalCampaignRegions.Tick` (`10BD4`) и `OriginalCampaignRegions.End` (`110C8`) из `CampaignState.Advance` (`scripts/CampaignState.cs`): карта кампании (`1A14E..1A60A`) и Магус (`11CC9`) не пострадают, а ложная победа по регионам и лишние потери `10FDE` при возврате исчезнут.
+- `SkirmishMain.ExitMission` (`scripts/SkirmishMain.cs`) сейчас уходит в `menus.tscn` без записи слота `FEC6` (в оригинале `32DB` пишет `FEC6` при `[1EC6] = FFh`).
+- Добавить сквозные C#-тесты на поражение (`CheckLeader → LeaveForDefeat → FEC6 → 19C6E`) и выход в меню (`ExitMission`).
