@@ -56,6 +56,10 @@ public partial class TestRunner
         scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = scene.MapScreenRect.Position + new Vector2(40, 40) });
         Check(scene.PlacingTemplate == null && scene.BuildMenuVisible, "The cancelled placing brings the list back (5580 → 538D)");
         await Slide(); scene.Hud.Click(scene.Hud.BuildItemRect(pick).GetCenter(), MouseButton.Left);
+        var small = scene.Hud.FromClassic(OriginalHud.Minimap.GetCenter()); scene.Hud.Click(small, MouseButton.Right);
+        bool returned = scene.PlacingTemplate == null && scene.BuildMenuVisible; scene.Hud.Click(small, MouseButton.Right);
+        Check(returned && !scene.BuildMenuVisible, "The right button on the small map ends the placing with the list back, the next one closes the list");
+        scene.BuildMenuOpen = true; await Slide(); scene.Hud.Click(scene.Hud.BuildItemRect(pick).GetCenter(), MouseButton.Left);
         Vector2I? site = null;
         for (int r = 3; r < 12 && site == null; r++)
             for (int dy = -r; dy <= r && site == null; dy++)
