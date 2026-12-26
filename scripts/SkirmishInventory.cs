@@ -22,6 +22,9 @@ public partial class SkirmishMain
         Hud.QueueRedraw();
     }
 
+    /// <summary>12491..1249B: the player took an item, 5593 and then A4A9 with 13h.</summary>
+    private void OpenPickedItem() { OpenInventory(); InterfaceSound(PickupSound); }
+
     /// <summary>One pass of the window: the poll with the mouse of the logical screen (the map window moved back by Shift), E559, 486D with the object 67C0 finds
     /// in the occupancy planes of the battle, E08B. A use 124FD asks for goes to <see cref="Skirmish.ApplyItem"/>.</summary>
     private void InventoryPass()
@@ -35,6 +38,7 @@ public partial class SkirmishMain
         var use = InventoryWindow.Pass((byte)Battle.Rules.PlayerSlot, Battle.Inventory, Battle.ItemRules.Entries, _clock[0x19e7], buttons,
             (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479), ViewCorner(),
             ((uint)Battle.Map.Width * 32, (uint)Battle.Map.Height * 32), HeldKey, Battle.InventoryMap);
+        foreach (uint id in InventoryWindow.Sounds) InterfaceSound((int)id);   // 12723: the window goes; 560B, 56D0: the item is used on the ground or given
         if (use is { } request) Battle.ApplyItem(request);
         ManuscriptPass();
         Hud.QueueRedraw();

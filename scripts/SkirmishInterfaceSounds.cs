@@ -15,6 +15,12 @@ public partial class SkirmishMain
     public const int SquadSound = 5;
     /// <summary>5084: the place of a building is accepted.</summary>
     public const int SiteSound = 6;
+    /// <summary>4DA1, 4EF4, 5128, 5315, 543E: an order on the map is confirmed. The orders by the small map (4580) have no sound.</summary>
+    public const int OrderSound = 4;
+    /// <summary>5CD3: the list «Выбор» is closed.</summary>
+    public const int CloseSound = 2;
+    /// <summary>1249B: the player took an item.</summary>
+    public const int PickupSound = 0x13;
     private readonly List<(AudioStreamPlayer Player, string File)> _interfaceVoices = [];
     /// <summary>Called for every sound the interface has started (tests).</summary>
     internal Action<int>? InterfaceSoundStarted;

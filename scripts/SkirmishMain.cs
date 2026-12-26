@@ -365,7 +365,7 @@ public partial class SkirmishMain : Node2D
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
-        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Manuscript = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; Battle.ManuscriptRequested -= OpenManuscript; Battle.ManuscriptRequested += OpenManuscript; ResetMessages(); ResetSquads();   // once, also for a map come back to
+        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Manuscript = null; _heardPanel = null; Battle.ItemWindowRequested -= OpenPickedItem; Battle.ItemWindowRequested += OpenPickedItem; Battle.ManuscriptRequested -= OpenManuscript; Battle.ManuscriptRequested += OpenManuscript; ResetMessages(); ResetSquads();   // once, also for a map come back to
         _smallMapUpdate = -1; FocusHero(); RefreshUi(); RedrawWorld();
     }
     public void SelectArmy()
@@ -379,8 +379,7 @@ public partial class SkirmishMain : Node2D
         Focus(Battle.PlayerCastle.Position); RefreshUi(); InterfaceSound(SelectSound);
     }
     /// <summary>The tool state 7 of the selected producer («Выбор», the «eye» button, 538D): its list is open. The state stays through the placing of a chosen building (0Ah), while <see cref="BuildMenuVisible"/> hides the
-    /// list, and ends with the selection, Esc or the right button (53A8). ADAPTER: the barracks, the stable and the factory open their list when they are selected (the original waits for «Выбор» there too):
-    /// the port starts the production with the first order (<see cref="Skirmish.QueueUnit"/>), and a producing building has no «Выбор» button.</summary>
+    /// list, and ends with the selection, Esc or the right button (53A8), or with a button of the mode 0 (622F → 4938: «Построить» starts the production and closes the list).</summary>
     public bool BuildMenuOpen { get { SyncBuildMenu(); return _buildMenuOpen; } set { SyncBuildMenu(); _buildMenuOpen = value; if (!value) _buildPanel = null; } }
     private bool _buildMenuOpen;
     private uint? _buildMenuOf;
@@ -389,7 +388,7 @@ public partial class SkirmishMain : Node2D
     private void SyncBuildMenu()
     {
         var producer = BuildMenuProducer; if (producer?.Id == _buildMenuOf) return;
-        _buildMenuOf = producer?.Id; _buildPanel = null; _buildMenuOpen = producer != null && producer.Id != Battle.PlayerCastle.Id;
+        _buildMenuOf = producer?.Id; _buildPanel = null; _buildMenuOpen = false;
     }
     private OriginalBuildPanel? _buildPanel;
     private BuildItem[] _buildItems = [];
@@ -405,9 +404,11 @@ public partial class SkirmishMain : Node2D
         }
     }
     private OriginalBuildPanel.Stocks BuildStocks() { var r = Battle.Resources; return new(r.First, r.Second, r.Third, r.Fourth); }
+    private OriginalBuildPanel? _heardPanel;
     private void BuildPanelPass()
     {
-        if (BuildPanel is not { } panel) return;
+        var open = BuildPanel; if (_heardPanel != null && _heardPanel != open) InterfaceSound(CloseSound); _heardPanel = open;   // 5C2E → 5CC2: the pass that finds the tool state not 7 any more closes the list
+        if (open is not { } panel) return;
         bool live = DisplayServer.GetName() != "headless" && !Hud.MenuOpen;
         var mouse = live ? ToHud(GetViewport().GetMousePosition()) - new Vector2(Hud.Shift, 0) : Vector2.Zero;
         panel.Pass(BuildMenuProducer!.Record, BuildStocks(), _clock[0x19e7], 0, (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479));   // the choice comes from the press event: ClickBuildPanel
@@ -483,13 +484,12 @@ public partial class SkirmishMain : Node2D
             case 4 when castle: BeginMillPlacement(); break;
             case 6 when castle: BeginMinePlacement(); break;
             case 9 when castle: BeginFarmPlacement(); break;
-            case 10 when castle: HireWorker(); break;
-            case var _ when castle: BeginCastlePlacement(index); break;
+            case var _ when castle && index != 10: BeginCastlePlacement(index); break;
             case 5: BeginFencePlacement(); break;
             case 7: BeginBridgePlacement(); break;
             case 13: BeginTowerPlacement(); break;
             case 14: BeginCastlePlacementFactory(14); break;
-            default: Battle.QueueUnit(producer, index); RefreshUi(); break;
+            default: Battle.OrderUnit(producer, index); RefreshUi(); break;   // 6330: into the queue; the production waits for «Построить»
         }
     }
     /// <summary>The castle's list: a building of any index of the list is placed like the factory (near the castle, paid up front).</summary>
@@ -705,7 +705,8 @@ public partial class SkirmishMain : Node2D
             case (5, _) when Battle.PlaceableOf(unit) != null: _placingLeader = unit.Id; PlacingLeader = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; PendingOrder = 0; RefreshUi(); break;   // 61C7 → 51AC: [2849] = the castle of the leader, the pit of the worker («Вырыть яму»), [2] = 5
             case (11, _) when unit.Hero: OpenInventory(); break;   // «Выбор» of the leader (ARMY__02 template 20): 61C7 dispatches the mode 0Bh to 5593   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
-            case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): Battle.StartProduction(unit); break;   // slot 4: the next action 4, the script produces (FS:49)
+            case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): if (Battle.StartProduction(unit)) BuildMenuOpen = false; break;   // slot 4: 622F → 4938 closes the list, 623D the next action 4, the script produces (FS:49)
+            case (0, _) when slot.Label == "Отмена" && Skirmish.ScriptProducer(unit): Battle.StopProduction(unit); break;   // slot 0: the next action 0, A879 gives the price back (AA65) and keeps the queue
             case var _ when slot.Label is "Открыть" or "Закрыть" or "Автомат" && unit.Source.TemplateName == "Ворота": Battle.SetGateMode(unit, slot.Label == "Открыть" ? 1 : slot.Label == "Закрыть" ? 0 : 2); break;
             case var _ when slot.Label == "Разрушить" && unit.Structure: Battle.Demolish(unit); break;
             default: Battle.Log($"Приказ «{slot.Label}» ещё не перенесён."); break;
@@ -726,6 +727,8 @@ public partial class SkirmishMain : Node2D
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
+        // 4DA1, 4EF4, 5128, 5315, 543E: the confirmed click, for the strike before the question about the war 4F04. ADAPTER: a place the port refuses keeps the tool armed and silent (the original takes any place for «Идти» and the forest).
+        if (accepted || PendingOrder == 3 && target != null && Battle.Attackable(target)) InterfaceSound(OrderSound);
         if (accepted) { PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
     }
     /// <summary>LE:1 3FA1 (OriginalScrollRules): whole-cell steps at the screen edge or with the arrow keys.</summary>
@@ -871,8 +874,8 @@ public partial class SkirmishMain : Node2D
         DropMoved(Selection, _selectedPlaces, Battle);
         Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
         DropHiddenSelection(); ScrollMap(delta);
-        // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
-        if (Battle.PlayerCastle.Alive) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding && !PlacingLeader ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);
+        // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot: 634B has put the building into +22 (the port keeps it out of the record). With orders in +22 the script shows it (WRK 1F5).
+        if (Battle.PlayerCastle.Alive && Battle.PlayerCastle.Record[0x22] == 0xff) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding && !PlacingLeader ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);
         _hover = (int)(Pick(GetGlobalMousePosition())?.Id ?? 0);
         RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw();
     }
@@ -903,12 +906,12 @@ public partial class SkirmishMain : Node2D
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         // 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать».
         // ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
-        if (target != null && Skirmish.IsMine(target) && (HasButton(4, 8) || target.Team == 0 && Selection.Any(id => Battle.Find(id)?.Worker == true)) && StopAndMine(target)) { }
-        else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { if (!OrderCapture(target)) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
-        else if (target != null && Battle.Attackable(target)) OrderAttack(target);
+        if (target != null && Skirmish.IsMine(target) && (HasButton(4, 8) || target.Team == 0 && Selection.Any(id => Battle.Find(id)?.Worker == true)) && StopAndMine(target)) InterfaceSound(OrderSound);   // 543E
+        else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { bool taken = OrderCapture(target); if (taken || (Battle.PlayerObjectClass(target) & 3) != 2) InterfaceSound(OrderSound); if (!taken) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
+        else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
         else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
-        else if (target == null && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) OrderTimber(cell);   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
-        else OrderMove(cell);
+        else if (target == null && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
+        else { bool went = OrderMove(cell); if (went || HasButton(1, 1)) InterfaceSound(OrderSound); }   // 4DA1: the click is confirmed whatever comes of the walk; without the button «Идти» 4CA2 gives nothing
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
     public override void _Input(InputEvent e)

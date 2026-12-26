@@ -36,6 +36,18 @@ public partial class TestRunner
             Check(battle.Actors.Count == before + 1 && !scene.PlacingFarm && Take() == "6", "5084: the accepted place of a building sounds with 6");
             var farm = battle.Actors[^1];
 
+            // The list «Выбор» of the castle and the inventory: every pass of the timer runs their callbacks.
+            void Run(int passes) { for (int i = 0; i < passes; i++) scene.RunClock(1 / SkirmishMain.TimerHz); }
+            void Pointer(uint buttons, int x, int y) { scene.InventoryMouse = (buttons, x, y); Run(4); }
+            Quiet(); scene.SelectCastle(); Take(); scene.BuildMenuOpen = false; Run(2); Take(); scene.BuildMenuOpen = true; Run(3); Check(scene.BuildPanel != null && Take() == "", "538D: the list opens without a sound");
+            scene.BuildMenuOpen = false; Run(3); Check(scene.BuildPanel == null && Take() == "2", "5CD3: the closed list sounds once with 2");
+            scene.BuildMenuOpen = true; Run(3); scene.BeginFarmPlacement(); Run(3); Check(Take() == "2", "5C2E: a chosen building closes the list with the same sound");
+            Mouse(MouseButton.Right, true, scene.MapScreenRect.GetCenter()); Quiet(); scene.BuildMenuOpen = false; Run(3); Take();
+
+            Quiet(); System.Array.Clear(battle.Inventory); battle.PickUp(battle.Hero, 24); Check(scene.InventoryActive && Take() == "19", "1249B: an item taken by the player sounds with 13h and opens the window");
+            Pointer(0, 300, 240); Pointer(2, 300, 240); Pointer(0, 300, 240); Run(4); Check(!scene.InventoryActive && !scene.InventoryShown && Take() == "2", "12723: the inventory closes with the sound 2");
+            Quiet(); scene.OpenInventory(); Run(4); Check(Take() == "", "12670: the opening asks for 0, which is silent"); Pointer(2, 300, 240); Pointer(0, 300, 240); scene.InventoryMouse = null; heard.Clear(); System.Array.Clear(battle.Inventory);
+
             for (int i = 0; i < 9000 && farm.ConstructionRemaining > 0; i++) battle.Advance(1 / 18.2);
             battle.Sounds.Clear(); int voices = 0; for (int i = 0; i < 60 * 18; i++) { battle.Advance(1 / 18.2); voices += battle.Sounds.Count(s => s.Bank == "ARMY__02.FX" && s.Id == 11 && s.Position == farm.Position); battle.Sounds.Clear(); }
             Check(farm.ConstructionRemaining == 0 && voices > 0, $"ARMY__02.WRK 7CE: a finished farm speaks with the sound 11 ({voices} times a minute)");

@@ -51,7 +51,10 @@ public partial class TestRunner
             var at = target?.Position ?? (what.StartsWith("лес") ? (Vector2)(tree * 32) + Vector2.One * 16 : empty);
             Check(target == null ? scene.Pick(at) == null : scene.Pick(at) == target && b.PlayerObjectClass(target) == cls, $"{what}: under the pointer with the class {cls:X2} ({(target == null ? 0 : b.PlayerObjectClass(target)):X2}, {scene.Pick(at)?.Source.TemplateName})");
             unit.Record[0x14] = unit.Record[0x15] = 0; BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(0x1c), 0); unit.Target = 0;
-            scene.SelectOne(unit.Id); scene.IssueOrder(at);
+            foreach (var p in scene.GetChildren().OfType<AudioStreamPlayer>()) if (p.Bus == "Master") p.Stop();   // 1414D: the clicks before must not hold this one back
+            var heard = new List<int>(); scene.InterfaceSoundStarted = heard.Add; scene.SelectOne(unit.Id); scene.IssueOrder(at); scene.InterfaceSoundStarted = null;
+            bool sounds = branch != "4B02" && !(branch == "52A6" && (cls & 3) == 2);
+            Check(heard.SequenceEqual(sounds ? [4] : Array.Empty<int>()), $"{who} → {what}: {branch} asks A4A9 for {(sounds ? "4" : "nothing")} ({string.Join(' ', heard)})");
             bool peaceful = (cls & 3) == 2;
             if (branch == "4E40" && peaceful && warned != target!.Id) { warned = target.Id; Check((unit.Record[0x14] & 0x78) == 0 && !b.Diplomacy.AtWar(me, foeSlot), $"{who} → {what}: 4F04 asks for the war first ({unit.Record[0x14]:X2})"); scene.IssueOrder(at); }
             byte wants = branch == "4B02" || branch == "52A6" && peaceful ? (byte)0 : branch == "4E40" && target!.Team == 0 ? (byte)0x48 : order;   // ADAPTER: the player's own are not struck, the click is a walk

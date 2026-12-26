@@ -311,6 +311,7 @@ public partial class OriginalHud : Node2D
         if (slots[0] >= Army.Templates.Count) return;
         var first = Game.Battle.TemplateOf(slots[0]); _font.Draw(this, new Vector2(0x1e2, 0xe2), first.Name);
         byte maximum = (byte)first.InitialCondition, progress = !Game.PlacingBuilding && !Game.PlacingBridge && SingleUnit() is { } unit ? unit.Record[0x27] : (byte)0;
+        if ((progress == 0 || progress > maximum) && SingleUnit() is not { Record: [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 1, ..] }) return;   // 6423 marks the bar for drawing only when +27 changes: orders that wait for «Построить» show none
         DrawBar(QueueBar, progress <= maximum ? progress : (byte)0, maximum, 0x94);   // 6423 keeps the bar when +27 is above +45
     }
 

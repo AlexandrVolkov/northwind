@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **117** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **86**
+- Записей адаптеров/заглушек/исключений: **116** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **85**
   - статус `partial` / `partial + ported`: **14**
   - без прямой пометки: **17**
-  - с существующей фикстурой/тестом `tests/`: **100**
+  - с существующей фикстурой/тестом `tests/`: **99**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -93,9 +93,9 @@
 | `scripts/SkirmishInventory.cs` | `DrawManuscript` | временный адаптер | `LE:1 0x677F`, `LE:1 0xE08B` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMain.cs` | `CheckBorderCrossing` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `_leaderRecorded` | временный адаптер | `LE:1 0x1D02`, `LE:1 0x1D02` | ported | да: `block-g1d02.json`, `BlockPortChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
-| `scripts/SkirmishMain.cs` | `BuildMenuOpen` | временный адаптер | `LE:1 0x538D`, `LE:1 0x53A8` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `StartClock` | временный адаптер | `LE:1 0x2CDA`, `LE:1 0x2D9E` | partial + ported | да: `block-rest.json`, `BlockPortChecks.cs` | пометка `partial` (интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37)) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `PendingOrder` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
+| `scripts/SkirmishMain.cs` | `ApplyPanelOrder` | временный адаптер | `LE:1 0x4D50`, `LE:1 0x4E40` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `ProcessBody` | временный адаптер | `LE:1 0x9C57`, `LE:1 0x1C40` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `OrderTimber` | временный адаптер | `LE:1 0x50F4`, `LE:1 0x53D3` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `StopAndMine` | временный адаптер | `LE:1 0x1F653`, `LE:1 0x206D5` | ported | да: `ai-workers.json`, `ai-squads.json` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
@@ -111,7 +111,6 @@
 | `scripts/SkirmishPlayerSquads.cs` | `SquadIdle` | временный адаптер | `LE:1 0x1F078` | ported | да: `ai-squad-states.json` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishPlayerSquads.cs` | `TickPlayerSquads` | временный адаптер | `LE:1 0x1E7EA` | ported | да: `SkirmishAiChecks.cs` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishPopulation.cs` | `PopulationStep` | временный адаптер | `LE:1 0xD3E5` | ported | да: `participant-stats.json`, `verify_participant_stats.py` | обёртка над таблицами участников `0x97A` | сверить инициализацию `PopulationStep` с загрузчиком кампании (G42) |
-| `scripts/SkirmishProduction.cs` | `QueueRecruit` | временный адаптер | `LE:1 0x6294` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | мост создания/выхода юнитов и таблиц очередей зданий | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `InTable` | временный адаптер | `LE:1 0xA8BB`, `ARMY__02.WRK 0x336` | partial + ported | да: `resources.json` | пометка `partial` (мост создания/выхода юнитов и таблиц очередей зданий) | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `ScriptQueue` | временный адаптер | `LE:1 0xA8BB`, `ARMY__02.WRK 0x336` | partial + ported | да: `resources.json` | пометка `partial` (мост создания/выхода юнитов и таблиц очередей зданий) | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `PressProduce` | временный адаптер | `LE:1 0x6294` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | мост создания/выхода юнитов и таблиц очередей зданий | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
