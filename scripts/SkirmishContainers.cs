@@ -132,7 +132,7 @@ public sealed partial class Skirmish
         public void Sound(byte id) { }
         // the dialog handlers (OriginalQuestRules)
         public DiplomacyState Diplomacy => battle.Diplomacy; public OriginalItemRules Items => battle.ItemRules;
-        public bool Stat5(int owner) => battle.Diplomacy.Dead[owner & 7];
+        public bool Stat5(int owner) => owner < battle.Diplomacy.Count && battle.Diplomacy.Dead[owner];
         public IReadOnlyList<QuestObject> QuestObjects(int owner) => battle.Actors.Where(a => a.Alive && !a.Scenery && a.Record[3] == owner)
             .Select(a => new QuestObject(a.Record, BitConverter.ToUInt32(a.Parameters, 0x40), a.Parameters[0x46])).ToList();
         public byte PoolOwnerAt(uint reference) => battle.Find(reference) is { } a ? a.Record[3] : (byte)0;

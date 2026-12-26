@@ -107,6 +107,7 @@ public sealed partial class Skirmish
         }
         var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
         _aiTrees[Rules.PlayerSlot] = tech.Armies[2].Build();   // the player's development tree: what he may build and hire follows what he has built and researched
+        if (!Rules.OldWars) _aiCharacters = data.Table();   // 1E53A gives the hermits and the beasts their characters on the map 10 too (InitializeOtherAiBlocks)
         if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
         var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
         var file = enemy.Source.TemplateFile;
@@ -173,6 +174,15 @@ public sealed partial class Skirmish
             OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
         }
         for (int p = 0; p < _aiBlocks.Length; p++) _aiBlocks[p] ??= new byte[OriginalAiRules.BlockSize];
+        TellCharacters();
+    }
+
+    /// <summary>The byte +5 of the blocks (the first one of the character record: 1 of the hermits, 2 of the beasts, 0 of the settlements) for the message kernel, which asks it before a war and a peace (F008, F0F3) and
+    /// passes over such participants in the reactions of the others (EF72).</summary>
+    private void TellCharacters()
+    {
+        if (Rules.OldWars) return;
+        for (int p = 0; p < Diplomacy.Count && p < _aiBlocks.Length; p++) Diplomacy.Dead[p] = _aiBlocks[p] is { } block && block[5] != 0;
     }
 
     /// <summary>1E53A runs for every participant ([6C6]) once all objects of the map are loaded, not only for the AI's and the player's: the blocks of the mages' and the animals' slots also get
@@ -186,6 +196,7 @@ public sealed partial class Skirmish
             _aiBlocks[p] = new byte[OriginalAiRules.BlockSize];
             OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
         }
+        TellCharacters();
     }
 
     /// <summary>The chain of the participant as the AI reads it: its records that 98DB has not taken out of the chain yet (a dead unit leaves it at the end of its death, <see cref="DetachFromPool"/>),
@@ -448,8 +459,9 @@ public sealed partial class Skirmish
         return true;
     }
 
-    /// <summary>[0D] of MapHover (4633..464F) for an object the player points at: <see cref="OriginalOrderCursor.ObjectClass"/> of its DAT[40], owner +3, the player and [1971] (the last slot).</summary>
-    public byte PlayerObjectClass(SkirmishActor obj) => OriginalOrderCursor.ObjectClass(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(obj.Parameters.AsSpan(0x40)), obj.Record[3],
+    /// <summary>[0D] of the main view (486D: 48E7..4923) for an object the player points at: <see cref="OriginalOrderCursor.ObjectClass"/> of its DAT[40], owner +3, the player and [1971] (the last slot). The exception of the
+    /// flags 20020h is that of the small map alone (4580: 4624..4631), so a chest of a peaceful hermit asks for the war here.</summary>
+    public byte PlayerObjectClass(SkirmishActor obj) => OriginalOrderCursor.ObjectClass(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(obj.Parameters.AsSpan(0x40)) & (Rules.OldWars ? uint.MaxValue : ~0x20020u), obj.Record[3],
         (byte)Rules.PlayerSlot, (byte)_lastSlot, obj.Record[3] != Rules.PlayerSlot && Diplomacy.AtWar(Rules.PlayerSlot, obj.Record[3]));
     /// <summary>LE:1 52A6, the click of mode 6 («Захватить», slot 3) on an object (<see cref="OriginalPointerCommands.ObjectOrder(byte[])"/>): valid when [0D] has bit 10h and (& 3) != 2
     /// (the player's own or an enemy at war, not a peaceful neighbour). The single object [1969] gets +1C = the target and +14 = (+14 &amp; 7) | [19C0]; [19C0] = 58h is 61C7's request of slot 3

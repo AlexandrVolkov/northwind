@@ -119,7 +119,7 @@ public partial class TestRunner
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                     Check(scene.ReadyToPlay && !scene.Battle.Rules.TestMode, "C123 ordinary hero scene ready");
                     var rngLoaded = CampaignRng(scene.Battle); uint counter = scene.Campaign.Counter;
-                    scene.Campaign.Advance(5, (byte)player);
+                    scene.Campaign.Count(5);
                     uint advanceCounter = scene.Campaign.Counter; var rngAdvance = CampaignRng(scene.Battle);
                     scene.Campaign.Counter = counter; // the independent Advance(5) probe must not advance the transition's input
                     for (int i = 0; i < 7; i++) scene.Battle.Advance(1 / scene.Battle.Rules.TicksPerSecond);

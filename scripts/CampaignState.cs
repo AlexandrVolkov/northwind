@@ -36,19 +36,9 @@ public sealed class CampaignState
         OriginalCampaignRegions.Snapshot(Regions, states, participants, Participants = participants.Length / OriginalCampaignRegions.Participant, placeY, Columns, placeX, objects); LastRegion = placeY * Columns + placeX;
         PlaceX = placeX; PlaceY = placeY;
     }
-    /// <summary>The updates of the world while a mission runs (docs/campaign-layer.md): every 1024th the populations grow and the armies at war lose strength (<see cref="OriginalCampaignRegions.Tick"/>, 10BD4);
-    /// then 110C8 decides whether the campaign is won (<see cref="State"/> = 3). Returns true when the state has just become 3.</summary>
-    public bool Advance(int updates, byte player)
-    {
-        bool won = false;
-        for (int i = 0; i < updates; i++)
-        {
-            OriginalCampaignRegions.Tick(Regions, Columns * Rows, Participants, ref Counter, true);
-            if ((Counter & 0x3ff) != 0 || State == 3) continue;
-            State = OriginalCampaignRegions.End(Regions, Columns * Rows, Participants, player, State); won = State == 3;
-        }
-        return won;
-    }
+    /// <summary>ADAPTER: the updates of the world played in the campaign, the clock of a record left by a save of the version 5 (<see cref="Counter"/>). The regions stay as the last snapshot wrote them: the growth of the
+    /// populations 10BD4 and the victory by free regions 110C8 lie in the program, but nothing calls them (docs/campaign-endings.md). The campaign is won by the exit of the map 10 alone (FS:1A3, <see cref="State"/> = 3).</summary>
+    public void Count(int updates) => Counter = unchecked(Counter + (uint)updates);
     /// <summary>The number of the regions that hold a mission.</summary>
     public int Missions { get { int n = 0; for (int r = 0; r < Columns * Rows; r++) if ((Regions[r * OriginalCampaignRegions.Region] & 1) != 0) n++; return n; } }
 
