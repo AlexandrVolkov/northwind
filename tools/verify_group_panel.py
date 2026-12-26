@@ -50,8 +50,8 @@ if __name__ == '__main__':
     fade = (args.game / 'FADE_COL.TAB').read_bytes(); palette = (args.game / 'COLOR1.PAL').read_bytes()
     bands = Image.open(root / faded['atlas']).convert('RGBA')
     records = spr_records((args.game / 'ARMY__02.SPR').read_bytes()); w, h = faded['cell']; checked = 0
-    for t in range(faded['tables']):
-        table = fade[256 * (faded['first_table'] + t):256 * (faded['first_table'] + t + 1)]
+    for t, number in enumerate([*range(faded['first_table'], faded['first_table'] + faded['tables']), *faded.get('extra_tables', [])]):
+        table = fade[256 * number:256 * (number + 1)]
         for k, sprite in enumerate(faded['sprites']):
             left, top = k % 8 * w, t * faded['band_height'] + k // 8 * h; record = records[sprite]; j = 0; at = 0
             while j < len(record):   # 1E153: a byte below 80h skips that many pixels, 80h + n draws n indices through the table
@@ -59,9 +59,15 @@ if __name__ == '__main__':
                 if b & 0x80:
                     for i in record[j:j + (b & 0x7f)]:
                         c = table[i]; want = (*palette[3 * c:3 * c + 3], 255); got = bands.getpixel((left + at % w, top + at // w))
-                        if got != want: raise SystemExit(f'table {faded["first_table"] + t}, portrait {k}, pixel {at}: {got} != {want}')
+                        if got != want: raise SystemExit(f'table {number}, portrait {k}, pixel {at}: {got} != {want}')
                         at += 1; checked += 1
                     j += b & 0x7f
                 else: at += b
     print(f'FADE_COL bands: {checked} drawn pixels OK')
+    build = Path(__file__).resolve().parents[1] / 'scripts/OriginalBuildPanel.cs'   # 58CA: the row 1F8h; 538D: the block 1D1h with the controller 1DAh
+    for name, at in (('RowTemplate', 0x1f8), ('ControlTemplate', 0x1da)):
+        if port_template(build, name) != l3[at:at + 0x1e]: raise SystemExit(f'OriginalBuildPanel.{name} differs from L3:{at:X}h')
+    # 64AD: the pictures 23Dh, the name 25Bh and the bar 279h of the production queue (OriginalHud.QueueRect, QueueBar).
+    if l3[0x245:0x249] != bytes.fromhex('f2000000') or l3[0x25f:0x267] != bytes.fromhex('e2010000e2000000') or l3[0x27d:0x285] != bytes.fromhex('e20100002a010000'):
+        raise SystemExit('the queue widgets of 64AD stand elsewhere')
     print('OK')

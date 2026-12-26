@@ -1,8 +1,8 @@
 {
   "format_version": 2,
-  "total": 100,
+  "total": 101,
   "counts": {
-    "partial": 51,
+    "partial": 52,
     "оставить ported": 15,
     "не доказано": 0,
     "диапазона нет": 34
@@ -925,7 +925,24 @@
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 601,
+      "line": 382,
+      "symbol": "BuildMenuOpen",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "le1-tool-state7-538d",
+        "le1-tool-end-53a8"
+      ],
+      "cited_addresses": [
+        "0x538D",
+        "0x53A8"
+      ],
+      "difference": "The tool state 7 of the selected producer («Выбор», the «eye» button, 538D): its list is open. The state stays through the placing of a chosen buil…",
+      "reason": "scripts/SkirmishMain.cs:382 (`BuildMenuOpen`) подменяет/ограничивает `LE:1 0x538D` (`le1-tool-state7-538d`, `0x538D..0x53A8`): The tool state 7 of the selected producer («Выбор», the «eye» button, 538D): its list is open. The state stays through the placing of a chosen buil…"
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 648,
       "symbol": "StartClock",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -940,22 +957,22 @@
         "0xA10B"
       ],
       "difference": "2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anyth…",
-      "reason": "scripts/SkirmishMain.cs:601 (`StartClock`) подменяет/ограничивает `LE:1 0x2D9E` (`le1-block-rest-2cda`, `0x2CDA..0x2DF8`): 2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anyth…"
+      "reason": "scripts/SkirmishMain.cs:648 (`StartClock`) подменяет/ограничивает `LE:1 0x2D9E` (`le1-block-rest-2cda`, `0x2CDA..0x2DF8`): 2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anyth…"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 639,
+      "line": 686,
       "symbol": "PendingOrder",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.</summary>",
-      "reason": "scripts/SkirmishMain.cs:639 (`PendingOrder`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.</summary>"
+      "reason": "scripts/SkirmishMain.cs:686 (`PendingOrder`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.</summary>"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 814,
+      "line": 861,
       "symbol": "ProcessBody",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -966,11 +983,11 @@
         "0x9D39"
       ],
       "difference": "if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…",
-      "reason": "scripts/SkirmishMain.cs:814 (`ProcessBody`) подменяет/ограничивает `LE:1 0x9D39` (`le1-tick-events-9c57`, `0x9C57..0x9D87`): if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…"
+      "reason": "scripts/SkirmishMain.cs:861 (`ProcessBody`) подменяет/ограничивает `LE:1 0x9D39` (`le1-tick-events-9c57`, `0x9C57..0x9D87`): if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 834,
+      "line": 881,
       "symbol": "OrderTimber",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -986,11 +1003,11 @@
         "0x1F62B"
       ],
       "difference": "50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…",
-      "reason": "scripts/SkirmishMain.cs:834 (`OrderTimber`) подменяет/ограничивает `LE:1 0x50F4` (`le1-tool-goto2-50f4`, `0x50F4..0x51AC`): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…"
+      "reason": "scripts/SkirmishMain.cs:881 (`OrderTimber`) подменяет/ограничивает `LE:1 0x50F4` (`le1-tool-goto2-50f4`, `0x50F4..0x51AC`): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 837,
+      "line": 884,
       "symbol": "StopAndMine",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -1006,22 +1023,22 @@
         "0x206D5"
       ],
       "difference": "ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…",
-      "reason": "scripts/SkirmishMain.cs:837 (`StopAndMine`) подменяет/ограничивает `LE:1 0x53D3` (`le1-tool-spell-thing-53d3`, `0x53D3..0x54B4`): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…"
+      "reason": "scripts/SkirmishMain.cs:884 (`StopAndMine`) подменяет/ограничивает `LE:1 0x53D3` (`le1-tool-spell-thing-53d3`, `0x53D3..0x54B4`): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 849,
+      "line": 896,
       "symbol": "Each",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>",
-      "reason": "scripts/SkirmishMain.cs:849 (`Each`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>"
+      "reason": "scripts/SkirmishMain.cs:896 (`Each`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 858,
+      "line": 905,
       "symbol": "IssueOrder",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -1033,7 +1050,7 @@
         "0x4D3B"
       ],
       "difference": "4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать». ADA…",
-      "reason": "scripts/SkirmishMain.cs:858 (`IssueOrder`) подменяет/ограничивает `LE:1 0x4CC2` (`le1-click-release-4c46`, `0x4C46..0x4D41`): 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать». ADA…"
+      "reason": "scripts/SkirmishMain.cs:905 (`IssueOrder`) подменяет/ограничивает `LE:1 0x4CC2` (`le1-click-release-4c46`, `0x4C46..0x4D41`): 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать». ADA…"
     },
     {
       "file": "scripts/SkirmishMainSquads.cs",

@@ -15,6 +15,7 @@ public partial class SkirmishMain
         if (ManuscriptOpen || InventoryActive || Battle.Outcome != "") return;   // L3[0] = 31h, L3[12h] = 0Bh: 4580 does nothing
         if (right)
         {
+            if (BuildMenuVisible) BuildMenuOpen = false;   // 53A8: the right button closes the list «Выбор»; a placing that ends here brings it back (5580)
             PendingOrder = 0; PlacingBridge = false; _bridgeStart = null;
             PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi();
         }
