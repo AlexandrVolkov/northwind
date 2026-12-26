@@ -808,8 +808,9 @@ public partial class SkirmishMain : Node2D
         if (Battle.Paused) { RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
         ApplyLostLeaders(); ApplyViewRequest();
-        if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
-        else if (Battle.LoopState == 3 && Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
+        Campaign.Count((int)(Battle.UpdatesRun - before));
+        if (Battle.LoopState != 3) { if (Campaign.State == 3) Campaign.State = 0; }   // a campaign «won» by the regions in an older build goes on
+        else if (Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
         if (Battle.MessageTime >> 12 != time >> 12) RecordMission();   // 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
         {
