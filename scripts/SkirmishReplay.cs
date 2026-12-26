@@ -60,7 +60,9 @@ public sealed partial class Skirmish
                     case "CarryLoad" or "DeliverTimber": CarryLoad(e.Ids); break;   // DeliverTimber: the click on a sawmill, an order of the port until 24.12
                     case "GrantPeople": GrantPeople((uint)e.Ints[0]); break;
                     case "Queue": For(b => QueueRecruit(b, (byte)e.Ints[0])); break;
+                    case "Order": For(b => QueueRecruit(b, (byte)e.Ints[0], false)); break;
                     case "Produce": For(b => StartProduction(b)); break;
+                    case "Halt": For(b => StopProduction(b)); break;
                     case "Cancel": For(b => CancelRecruitment(b)); break;
                     case "BuildMill": BuildMill(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildFarm": BuildFarm(new Vector2I(e.Ints[0], e.Ints[1])); break;

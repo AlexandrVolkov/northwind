@@ -250,7 +250,8 @@ public partial class TestRunner
             GetViewport().GetTexture().GetImage().SavePng($"res://build/{name}.png");
         }
         await Shot("shot-list");
-        scene.Battle.QueueWorker(); scene.Battle.QueueWorker(); scene.Battle.QueueWorker(); await Shot("shot-queue");   // the queue of the panel (64AD)
+        for (int i = 0; i < 5; i++) scene.Battle.OrderUnit(scene.Battle.PlayerCastle, 10); await Shot("shot-queue");
+        scene.OrderSlot(scene.Battle.PlayerCastle, scene.Hud.Commands()[4]); await Shot("shot-produce");   // the queue of the panel (64AD)
         scene.Battle.CancelRecruitment(); scene.BuildMenuOpen = true; scene.BeginBarracksPlacement(); await Shot("shot-placing");   // the list is away while the building is placed
         GetTree().Quit();
     }
