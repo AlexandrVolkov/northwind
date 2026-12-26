@@ -23,6 +23,14 @@ public sealed class ControlGroups
         _units[number - 1].Clear(); _units[number - 1].UnionWith(own); _squads[number - 1] = game.SelectedSquad;
         return true;
     }
+    /// <summary>Shift+number: the selected own ones join the group.</summary>
+    public bool Join(SkirmishMain game, int number)
+    {
+        var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a.Alive && a.Team == 0).Select(a => a.Id).ToList();
+        if (own.Count == 0) return false;
+        if (Members(game.Battle, number) is [{ Structure: true }] || own.Any(id => game.Battle.Find(id)!.Structure)) return Assign(game, number);   // a building stays alone
+        _units[number - 1].UnionWith(own); _squads[number - 1] = 0; return true;
+    }
     /// <summary>The number alone selects the group.</summary>
     public bool Recall(SkirmishMain game, int number)
     {

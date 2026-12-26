@@ -108,7 +108,7 @@ public partial class OriginalHud
             {
                 case 0:
                     int frame = BinaryPrimitives.ReadUInt16LittleEndian(w.AsSpan(0x17)) - 227;
-                    if (frame is 0 or 1) DrawTexture(_diplomacyButton[frame], at);
+                    if (frame is 0 or 1 && !PanelHidden) DrawTexture(_diplomacyButton[frame], at);
                     break;
                 case 5:
                     if (OriginalGroupPanel.Visible(w) is not { } r) break;
