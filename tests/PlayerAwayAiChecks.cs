@@ -60,7 +60,7 @@ public partial class TestRunner
                     for (int n = 0; n < 16; n++)
                     {
                         long old = scene.Battle.UpdatesRun; scene.Battle.Advance(1 / scene.Battle.Rules.TicksPerSecond);
-                        scene.Campaign.Advance((int)(scene.Battle.UpdatesRun - old), (byte)player);
+                        scene.Campaign.Count((int)(scene.Battle.UpdatesRun - old));
                     }
                     long homeBefore = home.UpdatesRun;
                     Check(Cross(source), "C125 returned to the home map");
