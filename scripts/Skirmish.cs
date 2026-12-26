@@ -61,6 +61,8 @@ public sealed class SkirmishRules
     public bool OldAbsence { get; set; }
     /// <summary>A journal older than the version 21: the hermits, their phantoms and the beasts get no turn of the AI and never leave their places by themselves (<see cref="Skirmish.LesserTurn"/>).</summary>
     public bool OldLesserTurns { get; set; }
+    /// <summary>A journal older than the version 22: only the settlements of the AI collect the tax and pay the wages every 8192 turns, not the player (<see cref="OriginalAiEconomy.Tax"/>, docs/tax.md).</summary>
+    public bool OldTaxes { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;

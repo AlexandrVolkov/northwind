@@ -126,7 +126,7 @@ public partial class TestRunner
             var military = new OriginalAiMilitary(world, classes) { ClassMask = c.GetProperty("class")[0].GetUInt32(), ClassValue = c.GetProperty("class")[1].GetUInt32() };
             var economy = new OriginalAiEconomy(world, military);
             byte fault = 0;
-            try { economy.Plan(ai); economy.Execute(ai); } catch (Exception e) when (e is OverflowException or DivideByZeroException) { fault = 1; }
+            try { if ((ai[0x19ff] & 1) == 0) economy.Tax(ai); else economy.Plan(ai); economy.Execute(ai); } catch (Exception e) when (e is OverflowException or DivideByZeroException) { fault = 1; }
             byte[] output;
             if (fault != 0) output = [1];
             else

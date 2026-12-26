@@ -134,7 +134,7 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md) with its version inside.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 21, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 22, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
@@ -153,7 +153,8 @@ public static class SkirmishSave
     /// Version 18: a war on a hermit is his alone, and his chest asks for it (<see cref="SkirmishRules.OldWars"/> is off).
     /// Version 19: the voice of an object at rest comes in the updates of the original (<see cref="SkirmishRules.OldVoice"/> is off).
     /// Version 20: the settlement of the player is led by the AI while he is on other maps (<see cref="SkirmishRules.OldAbsence"/> is off).
-    /// Version 21: the hermits, their phantoms and the beasts walk about as the turn of the AI of their participants tells them (<see cref="SkirmishRules.OldLesserTurns"/> is off).</summary>
+    /// Version 21: the hermits, their phantoms and the beasts walk about as the turn of the AI of their participants tells them (<see cref="SkirmishRules.OldLesserTurns"/> is off).
+    /// Version 22: the player collects the tax and pays the wages too (<see cref="SkirmishRules.OldTaxes"/> is off).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
         byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
@@ -242,7 +243,7 @@ public static class SkirmishSave
     private static byte[]? ReadBytes(System.IO.BinaryReader r) { int n = r.ReadInt32(); return n < 0 ? null : r.ReadBytes(n);
     }
 
-    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; rules.OldWars |= version < 18; rules.OldVoice |= version < 19; rules.OldAbsence |= version < 20; rules.OldLesserTurns |= version < 21; return System.Text.Json.JsonSerializer.Serialize(rules); }
+    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; rules.OldWars |= version < 18; rules.OldVoice |= version < 19; rules.OldAbsence |= version < 20; rules.OldLesserTurns |= version < 21; rules.OldTaxes |= version < 22; return System.Text.Json.JsonSerializer.Serialize(rules); }
     private static Data Decode(byte[] bytes)
     {
         using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);
