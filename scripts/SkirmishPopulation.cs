@@ -44,6 +44,7 @@ public sealed partial class Skirmish
             FreePeople = OriginalPopulationRules.Grow(WorldTime, FreePeople, Population.Used, Population.FarmSupport, Population.Limit);
             TickEnemyPopulation();   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
             ExpireMessages(step);   // D401: EEBB
+            Discontent();   // D406: 1188F
         }
         _populationStep = 0;
     }
