@@ -534,7 +534,7 @@
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 599,
+      "line": 609,
       "symbol": "SkirmishLabWorld",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -547,11 +547,11 @@
         "0xAD5F"
       ],
       "difference": "The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…",
-      "reason": "scripts/SkirmishAi.cs:599 (`SkirmishLabWorld`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…"
+      "reason": "scripts/SkirmishAi.cs:609 (`SkirmishLabWorld`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 664,
+      "line": 674,
       "symbol": "EnemyConstruct",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -566,29 +566,29 @@
         "0x116BA"
       ],
       "difference": "A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary> 23551 and 116BA leave the health A758 h…",
-      "reason": "scripts/SkirmishAi.cs:664 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary> 23551 and 116BA leave the health A758 h…"
+      "reason": "scripts/SkirmishAi.cs:674 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary> 23551 and 116BA leave the health A758 h…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 675,
+      "line": 685,
       "symbol": "EnemyConstruct",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7; adapter for the buildings without a script: the bit 80h is cleared at once (t…",
-      "reason": "scripts/SkirmishAi.cs:675 (`EnemyConstruct`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7; adapter for the buildings without a script: the bit 80h is cleared at once (t…"
+      "reason": "scripts/SkirmishAi.cs:685 (`EnemyConstruct`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7; adapter for the buildings without a script: the bit 80h is cleared at once (t…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 780,
+      "line": 790,
       "symbol": "Improved",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "Adapter: siege engines (16, 26) do not march with the campaign's army yet (they stay idle at home and the army never reports ready), so the fill of…",
-      "reason": "scripts/SkirmishAi.cs:780 (`Improved`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Adapter: siege engines (16, 26) do not march with the campaign's army yet (they stay idle at home and the army never reports ready), so the fill of…"
+      "reason": "scripts/SkirmishAi.cs:790 (`Improved`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Adapter: siege engines (16, 26) do not march with the campaign's army yet (they stay idle at home and the army never reports ready), so the fill of…"
     },
     {
       "file": "scripts/SkirmishBirds.cs",

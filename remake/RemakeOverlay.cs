@@ -7,7 +7,15 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     /// <summary>For the engine, which needs a constructor without parameters.</summary>
     public RemakeOverlay() : this(null!) { }
     public ControlGroups Groups { get; } = new();
+    public AttackMove Marches { get; } = new(game);
+    public RallyPoints Rally { get; } = new(game);
     public RemakePanel Panel { get; private set; } = null!;
+    public Alerts Alerts { get; } = new(game);
+    public ReturnPoints Returns { get; } = new(game);
+    /// <summary>The list of the autosaves is open (F8).</summary>
+    public List<ReturnPoints.Point>? ReturnList { get; private set; }
+    public void ToggleReturns() { ReturnList = ReturnList == null ? Returns.List() : null; if (ReturnList is { Count: 0 }) { ReturnList = null; Tell("Автосохранений пока нет: первое через 5 минут игры"); } }
+    public void Return(int row) { if (ReturnList is not { } list || row < 0 || row >= list.Count) return; ReturnList = null; if (Returns.Load(list[row])) Tell("Вы вернулись к автосохранению"); }
     private uint _lastIdle; private int _lastNumber = -1; private ulong _lastPress; private double _diplomacy;
 
     public override void _Ready()
@@ -76,6 +84,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Pause } && game.ReadyToPlay && (MapActive || game.Battle.Paused)) { game.TogglePause(); GetViewport().SetInputAsHandled(); return; }
         if (!MapActive) return;
         bool taken = false;
         if (e is InputEventKey { Pressed: true, Echo: false, AltPressed: false, MetaPressed: false } key)
@@ -88,12 +97,38 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             else if (key.PhysicalKeycode == Key.F1) { SelectHero(); taken = true; }
             else if (key.PhysicalKeycode == Key.F2) { game.SelectArmy(); taken = true; }
             else if (key.PhysicalKeycode == Key.Backspace) { game.SelectCastle(); taken = true; }
+            else if (key.PhysicalKeycode == Key.Space) { if (!Alerts.Jump()) Tell("Событий пока не было"); taken = true; }   // the pause is on the key Pause here
+            else if (key.PhysicalKeycode == Key.F8) { ToggleReturns(); taken = true; }
+            else if (key.PhysicalKeycode == Key.Escape && ReturnList != null) { ReturnList = null; taken = true; }
             else if (key.PhysicalKeycode == Key.F10) { game.Hud.MenuOpen = true; taken = true; }
         }
         else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click && (click.DoubleClick || click.CtrlPressed) && !ToolArmed && game.MapScreenRect.HasPoint(click.Position)
             && game.Pick(GetViewport().GetCanvasTransform().AffineInverse() * click.Position) is { } unit) taken = SelectSameKind(unit);
+        else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } order && game.MapScreenRect.HasPoint(order.Position))
+            taken = OrderAt(GetViewport().GetCanvasTransform().AffineInverse() * order.Position, order.ButtonIndex, order.ShiftPressed);
         if (taken) GetViewport().SetInputAsHandled();
     }
+    private static Vector2I CellOf(Vector2 world) => new((int)MathF.Floor(world.X / 32), (int)MathF.Floor(world.Y / 32));
+    /// <summary>The clicks the port has no order for: «Атаковать» on the ground goes there fighting, the right button with a producer selected sets its rally point.</summary>
+    public bool OrderAt(Vector2 world, MouseButton button, bool ground = false)
+    {
+        if (!MapActive) return false;
+        if (button == MouseButton.Left && game.PendingOrder == 3)
+        {
+            if (!ground && game.Pick(world) is { } target && game.Battle.Attackable(target)) return false;   // the order of the port
+            if (Marches.Order(game.Selection, CellOf(world))) { game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color("ff6a4a")); }
+            else Tell("Туда не пройти");
+            game.CancelOrder(); return true;
+        }
+        if (button == MouseButton.Right && !ToolArmed && game.Selection.Count == 1 && game.Battle.Find(game.Selection.Single()) is { } producer && RallyPoints.Produces(producer))
+        {
+            if (!Rally.Set(producer, CellOf(world))) return false;
+            game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color("7fe08a")); if (Rally.Of(producer.Id) == null) Tell("Точка сбора снята"); return true;
+        }
+        return false;
+    }
+    private void Mark(Vector2 at, Color color) => _mark = (at, color, .6);
+    private (Vector2 At, Color Color, double Left) _mark;
 
     public override void _Process(double delta)
     {
@@ -101,6 +136,9 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         QueueRedraw(); if (DisplayServer.GetName() != "headless" || _diplomacy > 0) GiveMouse(); else game.MessageMouse = null;
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
+        if (_mark.Left > 0) _mark.Left -= delta;
+        Marches.Tick(); Rally.Tick(); Alerts.Tick();
+        if (MapActive && Returns.Tick()) Tell("Игра сохранена, вернуться: F8");
     }
 
     /// <summary>The bar of health is shown for the hurt and the selected ones, with Alt for all the player sees.</summary>
@@ -109,6 +147,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public override void _Draw()
     {
         if (!game.ReadyToPlay || game.CampaignMapOpen) return;
+        if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
+        foreach (uint id in game.Selection) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
@@ -117,5 +157,11 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             DrawRect(new Rect2(top - new Vector2(width / 2 + 1, 1), new Vector2(width + 2, 5)), new Color(0, 0, 0, .75f));
             DrawRect(new Rect2(top - new Vector2(width / 2, 0), new Vector2(width * share, 3)), RemakePanel.HealthColor(share));
         }
+    }
+    private void DrawRally(Vector2 from, Vector2 to)
+    {
+        var color = new Color("ffd36b"); DrawDashedLine(from, to, new Color(0, 0, 0, .5f), 3, 10); DrawDashedLine(from, to, color, 1.5f, 10);
+        DrawArc(to, 7, 0, Mathf.Tau, 24, color, 1.5f, true); DrawLine(to, to - new Vector2(0, 26), new Color("5a3416"), 2.5f);
+        DrawColoredPolygon([to - new Vector2(0, 26), to - new Vector2(-16, 21), to - new Vector2(0, 15)], new Color("d8402c"));
     }
 }

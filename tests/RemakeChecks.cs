@@ -9,6 +9,7 @@ public partial class TestRunner
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         async System.Threading.Tasks.Task Press(InputEvent e) { Input.ParseInputEvent(e); await Frames(2); }
         InputEventKey KeyOf(Key code, bool ctrl = false) => new() { PhysicalKeycode = code, Keycode = code, CtrlPressed = ctrl, Pressed = true };
+        bool drawn = DisplayServer.GetName() != "headless"; if (drawn) RenderingServer.RenderLoopEnabled = false;
         var packed = GD.Load<PackedScene>("res://scenes/skirmish.tscn");
         var alone = packed.Instantiate<SkirmishMain>(); AddChild(alone); await Frames(2);
         Check(!alone.GetChildren().OfType<RemakeOverlay>().Any(), "The port alone has no overlay of the remake");
@@ -63,27 +64,32 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
+        await OrderChecks(game, overlay);
+        await AlertChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
-            await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await Frames(4); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build")); GetViewport().GetTexture().GetImage().SavePng("res://build/remake.png");
+            await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
         }
         var left = b; game.TogglePause(); Check(!overlay.MapActive && !overlay.UseGroup(1), "On the pause the remake gives no orders"); game.TogglePause();
         game.Restart(); await Frames(2);
         Check(game.Battle != left && overlay.Groups.Members(game.Battle, 1).Count == 0, "Another world starts without groups");
-        director.QueueFree(); game.QueueFree(); await Frames(2);
+        director.QueueFree(); game.QueueFree(); await Frames(2); if (drawn) RenderingServer.RenderLoopEnabled = true;
+    }
+    /// <summary>A picture of the window. Nothing is drawn between the pictures (<c>RenderLoopEnabled</c>): the software renderer of the cloud is slow.</summary>
+    private async System.Threading.Tasks.Task RemakeShot(string name)
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        RenderingServer.RenderLoopEnabled = true;
+        for (int k = 0; k < 4; k++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build")); GetViewport().GetTexture().GetImage().SavePng($"res://build/{name}.png");
+        RenderingServer.RenderLoopEnabled = false;
     }
     /// <summary>The panel of the remake: the card with its letters, the queue, the small map, the portraits, the fast keys.</summary>
     private async System.Threading.Tasks.Task PanelChecks(SkirmishMain game, RemakeOverlay overlay, SkirmishActor[] militia, SkirmishActor[] archers)
     {
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         async System.Threading.Tasks.Task Key_(Key code, bool shift = false) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, ShiftPressed = shift, Pressed = true }); await Frames(2); }
-        async System.Threading.Tasks.Task Shot(string name)
-        {
-            if (DisplayServer.GetName() == "headless") return;
-            await Frames(3); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build")); GetViewport().GetTexture().GetImage().SavePng($"res://build/{name}.png");
-        }
         var b = game.Battle; var panel = overlay.Panel; var castle = b.PlayerCastle;
         Check(game.Hud.PanelHidden && game.MapScreenRect.Size.X == game.GetViewportRect().Size.X, "The panel of the port gives way, the map is as wide as the window");
 
@@ -114,11 +120,11 @@ public partial class TestRunner
         await Key_(Key.Backspace); card = panel.Commands.Card(); var worker = card.Single(c => c.Item?.TemplateIndex == 10);
         Check(card.Count(c => c.Item != null) == game.BuildItems().Length && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The card of the castle shows its whole list at once");
         Check(card.Where(c => c.Label == "Разрушить").All(c => c.Key == ""), "«Разрушить» has no key");
-        await Shot("remake-castle");
+        await RemakeShot("remake-castle");
         int before = b.Actors.Count(a => a.Worker && a.Team == 0); await Key_(Enum.Parse<Key>(worker.Key)); Check(castle.Record[0x22] == 10, "The letter puts the worker into the queue");
         for (int k = 0; k < 40 && castle.Record[0x15] == 0; k++) b.Advance(5 / b.Rules.TicksPerSecond);
         Check(castle.Record[0x15] != 0, "The order starts without «Построить»");
-        await Shot("remake-queue");
+        await RemakeShot("remake-queue");
         var mill = card.First(c => c.Item is { } item && item.TemplateIndex != 10 && c.Enabled); await Key_(Enum.Parse<Key>(mill.Key)); Check(game.PlacingBuilding, "The letter of a building starts its placing"); await Key_(Key.Escape);
         Check(!game.PlacingBuilding, "Esc ends the placing");
         var poor = card.FirstOrDefault(c => !c.Enabled); if (poor != null) Check(!panel.Commands.Press(poor) && !game.PlacingBuilding, "A building that cannot be paid for is not placed");
@@ -126,16 +132,81 @@ public partial class TestRunner
         Check(Enumerable.Range(0, 5).All(k => panel.InfoRect.Encloses(panel.QueueRect(k))), "The queue fits into its box");
         // What the panel covers.
         Check(panel.Covers(panel.ToScreen(panel.CellRect(7).GetCenter())) && !panel.Covers(game.GetViewportRect().Size / 2), "The panel takes the mouse only where it stands");
-        panel.Press(new Vector2(30, 20), MouseButton.Left); Check(game.Hud.MenuOpen && !panel._HasPoint(panel.ToScreen(panel.CellRect(7).GetCenter())), "«Меню» opens the menu of the port, the panel lets the mouse through"); await Shot("remake-menu"); game.Hud.MenuOpen = false;
+        panel.Press(new Vector2(30, 20), MouseButton.Left); Check(game.Hud.MenuOpen && !panel._HasPoint(panel.ToScreen(panel.CellRect(7).GetCenter())), "«Меню» opens the menu of the port, the panel lets the mouse through"); await RemakeShot("remake-menu"); game.Hud.MenuOpen = false;
         overlay.OpenDiplomacy(); await ToSignal(GetTree().CreateTimer(.8), SceneTreeTimer.SignalName.Timeout); Check(!game.Messages!.Open && overlay.Notice != "", "Without an acquaintance «Дипломатия» says so");
         byte me = (byte)b.Rules.PlayerSlot, foe = (byte)b.Rules.EnemySlot; b.Diplomacy.Relations[me, foe] = b.Diplomacy.Relations[foe, me] = 1;
-        overlay.OpenDiplomacy(); await ToSignal(GetTree().CreateTimer(.8), SceneTreeTimer.SignalName.Timeout); Check(game.Messages!.Open, "«Дипломатия» opens the window"); await Shot("remake-diplomacy");
+        overlay.OpenDiplomacy(); await ToSignal(GetTree().CreateTimer(.8), SceneTreeTimer.SignalName.Timeout); Check(game.Messages!.Open, "«Дипломатия» opens the window"); await RemakeShot("remake-diplomacy");
         game.HeldKey = 1; await ToSignal(GetTree().CreateTimer(.4), SceneTreeTimer.SignalName.Timeout); game.HeldKey = 0; Check(!game.Messages.Open && overlay.MapActive, "Esc closes the window, the panel is back");
         if (DisplayServer.GetName() != "headless")
         {
             foreach (var a in militia) a.Health = Math.Max(1, a.MaxHealth * (int)(a.Id % 3 + 1) / 3);
-            game.FocusWorld(militia[0].Position); await Key_(Key.Key1); panel.Pointer = panel.CellRect(4).GetCenter(); await Shot("remake-army");
-            await Key_(Key.Backspace); panel.Pointer = panel.CellRect(0).GetCenter(); await Shot("remake-hint"); panel.Pointer = null;
+            game.FocusWorld(militia[0].Position); await Key_(Key.Key1); panel.Pointer = panel.CellRect(4).GetCenter(); await RemakeShot("remake-army");
+            await Key_(Key.Backspace); panel.Pointer = panel.CellRect(0).GetCenter(); await RemakeShot("remake-hint"); panel.Pointer = null;
         }
+    }
+    /// <summary>«Идти с боем» and the rally points.</summary>
+    private async System.Threading.Tasks.Task OrderChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        game.Restart(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var b = game.Battle; b.Diplomacy.Hostile[b.Rules.PlayerSlot] |= 1u << b.Rules.EnemySlot; b.Diplomacy.Hostile[b.Rules.EnemySlot] |= 1u << b.Rules.PlayerSlot;
+        void Run(int updates, Func<bool> done) { for (int k = 0; k < updates && !done(); k += 2) { b.Advance(2 / b.Rules.TicksPerSecond); overlay.Marches.Tick(); overlay.Rally.Tick(); } }
+        Vector2 Middle(Vector2I c) => (Vector2)c * 32 + Vector2.One * 16;
+        var home = b.PlayerCastle.Cell; var start = Vector2I.Zero; var step = Vector2I.Zero;
+        // A free lane of 14 cells near the castle.
+        foreach (var d in new[] { Vector2I.Right, Vector2I.Down, Vector2I.Left, Vector2I.Up })
+            for (int y = -14; y <= 14 && step == Vector2I.Zero; y++) for (int x = -14; x <= 14 && step == Vector2I.Zero; x++)
+                if (Enumerable.Range(-1, 16).All(k => Enumerable.Range(-1, 3).All(w => b.CanStand(b.Hero, home + new Vector2I(x, y) + d * k + new Vector2I(d.Y, d.X) * w)))) { start = home + new Vector2I(x, y); step = d; }
+        Check(step != Vector2I.Zero, "There is a lane for the march");
+        var side = new Vector2I(step.Y, step.X); var men = new[] { b.SpawnForTest(0, start, 0), b.SpawnForTest(0, start + side, 0), b.SpawnForTest(0, start - side, 0) };
+        var foe = b.SpawnForTest(10, start + step * 7, 1); foe.Record[3] = (byte)b.Rules.EnemySlot; var goal = start + step * 13;
+        b.Advance(4 / b.Rules.TicksPerSecond); game.FocusWorld(Middle(start + step * 6));
+        ControlGroups.SelectUnits(game, [.. men.Select(a => a.Id)]); overlay.Panel.Commands.PressKey("A", false); Check(game.PendingOrder == 3, "A arms the attack");
+        Check(overlay.OrderAt(Middle(goal), MouseButton.Left) && game.PendingOrder == 0 && men.All(a => overlay.Marches.Marches(a.Id)), "A on the ground: all three march");
+        int health = foe.Health; Run(900, () => !foe.Alive); Check(!foe.Alive || foe.Health < health, $"The enemy on the way is struck ({health} -> {foe.Health})"); Check(!foe.Alive, "The enemy on the way falls");
+        Run(900, () => !men.Any(a => overlay.Marches.Marches(a.Id))); Check(men.All(a => !a.Alive || (a.Cell - goal).Length() <= 5), $"Then they come to the place ({string.Join(' ', men.Select(a => a.Cell))}, {goal})");
+        overlay.Marches.Order(men.Select(a => a.Id), start); b.Stop([men[0].Id]); overlay.Marches.Tick(); Check(!overlay.Marches.Marches(men[0].Id) && overlay.Marches.Marches(men[1].Id), "Another order ends the march of its unit alone");
+
+        // The rally points: the ground, then the forest.
+        var castle = b.PlayerCastle; game.SelectOne(castle.Id); Check(overlay.OrderAt(Middle(goal), MouseButton.Right) && overlay.Rally.Of(castle.Id) == goal, "The right button sets the rally point of the castle");
+        SkirmishActor Hire() { var old = b.Actors.Select(a => a.Id).ToHashSet(); b.GrantPeople(3); b.QueueWorker(); SkirmishActor? made = null; Run(3000, () => (made = b.Actors.Find(a => a is { Team: 0, Worker: true, Alive: true } && !old.Contains(a.Id))) != null); Check(made != null, "The castle makes a worker"); return made!; }
+        var first = Hire(); Run(1500, () => (first.Cell - goal).Length() <= 2); Check((first.Cell - goal).Length() <= 2, $"The new worker comes to the point ({first.Cell}, {goal})");
+        var tree = (from y in Enumerable.Range(-25, 51) from x in Enumerable.Range(-25, 51) let c = home + new Vector2I(x, y) where b.Harvestable(c) orderby (c - home).Length() select c).First();
+        game.SelectOne(castle.Id); overlay.OrderAt(Middle(tree), MouseButton.Right); var second = Hire(); Run(40, () => second.JobText != "Без задания");
+        Check(b.Journal.Any(e => e.Op == "GatherTimber" && e.Ids.Contains(second.Id)), $"A point in the forest sends the worker to fell it ({second.JobText})");
+        overlay.OrderAt(castle.Position, MouseButton.Right); Check(overlay.Rally.Of(castle.Id) == null, "A click on the castle takes the point away");
+    }
+    /// <summary>The events and the key Space, the leader in danger, the autosaves, the forecast of the treasury.</summary>
+    private async System.Threading.Tasks.Task AlertChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async System.Threading.Tasks.Task Key_(Key code) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true }); await Frames(2); }
+        game.Restart(); await Frames(3); var b = game.Battle; void Step() { b.Advance(2 / b.Rules.TicksPerSecond); overlay.Alerts.Tick(); }
+        await Key_(Key.Space); Check(!b.Paused, "Space does not pause"); await Key_(Key.Pause); Check(b.Paused, "The key Pause does"); await Key_(Key.Pause); Check(!b.Paused, "and lets go");
+        var castle = b.PlayerCastle; game.FocusWorld(new Vector2(3000, 3000)); await Frames(2); Step(); int before = overlay.Alerts.Fresh.Count();
+        castle.Health -= 5; Step(); castle.Health -= 5; Step(); Check(overlay.Alerts.Fresh.Count() == before + 1 && overlay.Alerts.Fresh.Last().Bad, "Two blows out of sight raise one alarm");
+        await Key_(Key.Space); Check(game.VisibleWorld().HasPoint(castle.Position), "Space shows the place");
+        Check(!overlay.Alerts.HeroInDanger, "The healthy leader is not in danger"); b.Hero.Health = b.Hero.MaxHealth / 4; Step(); Check(overlay.Alerts.HeroInDanger && overlay.Alerts.Fresh.Last().Text.Contains("Предводитель"), "The wounded leader raises the alarm");
+        await RemakeShot("remake-alerts");
+
+        // The forecast is what the tax does.
+        var (updates, goods, gold) = b.NextTax; Check(updates is > 0 and <= 4096, $"The next tax is within 4096 updates ({updates})");
+        var purse = new { b.Metal, b.Gold }; int people = (int)b.FreePeople; b.Advance((updates - 40) / b.Rules.TicksPerSecond); for (int k = 0; k < 30; k++) b.Advance(100 / b.Rules.TicksPerSecond);
+        (updates, goods, gold) = b.NextTax; Check(updates > 0 && goods == 2 * (int)b.FreePeople, "The forecast follows the people");
+        while (b.NextTax.Updates > 2) b.Advance(Math.Min(200, b.NextTax.Updates - 2) / b.Rules.TicksPerSecond);
+        var (_, wood, coins) = b.NextTax; long metal = b.Metal, money = b.Gold; b.Advance(3 / b.Rules.TicksPerSecond);
+        Check(b.Metal == metal + wood && b.Gold == Math.Max(0, money + coins), $"The tax comes as foreseen ({coins}: {money} -> {b.Gold}; {wood}: {metal} -> {b.Metal})");
+
+        // The autosaves: three are kept, the newest first; a load goes back.
+        var kept = Enumerable.Range(1, ReturnPoints.Count).Select(ReturnPoints.PathOf).ToArray(); var mine = kept.Where(System.IO.File.Exists).ToDictionary(p => p, System.IO.File.ReadAllBytes); foreach (var p in kept) System.IO.File.Delete(p);
+        try
+        {
+            overlay.ToggleReturns(); Check(overlay.ReturnList == null && overlay.Notice != "", "Without an autosave F8 says so");
+            var times = new List<double>(); for (int k = 0; k < 4; k++) { var watch = System.Diagnostics.Stopwatch.StartNew(); overlay.Returns.Save(); GD.Print($"autosave {watch.ElapsedMilliseconds} ms"); times.Add(b.Elapsed); b.Advance(40 / b.Rules.TicksPerSecond); }
+            Check(kept.All(System.IO.File.Exists) && !System.IO.File.Exists(ReturnPoints.PathOf(0)), "Three autosaves are kept");
+            await Key_(Key.F8); Check(overlay.ReturnList is { Count: 3 } && overlay.ReturnList[0].Title.Contains(", карта 1, "), $"F8 lists them ({overlay.ReturnList?[0].Title})");
+            await RemakeShot("remake-returns");
+            overlay.Panel.Press(overlay.Panel.ReturnRect(1).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - times[2]) < 1, $"The second row goes back to the second newest ({game.Battle.Elapsed:0.0}, {times[2]:0.0})");
+        }
+        finally { foreach (var p in kept) if (mine.TryGetValue(p, out var bytes)) System.IO.File.WriteAllBytes(p, bytes); else System.IO.File.Delete(p); }
     }
 }
