@@ -26,7 +26,7 @@ public partial class SkirmishMain
     internal Action<int>? InterfaceSoundStarted;
 
     /// <summary>A4A9: 0 is silent; 1414D: a sample that already plays on more than one channel is not started again.</summary>
-    private void InterfaceSound(int id)
+    internal void InterfaceSound(int id)
     {
         if (id == 0) return;
         _soundBank ??= OriginalSoundBank.Load();
