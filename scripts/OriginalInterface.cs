@@ -37,11 +37,16 @@ public sealed class InterfaceFadedAtlas
     public int FirstTable { get; set; }
     public int Tables { get; set; }
     public int BandHeight { get; set; }
+    /// <summary>Tables whose bands follow the row FirstTable.. (1Ah: the grey picture of 6294).</summary>
+    public int[] ExtraTables { get; set; } = [];
     /// <summary>The sprite of every entry (the index of an entry is its place here).</summary>
     public int[] Sprites { get; set; } = [];
     /// <summary>Source rectangle of entry <paramref name="index"/> through the table <paramref name="table"/>; null for a table outside the exported ones.</summary>
-    public Rect2? Region(int index, int table) => table < FirstTable || table >= FirstTable + Tables || Cell.Length < 2 ? null
-        : new(index % 8 * Cell[0], (table - FirstTable) * BandHeight + index / 8 * Cell[1], Cell[0], Cell[1]);
+    public Rect2? Region(int index, int table)
+    {
+        int band = table >= FirstTable && table < FirstTable + Tables ? table - FirstTable : Array.IndexOf(ExtraTables, table) is >= 0 and var extra ? Tables + extra : -1;
+        return band < 0 || Cell.Length < 2 ? null : new(index % 8 * Cell[0], band * BandHeight + index / 8 * Cell[1], Cell[0], Cell[1]);
+    }
 }
 public sealed class InterfaceSlot
 {

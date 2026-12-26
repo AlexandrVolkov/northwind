@@ -1,4 +1,5 @@
 using Godot;
+using System.Buffers.Binary;
 using Northwind;
 
 public partial class TestRunner
@@ -21,17 +22,44 @@ public partial class TestRunner
         int eye = Array.FindIndex(commands, c => c is { Present: true, Sprite: 874 });
         Check(eye >= 0, $"The castle panel has the «eye» button (WORK sprite 874) at slot {eye}");
         scene.Hud.Click(scene.Hud.FromClassic(OriginalHud.Slot(eye).GetCenter()), MouseButton.Left);
-        Check(scene.BuildMenuVisible && scene.CastleBuildItems().Length == 10, "The «eye» opens the castle build list in two columns (#168): barracks, sawmill, mine, farm, lab, factory, stable, mill, church, worker");
-        Check(scene.Hud.BuildItemAt(scene.Hud.BuildItemRect(0).GetCenter())?.TemplateIndex == 3, "The first list item is the barracks at x = 380, y = 105");
+        async Task Slide()   // the rows come in from the right edge (6294)
+        {
+            for (int i = 0; i < 3000 && scene.BuildPanel is { } p && p.Rows.Any(r => r[0x1b] != 0); i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        await Slide();
+        var items = scene.CastleBuildItems(); var tree = scene.Battle.TreeOf(scene.Battle.Rules.PlayerSlot).ToArray();
+        byte[] table = [3, 4, 6, 9, 12, 15, 22, 23, 24, 10];
+        Check(scene.BuildMenuVisible && items.Select(i => (byte)i.TemplateIndex).SequenceEqual(table.Where(t => OriginalTechRules.Available(tree, t))) && items.Length is > 0 and < 10,
+            $"The «eye» opens the lines of the castle's table that the development tree accepts, the others are not shown (A5F4): {string.Join(", ", items.Select(i => i.Template.Name))}");
+        Check(Enumerable.Range(0, items.Length).All(k => scene.Hud.BuildItemRect(k) == new Rect2(380 + scene.Hud.Shift, 0xf0 - 27 * items.Length + 50 * k, 80, 50)), $"The list is one column at x = 380, 50 px a row, centred by 1Bh a row ({scene.Hud.BuildItemRect(0)})");
+        Check(scene.Hud.BuildItemAt(scene.Hud.BuildItemRect(0).GetCenter()) == 3, "The first list item is the barracks");
+        {   // the unit order: 6330 puts the worker into the first free slot, the list stays, the panel shows the queue (64AD)
+            int worker = Array.FindIndex(items, i => i.TemplateIndex == 10);
+            scene.Hud.Click(scene.Hud.BuildItemRect(worker).GetCenter(), MouseButton.Left); scene.Hud.Click(scene.Hud.BuildItemRect(worker).GetCenter(), MouseButton.Left);
+            Check(scene.BuildMenuVisible && scene.Hud.QueueSlots().SequenceEqual(new byte[] { 10, 10, 0xff, 0xff, 0xff }), $"Two clicks on the worker put two orders into the queue of the panel and keep the list ({string.Join(",", scene.Hud.QueueSlots())})");
+            for (int k = 0; k < 5; k++) scene.Hud.Click(scene.Hud.BuildItemRect(worker).GetCenter(), MouseButton.Left);
+            Check(scene.Hud.QueueSlots().All(t => t == 10), "The queue takes five orders and no more (62FE)");
+            Check(OriginalHud.QueueRect(0) == new Rect2(484, 242, 80, 50) && OriginalHud.QueueRect(4).Position.X == 0x220, "64AD: the first picture at (1E4h, F2h), the fifth at x = 220h");
+            scene.Battle.CancelRecruitment(); Check(scene.Hud.QueueSlots().All(t => t == 0xff), "The emptied queue leaves the panel");
+        }
+        scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = scene.MapScreenRect.Position + new Vector2(40, 40) });
+        Check(!scene.BuildMenuVisible && scene.Selection.Contains(castle.Id), "The right button closes the list and keeps the castle selected (53A8)");
+        scene.Hud.Click(scene.Hud.FromClassic(OriginalHud.Slot(eye).GetCenter()), MouseButton.Left); await Slide();
         var price = Skirmish.Price(scene.Battle.BarracksTemplate);
         Check(price is { First: 50, Second: 80, Third: 150, Fourth: 2 }, "Barracks price matches the original hint: metal 50, wood 80, gold 150, people 2");
-        var items = scene.CastleBuildItems();
         int pick = Array.FindIndex(items, i => i.TemplateIndex != 10 && i.TemplateIndex != 6 && scene.Battle.CanAfford(i.Template));
         Check(pick >= 0, $"An affordable building is in the list (free people {scene.Battle.FreePeople})");
         var chosen = items[pick].Template; var cost = Skirmish.Price(chosen);
         var before = scene.Battle.Resources;
         scene.Hud.Click(scene.Hud.BuildItemRect(pick).GetCenter(), MouseButton.Left);
-        Check(scene.PlacingTemplate == chosen, $"Clicking «{chosen.Name}» starts placement");
+        Check(scene.PlacingTemplate == chosen && !scene.BuildMenuVisible && scene.Hud.BuildItemAt(new Vector2(420 + scene.Hud.Shift, 240)) == null && scene.Hud.QueueSlots()[0] == chosen.TemplateIndex, $"Clicking «{chosen.Name}» starts placement, the list disappears (5C2E, state 0Ah), the panel shows the building");
+        scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = scene.MapScreenRect.Position + new Vector2(40, 40) });
+        Check(scene.PlacingTemplate == null && scene.BuildMenuVisible, "The cancelled placing brings the list back (5580 → 538D)");
+        await Slide(); scene.Hud.Click(scene.Hud.BuildItemRect(pick).GetCenter(), MouseButton.Left);
+        var small = scene.Hud.FromClassic(OriginalHud.Minimap.GetCenter()); scene.Hud.Click(small, MouseButton.Right);
+        bool returned = scene.PlacingTemplate == null && scene.BuildMenuVisible; scene.Hud.Click(small, MouseButton.Right);
+        Check(returned && !scene.BuildMenuVisible, "The right button on the small map ends the placing with the list back, the next one closes the list");
+        scene.BuildMenuOpen = true; await Slide(); scene.Hud.Click(scene.Hud.BuildItemRect(pick).GetCenter(), MouseButton.Left);
         Vector2I? site = null;
         for (int r = 3; r < 12 && site == null; r++)
             for (int dy = -r; dy <= r && site == null; dy++)
@@ -49,8 +77,27 @@ public partial class TestRunner
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var after = scene.Battle.Resources;
         Check(scene.PlacingTemplate == null && after.First == before.First - cost.First && after.Third == before.Third - cost.Third, "Placing pays the price at once");
-        Check(scene.Selection.Contains(castle.Id) && scene.BuildMenuVisible, "After placing, the castle stays selected with its build list open (as the original)");
+        Check(scene.Selection.Contains(castle.Id) && scene.BuildMenuVisible, "After placing, the castle stays selected and its build list comes back (5580 → 538D)");
         Check(scene.Battle.Actors.Count(a => a.Team == 0 && a.Source.TemplateIndex == chosen.TemplateIndex) >= 1, "The construction site exists");
+        {   // the factory: its list goes away for the fence line and comes back when the line is built
+            Vector2I? spot = null; var home = castle.Cell;
+            for (int r = 5; r < 16 && spot == null; r++) for (int dx = -r; dx <= r && spot == null; dx++) foreach (int dy in new[] { -r, r })
+            { var c = home + new Vector2I(dx, dy); if (scene.Battle.Inside(c) && scene.Battle.ProbeBarracks(c).Status == ConstructionPlacementStatus.Clear) { spot = c; break; } }
+            var factory = scene.Battle.SpawnForTest(15, spot!.Value, 0); scene.Battle.SetWallet(0, new ResourceQuad(1000, 1000, 1000, 9));
+            scene.Selection.Clear(); scene.Selection.Add(factory.Id);
+            bool opened = scene.BuildMenuVisible; scene.BeginFencePlacement(); bool hidden = scene.PlacingBridge && !scene.BuildMenuVisible && scene.Hud.QueueSlots()[0] == 5;
+            Vector2I? free = null;
+            for (int r = 2; r < 14 && free == null; r++) for (int dx = -r; dx <= r && free == null; dx++) foreach (int dy in new[] { -r, r })
+            { var c = spot.Value + new Vector2I(dx, dy); if (scene.Battle.Inside(c) && scene.Explored(c) && scene.Battle.BridgeCellFree(c)) { free = c; break; } }
+            if (free is { } at)
+            {
+                scene.FocusWorld((Vector2)(at * 32) + Vector2.One * 16); for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                var point = scene.GetViewport().GetCanvasTransform() * ((Vector2)(at * 32) + Vector2.One * 16);
+                for (int k = 0; k < 2; k++) scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = point });
+            }
+            Check(opened && hidden && free != null && !scene.PlacingBridge && scene.BuildMenuVisible && scene.Selection.Contains(factory.Id), $"The factory's list disappears for the fence and comes back when it is built (open {opened}, hidden {hidden}, cell {free}, placing {scene.PlacingBridge}, back {scene.BuildMenuVisible})");
+            scene.Selection.Clear(); scene.Selection.Add(castle.Id); scene.BuildMenuOpen = true; scene.FocusWorld(castle.Position);
+        }
         float zoom = scene.Camera.Zoom.X;
         var center = scene.MapScreenRect.GetCenter();
         scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true, Position = center });
@@ -60,6 +107,7 @@ public partial class TestRunner
         if (DisplayServer.GetName() != "headless")
         {
             scene.Camera.Zoom = Vector2.One * scene.HudScale; scene.FocusWorld(castle.Position + new Vector2(0, -120));
+            await Slide();
             Input.WarpMouse(scene.HudOrigin + scene.Hud.BuildItemRect(0).GetCenter() * scene.HudScale);
             for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(scene.CursorFamily == OriginalOrderCursor.Select, "The sickle cursor over the build list");
@@ -68,6 +116,44 @@ public partial class TestRunner
             GetViewport().GetTexture().GetImage().SavePng("res://build/build-menu.png");
         }
         RemoveChild(scene); scene.Free();
+    }
+
+    /// <summary>The rules of the list «Выбор» without the scene (<see cref="OriginalBuildPanel"/>, the callbacks 5C2E and 6294).</summary>
+    private void OriginalBuildPanelChecks()
+    {
+        var rng = new Random(58); int trees = 0, wrong = 0;
+        for (int c = 0; c < 500; c++)
+        {
+            var tree = new List<byte>();
+            for (int k = rng.Next(0, 12); k > 0; k--) { var r = new byte[0x10]; r[0] = (byte)(rng.Next(3) == 0 ? 0 : 0x80); r[1] = (byte)rng.Next(8); r[2] = (byte)rng.Next(2); r[0xf] = (byte)rng.Next(3); tree.AddRange(r); tree.AddRange(new byte[2 * r[0xf]]); }
+            tree.AddRange([0xff, 0xff]); var bytes = tree.ToArray();
+            // the first record of an id decides (A621..A633); A673 looks for the first open one
+            int First(byte id) { for (int at = 0; bytes[at + 1] != 0xff; at += 0x10 + 2 * bytes[at + 0xf]) if (bytes[at + 1] == id) return at; return -1; }
+            var table = Enumerable.Range(0, 8).Select(i => (byte)i).ToArray(); trees++;
+            if (!OriginalBuildPanel.Accepted(table, bytes).SequenceEqual(table.Where(t => First(t) is >= 0 and var at && bytes[at] == 0x80 && bytes[at + 2] == 0))) wrong++;
+        }
+        Check(wrong == 0, $"A5F4 accepts the open records without unmet conditions ({trees} trees, {wrong} wrong)");
+        byte[] Raw(byte t) { var r = new byte[0xab]; if (t < 100) r[0x40] = 8; r[0x7c] = 50; r[0x88] = 2; return r; }   // t ≥ 100: a unit, DAT[40] & 8 = 0
+        var building = new byte[0x60]; building.AsSpan(0x22, 5).Fill(0xff);
+        var rich = new OriginalBuildPanel.Stocks(50, 0, 0, 2); var poor = new OriginalBuildPanel.Stocks(50, 0, 0, 1);
+        var panel = new OriginalBuildPanel([3, 4, 100], 2, Raw);
+        for (int t = 0; t < 40; t++) panel.Pass(building, rich, 3, 0, 0, 0);
+        var spots = panel.Rows.Select(r => OriginalGroupPanel.Visible(r)!.Value).ToArray();
+        Check(spots.Select((r, k) => r.X == 380 && r.Y == 0xf0 - 81 + 50 * k).All(x => x), $"Three rows rest in one column at x = 380 ({string.Join(" ", spots.Select(r => $"{r.X},{r.Y}"))})");
+        (OriginalBuildPanel.Choice Kind, int Row) At(OriginalBuildPanel.Stocks s, int k) => panel.Click(building, s, (ushort)(spots[k].X + 9), (ushort)(spots[k].Y + 9));
+        Check(At(rich, 1) == (OriginalBuildPanel.Choice.Building, 1) && At(rich, 2) == (OriginalBuildPanel.Choice.Unit, 2), "A click chooses the building of its row or orders the unit");
+        for (int t = 0; t < 4; t++) panel.Pass(building, poor, 3, 0, 0, 0);
+        Check(panel.Rows[0][0x10] == 0x1a && panel.Rows[2][0x10] == 8 && At(poor, 0).Kind == OriginalBuildPanel.Choice.None && At(poor, 2).Kind == OriginalBuildPanel.Choice.Unit,
+            $"Without the people the building is grey (table 1Ah) and is not chosen, a unit is ordered in advance ({panel.Rows[0][0x10]:X}, {panel.Rows[2][0x10]:X})");
+        for (int t = 0; t < 30; t++) panel.Pass(building, rich, 3, 0, 0, 0);
+        Check(panel.Rows[0][0x10] == 8 && At(rich, 0).Kind == OriginalBuildPanel.Choice.Building, $"With the stocks back the row takes its colours again ({panel.Rows[0][0x10]:X})");
+        building[0x26] = 100; Check(At(rich, 2).Kind == OriginalBuildPanel.Choice.None, "A full queue takes no order (62FE)");
+        var lab = InterfaceData.Load().Armies.Single(a => a.Army == 2).FadedPortraits; Check(lab.Region(0, 0x1a) is { } grey && grey.Position.Y == 9 * lab.BandHeight, "The grey band 1Ah is in the exported atlas");
+        building[0x26] = 0xff; var tall = new OriginalBuildPanel([.. Enumerable.Range(1, 10).Select(i => (byte)i)], 2, Raw);
+        int Top() => BinaryPrimitives.ReadInt32LittleEndian(tall.Rows[0].AsSpan(8)); int rest = Top();
+        for (int t = 0; t < 300; t++) tall.Pass(building, rich, 3, 0, 420, 20);
+        int down = Top(); for (int t = 0; t < 300; t++) tall.Pass(building, rich, 3, 0, 420, 450);
+        int up = Top(); Check(rest == 0xe0 - 270 && down > 0 && up < rest, $"A list of ten rows is higher than the window and rolls while the pointer stands at its edge ({rest}, at the top {down}, at the bottom {up})");
     }
 
     /// <summary>F5 and F9 of the game: the save of the skirmish and its load restore the world of the played game (the journal of the orders).</summary>
