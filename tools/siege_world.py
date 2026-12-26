@@ -10,7 +10,7 @@ from verify_campaign_marks import BASE, STOP
 import verify_campaign_revisit as core
 
 
-def capture(game, mission, steps=1500, *, assault=False, hits=None, paths=None):
+def capture(game, mission, steps=1500, *, assault=False, hits=None, paths=None, arrows=None):
     owner = {2: 0, 7: 1, 9: 2}[mission]
     result = dict(map=mission, owner=owner, actors=[], frames=[], events=[])
 
@@ -127,10 +127,25 @@ def capture(game, mission, steps=1500, *, assault=False, hits=None, paths=None):
 
         cpu.hook_add(UC_HOOK_CODE, tick, begin=BASE + 0x42BB, end=BASE + 0x42BB)
 
-        if paths is not None:
+        if paths is not None or arrows is not None:
 
             def sample(*args):
-                if step <= 50:
+                if step > 50:
+                    return
+                if arrows is not None:
+                    for a in range(u(0x6B2), u(0x19E0), 34):
+                        if read(a, 2) == bytes([2, 0]):
+                            arrows.append(
+                                [
+                                    mission,
+                                    step,
+                                    u(a + 7),
+                                    u(a + 12),
+                                    int.from_bytes(read(a + 24, 4), "little", signed=True),
+                                    int.from_bytes(read(a + 28, 4), "little", signed=True),
+                                ]
+                            )
+                if paths is not None:
                     xy = [
                         (
                             [u(pool + a["ref"] + 4), u(pool + a["ref"] + 8)]

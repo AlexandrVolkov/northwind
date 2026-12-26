@@ -17,6 +17,7 @@ public partial class TestRunner
         int previous = MapAssets.Current;
         var rows = new List<object>();
         var paths = new List<object>();
+        var arrows = new List<object>();
         try
         {
             foreach (var row in fixture.RootElement.EnumerateArray())
@@ -76,6 +77,10 @@ public partial class TestRunner
                     if (assault && i < 50)
                         paths.Add(new { map, step = i + 1, xy = actors.Skip(3).Select(a =>
                             new[] { BitConverter.ToInt32(a.Record, 4), BitConverter.ToInt32(a.Record, 8) }).ToArray() });
+                    if (assault && i < 50)
+                        foreach (var arrow in battle.Arrows)
+                            arrows.Add(new[] { map, i + 1, BitConverter.ToInt32(arrow, 7), BitConverter.ToInt32(arrow, 12),
+                                BitConverter.ToInt32(arrow, 24), BitConverter.ToInt32(arrow, 28) });
                     var now = State();
                     for (int j=0;j<now.Length;j++)
                         if (now[j]!=prior[j]) events.Add([i+1,j/4,fields[j%4],prior[j],now[j]]);
@@ -89,6 +94,8 @@ public partial class TestRunner
             var path=Godot.ProjectSettings.GlobalizePath(assault ? "res://build/siege-assault-port.json" : "res://build/siege-port.json");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path,JsonSerializer.Serialize(rows));
+            if (assault)
+                File.WriteAllText(Path.Combine(Path.GetDirectoryName(path)!, "siege-arrows.json"), JsonSerializer.Serialize(arrows));
             if (assault)
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(path)!, "siege-paths.json"), JsonSerializer.Serialize(paths));
         }

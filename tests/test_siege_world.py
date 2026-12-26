@@ -41,6 +41,24 @@ class SiegeWorldTests(unittest.TestCase):
             hit = next(e for e in row["events"] if e[1:3] == [1, 25])
             self.assertEqual(hit, [first, 1, 25, 50, 49, "0xbffe"])
 
+    def test_arrows(self):
+        from siege_arrows import compare
+
+        native = json.loads((ROOT / "tests/fixtures/siege-arrows.json").read_text())
+        port = json.loads((ROOT / "tests/fixtures/siege-arrows-port-9de8ec88.json").read_text())
+        for rows in (native, port):
+            self.assertEqual([min(r[1] for r in rows if r[0] == m) for m in (2, 7, 9)], [31] * 3)
+        self.assertFalse(compare(native, list(reversed(native))))
+        self.assertTrue(compare(native, native + native[:1]))
+        self.assertEqual(
+            compare(native, port),
+            {
+                2: (31, [(1205, 1410, 3840, 2370)], [(1198, 1416, 2295, 3840)]),
+                7: (31, [(661, 2948, 3840, 3030)], [(661, 2948, 3840, 2880)]),
+                9: (31, [(2965, 1346, 3840, 2460)], [(2957, 1352, 2040, 3840)]),
+            },
+        )
+
     def test_paths(self):
         from siege_paths import first_moves
 
@@ -70,14 +88,23 @@ class SiegeWorldTests(unittest.TestCase):
     def test_native(self):
         from siege_world import capture
 
+        arrows = []
         paths = []
         for row, step in zip(ASSAULT, [63, 75, 67], strict=True):
             hits = []
             self.assertEqual(
-                capture(Path(os.environ["NORTHWIND_GAME"]), row["map"], assault=True, hits=hits, paths=paths),
+                capture(
+                    Path(os.environ["NORTHWIND_GAME"]),
+                    row["map"],
+                    assault=True,
+                    hits=hits,
+                    paths=paths,
+                    arrows=arrows,
+                ),
                 row,
             )
             self.assertEqual(next(hit for hit in hits if hit[3] == 1), [row["map"], step, 3, 1, 50, 49])
+        self.assertEqual(arrows, json.loads((ROOT / "tests/fixtures/siege-arrows.json").read_text()))
         self.assertEqual(paths, json.loads((ROOT / "tests/fixtures/siege-paths.json").read_text()))
         for row in ROWS:
             self.assertEqual(capture(Path(os.environ["NORTHWIND_GAME"]), row["map"]), row)
