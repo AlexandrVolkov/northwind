@@ -1,0 +1,342 @@
+{
+  "updated": "2026-12-26",
+  "description": "Manually curated player-visibility notes for open debt/adapter symbols in scripts/ and docs/continuation.md (G143).",
+  "continuation_symbols": [
+    {"symbol": "CampaignState.Advance", "token": "CampaignState.Advance", "section": "Следующий срез"},
+    {"symbol": "DiplomacyState.Dead", "token": "Diplomacy.Dead", "section": "Следующий срез"},
+    {"symbol": "Skirmish.SendMessage", "token": "Skirmish.SendMessage", "section": "Следующий срез"},
+    {"symbol": "Skirmish.DeclareWarByOrder", "token": "Skirmish.DeclareWarByOrder", "section": "Следующий срез"},
+    {"symbol": "CatchUpWorld.System", "token": "CatchUpWorld.System", "section": "Следующий срез"},
+    {"symbol": "OriginalUnitActions.F486D", "token": "OriginalUnitActions.F486D", "section": "Следующий срез"},
+    {"symbol": "SkirmishActor.ReplanTimer", "token": "ReplanTimer", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.FlowAdapters", "token": "FlowAdapters", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.NearbyExitCell", "token": "NearbyExitCell", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.EnemyConstruct", "token": "EnemyConstruct", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.EnemyPlacement", "token": "EnemyPlacement", "section": "Список долга адаптеров"},
+    {"symbol": "TickBuildings", "token": "TickBuildings", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.StartBuildingScripts", "token": "StartBuildingScripts", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.CreateRival", "token": "CreateRival", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.AiSlots", "token": "AiSlots", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.ProvisionalGuidance", "token": "ProvisionalGuidance", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.ExecuteAiCommands", "token": "ExecuteAiCommands", "section": "Список долга адаптеров"},
+    {"symbol": "AiSquadWorld.ArmyFill", "token": "ArmyFill", "section": "Список долга адаптеров"},
+    {"symbol": "SkirmishRules.RivalShiftX", "token": "RivalShiftX", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.CollapseDebris", "token": "CollapseDebris", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.Demolish", "token": "Skirmish.Demolish", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.TickProduction", "token": "TickProduction", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.QueueRecruit", "token": "QueueRecruit", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.ClearExit", "token": "ClearExit", "section": "Список долга адаптеров"},
+    {"symbol": "ScriptWorld.AfterHandler", "token": "ScriptWorld.AfterHandler", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.QueueMilitia", "token": "QueueMilitia", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.EnemyFields", "token": "EnemyFields", "section": "Список долга адаптеров"},
+    {"symbol": "Skirmish.ArrivalsWithoutInit", "token": "ArrivalsWithoutInit", "section": "Список долга адаптеров"},
+    {"symbol": "TickSwitches", "token": "TickSwitches", "section": "Список долга адаптеров"},
+    {"symbol": "_showFog", "token": "_showFog", "section": "Список долга адаптеров"}
+  ],
+  "notes": {
+    "AiSquadWorld.ArmyFill": {
+      "visible": true,
+      "note": "ИИ не включает катапульты и баллисты в походную армию, чтобы отряд поддержки не вставал в тупик."
+    },
+    "CampaignMapWindow.Sprite": {
+      "visible": true,
+      "note": "На карте похода для армий 3–7 рисуется аккуратная точка вместо мусорного спрайта оригинала."
+    },
+    "CampaignState.Advance": {
+      "visible": true,
+      "note": "Порт периодически растит регионы и может объявить лишнюю победу «по регионам», которой нет в оригинале."
+    },
+    "CatchUpWorld.System": {
+      "visible": true,
+      "note": "Пока герой на другой карте, поселение игрока на покинутой карте ничего не строит и не чинит."
+    },
+    "DiplomacyState.Dead": {
+      "visible": true,
+      "note": "Признак отшельников и зверей не заполняется, поэтому война с отшельником штрафует репутацию и поднимает соседей."
+    },
+    "FogLayer": {
+      "visible": true,
+      "note": "Цветные пометки порта под туманом войны подбирают ближайший цвет палитры оригинала."
+    },
+    "OriginalHud.DrawManuscript": {
+      "visible": true,
+      "note": "Свиток рукописи центрируется на широком экране вместо фиксированной ширины 448 пикселей."
+    },
+    "OriginalOnis": {
+      "visible": false,
+      "note": "Без стены 0 точка раскрытия карты берётся как (0, 0), чтобы не читать свободную память за списком."
+    },
+    "OriginalRufin": {
+      "visible": false,
+      "note": "Вспомогательный адаптер служб скрипта Руфина (FS:167 и стандартный шаг юнита мира)."
+    },
+    "OriginalUnitActions.F486D": {
+      "visible": false,
+      "note": "Комментарий называет основное окно мини-картой; проверка войны при ударе по сундуку отшельника требует сверки."
+    },
+    "ScriptWorld.AfterHandler": {
+      "visible": false,
+      "note": "Передаёт в скрипт здания флаг ZF хвоста кадров для производителей и флаг обработчика для прочих зданий."
+    },
+    "Skirmish.AiSlots": {
+      "visible": true,
+      "note": "ИИ ведёт только врага, соперника и орду; Кевин на карте 5 и прочие малые слоты без отдельного ИИ."
+    },
+    "Skirmish.ArrivalsWithoutInit": {
+      "visible": false,
+      "note": "Счётчик прибывших заборов и мостов, чей стартовый скрипт AH=0 при загрузке ещё не подключён."
+    },
+    "Skirmish.Attackable": {
+      "visible": true,
+      "note": "Щелчок по своим юнитам и зданиям не отдаёт приказ атаковать (в оригинале бить своих можно)."
+    },
+    "Skirmish.BindWalk": {
+      "visible": false,
+      "note": "Не обращается к маршрутному пулу для юнита, которого ещё ведёт старый планировщик порта."
+    },
+    "Skirmish.CheckLeader": {
+      "visible": false,
+      "note": "Разрешает запуск тестовых прогонов на карте без предводителя игрока без немедленного поражения."
+    },
+    "Skirmish.ChopHit": {
+      "visible": false,
+      "note": "Защита от невалидной ссылки цели при рубке леса, не воспроизводящейся вне памяти оригинала."
+    },
+    "Skirmish.ClearExit": {
+      "visible": true,
+      "note": "У игрока при занятом выходе производителя порт помогает отвести рабочего, не ведомого мозгом оригинала."
+    },
+    "Skirmish.CollapseDebris": {
+      "visible": true,
+      "note": "Разлетающиеся обломки здания (дополнение порта) появляются только при сносе или добивании, не при износе."
+    },
+    "Skirmish.CreateRival": {
+      "visible": false,
+      "note": "Создаёт искусственную копию поселения соперника только в проверочных режимах ИИ, не в кампании."
+    },
+    "Skirmish.DeclareWarByOrder": {
+      "visible": true,
+      "note": "На карте 5 жёсткий слот 7 при атаке Магуса объявляет войну Кевину вместо зверей в слоте 8."
+    },
+    "Skirmish.Demolish": {
+      "visible": false,
+      "note": "Команда «Разрушить» пишет состояние 5 напрямую в запись здания вместо обработчика панели 25D."
+    },
+    "Skirmish.EffectRequests": {
+      "visible": true,
+      "note": "Некоторые редкие эффекты (например, вулкан ARMY__04) пока не рисуются, а лишь фиксируются в списке."
+    },
+    "Skirmish.EnemyConstruct": {
+      "visible": false,
+      "note": "Внутренний конструктор зданий ИИ, оставшийся рядом со строительством через WRK-скрипты."
+    },
+    "Skirmish.EnemyFields": {
+      "visible": false,
+      "note": "Отсеивает из очереди ИИ шаблоны без правил схватки до оплаты заказа."
+    },
+    "Skirmish.EnemyPlacement": {
+      "visible": false,
+      "note": "Старая проверка площадки для ИИ, частично заменённая перенесённым OriginalBuilder."
+    },
+    "Skirmish.ExecuteAiCommands": {
+      "visible": false,
+      "note": "Служебная прослойка команд ИИ после переноса постройки 58h и найма 60h в скрипты зданий."
+    },
+    "Skirmish.FlowAdapters": {
+      "visible": true,
+      "note": "Переключатель вспомогательных потоков движения и обхода для улучшенного ИИ."
+    },
+    "Skirmish.FormSquad": {
+      "visible": true,
+      "note": "Позволяет собирать отряд игрока клавишами Ctrl+A и Shift (в оригинале только рамка и Enter)."
+    },
+    "Skirmish.FrameTail": {
+      "visible": false,
+      "note": "В стартовом цикле загрузки карты пропускает сам хвост кадров и возвращает лишь ожидаемый ZF."
+    },
+    "Skirmish.GoesRound": {
+      "visible": true,
+      "note": "Подстраховка порта (по просьбе игрока): юнит не ходит бесконечно кругами между двумя тупиками."
+    },
+    "Skirmish.InitializeScenery": {
+      "visible": false,
+      "note": "Дополняет запись дракона до 0x50 нулями вместо чтения соседней записи в пуле оригинала."
+    },
+    "Skirmish.LeaderExit": {
+      "visible": false,
+      "note": "Завершает текущее обновление мира до выхода героя с карты (в оригинале уход прерывает цикл сразу)."
+    },
+    "Skirmish.MoveTick": {
+      "visible": true,
+      "note": "Снимает зависший шаг и приказ юнита в тупике, где в оригинале он стоял бы на клетке бесконечно."
+    },
+    "Skirmish.NearbyExitCell": {
+      "visible": false,
+      "note": "Подбирает соседнюю свободную клетку у выхода производителя игрока при включённом FlowAdapters."
+    },
+    "Skirmish.OriginalBrainUpdate": {
+      "visible": false,
+      "note": "Сбрасывает старый маршрут и зеркало Goal сразу при новом приказе под подсказкой пути порта."
+    },
+    "Skirmish.PlayerPurse": {
+      "visible": false,
+      "note": "Копирует казну и свободных людей игрока в запись участника и обратно вокруг шага скриптов."
+    },
+    "Skirmish.ProvisionalGuidance": {
+      "visible": true,
+      "note": "Включает дальний поиск пути A* для юнитов игрока, когда родной короткий поиск застревает."
+    },
+    "Skirmish.QueueMilitia": {
+      "visible": false,
+      "note": "Устаревший заказ ополченца из замка через старую очередь производства (в оригинале его делает казарма)."
+    },
+    "Skirmish.QueueRecruit": {
+      "visible": true,
+      "note": "Выбор юнита в меню здания сразу запускает найм одним щелчком (в оригинале нужно ещё нажать «Построить»)."
+    },
+    "Skirmish.Return": {
+      "visible": false,
+      "note": "Хранит покинутую карту как живой объект схватки и журнал в сохранении вместо образа (место, 0x11)."
+    },
+    "Skirmish.ReviveBewitched": {
+      "visible": false,
+      "note": "Очищает клетки убитого «Заговорённого» до поиска места для его возрождения."
+    },
+    "SkirmishRules.RivalShiftX": {
+      "visible": false,
+      "note": "Сдвиг по X для тестовой копии второго поселения ИИ в проверочных режимах."
+    },
+    "Skirmish.SendMessage": {
+      "visible": true,
+      "note": "На карте 5 жёсткий слот 7 при войне с Магусом задевает Кевина вместо зверей в слоте 8."
+    },
+    "Skirmish.SquadIdle": {
+      "visible": false,
+      "note": "Снимает отрядный приказ перед индивидуальными приказами порта (предметы, рабочие смешанного отряда)."
+    },
+    "Skirmish.StandingGrid": {
+      "visible": true,
+      "note": "Запасная сетка поиска пути без учёта юнитов, чтобы боец не вставал перед узким проходом с войском."
+    },
+    "Skirmish.StartBuildingScripts": {
+      "visible": false,
+      "note": "Прогрев скриптов зданий при загрузке уровня вместо неопределённого числа кадров загрузки DOS."
+    },
+    "Skirmish.StartTribute": {
+      "visible": false,
+      "note": "Записывает результат начала дани напрямую вместо воспроизведения внутренней машины F0B6."
+    },
+    "Skirmish.StepAdapterBird": {
+      "visible": false,
+      "note": "Диагностический адаптер полёта птиц, работающий только при флаге BIRD_BRAIN=0."
+    },
+    "Skirmish.StepConstruction": {
+      "visible": false,
+      "note": "Строительный адаптер для объектов без WRK-скрипта стройки (у игрока — только «Яма-Ловушка»)."
+    },
+    "Skirmish.Surrender": {
+      "visible": false,
+      "note": "Передаёт имущество при капитуляции над объектами схватки по правилам F154."
+    },
+    "Skirmish.TickPlayerSquads": {
+      "visible": false,
+      "note": "Сбрасывает прошлую работу рабочего и доводит приказы для юнитов вне таблиц оригинала."
+    },
+    "Skirmish.TickProduction": {
+      "visible": false,
+      "note": "Обходит устаревшие очереди производства, не ведущиеся WRK-скриптами (например, старый заказ ополченца)."
+    },
+    "Skirmish.TickProductionOf": {
+      "visible": false,
+      "note": "Ведёт очередь отдельного производителя, чьё производство не переведено на скрипт."
+    },
+    "Skirmish.TypeTree": {
+      "visible": false,
+      "note": "Сохраняет дерево технологий покинутой карты в отдельной записи контейнера 0x7003."
+    },
+    "SkirmishActor.MirroredTarget": {
+      "visible": false,
+      "note": "Зеркало поля цели +1C для согласования приказов порта и мозга оригинала."
+    },
+    "SkirmishActor.ReplanTimer": {
+      "visible": false,
+      "note": "Таймер повторного планирования рабочего в режиме улучшенного ИИ."
+    },
+    "SkirmishEffects": {
+      "visible": true,
+      "note": "Эффекты неподдержанных типов (вулкан ARMY__04 и часть камней) пропускаются пулом и не рисуются."
+    },
+    "SkirmishItemWorld.Create": {
+      "visible": false,
+      "note": "Мир предметов создаёт через A758 только предметы на земле, а не произвольные объекты пула."
+    },
+    "SkirmishMain.Each": {
+      "visible": true,
+      "note": "Позволяет отдавать общие приказы смешанному отряду (подбор предметов, отправка рабочих из группы)."
+    },
+    "SkirmishMain.IssueOrder": {
+      "visible": true,
+      "note": "Щелчок смешанным отрядом по своей шахте отправляет в неё только рабочих этого отряда."
+    },
+    "SkirmishMain.Messages": {
+      "visible": true,
+      "note": "После загрузки сохранения не восстанавливаются старые всплывшие сообщения (приходят только новые)."
+    },
+    "SkirmishMain.OrderTimber": {
+      "visible": true,
+      "note": "Приказ рубить лес для смешанного отряда посылает на рубку только его рабочих."
+    },
+    "SkirmishMain.Pick": {
+      "visible": false,
+      "note": "Определяет объект под курсором через сетку схватки, а не по графическим плоскостям оригинала."
+    },
+    "SkirmishMain.ProcessBody": {
+      "visible": false,
+      "note": "Снимает периодический снимок миссии после обновлений кадра, при этом [1CA9] стартует с 0 на новой карте."
+    },
+    "SkirmishMain.RecordMission": {
+      "visible": false,
+      "note": "Выполняет снимок состояния региона для магов и карты, но не пишет отдельный файл автосохранения оригинала."
+    },
+    "SkirmishMain.ResetSquads": {
+      "visible": true,
+      "note": "После загрузки сохранения заново поднимает флаги над восстановленными отрядами игрока."
+    },
+    "SkirmishMain.SelectAlso": {
+      "visible": true,
+      "note": "Клавиша Shift добавляет или убирает юнитов из текущего выделения (удобство порта)."
+    },
+    "SkirmishMain.StartClock": {
+      "visible": false,
+      "note": "Инициализирует таймер загрузки карты фиксированным отступом, не зависящим от скорости ПК."
+    },
+    "SkirmishMain.StopAndMine": {
+      "visible": true,
+      "note": "Правый клик по шахте сначала останавливает рубящих рабочих, чтобы они сразу переключились на руду."
+    },
+    "SkirmishMain.WindowOverMap": {
+      "visible": false,
+      "note": "Проверяет открытые модальные окна порта вместо ячейки L3[0] оригинала перед открытием карты по Tab."
+    },
+    "SkirmishRufinWorld": {
+      "visible": false,
+      "note": "Адаптер мира Руфина для открытия карты тумана войны и создания переключателя FS:45."
+    },
+    "SkirmishWalkWorld.GiveBackEarlyRoute": {
+      "visible": false,
+      "note": "Возвращает ранний маршрут порта при сбросе шага, пока не удалён планировщик Skirmish.Plan."
+    },
+    "TickBuildings": {
+      "visible": false,
+      "note": "Старый цикл стройки зданий без WRK-скриптов — удалён при переходе на общий проход 42BB; пометку в continuation.md можно снять."
+    },
+    "TickSwitches": {
+      "visible": false,
+      "note": "Отдельный шаг переключателей отшельников — удалён из scripts/; пометку в continuation.md можно снять."
+    },
+    "_showFog": {
+      "visible": false,
+      "note": "Старое поле флага тумана войны — заменено на SkirmishFog.ShowFog; пометку «туман не перенесён» в continuation.md можно снять."
+    }
+  }
+}

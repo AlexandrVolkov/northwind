@@ -1371,3 +1371,21 @@
 Проверки: `rng_19ed_audit.py --check` (OK с и без `NORTHWIND_GAME`/`NORTHWIND_DUMPS`), `unittest tests/test_rng_19ed.py tests/test_rng_sequence.py -v` (3/3 OK, 35.9s), `docs_link_audit.py --check` (OK, 0 broken links).
 Находки для Claude:
 - Включать точный учёт всех звуков `14188` / `SkirmishAmbient` в `_aiRandom3` ради игрока **не требуется**; для сверки `--ai` достаточно держать звук выключенным (`[9091]=0`), как уже делает `compare_soak_with_original.py`.
+
+## G143: Реестр долгов заново — 2026-12-26
+Коммиты: см. следующий коммит `G143:` в `gemini-work`.
+Сделано: полностью переписан инструмент `tools/debt_register_audit.py` (`--write` / `--check` / `--verify-symbols`), создан отдельный вручную заполненный JSON с датой `data/debt_player_notes.json` (`updated: 2026-12-26`), пересобран `docs/debt-register.md` (109 строк вместо 83 КБ G130, 0 константных столбцов) и переписан `tests/test_debt_register.py`.
+Доказательства (по живому коду `scripts/*.cs` без комментариев/строк и `git log -n 1 -S`):
+- Собрано **76** уникальных символов из всех 50 пометок `ADAPTER`/`DEBT` в `scripts/*.cs` и двух открытых разделов `docs/continuation.md` («Следующий срез» и «Правило 100 % и список долга адаптеров», без зачёркнутых записей и истории `<details>`).
+- **29** символов — **открыто, видно игроку** (в т.ч. `CampaignState.Advance`, `CatchUpWorld.System`, `DiplomacyState.Dead`, `Skirmish.SendMessage`, `Skirmish.DeclareWarByOrder`, `Skirmish.ProvisionalGuidance`, `Skirmish.GoesRound`, `Skirmish.Attackable`, `Skirmish.QueueRecruit`, `SkirmishMain.Messages`, `SkirmishEffects`).
+- **44** символа — **открыто, не видно игроку** (внутренние адаптеры хранения, буферов, стартовых циклов и тестовых режимов).
+- **3** символа — **закрыто (удалены из `scripts/`)**: `TickBuildings` (`#996`), `TickSwitches` (`#997`), `_showFog` (`#981`) — в `docs/continuation.md` они всё ещё числятся открытым долгом, пометки можно снять.
+- Для каждого символа вычислены реальные вызывающие места в `scripts/*.cs` (с учётом `partial`-классов, видимости `private` и делегатов вроде `Prof("ai.commands", ExecuteAiCommands)`) и последний PR/коммит из `git log -S`.
+Команда построения: `python3 tools/debt_register_audit.py --write`.
+Поломка: в `tests/test_debt_register.py` проверены: (1) устойчивость к правкам текста `docs/continuation.md` (тест проверяет существование/отсутствие символов, а не совпадение текста); (2) реальная диверсия исходника `scripts/SkirmishRevisit.cs` (удаление `CatchUpWorld.System` переводит статус в «закрыта» и ловится `verify_symbols_in_doc`); (3) удаление пояснения из `data/debt_player_notes.json` вызывает ошибку `ValueError`.
+Не подтверждено / допущения: анализ вызовов статический по `scripts/*.cs`; Godot не запускался.
+Проверки: `python3 tools/debt_register_audit.py --verify-symbols` (OK), `python3 -m unittest tests/test_debt_register.py -v` (4/4 OK), `python3 tools/docs_link_audit.py --check` (OK, 0 broken links).
+Находки для Claude:
+- Три устаревшие пометки в `docs/continuation.md` (`TickBuildings`, `TickSwitches`, `_showFog`) уже удалены из `scripts/` (PR `#996`, `#997`, `#981`) и готовы к снятию.
+- `Skirmish.QueueMilitia` не имеет ни одного прямого вызова в `scripts/` (кандидат на удаление).
+
