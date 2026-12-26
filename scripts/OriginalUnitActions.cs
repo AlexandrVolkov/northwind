@@ -2637,7 +2637,7 @@ public static class OriginalUnitActions
         g.Esi = U32(d, 0x1969); var sel = w.ObjectAt(g.Esi); Put(sel, 0x1c, g.Ecx); sel[0x14] &= 7; sel[0x14] |= g.Ah; g.Logic(sel[0x14], 8); w.Call(0x4938, g);
     }
 
-    /// <summary>486D: the pointer over the minimap (pixels 10h.., 1C0h square): L3[4] the button flags, the cell by 67C0, a living object (+19 &gt; 0) as L3[5] / L3[9], the cursor kind L3[0D] as in 4580 (no 20020h exception), then the handler of the mode L3[2] (table +14h).</summary>
+    /// <summary>486D: the pointer over the main view (pixels 10h.., 1C0h square): L3[4] the button flags, the cell by 67C0, a living object (+19 &gt; 0) as L3[5] / L3[9], the cursor kind L3[0D] as in 4580 (no 20020h exception), then the handler of the mode L3[2] (table +14h).</summary>
     public static void F486D(IUnitActionWorld w, ActionRegs g)
     {
         var d = w.Ds; var l = w.L3;

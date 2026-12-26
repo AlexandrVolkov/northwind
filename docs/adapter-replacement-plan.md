@@ -6,10 +6,10 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **115** (из них `исключение пользователя`: **14**)
+- Записей адаптеров/заглушек/исключений: **114** (из них `исключение пользователя`: **14**)
   - статус `ported` по привязанной пометке: **83**
   - статус `partial` / `partial + ported`: **14**
-  - без прямой пометки: **18**
+  - без прямой пометки: **17**
   - с существующей фикстурой/тестом `tests/`: **97**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
@@ -101,7 +101,6 @@
 | `scripts/SkirmishMainSquads.cs` | `SelectAlso` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMainSquads.cs` | `ResetSquads` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `CheckLeader` | временный адаптер | `LE:1 0xCB77` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
-| `scripts/SkirmishMessages.cs` | `SendMessage` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `PlayerPurse` | временный адаптер | `LE:1 0x1E87A` | ported | да: `ai-census.json` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `StartTribute` | временный адаптер | `LE:1 0xF09C`, `LE:1 0x19A9` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `Surrender` | временный адаптер | `LE:1 0xF154`, `LE:1 0xEEFA` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
