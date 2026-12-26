@@ -36,15 +36,16 @@ public sealed partial class SkirmishMain
     /// <summary>4B79..4C45 after the box: nothing found keeps the old selection.</summary>
     private void Take(Skirmish.Picked picked)
     {
-        if (picked.Individual != 0) { SelectOne(picked.Individual); return; }
+        if (picked.Individual != 0) { SelectOne(picked.Individual); InterfaceSound(SelectSound); return; }   // 4BA1
         if (picked.Squad == 0) return;
-        RaiseFlag(picked.Squad); SelectSquad(picked.Squad);
+        bool raised = RaiseFlag(picked.Squad); SelectSquad(picked.Squad);
+        if (raised) InterfaceSound(SquadSound);   // 4BF4..4C40: with fifteen flags the squad is selected without a flag and without the sound
     }
-    private void RaiseFlag(byte squad)
+    private bool RaiseFlag(byte squad)
     {
-        if (SquadFlags.Count >= FlagLimit || Battle.SquadMembers(squad) is not [var bearer, ..]) return;
+        if (SquadFlags.Count >= FlagLimit || Battle.SquadMembers(squad) is not [var bearer, ..]) return false;
         var flag = (byte[])FlagWidget.Clone(); flag[2] = squad; flag[0x1d] = (byte)Battle.Rules.PlayerSlot;
-        BinaryPrimitives.WriteUInt32LittleEndian(flag.AsSpan(0x18), bearer.Id); SquadFlags.Insert(0, flag); FollowFlag(flag);
+        BinaryPrimitives.WriteUInt32LittleEndian(flag.AsSpan(0x18), bearer.Id); SquadFlags.Insert(0, flag); FollowFlag(flag); return true;
     }
     /// <summary>The box between two points of the map (pixels).</summary>
     public void SelectBox(Vector2 from, Vector2 to) => Take(Battle.SelectBox(CellAt(from), CellAt(to)));
@@ -54,7 +55,7 @@ public sealed partial class SkirmishMain
     {
         var units = Selection.Where(id => Battle.Find(id) is { Team: 0, Alive: true, Structure: false }).ToHashSet();
         foreach (uint id in ids) if (!units.Add(id) && toggle) units.Remove(id);
-        if (units.Count == 1) SelectOne(units.Single()); else if (units.Count > 1) Take(Battle.FormSquad(units));
+        if (units.Count == 1) { SelectOne(units.Single()); InterfaceSound(SelectSound); } else if (units.Count > 1) Take(Battle.FormSquad(units));
     }
     /// <summary>The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the original keeps the widgets out of the save).</summary>
     private void ResetSquads()

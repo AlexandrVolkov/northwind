@@ -376,7 +376,7 @@ public partial class SkirmishMain : Node2D
     {
         if (!Battle.PlayerCastle.Alive) return;
         Selection.Clear(); Selection.Add(Battle.PlayerCastle.Id); PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false;
-        Focus(Battle.PlayerCastle.Position); RefreshUi();
+        Focus(Battle.PlayerCastle.Position); RefreshUi(); InterfaceSound(SelectSound);
     }
     /// <summary>Castle build list opened by the «eye» button (WORK sprite 874) as on DOSBox screenshots: barracks, sawmill, mine,
     /// farm, worker. The original greys the mine with full resources for a reason not found yet; the port greys unaffordable items.</summary>
@@ -884,7 +884,7 @@ public partial class SkirmishMain : Node2D
             {
                 // A click on an empty place keeps the selection (4AC8). An enemy or foreign object can be selected alone, to look at it; orders ignore it.
                 if (Pick(_dragEnd) is { } actor)
-                { if (also && actor.Team == 0 && !actor.Structure) SelectAlso([actor.Id], true); else SelectOne(actor.Id); }
+                { if (also && actor.Team == 0 && !actor.Structure) SelectAlso([actor.Id], true); else { SelectOne(actor.Id); InterfaceSound(SelectSound); } }   // 4AE9..4AFD: a unit or a building, also the one selected already
             }
             else if (also)
             {
@@ -956,7 +956,8 @@ public partial class SkirmishMain : Node2D
                 var spot = GetViewport().GetCanvasTransform().AffineInverse() * button.Position;
                 var at = new Vector2I((int)MathF.Floor(spot.X / 32), (int)MathF.Floor(spot.Y / 32));
                 if (_bridgeStart is not { } first) _bridgeStart = at;
-                else if (Battle.BridgeCells(first, at).All(Explored) && Battle.BuildBridge(first, at) > 0)   // AEE0: one refused place refuses the line { PlacingBridge = false; _bridgeStart = null; }
+                else if (Battle.BridgeCells(first, at).All(Explored) && Battle.BuildBridge(first, at) > 0)   // AEE0: one refused place refuses the line
+                { PlacingBridge = false; _bridgeStart = null; InterfaceSound(SiteSound); }   // 5084..50C4: the second point of a line (5058..5082: the first one is silent), then 4938 ends the tool
                 RefreshUi(); return;
             }
             if (PlacingBuilding && button.ButtonIndex == MouseButton.Right) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); return; }
@@ -974,6 +975,7 @@ public partial class SkirmishMain : Node2D
                 if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
                 var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and its build list open after placing (DOSBox screenshots).
+                if (mill != null) InterfaceSound(SiteSound);   // 5084
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
                 RefreshUi(); return;
             }
