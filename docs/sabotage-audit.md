@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 258 проверок. Для 239 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 259 проверок. Для 240 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -153,6 +153,7 @@
 | [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs), [LeaderGroundChecks](../tests/LeaderGroundChecks.cs) | Unicorn 125C8, 14 → 13 |
 | [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Копия C# в отдельном каталоге, изменение первого байта каждого из двух шаблонов |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | Unicorn ARMY__03.WRK+DE0 7F → 7E (onis) |
+| [verify_hermit_things](../tools/verify_hermit_things.py) | [HermitThingsChecks](../tests/HermitThingsChecks.cs) | Unicorn: 2 валидные поломки (загрузка копирует одну вещь вместо 20, поиск 11BE0 ничего не находит); 14 сцен по 300 шагов; [test_hermit_things](../tests/test_hermit_things.py) |
 | [verify_hermit_turn](../tools/verify_hermit_turn.py) | [HermitTurnChecks](../tests/HermitTurnChecks.cs) | Unicorn: 3 валидные поломки 209B0 (приказ отшельника, частота и отбор зверей), 640 ходов карты 4, у каждой свои ходы; [test_hermit_turn](../tests/test_hermit_turn.py) |
 | [verify_horde_ore_cycle](../tools/verify_horde_ore_cycle.py) | [HordeOreCycleChecks](../tests/HordeOreCycleChecks.cs) | Unicorn: 6 поломок рудного цикла C1C/86B6, 12×240 тактов; [test_horde_ore_cycle](../tests/test_horde_ore_cycle.py) |
 | [verify_horde_ore_depletion](../tools/verify_horde_ore_depletion.py) | [HordeOreDepletionChecks](../tests/HordeOreDepletionChecks.cs) | Unicorn: 6 поломок 8F70/истощения, 6×300 тактов; [test_horde_ore_depletion](../tests/test_horde_ore_depletion.py) |

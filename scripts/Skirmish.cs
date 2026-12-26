@@ -78,6 +78,8 @@ public sealed class SkirmishRules
     /// <summary>A journal older than the version 26: a unit leaves its target only when the target has no health at all (it read its own DAT[46]), so it struck an opened chest to pieces, and a fallen target gave it the experience of its own
     /// kind (<see cref="OriginalUnitActions.F8ABF"/>, docs/quest-chests.md).</summary>
     public bool OldBeaten { get; set; }
+    /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>
+    public bool OldHermitThings { get; set; }
     /// <summary>A journal older than the version 28: the wounded flee to the cell of the update before, a goal off the map has no way, a fallen building stays in the chain of its owner, the objects of a new map see each other in the first pass before
     /// their turn, the requests of the AI follow a building to its new owner, a finished research leaves the neighbour of the laboratory alone (docs/siege.md).</summary>
     public bool OldSiege { get; set; }

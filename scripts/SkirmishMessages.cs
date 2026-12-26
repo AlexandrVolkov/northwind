@@ -88,6 +88,7 @@ public sealed partial class Skirmish
             var raw = Convert.FromHexString(slot.RawRecordHex); if (raw.Length < 0x72) continue;
             var part = _participants[slot.SlotIndex];
             raw.AsSpan(0x25, 20).CopyTo(part.AsSpan(0xa4)); part[0xb8] = raw[0x39]; raw.AsSpan(0x5e, 20).CopyTo(part.AsSpan(0xe1));
+            if (!Rules.OldHermitThings) raw.AsSpan(0x4a, InventorySlots).CopyTo(ItemWorld.Inventory(slot.SlotIndex));   // 2F4E..2F5C: the items, +CD of the participant
         }
     }
     /// <summary>ADAPTER: the purse of the player lies in the port outside his record: +18 metal, +1C wood, +20 gold, +24 free people go into it before the turn of the
