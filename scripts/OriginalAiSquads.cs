@@ -1465,9 +1465,12 @@ public sealed class OriginalAiGarrison(IAiGarrisonWorld world, OriginalAiMilitar
     private static void W32(Span<byte> raw, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(raw[offset..], value);
     private const int Military = OriginalAiMilitary.List, Orders = OriginalAiMilitary.Orders;
 
-    public void Run(Span<byte> ai)
+    /// <summary><paramref name="entry"/>: CX as 1F078 leaves it (the count of the squads in CL and CH). 20AC4 stores CX in the request 4 of the guard (+4 = CL = 0 after 2098B, +5 = CH), and the guard is gathered nearest to that cell,
+    /// so the leftover picks the units. Null: zeros, as in the journals before the version 23.</summary>
+    public void Run(Span<byte> ai, ushort? entry = null)
     {
         if ((ai[0x19e4] & 1) == 0) return;
+        ushort cx = entry ?? 0;
         military.ClassMask = 0x808; military.ClassValue = 0x800;
         var chain = world.Chain(ai[0]);
         uint turn = U32(ai, 1);
@@ -1480,6 +1483,7 @@ public sealed class OriginalAiGarrison(IAiGarrisonWorld world, OriginalAiMilitar
             var (_, free) = OriginalAiRecruitment.GatherFree(ai, chain, 0, 0, uint.MaxValue, 0x808, 0x800);
             uint wanted = (ai[0x1a27] & 2) != 0 ? 1000u : 100u;
             if (wanted > free) OriginalAiMilitary.Request(ai, Orders, 1, 0x1b, 0x40, 0, 0, 0x88, 0, wanted - free);
+            cx = 0;   // 21696 gives its ECX = 0 back or ends in 20143, whose REP MOVSB leaves 0
         }
         if ((turn & 0x3f) == 0)
             foreach (var (record, template) in chain.ToArray())
@@ -1487,13 +1491,14 @@ public sealed class OriginalAiGarrison(IAiGarrisonWorld world, OriginalAiMilitar
                 if (!Building(record, template)) continue;
                 uint reference = world.Reference(record);
                 int guard = OriginalAiSquads.FindByState(ai, 4, reference);
-                if (guard < 0) { OriginalAiMilitary.Request(ai, Military, 4, 0x19, 0x80, 0, 0, 0, 0, reference); continue; }
+                if (guard < 0) { OriginalAiMilitary.Request(ai, Military, 4, 0x19, 0x80, 0, entry == null ? (byte)0 : (byte)(cx >> 8), 0, 0, reference); continue; }
+                cx = (ushort)(ai[0x61] << 5);   // 2160B: ECX = the own cell +61 in fixed point
                 uint wanted = (uint)(template[0x45] - (template[0x45] >> 2));   // 2160B
                 uint have = U32(ai, guard + 0x36);
                 if (wanted > have) { OriginalAiMilitary.Request(ai, Military, 2, ai[guard + 1], 0x80, ai[guard + 1], 0, 0, 0, wanted - have); continue; }
                 uint surplus = have - wanted;
                 if (surplus <= 0x50 || ai[guard + 0x4a] != 0) continue;
-                Release(chain, ai[guard + 1], surplus - 0x50);
+                Release(chain, ai[guard + 1], surplus - 0x50); cx = (ushort)(surplus - 0x50);   // 20320
             }
         if ((turn & 0xff) == 0 && ai[0x5c] != 0)
         {

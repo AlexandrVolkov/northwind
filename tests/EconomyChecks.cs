@@ -166,7 +166,8 @@ public partial class TestRunner
         var hired = WaitForRecruit(scene.Battle, previousRecruit);
         scene.Selection.Clear(); scene.Selection.Add(hired.Id);
         Check(hired.Worker, "Castle UI hires and selects the new worker");
-        var forest = EconomyTree(scene.Battle, hired, c => scene.Pick((Vector2)(c * 32) + Vector2.One * 16) == null);   // a unit whose picture covers the click takes it, as in the game
+        bool Quiet(Vector2I c) => !scene.Battle.Actors.Any(a => a.Alive && a.Source.TemplateName == "Волк" && (a.Cell - c).LengthSquared() < 225);   // a wolf beside the grove bites the worker to death
+        var forest = EconomyTree(scene.Battle, hired, c => Quiet(c) && scene.Pick((Vector2)(c * 32) + Vector2.One * 16) == null);   // a unit whose picture covers the click takes it, as in the game
         scene.IssueOrder((Vector2)(forest * 32) + Vector2.One * 16);
         Check(scene.Battle.HasTimberOrder(hired) && Skirmish.TreeOf(hired) == forest, "Context right-click on forest assigns the selected worker");
         scene.SelectCastle(); scene.BeginMillPlacement();

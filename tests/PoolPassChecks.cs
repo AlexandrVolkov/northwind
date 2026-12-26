@@ -48,9 +48,13 @@ public partial class TestRunner
         var home = (X: (uint)hero.Position.X, Y: (uint)hero.Position.Y); Array.Clear(battle.Inventory); battle.Inventory[0] = 0x0a; battle.DropItems(player, (byte)cell.X, (byte)cell.Y); var item = battle.GroundItems.Last();
         for (int t = 0; t < 200; t++) { Strength(0x7cf); Run(1); }
         Check(item.Record[0x31] != 0 && battle.Inventory.All(i => i == 0), "DA95: with the strength 7CFh nobody takes the item beside him");
-        battle.Stop([hero.Id]); Teleport(battle, hero, home.X, home.Y);   // he may have gone after a beast
+        battle.Stop([hero.Id]); for (int t = 0; t < 20; t++) { Strength(0x7cf); Run(1); } Teleport(battle, hero, home.X, home.Y);   // he may have gone after a beast; a stopped unit first walks his step to its end
         byte[]? last = null, taker = null; byte code = item.Record[0x31]; battle.VisitedRecord = record => { if (taker == null && battle.Inventory.Contains(code)) taker = last; last = record; };
-        int wait = 0; for (; wait < 200 && taker == null; wait++) { Strength(0x7d0); Run(1); }
+        int wait = 0; for (; wait < 200 && taker == null; wait++)
+        {
+            if (wait % 40 == 39 && (hero.Cell - cell).LengthSquared() > 2) { battle.Stop([hero.Id]); for (int t = 0; t < 20; t++) { Strength(0x7cf); Run(1); } Teleport(battle, hero, home.X, home.Y); }   // he went after a phantom again
+            Strength(0x7d0); Run(1);
+        }
         battle.VisitedRecord = null;
         Check(taker != null && battle.Actors.Any(a => ReferenceEquals(a.Record, taker) && a.Team == 0 && (a.Cell - cell).LengthSquared() <= 2), $"With 7D0h the unit beside the item takes it in his own turn (after {wait} updates)");
         // the whole jug: no order, no war

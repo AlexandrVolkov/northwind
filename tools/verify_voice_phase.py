@@ -22,7 +22,7 @@ from verify_start_phantom import BOUNDARIES
 
 FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/voice-phase.json"
 ARMIES = 5
-UPDATES = 64
+UPDATES = 300
 # Valid faults of A444: the distance as a sum, the clock [19EA] subtracted, the test of BL inverted.
 MUTATIONS = [(0xA45D, 0x2B, 0x03), (0xA463, 0x02, 0x2A), (0xA46B, 0x75, 0x74)]
 # Read out of the running NORWIND.EXE (DOSBox-X, 26.12, map 1 of Oleg loaded): [6A2], [6AA] and [6CE + 56h * army].

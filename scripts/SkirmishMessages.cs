@@ -105,7 +105,7 @@ public sealed partial class Skirmish
     /// <summary>D453 for every participant: +28 the load, +2C the support of the farms, +C9..+CC the territory around the buildings (all zero without one).</summary>
     private void StoreCensus()
     {
-        var led = AiSlots;
+        var led = GrowingSlots.ToList();
         for (int p = 0; p < _participantCount && p < _participants.Length; p++)
         {
             var t = p == Rules.PlayerSlot ? Population : PopulationOf((byte)p); var record = _participants[p];
