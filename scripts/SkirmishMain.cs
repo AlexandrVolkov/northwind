@@ -1352,8 +1352,8 @@ public partial class SkirmishMain : Node2D
         _markers.Draw += DrawMinimap;
         _minimap.GuiInput += e =>
         {
-            if (!_ready || e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } b) return;
-            var rect = MiniRect(); if (rect.HasPoint(b.Position)) Focus((b.Position - rect.Position) / rect.Size * new Vector2(Battle.Map.Width, Battle.Map.Height) * 32);
+            if (!_ready || e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } b) return;
+            var rect = MiniRect(); if (rect.HasPoint(b.Position)) ClickMinimap((b.Position - rect.Position) / rect.Size * new Vector2(Battle.Map.Width, Battle.Map.Height) * 32, b.ButtonIndex == MouseButton.Right);
         };
         Row("ПРЕДВОДИТЕЛЬ [End]", FocusHero, "ЦЕЛЬ [T]", FocusObjective);
         _status = Text("Загрузка…", 16); _selection = Text("", 13);
