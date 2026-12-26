@@ -285,6 +285,7 @@ public sealed partial class Skirmish
             if ((BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) & 0x1f) == 0)
                 OriginalAiRules.Census(mine, _participants[player], AiChain(player), (byte)Map.Width, (byte)Map.Height, Rules.OldAbsence ? null : _aiSquadWorld!.Fog);
         }
+        if (!PlayerLed && !Rules.OldTaxes) _aiEconomy!.Tax(mine);   // 21E99 collects before the test of +19FF: the player pays his men and gets the tax too
         if (!PlayerLed) TickPlayerSquads(player);   // 1ED26, 1F078; the rest of the turn (209B0..23C11) is closed for the player by the flags +19E4..+1A34 of the character 0
         // 1E7F7 walks all [6C8] = [6C6] blocks (docs/ai.md «Какие участники получают ИИ»): the counter +1 and the census 1E87A every 32 steps run for every participant, also the mages', the animals'
         // and the neutral ones (their strength +19F1 gates the multi-pit wrapper 2B74 and FS:1B7 readers), and so does the rest of the turn that their characters leave open (LesserTurn).
@@ -296,6 +297,7 @@ public sealed partial class Skirmish
             if ((BinaryPrimitives.ReadUInt32LittleEndian(other.AsSpan(1)) & 0x1f) == 0)
                 OriginalAiRules.Census(other, _participants[p], AiChain(p), (byte)Map.Width, (byte)Map.Height);
             LesserTurn(p, other);
+            if (!Rules.OldTaxes) _aiEconomy!.Tax(other);
             OriginalAiTurn.Tribute(_aiTurnWorld!, p);
         }
         _aiSlot = Rules.EnemySlot;
@@ -345,13 +347,14 @@ public sealed partial class Skirmish
     /// <summary>For the checks (turn-order): the end of the turn of a participant, with [19EB], [19EC] and [19ED] at its start.</summary>
     [ImageDefault] internal Action<byte, byte[]>? TurnEnded;
 
-    /// <summary>The turn of the player on his map: the character 0 closes all but the census, the squads (1ED26, 1F078) and the tribute 23244, which stands before the test of the character.</summary>
+    /// <summary>The turn of the player on his map: the character 0 closes all but the census, the squads (1ED26, 1F078), the tax 21E99 and the tribute 23244, which stand before the tests of the character.</summary>
     private void PlayerTurn(byte player)
     {
         var mine = _aiBlocks[player];
         W32(mine, 1, U32(mine, 1) + 1);
         if ((U32(mine, 1) & 0x1f) == 0) OriginalAiRules.Census(mine, _participants[player], PoolChain(player), (byte)Map.Width, (byte)Map.Height, _aiSquadWorld!.Fog);
         TickPlayerSquads(player);
+        if (!Rules.OldTaxes) _aiEconomy!.Tax(mine);   // 21E99 collects before its test of the character
         OriginalAiTurn.Tribute(_aiTurnWorld!, player);
     }
 

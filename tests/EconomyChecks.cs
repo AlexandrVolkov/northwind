@@ -161,7 +161,7 @@ public partial class TestRunner
         for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var starterFarm = scene.Battle.BuildFarm(FarmSite(scene.Battle));
         Check(starterFarm != null, "Original zero-person start can build a farm without population cost");
-        for (int i = 0; i < 4000 && scene.Battle.FreePeople < 3; i++) scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond);
+        for (int i = 0; i < 4000 && scene.Battle.FreePeople < 3; i++) { scene.Battle.Hero.Health = 50; scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond); }   // the leader goes after the phantom from the jug and may burn in the wood it sets on fire (docs/turn-order.md)
         scene.SelectCastle(); uint previousRecruit = scene.Battle.LastRecruitId; scene.HireWorker();
         var hired = WaitForRecruit(scene.Battle, previousRecruit);
         scene.Selection.Clear(); scene.Selection.Add(hired.Id);
