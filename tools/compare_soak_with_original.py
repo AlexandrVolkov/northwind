@@ -26,6 +26,7 @@ WIND = 0x1c8e                       # FS:[0C]: the wind (+0, +4; +8 the directio
 BLOCKS = 0x2a0000                   # the AI blocks of the participants [6BA]: DA7F asks for the strength +19F1
 TREES, TREE_SIZE = 0x2c0000, 0x4000   # the trees of the settlements (the row of the army +15h + 4 · owner): A716 picks the research of the laboratory from them
 EFFECTS, EFFECTS_SIZE = 0x2f0000, 0x8000   # the effect pool [6B2]: 963 records of 22h bytes, free slots start with FFh (LE:1 9727/96CD)
+FOG = 0x250000                      # [18DA] fog map for --ai (G134): 1 byte per cell, bit n = participant n has not seen cell
 POOL_SIZE = 0x3e0000
 OFF_POOL = 0x40000000               # a reference of the port to an object that stands outside its pool: this plus the number (Skirmish.OffPoolBase)
 STRIDE = 0x200                      # the records keep their order in the pool, not their size
@@ -60,6 +61,7 @@ class World:
         services = {struct.unpack('<H', m[1])[0]: struct.unpack('<I', m[2])[0] for m in re.finditer(rb'\x64\x67\xc7\x06(..)(....)', code, re.S)}
         if services.get(0xdd) != CODE + 0x90e9 or services.get(0xe1) != CODE + 0x8227: raise ValueError('The table of the services was not found')
         for slot, procedure in services.items(): self.store(FS + slot, procedure)
+        self._byte_813e = bytes(code[0x813e:0x813f])
         self.write(CODE + 0x813e, b'\xc3')   # the fog; 9727 (G91) and CFAC (a felled tree, a crater) run natively
         self.write(EFFECTS, b'\xff' * EFFECTS_SIZE); self.store(0x6b2, EFFECTS); self.store(0x19e0, EFFECTS); self.write(0x1c4e, b'\x01')
         for entry in (0xa7ea, 0xa802): self.write(CODE + entry, b'\x90\x90')   # A758 puts the new object at the end of the chain: the slack between the records and the length of the chain are of this tool
@@ -132,7 +134,7 @@ class World:
                 else: self.moving.insert(max(k for k, m in enumerate(self.moving) if m['record'][3] <= owner) + 1, u)
             self.ends[owner] = end
 
-    def step(self, counter, turns=(), records=(), places={}, steps=()):
+    def step(self, counter, turns=(), records=(), places={}, steps=(), run_effects=True):
         """4306..4399 for every object of the pool that has a script here."""
         self.write(0x1c61, b'\x05'); self.write(0x19ea, bytes([counter])); self.write(FS + 0x10, bytes([counter]))
         seeds = {t[0]: bytes(t[1:3]) for t in turns}; self.draws = {}
@@ -156,7 +158,7 @@ class World:
             if counter & 7 == 0: self.write(p + 0x17, struct.pack('<H', struct.unpack('<H', self.read(p + 0x17, 2))[0] & 0xfdd8))
         for u in self.late: self.moving.insert(next(k for k, m in enumerate(self.moving) if m['record'][3] == u['record'][3] and m['pool'] > u['pool']), u)
         self.late = []
-        self.step_effects(steps)
+        if run_effects: self.step_effects(steps)
 
     def hear(self, peoples):
         """What the messages between the peoples (F5CE) and the purchases of the AI change after the pass: the enemies +12 and the contacts +B9 of every participant, the stores +18 of all but the player (his are compared)."""
@@ -192,12 +194,62 @@ class World:
             except UcError as error: raise RuntimeError(f'96CD: {error} at {self.cpu.reg_read(IP):X}')
             if self.cpu.reg_read(IP) != STOP: raise RuntimeError(f'96CD did not return, at {self.cpu.reg_read(IP):X}')
 
+    def prepare_ai(self):
+        """G134 (--ai only): remap object pool references inside AI blocks [6BA], map real fog [18DA] + 813E, and set [1CAD]/[19ED]."""
+        remapped = 0
+        for k, block in enumerate(self.dump.get('blocks', [])):
+            if not block: continue
+            raw = bytearray.fromhex(block)[:0x1a35]
+            if not any(raw): continue
+            for i in range(20):
+                off = 0x1ab + i * 0x15
+                if raw[off] in (4, 9):
+                    ref = struct.unpack_from('<I', raw, off + 8)[0]
+                    if ref: struct.pack_into('<I', raw, off + 8, self.at.get(ref, 0)); remapped += 1
+                off2 = 0x4f3 + i * 0x15
+                if raw[off2] in (3, 5):
+                    ref = struct.unpack_from('<I', raw, off2 + 8)[0]
+                    if ref: struct.pack_into('<I', raw, off2 + 8, self.at.get(ref, 0)); remapped += 1
+            for i in range(min(raw[0x9df], 50)):
+                off = 0x9e0 + i * 0x52
+                ref = struct.unpack_from('<I', raw, off + 0x0f)[0]
+                if ref: struct.pack_into('<I', raw, off + 0x0f, self.at.get(ref, 0)); remapped += 1
+            self.write(BLOCKS + 0x1a35 * k, raw)
+        width, height = self.dump['width'], self.dump['height']
+        self.store(0x18da, FOG)
+        self.write(CODE + 0x813e, self._byte_813e)
+        self.cpu.ctl_remove_cache(CODE + 0x813e, CODE + 0x8140)
+        if self.dump.get('fog'):
+            self.write(FOG, bytes.fromhex(self.dump['fog'])[:width * height])
+        else:
+            self.write(FOG, b'\xff' * (width * height))
+            for u in self.units:
+                if not u['alive']: continue
+                p = POOL + self.at[u['id']]; r = self.read(p, 0x36)
+                template = ARMIES + r[0] * 0x20000 + r[0xe] * 0xab
+                self.store(0x1c49, template); self.store(STACK, STOP)
+                for reg, val in ((SP, STACK), (FL, 2), (SI, p), (DI, template)): self.cpu.reg_write(reg, val)
+                self.cpu.emu_start(CODE + 0x813e, STOP, count=200000)
+        self.store(0x1cad, self.dump.get('timer_1cad', 0xffffffff))
+        if 'rng3' in self.dump: self.write(0x19ed, bytes([self.dump['rng3'] & 0xff]))
+        return remapped
 
-    def step_ai(self, counter):
-        """G116: run native LE:1 1E7EA twice per object update (like 31D6 / 110B3) when AI blocks are loaded."""
-        if not any(any(bytes.fromhex(b)) for b in self.dump.get('blocks', [])): return
+    def step_ai(self, counter, steps=()):
+        """G116/G134 (--ai only): interleave 96CD, 11B4E RNG (+10,+10), [19E9] phase, and native LE:1 1E7EA twice per update."""
+        has_blocks = any(any(bytes.fromhex(b)) for b in self.dump.get('blocks', []))
         for half in range(2):
-            self.write(0x19e9, bytes([(counter * 2 + half) & 0xff]))
+            if half < len(steps):
+                self.write(0x19eb, bytes(v & 255 for v in steps[half][:2])); self.write(WIND, struct.pack('<2iB', *steps[half][2:5]))
+                if len(steps[half]) >= 6: self.write(0x19ed, bytes([steps[half][5] & 255]))
+            self.store(STACK, STOP)
+            self.cpu.reg_write(SP, STACK); self.cpu.reg_write(FL, 2)
+            try: self.cpu.emu_start(CODE + 0x96cd, STOP, count=2000000)
+            except UcError as error: raise RuntimeError(f'96CD.{half}: {error} at {self.cpu.reg_read(IP):X}')
+            if self.cpu.reg_read(IP) != STOP: raise RuntimeError(f'96CD.{half} did not return, at {self.cpu.reg_read(IP):X}')
+            if not has_blocks: continue
+            r0, r1 = self.read(0x19eb, 2)
+            self.write(0x19eb, bytes([(r0 + 10) & 255, (r1 + 10) & 255]))   # 11B4E craters consume (10, 10) before 1E7EA
+            self.write(0x19e9, bytes([(2 * (counter - 1) + half) & 0xff]))   # Skirmish.Tick19E9(half)
             self.store(STACK, STOP)
             self.cpu.reg_write(SP, STACK); self.cpu.reg_write(FL, 2)
             try: self.cpu.emu_start(CODE + 0x1e7ea, STOP, count=2000000)
@@ -209,14 +261,15 @@ def compare(world, near=None, more=False, run_ai=False):
     """({id: (update, field, original, port)}: the first difference of every unit, the updates run, the units compared, {reason: how many times the record of the port was taken over}).
 
     Two things come from outside the pass and are taken over from the port, not counted as differences: the random turn of a resting unit (the stream of the run stands elsewhere) and an order (the bit 40h of +14, written by the AI)."""
+    if run_ai: world.prepare_ai()
     first = {}; done = 0; seen = set(); taken = {'random turn': 0, 'order': 0}; orders = {}; units = [u for u in world.moving]
     if near: units = [u for u in units if all(abs((struct.unpack_from('<I', u['record'], o)[0] >> 5) - c) <= near[2] for o, c in ((4, near[0]), (8, near[1])))]
     for number, frame in enumerate(world.dump['frames']):
         turns = frame.get('turns', []); drawn = {a[0]: tuple((n - o) & 255 for n, o in zip(b[1:], a[1:])) for a, b in zip(turns, turns[1:])}
         known = len(world.made)
         try:
-            world.step(frame['counter'], turns, frame['records'], frame.get('places', {}), frame.get('steps', ()))
-            if run_ai: world.step_ai(frame['counter'])
+            world.step(frame['counter'], turns, frame['records'], frame.get('places', {}), frame.get('steps', ()), run_effects=not run_ai)
+            if run_ai: world.step_ai(frame['counter'], frame.get('steps', ()))
         except RuntimeError as error: print('The original stopped at the update', number, error); break
         done += 1; units += world.made[known:]
         if 'stores' in frame and world.stores is None and (own := world.read(0x97a + 0xf5 * world.dump.get('player', 0) + 0x18, 12)) != bytes.fromhex(frame['stores'])[:12]: world.stores = (number, own.hex(), frame['stores'])   # not the free people: they grow outside the pass

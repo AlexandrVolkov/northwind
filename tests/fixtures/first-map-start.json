@@ -1,0 +1,2521 @@
+{
+  "format_version": 1,
+  "dump": {
+    "name": "v17/map1-1.json",
+    "sha1": "592f7abb37f0bb4f672c2a7ee45c95529e383e24"
+  },
+  "sources": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "SCENA_01.SCN": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+    "MAP_1_01.OBE": "95d17fd664985108a03f5e88e1d36330ee74288b0424aeae33b10f08e705b930",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "ARMY__03.WRK": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27",
+    "ARMY__05.DAT": "2ec96a210a3cca53c1c50cb5fbd52686e40e8878098010a9905891471660d013"
+  },
+  "soak_without_ai": {
+    "ai": false,
+    "da7f_threshold_patch": null,
+    "updates": 250,
+    "units_total": 70,
+    "units_matched": 64,
+    "unit_diffs": [
+      {
+        "id": "127",
+        "army": "ARMY__02",
+        "template": 0,
+        "owner": 0,
+        "update": 17,
+        "field": "the motion +2D",
+        "original": "00",
+        "port": "30"
+      },
+      {
+        "id": "6038A",
+        "army": "ARMY__03",
+        "template": 33,
+        "owner": 6,
+        "update": 24,
+        "field": "the flags +17",
+        "original": "0000",
+        "port": "0300"
+      },
+      {
+        "id": "99",
+        "army": "ARMY__03",
+        "template": 3,
+        "owner": 0,
+        "update": 32,
+        "field": "the phase +15",
+        "original": "00",
+        "port": "01"
+      },
+      {
+        "id": "32",
+        "army": "ARMY__02",
+        "template": 1,
+        "owner": 0,
+        "update": 34,
+        "field": "the phase +15",
+        "original": "00",
+        "port": "01"
+      },
+      {
+        "id": "158",
+        "army": "ARMY__02",
+        "template": 0,
+        "owner": 0,
+        "update": 36,
+        "field": "the phase +15",
+        "original": "00",
+        "port": "01"
+      },
+      {
+        "id": "63",
+        "army": "ARMY__02",
+        "template": 20,
+        "owner": 0,
+        "update": 103,
+        "field": "the phase +15",
+        "original": "00",
+        "port": "01"
+      }
+    ],
+    "first_effect_diff": {
+      "update": 24,
+      "slot": 2,
+      "original": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "port": "0500ff7e0001ff57010000ff09040000ff00ffffffff0207ffffffffffffffffffff"
+    },
+    "rng_parted": [
+      {
+        "update": 24,
+        "id": "601AC",
+        "army": "ARMY__05",
+        "template": 4,
+        "original_rng": [
+          2,
+          0
+        ],
+        "port_rng": [
+          1,
+          0
+        ]
+      },
+      {
+        "update": 152,
+        "id": "601AC",
+        "army": "ARMY__05",
+        "template": 4,
+        "original_rng": [
+          2,
+          0
+        ],
+        "port_rng": [
+          1,
+          0
+        ]
+      }
+    ],
+    "branch_log": {
+      "127": [
+        {
+          "update": 17,
+          "pc": "LE1:8311",
+          "branch": "8B4C (idle -> B5AB)",
+          "target_51e_uid": "0",
+          "ai_19f1": 0
+        },
+        {
+          "update": 24,
+          "pc": "LE1:8311",
+          "branch": "8B4C (idle -> B5AB)",
+          "target_51e_uid": "0",
+          "ai_19f1": 0
+        },
+        {
+          "update": 152,
+          "pc": "LE1:8311",
+          "branch": "8B4C (idle -> B5AB)",
+          "target_51e_uid": "0",
+          "ai_19f1": 0
+        }
+      ],
+      "601ac": [
+        {
+          "update": 17,
+          "pc": "LE1:8311",
+          "branch": "8B4C (idle -> B5AB)",
+          "target_51e_uid": "0",
+          "ai_19f1": 0
+        },
+        {
+          "update": 24,
+          "pc": "LE1:8311",
+          "branch": "8B4C (idle -> B5AB)",
+          "target_51e_uid": "0",
+          "ai_19f1": 0
+        },
+        {
+          "update": 152,
+          "pc": "LE1:8311",
+          "branch": "8B4C (idle -> B5AB)",
+          "target_51e_uid": "0",
+          "ai_19f1": 0
+        }
+      ]
+    }
+  },
+  "soak_with_ai": {
+    "ai": true,
+    "da7f_threshold_patch": null,
+    "updates": 250,
+    "units_total": 73,
+    "units_matched": 67,
+    "unit_diffs": [
+      {
+        "id": "32",
+        "army": "ARMY__02",
+        "template": 1,
+        "owner": 0,
+        "update": 144,
+        "field": "the heading +25",
+        "original": "1b",
+        "port": "0b"
+      },
+      {
+        "id": "100000",
+        "army": "ARMY__03",
+        "template": 32,
+        "owner": 7,
+        "update": 152,
+        "field": "the point +22",
+        "original": "0d1f",
+        "port": "0e1f"
+      },
+      {
+        "id": "158",
+        "army": "ARMY__02",
+        "template": 0,
+        "owner": 0,
+        "update": 153,
+        "field": "the place",
+        "original": "720100002e040000",
+        "port": "7001000030040000"
+      },
+      {
+        "id": "99",
+        "army": "ARMY__03",
+        "template": 3,
+        "owner": 0,
+        "update": 160,
+        "field": "the heading +25",
+        "original": "1c",
+        "port": "14"
+      },
+      {
+        "id": "63",
+        "army": "ARMY__02",
+        "template": 20,
+        "owner": 0,
+        "update": 161,
+        "field": "the motion +2D",
+        "original": "22",
+        "port": "02"
+      },
+      {
+        "id": "127",
+        "army": "ARMY__02",
+        "template": 0,
+        "owner": 0,
+        "update": 162,
+        "field": "the motion +2D",
+        "original": "02",
+        "port": "22"
+      }
+    ],
+    "first_effect_diff": {
+      "update": 153,
+      "slot": 7,
+      "original": "1300fff800011bb00100000c11040000ff05bc02000001000012010031002affffff",
+      "port": "130000f800011bb20100000c0f04000000050000000001000012010031002a000000"
+    },
+    "rng_parted": [],
+    "branch_log": {
+      "127": [
+        {
+          "update": 17,
+          "pc": "LE1:830A",
+          "branch": "902F (target acquired)",
+          "target_51e_uid": "6038A",
+          "ai_19f1": 5000
+        }
+      ],
+      "601ac": [
+        {
+          "update": 17,
+          "pc": "LE1:8311",
+          "branch": "8B4C (idle -> B5AB)",
+          "target_51e_uid": "0",
+          "ai_19f1": 2000
+        },
+        {
+          "update": 24,
+          "pc": "LE1:830A",
+          "branch": "902F (target acquired)",
+          "target_51e_uid": "60358",
+          "ai_19f1": 2000
+        },
+        {
+          "update": 152,
+          "pc": "LE1:830A",
+          "branch": "902F (target acquired)",
+          "target_51e_uid": "60358",
+          "ai_19f1": 2000
+        }
+      ]
+    }
+  },
+  "voice_phases_native": {
+    "0": "0xF2",
+    "1": "0x6B",
+    "2": "0x21",
+    "3": "0xEF",
+    "4": "0x73"
+  },
+  "a46d_native_u1_60": [
+    {
+      "u": 7,
+      "frame": 12,
+      "rel": "700DC",
+      "owner": 7,
+      "army": 4,
+      "template": 2,
+      "tick_19ea": 7
+    },
+    {
+      "u": 12,
+      "frame": 22,
+      "rel": "705D7",
+      "owner": 7,
+      "army": 4,
+      "template": 2,
+      "tick_19ea": 12
+    },
+    {
+      "u": 14,
+      "frame": 26,
+      "rel": "70480",
+      "owner": 7,
+      "army": 4,
+      "template": 3,
+      "tick_19ea": 14
+    },
+    {
+      "u": 16,
+      "frame": 30,
+      "rel": "30032",
+      "owner": 3,
+      "army": 2,
+      "template": 9,
+      "tick_19ea": 16
+    },
+    {
+      "u": 18,
+      "frame": 34,
+      "rel": "701D1",
+      "owner": 7,
+      "army": 4,
+      "template": 2,
+      "tick_19ea": 18
+    },
+    {
+      "u": 23,
+      "frame": 44,
+      "rel": "706CC",
+      "owner": 7,
+      "army": 4,
+      "template": 2,
+      "tick_19ea": 23
+    },
+    {
+      "u": 29,
+      "frame": 56,
+      "rel": "702C6",
+      "owner": 7,
+      "army": 4,
+      "template": 2,
+      "tick_19ea": 29
+    },
+    {
+      "u": 34,
+      "frame": 66,
+      "rel": "707C1",
+      "owner": 7,
+      "army": 4,
+      "template": 2,
+      "tick_19ea": 34
+    },
+    {
+      "u": 43,
+      "frame": 84,
+      "rel": "6020E",
+      "owner": 6,
+      "army": 4,
+      "template": 4,
+      "tick_19ea": 43
+    },
+    {
+      "u": 48,
+      "frame": 94,
+      "rel": "30032",
+      "owner": 3,
+      "army": 2,
+      "template": 9,
+      "tick_19ea": 48
+    },
+    {
+      "u": 52,
+      "frame": 102,
+      "rel": "70359",
+      "owner": 7,
+      "army": 4,
+      "template": 0,
+      "tick_19ea": 52
+    },
+    {
+      "u": 56,
+      "frame": 110,
+      "rel": "700AB",
+      "owner": 7,
+      "army": 4,
+      "template": 2,
+      "tick_19ea": 56
+    }
+  ],
+  "u31_shift_proof": [
+    {
+      "seed": 0,
+      "orig_u31_rng": [
+        197,
+        139
+      ],
+      "shifted_u31_rng": [
+        200,
+        140
+      ],
+      "port_u31_rng": [
+        200,
+        140
+      ],
+      "matches_port_exact": true,
+      "orig_u31_events": [
+        {
+          "kind": "9E55",
+          "caller": "WRK3:1A1",
+          "idx": 118
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22E6B",
+          "idx": 185
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2284C",
+          "eax": "0x215",
+          "ebx": "0x776"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22F52",
+          "idx": 186
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:22864",
+          "eax": "0x216",
+          "ebx": "0x2"
+        }
+      ],
+      "shifted_u31_events": [
+        {
+          "kind": "9E55",
+          "caller": "WRK3:1A1",
+          "idx": 118
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22E6B",
+          "idx": 186
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2284C",
+          "eax": "0x201",
+          "ebx": "0x776"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22F52",
+          "idx": 187
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:22864",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2287B",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22A72",
+          "idx": 188
+        },
+        {
+          "kind": "9E55",
+          "caller": "LE1:22A83",
+          "idx": 129
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22AD2",
+          "idx": 189
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "orig_u31_rng": [
+        200,
+        141
+      ],
+      "shifted_u31_rng": [
+        201,
+        141
+      ],
+      "port_u31_rng": [
+        201,
+        141
+      ],
+      "matches_port_exact": true,
+      "orig_u31_events": [
+        {
+          "kind": "9E55",
+          "caller": "WRK3:1A1",
+          "idx": 119
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22E6B",
+          "idx": 186
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2284C",
+          "eax": "0x201",
+          "ebx": "0x776"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22F52",
+          "idx": 187
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:22864",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2287B",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22A72",
+          "idx": 188
+        },
+        {
+          "kind": "9E55",
+          "caller": "LE1:22A83",
+          "idx": 130
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22AD2",
+          "idx": 189
+        }
+      ],
+      "shifted_u31_events": [
+        {
+          "kind": "9E55",
+          "caller": "WRK3:1A1",
+          "idx": 119
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22E6B",
+          "idx": 187
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2284C",
+          "eax": "0x200",
+          "ebx": "0x776"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22F52",
+          "idx": 188
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:22864",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2287B",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22A72",
+          "idx": 189
+        },
+        {
+          "kind": "9E55",
+          "caller": "LE1:22A83",
+          "idx": 130
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22AD2",
+          "idx": 190
+        }
+      ]
+    },
+    {
+      "seed": 255,
+      "orig_u31_rng": [
+        198,
+        139
+      ],
+      "shifted_u31_rng": [
+        197,
+        138
+      ],
+      "port_u31_rng": [
+        197,
+        138
+      ],
+      "matches_port_exact": true,
+      "orig_u31_events": [
+        {
+          "kind": "9E55",
+          "caller": "WRK3:1A1",
+          "idx": 117
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22E6B",
+          "idx": 184
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2284C",
+          "eax": "0x200",
+          "ebx": "0x776"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22F52",
+          "idx": 185
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:22864",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2287B",
+          "eax": "0x203",
+          "ebx": "0x0"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22A72",
+          "idx": 186
+        },
+        {
+          "kind": "9E55",
+          "caller": "LE1:22A83",
+          "idx": 128
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22AD2",
+          "idx": 187
+        }
+      ],
+      "shifted_u31_events": [
+        {
+          "kind": "9E55",
+          "caller": "WRK3:1A1",
+          "idx": 117
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22E6B",
+          "idx": 185
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:2284C",
+          "eax": "0x215",
+          "ebx": "0x776"
+        },
+        {
+          "kind": "9E41",
+          "caller": "LE1:22F52",
+          "idx": 186
+        },
+        {
+          "kind": "branch",
+          "pc": "LE1:22864",
+          "eax": "0x216",
+          "ebx": "0x2"
+        }
+      ]
+    }
+  ],
+  "zero_phase_proof": [
+    {
+      "seed": 0,
+      "same_updates": 58,
+      "first_update": 59,
+      "orig_rng": [
+        155,
+        219
+      ],
+      "port_rng": [
+        154,
+        219
+      ],
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "seed": 1,
+      "same_updates": 58,
+      "first_update": 59,
+      "orig_rng": [
+        156,
+        220
+      ],
+      "port_rng": [
+        155,
+        220
+      ],
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "seed": 255,
+      "same_updates": 58,
+      "first_update": 59,
+      "orig_rng": [
+        150,
+        216
+      ],
+      "port_rng": [
+        149,
+        216
+      ],
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    }
+  ],
+  "caller_totals_u1_60": {
+    "9E41@LE1:10B0B": 1,
+    "9E41@LE1:11B66": 1200,
+    "9E41@LE1:22A0B": 1,
+    "9E41@LE1:22A72": 1,
+    "9E41@LE1:22E6B": 1,
+    "9E41@LE1:22F52": 1,
+    "9E41@LE1:23D48": 2,
+    "9E41@LE1:9124": 3509,
+    "9E41@LE1:9A58": 1,
+    "9E41@LE1:A396": 1,
+    "9E41@LE1:A472": 12,
+    "9E41@LE1:B5B0": 48,
+    "9E41@LE1:BE7A": 57,
+    "9E41@WRK0:709": 3,
+    "9E41@WRK3:2BD7": 1,
+    "9E55@LE1:10B22": 1,
+    "9E55@LE1:11B73": 1200,
+    "9E55@LE1:22A14": 1,
+    "9E55@LE1:22A83": 1,
+    "9E55@LE1:9A75": 1,
+    "9E55@WRK3:1A1": 60
+  },
+  "rng_by_update_u1_60": [
+    {
+      "u": 1,
+      "orig_rng": [
+        78,
+        21
+      ],
+      "port_rng": [
+        78,
+        21
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 78,
+      "orig_9e55": 21,
+      "port_9e41": 78,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 2,
+      "orig_rng": [
+        156,
+        42
+      ],
+      "port_rng": [
+        157,
+        42
+      ],
+      "delta": [
+        1,
+        0
+      ],
+      "orig_9e41": 78,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 3,
+      "orig_rng": [
+        234,
+        63
+      ],
+      "port_rng": [
+        235,
+        63
+      ],
+      "delta": [
+        1,
+        0
+      ],
+      "orig_9e41": 78,
+      "orig_9e55": 21,
+      "port_9e41": 78,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 4,
+      "orig_rng": [
+        57,
+        84
+      ],
+      "port_rng": [
+        58,
+        84
+      ],
+      "delta": [
+        1,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 5,
+      "orig_rng": [
+        137,
+        105
+      ],
+      "port_rng": [
+        138,
+        105
+      ],
+      "delta": [
+        1,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 6,
+      "orig_rng": [
+        216,
+        126
+      ],
+      "port_rng": [
+        217,
+        126
+      ],
+      "delta": [
+        1,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 7,
+      "orig_rng": [
+        40,
+        147
+      ],
+      "port_rng": [
+        40,
+        147
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 8,
+      "orig_rng": [
+        119,
+        168
+      ],
+      "port_rng": [
+        119,
+        168
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 9,
+      "orig_rng": [
+        198,
+        189
+      ],
+      "port_rng": [
+        198,
+        189
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 10,
+      "orig_rng": [
+        21,
+        210
+      ],
+      "port_rng": [
+        21,
+        210
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 11,
+      "orig_rng": [
+        100,
+        231
+      ],
+      "port_rng": [
+        101,
+        231
+      ],
+      "delta": [
+        1,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 12,
+      "orig_rng": [
+        180,
+        252
+      ],
+      "port_rng": [
+        180,
+        252
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 13,
+      "orig_rng": [
+        3,
+        17
+      ],
+      "port_rng": [
+        3,
+        17
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 14,
+      "orig_rng": [
+        83,
+        38
+      ],
+      "port_rng": [
+        82,
+        38
+      ],
+      "delta": [
+        -1,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 15,
+      "orig_rng": [
+        162,
+        59
+      ],
+      "port_rng": [
+        162,
+        59
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 16,
+      "orig_rng": [
+        242,
+        80
+      ],
+      "port_rng": [
+        241,
+        80
+      ],
+      "delta": [
+        -1,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 17,
+      "orig_rng": [
+        65,
+        101
+      ],
+      "port_rng": [
+        65,
+        101
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 18,
+      "orig_rng": [
+        145,
+        122
+      ],
+      "port_rng": [
+        145,
+        122
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 19,
+      "orig_rng": [
+        224,
+        143
+      ],
+      "port_rng": [
+        224,
+        143
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 20,
+      "orig_rng": [
+        47,
+        164
+      ],
+      "port_rng": [
+        47,
+        164
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 21,
+      "orig_rng": [
+        126,
+        185
+      ],
+      "port_rng": [
+        126,
+        185
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 22,
+      "orig_rng": [
+        205,
+        206
+      ],
+      "port_rng": [
+        205,
+        206
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 23,
+      "orig_rng": [
+        29,
+        227
+      ],
+      "port_rng": [
+        28,
+        227
+      ],
+      "delta": [
+        -1,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 24,
+      "orig_rng": [
+        108,
+        248
+      ],
+      "port_rng": [
+        108,
+        248
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 25,
+      "orig_rng": [
+        187,
+        13
+      ],
+      "port_rng": [
+        187,
+        13
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 26,
+      "orig_rng": [
+        17,
+        34
+      ],
+      "port_rng": [
+        17,
+        34
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 86,
+      "orig_9e55": 21,
+      "port_9e41": 86,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:B5B0": 7,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 27,
+      "orig_rng": [
+        134,
+        55
+      ],
+      "port_rng": [
+        134,
+        55
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 117,
+      "orig_9e55": 21,
+      "port_9e41": 117,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:B5B0": 38,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 28,
+      "orig_rng": [
+        213,
+        76
+      ],
+      "port_rng": [
+        213,
+        76
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 29,
+      "orig_rng": [
+        37,
+        97
+      ],
+      "port_rng": [
+        37,
+        97
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 30,
+      "orig_rng": [
+        116,
+        118
+      ],
+      "port_rng": [
+        116,
+        118
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "orig_9e41": 79,
+      "orig_9e55": 21,
+      "port_9e41": 79,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 31,
+      "orig_rng": [
+        197,
+        139
+      ],
+      "port_rng": [
+        200,
+        140
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 81,
+      "orig_9e55": 21,
+      "port_9e41": 84,
+      "port_9e55": 22,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:22E6B": 1,
+        "9E41@LE1:22F52": 1,
+        "9E41@LE1:9124": 58,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 32,
+      "orig_rng": [
+        23,
+        161
+      ],
+      "port_rng": [
+        26,
+        162
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 82,
+      "orig_9e55": 22,
+      "port_9e41": 82,
+      "port_9e55": 22,
+      "callers": {
+        "9E41@LE1:10B0B": 1,
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E41@WRK3:2BD7": 1,
+        "9E55@LE1:10B22": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 33,
+      "orig_rng": [
+        103,
+        182
+      ],
+      "port_rng": [
+        106,
+        183
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 34,
+      "orig_rng": [
+        184,
+        203
+      ],
+      "port_rng": [
+        186,
+        204
+      ],
+      "delta": [
+        2,
+        1
+      ],
+      "orig_9e41": 81,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 35,
+      "orig_rng": [
+        8,
+        224
+      ],
+      "port_rng": [
+        11,
+        225
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 81,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 36,
+      "orig_rng": [
+        88,
+        245
+      ],
+      "port_rng": [
+        91,
+        246
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 37,
+      "orig_rng": [
+        168,
+        10
+      ],
+      "port_rng": [
+        171,
+        11
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 38,
+      "orig_rng": [
+        248,
+        31
+      ],
+      "port_rng": [
+        251,
+        32
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 39,
+      "orig_rng": [
+        72,
+        52
+      ],
+      "port_rng": [
+        75,
+        53
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 40,
+      "orig_rng": [
+        152,
+        73
+      ],
+      "port_rng": [
+        156,
+        74
+      ],
+      "delta": [
+        4,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 81,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 41,
+      "orig_rng": [
+        232,
+        94
+      ],
+      "port_rng": [
+        236,
+        95
+      ],
+      "delta": [
+        4,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 42,
+      "orig_rng": [
+        56,
+        115
+      ],
+      "port_rng": [
+        60,
+        116
+      ],
+      "delta": [
+        4,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 43,
+      "orig_rng": [
+        137,
+        136
+      ],
+      "port_rng": [
+        140,
+        137
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 81,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 44,
+      "orig_rng": [
+        218,
+        157
+      ],
+      "port_rng": [
+        221,
+        158
+      ],
+      "delta": [
+        3,
+        1
+      ],
+      "orig_9e41": 81,
+      "orig_9e55": 21,
+      "port_9e41": 81,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E41@WRK0:709": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 45,
+      "orig_rng": [
+        43,
+        179
+      ],
+      "port_rng": [
+        45,
+        179
+      ],
+      "delta": [
+        2,
+        0
+      ],
+      "orig_9e41": 81,
+      "orig_9e55": 22,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:9A58": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@LE1:9A75": 1,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 46,
+      "orig_rng": [
+        123,
+        200
+      ],
+      "port_rng": [
+        127,
+        201
+      ],
+      "delta": [
+        4,
+        1
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 82,
+      "port_9e55": 22,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 47,
+      "orig_rng": [
+        203,
+        221
+      ],
+      "port_rng": [
+        209,
+        223
+      ],
+      "delta": [
+        6,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 82,
+      "port_9e55": 22,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 48,
+      "orig_rng": [
+        29,
+        242
+      ],
+      "port_rng": [
+        33,
+        244
+      ],
+      "delta": [
+        4,
+        2
+      ],
+      "orig_9e41": 82,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E41@WRK0:709": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 49,
+      "orig_rng": [
+        109,
+        7
+      ],
+      "port_rng": [
+        116,
+        9
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 83,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 50,
+      "orig_rng": [
+        189,
+        28
+      ],
+      "port_rng": [
+        196,
+        30
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 51,
+      "orig_rng": [
+        14,
+        49
+      ],
+      "port_rng": [
+        22,
+        51
+      ],
+      "delta": [
+        8,
+        2
+      ],
+      "orig_9e41": 81,
+      "orig_9e55": 21,
+      "port_9e41": 82,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 52,
+      "orig_rng": [
+        95,
+        70
+      ],
+      "port_rng": [
+        102,
+        72
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 81,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 53,
+      "orig_rng": [
+        175,
+        91
+      ],
+      "port_rng": [
+        182,
+        93
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 54,
+      "orig_rng": [
+        255,
+        112
+      ],
+      "port_rng": [
+        6,
+        114
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 55,
+      "orig_rng": [
+        79,
+        133
+      ],
+      "port_rng": [
+        86,
+        135
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 56,
+      "orig_rng": [
+        162,
+        154
+      ],
+      "port_rng": [
+        169,
+        156
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 83,
+      "orig_9e55": 21,
+      "port_9e41": 83,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:A396": 1,
+        "9E41@LE1:A472": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E41@WRK0:709": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 57,
+      "orig_rng": [
+        242,
+        175
+      ],
+      "port_rng": [
+        249,
+        177
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 58,
+      "orig_rng": [
+        66,
+        196
+      ],
+      "port_rng": [
+        73,
+        198
+      ],
+      "delta": [
+        7,
+        2
+      ],
+      "orig_9e41": 80,
+      "orig_9e55": 21,
+      "port_9e41": 80,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 59,
+      "orig_rng": [
+        148,
+        217
+      ],
+      "port_rng": [
+        154,
+        219
+      ],
+      "delta": [
+        6,
+        2
+      ],
+      "orig_9e41": 82,
+      "orig_9e55": 21,
+      "port_9e41": 81,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "u": 60,
+      "orig_rng": [
+        231,
+        240
+      ],
+      "port_rng": [
+        236,
+        240
+      ],
+      "delta": [
+        5,
+        0
+      ],
+      "orig_9e41": 83,
+      "orig_9e55": 23,
+      "port_9e41": 82,
+      "port_9e55": 21,
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:22A0B": 1,
+        "9E41@LE1:22A72": 1,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@LE1:22A14": 1,
+        "9E55@LE1:22A83": 1,
+        "9E55@WRK3:1A1": 1
+      }
+    }
+  ],
+  "divergences": [
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 17,
+      "record": "127 (ARMY__02:0, уч. 0)",
+      "field": "the motion +2D: orig 00 vs port 30",
+      "instruction": "LE1:DA92 (cmp [edx+19F1], 7CFh) -> LE1:830A (call 902F)",
+      "port_symbol": "OriginalAiRules.Census / SkirmishAi.TickAi",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Ограничение сверки без --ai: AI[0]+19F1=0 в дампе, без 1E87A цель 6038A не берётся (с --ai совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 24,
+      "record": "6038A (ARMY__03:33, уч. 6)",
+      "field": "the flags +17: orig 0000 vs port 0300",
+      "instruction": "LE1:830A (call 902F) -> удар 127 по 6038A (ARMY__03:33)",
+      "port_symbol": "OriginalAiRules.Census / Skirmish.UpdateObject",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Следствие 127 на обн. 17: без --ai 127 не бьёт кувшин 6038A (с --ai совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 32,
+      "record": "99 (ARMY__03:3, уч. 0)",
+      "field": "the phase +15: orig 00 vs port 01",
+      "instruction": "ARMY__03.WRK (рождение фантома 100000 после 6038A) -> LE1:830A",
+      "port_symbol": "OriginalAiRules.Census / Skirmish.OriginalBrainUpdate",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Следствие 6038A: без --ai фантом 100000 не родился, цель +1C не взята (с --ai до обн. 143 совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 34,
+      "record": "32 (ARMY__02:1, уч. 0)",
+      "field": "the phase +15: orig 00 vs port 01",
+      "instruction": "ARMY__03.WRK (рождение фантома 100000 после 6038A) -> LE1:830A",
+      "port_symbol": "OriginalAiRules.Census / Skirmish.OriginalBrainUpdate",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Следствие 6038A: без --ai фантом 100000 не родился, цель +1C не взята (с --ai до обн. 143 совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 36,
+      "record": "158 (ARMY__02:0, уч. 0)",
+      "field": "the phase +15: orig 00 vs port 01",
+      "instruction": "ARMY__03.WRK (рождение фантома 100000 после 6038A) -> LE1:830A",
+      "port_symbol": "OriginalAiRules.Census / Skirmish.OriginalBrainUpdate",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Следствие 6038A: без --ai фантом 100000 не родился, цель +1C не взята (с --ai до обн. 143 совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 103,
+      "record": "63 (ARMY__02:20, уч. 0)",
+      "field": "the phase +15: orig 00 vs port 01",
+      "instruction": "ARMY__03.WRK (рождение фантома 100000 после 6038A) -> LE1:830A",
+      "port_symbol": "OriginalAiRules.Census / Skirmish.OriginalBrainUpdate",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Следствие 6038A: без --ai фантом 100000 не родился, цель +1C не взята (с --ai до обн. 143 совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 24,
+      "record": "пул эффектов, слот 2",
+      "field": "orig ffffffff vs port 0500ff7e",
+      "instruction": "LE1:9727 (вспышка удара 127 по 6038A)",
+      "port_symbol": "Skirmish.Fx / OriginalAiRules.Census",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Ограничение сверки без --ai: без удара 127 по 6038A эффект слота 2 не создаётся (с --ai совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 24,
+      "record": "601AC (ARMY__05:4)",
+      "field": "RNG: orig (2, 0) vs port (1, 0)",
+      "instruction": "LE1:DA92 -> LE1:830A (пропуск 8311 -> 8B4C -> B5AB -> 9E41)",
+      "port_symbol": "OriginalAiRules.Census / SkirmishAi.TickAi",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Ограничение сверки без --ai: AI[6]+19F1=0, DA7F не видит 60358, 82C3 проваливается в 8B4C->B5AB (+1 байт 9E41; с --ai совпало)."
+    },
+    {
+      "source": "v17/map1-1 (без --ai)",
+      "update": 152,
+      "record": "601AC (ARMY__05:4)",
+      "field": "RNG: orig (2, 0) vs port (1, 0)",
+      "instruction": "LE1:DA92 -> LE1:830A (пропуск 8311 -> 8B4C -> B5AB -> 9E41)",
+      "port_symbol": "OriginalAiRules.Census / SkirmishAi.TickAi",
+      "category": "ограничение сверки",
+      "resolved_by_ai": true,
+      "cause": "Ограничение сверки без --ai: AI[6]+19F1=0, DA7F не видит 60358, 82C3 проваливается в 8B4C->B5AB (+1 байт 9E41; с --ai совпало)."
+    },
+    {
+      "source": "v17/map1-1 (с --ai)",
+      "update": 144,
+      "record": "32 (ARMY__02:1, уч. 0)",
+      "field": "the heading +25: orig 1b vs port 0b",
+      "instruction": "LE1:70B0 / LE1:73F5 (выбор направления пути)",
+      "port_symbol": "Skirmish.SearchPath / Skirmish.StandingGrid",
+      "category": "помощь игроку",
+      "resolved_by_ai": false,
+      "cause": "Помощь пути юниту игрока (уч. 0, не требует правки по условию пользователя; проявляется только на обн. 144)."
+    },
+    {
+      "source": "start-phantom (319F)",
+      "update": 2,
+      "record": "животные/объекты (A444)",
+      "field": "[19EB]: orig 156 vs port 157 (колебание ±1 на u=2..30)",
+      "instruction": "LE1:A45B..A46D (ESI - [1C49] + [19EA] == 0 -> call 9E41)",
+      "port_symbol": "Skirmish.ObjectVoice (VoicePhase[0..7] == 0)",
+      "category": "расстояние блоков памяти",
+      "resolved_by_ai": false,
+      "cause": "Расстояние (pool - dat) & 0xFF между пулом и таблицей армии. Его задают размеры файлов армий; в порте стоит 0. Голоса A46D сдвигаются по обновлениям."
+    },
+    {
+      "source": "start-phantom (319F)",
+      "update": 31,
+      "record": "уч. 3 ИИ (+34F, 22806) и голос 460051",
+      "field": "RNG: orig (197, 139) vs port (200, 140) (delta (3, 1))",
+      "instruction": "LE1:A46D -> LE1:22847 (22E66) -> LE1:2285F (22F4D) -> LE1:2287B -> Mode 5 (22A6D/22A7E/22ACD)",
+      "port_symbol": "Skirmish.ObjectVoice (VoicePhase)",
+      "category": "расстояние блоков памяти",
+      "resolved_by_ai": false,
+      "cause": "Следствие того же расстояния: голос A46D у порта на u=31, у стенда на u=34, поэтому перед 1E7EA взят +1 байт 9E41; 22E46 выбирает шаблон 201h вместо 215h, 22E85 даёт BL=0 вместо BL=2, и в том же проходе исполняется Mode 5 (+2 9E41, +1 9E55)."
+    }
+  ]
+}
