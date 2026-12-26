@@ -34,12 +34,14 @@ public partial class DisplaySettingsWindow : Node2D
             var at = new Vector2(Window.Position.X + 28 + column * 112, Window.Position.Y + 48 + row * 16);
             Add(at, $"{res.X} на {res.Y}", !DisplaySettings.Fullscreen && DisplaySettings.Resolution == res, () => DisplaySettings.Set(resolution: res, fullscreen: false));
         }
-        Add(new(Window.Position.X + 28, Window.Position.Y + 120), DisplaySettings.Fullscreen ? "Полный экран: да" : "Полный экран: нет", false,
+        Add(new(Window.Position.X + 28, Window.Position.Y + 113), DisplaySettings.Fullscreen ? "Полный экран: да" : "Полный экран: нет", false,
             () => DisplaySettings.Set(fullscreen: !DisplaySettings.Fullscreen));
-        Add(new(Window.Position.X + 28, Window.Position.Y + 136), DisplaySettings.ClassicLayout ? "Рамка: оригинал 4:3" : "Рамка: широкий экран", false,
+        Add(new(Window.Position.X + 28, Window.Position.Y + 129), DisplaySettings.ClassicLayout ? "Рамка: оригинал 4:3" : "Рамка: широкий экран", false,
             () => DisplaySettings.Set(classic: !DisplaySettings.ClassicLayout));
-        Add(new(Window.Position.X + 28, Window.Position.Y + 152), DisplaySettings.OriginalAi ? "ИИ: оригинальный" : "ИИ: улучшенный", false,
+        Add(new(Window.Position.X + 28, Window.Position.Y + 145), DisplaySettings.OriginalAi ? "ИИ: оригинальный" : "ИИ: улучшенный", false,
             () => DisplaySettings.Set(originalAi: !DisplaySettings.OriginalAi));
+        Add(new(Window.Position.X + 28, Window.Position.Y + 161), DisplaySettings.ReturnOnDeath ? "Гибель героя: вернуться" : "Гибель героя: конец игры", false,
+            () => DisplaySettings.Set(returnOnDeath: !DisplaySettings.ReturnOnDeath));
         string back = "Назад";
         Add(new(Window.GetCenter().X - _font.Width(back) / 2f, Window.End.Y - 22), back, false, () => Visible = false);
         return _items;

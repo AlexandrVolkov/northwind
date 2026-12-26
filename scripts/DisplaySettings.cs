@@ -5,7 +5,7 @@ namespace Northwind;
 
 /// <summary>Screen and game settings of the port (not part of the original game, which ran at 640×480): window resolution from 720p to 4K
 /// in 16:9 and 16:10, fullscreen, and the classic 4:3 layout. Autoload «Display»; saved in user://display.json.
-/// F11 or Alt+Enter toggles fullscreen; F9, «Экран» on the menu panel or the main menu opens <see cref="DisplaySettingsWindow"/>.</summary>
+/// F11 or Alt+Enter toggles fullscreen; «Экран» on the menu panel or the main menu, and F9 outside a mission, opens <see cref="DisplaySettingsWindow"/>.</summary>
 public partial class DisplaySettings : CanvasLayer
 {
     public static readonly Vector2I[] Resolutions =
@@ -23,6 +23,9 @@ public partial class DisplaySettings : CanvasLayer
     /// <summary>Play against the original's ported AI logic (default, the user's decision of 23.12) instead of the port's improved one.</summary>
     public static bool OriginalAi { get; private set; } = true;
 
+    /// <summary>The death of the leader brings the game back to the autosave about five minutes before (the user's wish, docs/questions.md, question 5); off: the game ends, as in the original.</summary>
+    public static bool ReturnOnDeath { get; private set; } = true;
+
     private sealed class Saved
     {
         public int Width { get; set; } = 1280;
@@ -31,6 +34,7 @@ public partial class DisplaySettings : CanvasLayer
         public bool ClassicLayout { get; set; }
         /// <summary>The choice of the improved AI. The files written before 23.12 hold «OriginalAi»: false there was the old default, stored with any other setting, not a choice, so that name is not read.</summary>
         public bool ImprovedAi { get; set; }
+        public bool ReturnOnDeath { get; set; } = true;
     }
 
     private DisplaySettingsWindow _window = null!;
@@ -58,7 +62,7 @@ public partial class DisplaySettings : CanvasLayer
             if (saved == null) return;
             var chosen = new Vector2I(saved.Width, saved.Height);
             Resolution = Resolutions.Contains(chosen) ? chosen : Resolutions[0];
-            Fullscreen = saved.Fullscreen; ClassicLayout = saved.ClassicLayout; OriginalAi = !saved.ImprovedAi;
+            Fullscreen = saved.Fullscreen; ClassicLayout = saved.ClassicLayout; OriginalAi = !saved.ImprovedAi; ReturnOnDeath = saved.ReturnOnDeath;
         }
         catch (Exception error) { GD.PushWarning($"Display settings ignored: {error.Message}"); }
     }
@@ -66,7 +70,7 @@ public partial class DisplaySettings : CanvasLayer
     private static void Save()
     {
         using var file = FileAccess.Open(File, FileAccess.ModeFlags.Write);
-        file?.StoreString(JsonSerializer.Serialize(new Saved { Width = Resolution.X, Height = Resolution.Y, Fullscreen = Fullscreen, ClassicLayout = ClassicLayout, ImprovedAi = !OriginalAi }));
+        file?.StoreString(JsonSerializer.Serialize(new Saved { Width = Resolution.X, Height = Resolution.Y, Fullscreen = Fullscreen, ClassicLayout = ClassicLayout, ImprovedAi = !OriginalAi, ReturnOnDeath = ReturnOnDeath }));
     }
 
     /// <summary>Applies the settings to the window. Fullscreen uses the monitor's own resolution (borderless);
@@ -87,12 +91,13 @@ public partial class DisplaySettings : CanvasLayer
         DisplayServer.WindowSetPosition(screen.Position + (screen.Size - size) / 2);
     }
 
-    public static void Set(Vector2I? resolution = null, bool? fullscreen = null, bool? classic = null, bool? originalAi = null)
+    public static void Set(Vector2I? resolution = null, bool? fullscreen = null, bool? classic = null, bool? originalAi = null, bool? returnOnDeath = null)
     {
         if (resolution is { } r && Resolutions.Contains(r)) Resolution = r;
         if (fullscreen is { } f) Fullscreen = f;
         if (classic is { } c) ClassicLayout = c;
         if (originalAi is { } a) OriginalAi = a;
+        if (returnOnDeath is { } d) ReturnOnDeath = d;
         Save();
         if (DisplayServer.GetName() != "headless") Apply();
     }
@@ -101,6 +106,6 @@ public partial class DisplaySettings : CanvasLayer
     {
         if (e is not InputEventKey { Pressed: true, Echo: false } key) return;
         if (key.Keycode == Key.F11 || (key.Keycode == Key.Enter && key.AltPressed)) { Set(fullscreen: !Fullscreen); GetViewport().SetInputAsHandled(); }
-        else if (key.Keycode == Key.F9) { _window.Visible = !_window.Visible; GetViewport().SetInputAsHandled(); }
+        else if (key.Keycode == Key.F9 && (_window.Visible || !SkirmishMain.Playing)) { _window.Visible = !_window.Visible; GetViewport().SetInputAsHandled(); }
     }
 }

@@ -112,6 +112,7 @@ public partial class TestRunner : Node
                 case "tax": TaxChecks(); break;
                 case "turn-order": TurnOrderChecks(); break;
                 case "mutiny": MutinyChecks(); break;
+                case "checkpoints": await CheckpointChecks(); break;
                 case "campaign-army": await CampaignArmyChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;
