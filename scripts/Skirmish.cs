@@ -73,6 +73,9 @@ public sealed class SkirmishRules
     public bool OldMutiny { get; set; }
     /// <summary>A journal older than the version 25: the order «go» of one unit to a taken or closed cell gets a free cell beside it (<see cref="Skirmish.Move"/>), and the guidance leads him round a taken goal he has reached (docs/move-order.md).</summary>
     public bool OldMoveCell { get; set; }
+    /// <summary>A journal older than the version 26: a unit leaves its target only when the target has no health at all (it read its own DAT[46]), so it struck an opened chest to pieces, and a fallen target gave it the experience of its own
+    /// kind (<see cref="OriginalUnitActions.F8ABF"/>, docs/quest-chests.md).</summary>
+    public bool OldBeaten { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;

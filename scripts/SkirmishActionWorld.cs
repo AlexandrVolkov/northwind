@@ -685,6 +685,7 @@ public sealed partial class Skirmish
         private byte[]? _start;
         private byte[] ChainRecord(uint pointer) { int offset = (int)(pointer - ChainBase); return battle.ObjectPool.Record(offset, (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.ObjectPool.Record(offset, 0x14)[0x10..])).ToArray(); }
         public byte[] Template => actor.Parameters;
+        public bool OwnForTarget => battle.Rules.OldBeaten;
         /// <summary>CB77 may hand the building over (D1BA), count the capture in the statistics [6BA] and file the request 9 (1EAED): only the world of FS:BD drives these.</summary>
         public bool Capture { get; init; }
         /// <summary>8917 of a siege machine: the world drives its 9064 and A758 (the crew that gets out, <see cref="Created"/>).</summary>
