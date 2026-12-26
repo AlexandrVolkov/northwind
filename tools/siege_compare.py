@@ -29,8 +29,9 @@ def events(row, original, offset):
     return {k: v for k, v in result.items() if v[0] != v[1]}
 
 
-def compare(port):
-    native = json.loads((ROOT / "tests/fixtures/siege-world.json").read_text())
+def compare(port, *, assault=False):
+    arena = "siege-assault" if assault else "siege-world"
+    native = json.loads((ROOT / f"tests/fixtures/{arena}.json").read_text())
     output = []
     for n, p in zip(native, port, strict=True):
         if n["map"] != p["map"] or len(p["frames"]) != 30 or len(set(p["ids"])) != 8:
@@ -53,5 +54,5 @@ def compare(port):
 
 
 if __name__ == "__main__":
-    for r in compare(json.loads(Path(sys.argv[1]).read_text())):
+    for r in compare(json.loads(Path(sys.argv[1]).read_text()), assault="--assault" in sys.argv):
         print(r["map"], hex(r["offset"]), r["native"], r["port"], r["differences"], r["first"])

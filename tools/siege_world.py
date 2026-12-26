@@ -10,7 +10,7 @@ from verify_campaign_marks import BASE, STOP
 import verify_campaign_revisit as core
 
 
-def capture(game, mission, steps=1500):
+def capture(game, mission, steps=1500, *, assault=False, hits=None):
     owner = {2: 0, 7: 1, 9: 2}[mission]
     result = dict(map=mission, owner=owner, actors=[], frames=[], events=[])
 
@@ -110,6 +110,13 @@ def capture(game, mission, steps=1500):
                 for i, a in enumerate(result["actors"])
             ]
 
+        if assault:
+            # Seed the order bytes from 485D..4864, without simulating a player click.
+            gate = result["actors"][1]["ref"]
+            for attacker in result["actors"][3:]:
+                addr = pool + attacker["ref"]
+                cpu.mem_write(addr + 0x1C, gate.to_bytes(4, "little"))
+                cpu.mem_write(addr + 0x14, bytes([(read(addr + 0x14, 1)[0] & 7) | 0x50]))
         result["loaded"] = records()
         result["rng"] = list(read(0x19EB, 2))
         step = 0
@@ -139,6 +146,20 @@ def capture(game, mission, steps=1500):
             if v == old:
                 return
             pc = c.reg_read(UC_X86_REG_EIP)
+            if hits is not None and off == 25 and pc == BASE + 0xBFFE:
+                # 97A4..97AD saves ESI before EDI. Only trust the known
+                # nested WRK call frame, not the scratch ESI at BFFE.
+                sp = c.reg_read(UC_X86_REG_ESP)
+                source = u(sp + 12) - pool if u(sp + 4) == BASE + 0x97AC else None
+                attacker = next(
+                    (
+                        i
+                        for i, actor in enumerate(result["actors"])
+                        if actor["ref"] == source and result["detached"][i] is None
+                    ),
+                    None,
+                )
+                hits.append([mission, step, attacker, idx, old, v])
             result["events"].append(
                 [step, idx, off, old, v, hex(pc - BASE if BASE <= pc < BASE + 0x40000 else pc)]
             )
@@ -158,4 +179,9 @@ def capture(game, mission, steps=1500):
 
 
 if __name__ == "__main__":
-    print(json.dumps([capture(Path(sys.argv[1]), m) for m in (2, 7, 9)], separators=(",", ":")))
+    print(
+        json.dumps(
+            [capture(Path(sys.argv[1]), m, assault="--assault" in sys.argv) for m in (2, 7, 9)],
+            separators=(",", ":"),
+        )
+    )

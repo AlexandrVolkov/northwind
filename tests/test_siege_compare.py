@@ -18,6 +18,18 @@ class SiegeCompareTests(unittest.TestCase):
         self.assertEqual(events(row, n, 25), {(1, 7): (5, 240)})
         self.assertEqual(events(row, n, 28), {(2, 7): (0, "actor2")})
 
+    def test_assault(self):
+        port = json.loads((ROOT / "tests/fixtures/siege-assault-port-9de8ec88.json").read_text())
+        rows = compare(port, assault=True)
+        self.assertEqual([r["first"][0] for r in rows if r["offset"] == 25], [38, 29, 27])
+        for row in port:
+            for raw in row["loaded"][3:]:
+                self.assertEqual(int.from_bytes(bytes.fromhex(raw)[28:32], "little"), row["ids"][1])
+        self.assertEqual(
+            [e for row in port for e in row["events"] if e[1:3] == [1, 25] and (e[3] == 50 or e[4] == 0)],
+            [[63, 1, 25, 50, 49], [1175, 1, 25, 9, 0]],
+        )
+
     def test_first_difference(self):
         for rev, expected in [
             ("aedbd25a", [75, 70, None, 63, 103, 217, 63, 71, 65]),

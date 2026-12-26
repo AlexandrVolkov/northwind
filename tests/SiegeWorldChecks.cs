@@ -5,7 +5,14 @@ public partial class TestRunner
 {
     private void SiegeWorldChecks()
     {
-        using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/siege-world.json");
+        RunSiege(false);
+        RunSiege(true);
+    }
+
+    private void RunSiege(bool assault)
+    {
+        string arena = assault ? "siege-assault" : "siege-world";
+        using var fixture = GameData.Read<JsonDocument>($"res://tests/fixtures/{arena}.json");
         var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
         int previous = MapAssets.Current;
         var rows = new List<object>();
@@ -42,6 +49,18 @@ public partial class TestRunner
                     }
                     actors.Add(actor);
                 }
+                if (assault)
+                {
+                    uint gate = row.GetProperty("actors")[1].GetProperty("ref").GetUInt32();
+                    foreach (var actor in actors.Skip(3))
+                    {
+                        var target = actor.Record.AsSpan(0x1c, 4);
+                        Check(BitConverter.ToUInt32(target) == gate && (actor.Record[20] & 0xf8) == 0x50,
+                            $"C132 initial gate attack {map}/{actor.Id}");
+                        actor.Target = actors[1].Id;
+                        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(target, actor.Target);
+                    }
+                }
                 battle.SeedForTest(row.GetProperty("rng")[0].GetByte(),row.GetProperty("rng")[1].GetByte());
                 string[] Snapshot() => actors.Select(a=>Convert.ToHexString(a.Record)).ToArray();
                 var loaded = Snapshot();
@@ -63,7 +82,7 @@ public partial class TestRunner
                 rows.Add(new { map, ids=actors.Select(a=>a.Id).ToArray(), loaded, frames, events });
             }
             Check(rows.Count==3,"C132 three arenas");
-            var path=Godot.ProjectSettings.GlobalizePath("res://build/siege-port.json");
+            var path=Godot.ProjectSettings.GlobalizePath(assault ? "res://build/siege-assault-port.json" : "res://build/siege-port.json");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path,JsonSerializer.Serialize(rows));
         }
