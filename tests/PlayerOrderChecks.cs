@@ -6,7 +6,7 @@ public partial class TestRunner
     /// <summary>The orders of the buttons (4749..4759, 485D..4864, 6243..624C) reach a man who is on his way to a far enemy: «Стоять» stops him, «Идти» sends him elsewhere, a new attack is taken from any state.</summary>
     private void PlayerOrderChecks()
     {
-        PlayerOrderOracleChecks(); AiOrderKeepsRouteChecks(); WorkerOrderChecks(); WorkerRecordOrderChecks(); WorkerAttackChecks();
+        PlayerOrderOracleChecks(); AiOrderKeepsRouteChecks(); MoveCellChecks(); WorkerOrderChecks(); WorkerRecordOrderChecks(); WorkerAttackChecks();
         using var battle = DeathBattle(1); var hero = battle.Hero; var mage = battle.SceneryObjects.First(Skirmish.IsMage);
         battle.Attack([hero.Id], mage.Id); battle.Attack([hero.Id], mage.Id); Pass(battle, 100);
         Check(hero.Stepping && hero.Target == mage.Id, "The hero goes to the far enemy he was sent against");
@@ -23,6 +23,25 @@ public partial class TestRunner
         Check(hero.Cell == to && !hero.Stepping && (hero.Record[0x14] & 7) == 0, $"«Идти» takes him off the attack to the place ({to}, he is at {hero.Cell})");
         var next = to + new Vector2I(0, -3); battle.Move([hero.Id], next); Pass(battle, 12); battle.Move([hero.Id], to); Pass(battle, 80);
         Check(hero.Cell == to, $"A second move replaces the first one ({hero.Cell})");
+    }
+
+    /// <summary>4DC8..4DD8: one unit is sent to the very cell of the click, taken or closed, and ends beside it; a journal older than the version 25 and several units get free cells (docs/move-order.md).</summary>
+    private void MoveCellChecks()
+    {
+        foreach (bool old in new[] { false, true })
+        {
+            using var battle = CreateFundedSkirmish(); battle.AiEnabled = false; battle.FlowAdapters = false; battle.Rules.OldMoveCell = old;
+            var hero = battle.Hero; var worker = Recruit(battle, true)!; Pass(battle, 60);
+            var taken = worker.Cell; bool accepted = battle.Move([hero.Id], taken) == 1; var written = new Vector2I(hero.Record[0x22], hero.Record[0x23]);
+            Check(accepted && (written == taken) == !old && (hero.Record[0x14] & 0x78) == 0x48, $"A move to a taken cell keeps the cell of the click, old {old}: {taken}, written {written}");
+            Pass(battle, 600); int away = Math.Max(Math.Abs(hero.Cell.X - taken.X), Math.Abs(hero.Cell.Y - taken.Y));
+            Check(!hero.Stepping && (hero.Record[0x14] & 7) == 0 && worker.Cell == taken && away is 1 or 2, $"He ends beside it, old {old}: {hero.Cell}, {taken}");
+            if (old) continue;
+            var castle = battle.Actors.First(a => a.Structure && a.Team == 0);
+            Check(battle.Move([hero.Id], castle.Cell) == 1 && (hero.Record[0x22], hero.Record[0x23]) == (castle.Cell.X, castle.Cell.Y), "A closed cell is accepted too"); Pass(battle, 600);
+            Check(!hero.Stepping && (hero.Record[0x14] & 7) == 0, $"He comes to rest by the building: {hero.Cell}, {castle.Cell}");
+            Check(battle.Move([hero.Id, worker.Id], castle.Cell + new Vector2I(6, 0)) == 2 && (hero.Record[0x22], hero.Record[0x23]) != (worker.Record[0x22], worker.Record[0x23]), "Two units get two cells");
+        }
     }
 
     /// <summary>A worker of the player: sent elsewhere in the middle of a step he goes there, «Стоять» stops him.</summary>

@@ -61,9 +61,8 @@ public partial class TestRunner
         };
     }
 
-    /// <summary>The updates of the scene that repeat the record of the phantom, and those that draw as many random bytes as the original. While the player gives no order all 300 of the fixture do; after an order to the hero the rows part at
-    /// these updates at the earliest (docs/turn-order.md).</summary>
-    private const int StartPhantomMoving = 118, StartRandomMoving = 97, StartRandomSame = 300;
+    /// <summary>The updates of the scene that repeat the record of the phantom, and those that draw as many random bytes as the original. All 300 of the fixture do, with an order to the hero and without one (docs/move-order.md).</summary>
+    private const int StartRandomSame = 300;
     private async Task StartPhantomSceneChecks()
     {
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/start-phantom.json");
@@ -108,7 +107,8 @@ public partial class TestRunner
                     Check(frames.Count == 300 && battle.UpdatesRun == 300, "C124 300 production updates captured (does not assert original identity)");
                     // The scene itself follows the original byte for byte (without the references +1C..+1F and +28..+2B) until the random streams part.
                     GD.Print($"start-phantom: seed {seed}, moving {moving}: random {drawn}, phantom {same} updates as in the original");
-                    int random = moving ? StartRandomMoving : StartRandomSame, phantom = moving ? StartPhantomMoving : StartRandomSame;
+                    const int random = StartRandomSame, phantom = StartRandomSame;
+                    if (moving) Check(!battle.Hero.Stepping && battle.Hero.Cell != new Vector2I(13, 29) && (battle.Hero.Record[0x22], battle.Hero.Record[0x23]) != (12, 28), $"The hero stops beside the taken cell: {battle.Hero.Cell}");
                     Check(drawn >= random, $"[19EB]/[19EC] are the original's for {drawn} updates (at least {random}): seed {seed}, moving {moving}");
                     Check(same >= phantom, $"C124 the phantom of the scene is the original's for {same} updates (at least {phantom}): seed {seed}, moving {moving}");
                 }
