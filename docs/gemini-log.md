@@ -1281,4 +1281,4 @@
 - При передаче осадной машины с экипажем через `Skirmish.HandOver` важно сохранять `+31/+32` в копии и не запускать высадку `OriginalUnitActions.F8917` на старой записи (`+19 = 0`).
 
 ## Проверка Claude: G133–G137, G139, G141, G142 — 2026-12-26
-Все восемь инструментов перезапущены с `--check` на файлах игры и воспроизвелись. Приняты целиком G134, G135, G136, G137, G139, G142; частично G133 и G141. Записи выше оставлены как были. Неверны в них: советы G133 задать `VoicePhase` и поменять `HalfStep` в `SingleStep`; имя `OriginalScrollRules.ObjectClass` в G137 (верно `OriginalOrderCursor.ObjectClass`); важность S05, S07, S16, S18 и S19 в G141. Причины — в [gemini-tasks.md](gemini-tasks.md).
+Все восемь инструментов перезапущены с `--check` на файлах игры и воспроизвелись. Приняты целиком G134, G135, G136, G137, G139, G142; частично G133 и G141. Записи выше оставлены как были. Неверны в них: совет G133 поменять `HalfStep` в `SingleStep` и его числа `VoicePhase` (они для игры без звука); имя `OriginalScrollRules.ObjectClass` в G137 (верно `OriginalOrderCursor.ObjectClass`); важность S05, S07, S16, S18 и S19 в G141. Причины — в [gemini-tasks.md](gemini-tasks.md).

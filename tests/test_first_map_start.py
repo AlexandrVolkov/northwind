@@ -29,7 +29,7 @@ class TestFirstMapStart(unittest.TestCase):
         for s in fx["u31_shift_proof"]:
             self.assertTrue(s["matches_port_exact"], f"u=31 mismatch for seed {s['seed']}")
         # Without the distance of the memory blocks of the harness (the port's VoicePhase = 0) both random streams agree for 58 updates:
-        # the differences before that are the harness', not the port's.
+        # the differences before that come from this distance alone, not from the order of the steps.
         self.assertEqual([z["seed"] for z in fx["zero_phase_proof"]], [0, 1, 255])
         for z in fx["zero_phase_proof"]:
             self.assertGreaterEqual(z["same_updates"], 58)

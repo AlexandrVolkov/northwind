@@ -2502,9 +2502,9 @@
       "field": "[19EB]: orig 156 vs port 157 (колебание ±1 на u=2..30)",
       "instruction": "LE1:A45B..A46D (ESI - [1C49] + [19EA] == 0 -> call 9E41)",
       "port_symbol": "Skirmish.ObjectVoice (VoicePhase[0..7] == 0)",
-      "category": "условие стенда",
+      "category": "расстояние блоков памяти",
       "resolved_by_ai": false,
-      "cause": "Расстояние (pool - dat) & 0xFF между блоками памяти: в игре его задаёт менеджер памяти, на стенде — раскладка Unicorn, в порте 0. Голоса A46D сдвигаются по обновлениям."
+      "cause": "Расстояние (pool - dat) & 0xFF между пулом и таблицей армии. Его задают размеры файлов армий; в порте стоит 0. Голоса A46D сдвигаются по обновлениям."
     },
     {
       "source": "start-phantom (319F)",
@@ -2513,7 +2513,7 @@
       "field": "RNG: orig (197, 139) vs port (200, 140) (delta (3, 1))",
       "instruction": "LE1:A46D -> LE1:22847 (22E66) -> LE1:2285F (22F4D) -> LE1:2287B -> Mode 5 (22A6D/22A7E/22ACD)",
       "port_symbol": "Skirmish.ObjectVoice (VoicePhase)",
-      "category": "условие стенда",
+      "category": "расстояние блоков памяти",
       "resolved_by_ai": false,
       "cause": "Следствие того же расстояния: голос A46D у порта на u=31, у стенда на u=34, поэтому перед 1E7EA взят +1 байт 9E41; 22E46 выбирает шаблон 201h вместо 215h, 22E85 даёт BL=0 вместо BL=2, и в том же проходе исполняется Mode 5 (+2 9E41, +1 9E55)."
     }
