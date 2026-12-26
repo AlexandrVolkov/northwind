@@ -48,14 +48,17 @@ public sealed partial class Skirmish
     internal void FaunaVoice(SkirmishActor animal, uint effect, uint mask) { FaunaVoiceCalls++; ObjectVoice(animal, effect, mask); }
 
     /// <summary>The body of A444 for any object of the skirmish (the animals' state 0, the idle stable 12DA and factory F02 through FS:129 of their scripts): see <see cref="FaunaVoice"/>.</summary>
-    /// <summary>The low byte of [6AA] − the table of the army (A45B..A463). In the game the memory manager decides it, here it is 0; the check «arrival-world» puts the one of its x86 run.</summary>
+    /// <summary>The low byte of [6AA] − the table of the army (A45B..A463), by the place of the army in the list of GAME.EPI (+0 of a record). Both blocks of DPMI begin on a page (measured in the running game, docs/voice-phase.md), so only the
+    /// place of the DAT in the block of 3396 remains: 12 regions of 841h bytes, then DAT, WRK, 16 TRE, SPR and, with the sound on, FX of every army, and two bytes of the header of the DAT. One number per army for the whole campaign.</summary>
+    internal static readonly byte[] VoiceWithSound = [0xf2, 0x4a, 0x7f, 0x0d, 0x39, 0, 0, 0], VoiceWithoutSound = [0xf2, 0x6b, 0x21, 0xef, 0x73, 0, 0, 0];
+    /// <summary>The game with a sound card; the checks put the numbers of their x86 run, a journal before the version 19 zeros (<see cref="SkirmishRules.OldVoice"/>).</summary>
     internal readonly byte[] VoicePhase = new byte[8];
     internal void ObjectVoice(SkirmishActor animal, uint effect, uint mask)
     {
         if (VoiceAsked.Count < 4096) VoiceAsked.Add(animal.Id);
         byte max = animal.Parameters[0x45]; sbyte threshold = (sbyte)(max - (max >> 2));
         if ((sbyte)animal.Record[0x19] < threshold) return;
-        // A45B..A463: ESI − [1C49] + [19EA]. The places in the pool and in the DAT are those of the original; the distance of the two DPMI blocks (one number per army for the whole battle) is not known and stands as 0 (<see cref="VoicePhase"/>).
+        // A45B..A463: ESI − [1C49] + [19EA]. The places in the pool and in the DAT are those of the original, the distance of the two DPMI blocks is <see cref="VoicePhase"/>.
         byte key = (byte)((animal.PoolRecord >= 0 ? animal.PoolRecord : (int)animal.Id) - animal.Source.TemplateIndex * 0xab + _globalTick + VoicePhase[animal.Record[0] & 7]);
         if ((mask & 0xff & key) != 0) return;
         if ((((mask >> 8) & 0xff) & _terrainCatalog.NextRandomByte()) != 0) return;

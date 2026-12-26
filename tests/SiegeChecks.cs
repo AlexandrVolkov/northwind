@@ -439,6 +439,7 @@ public partial class TestRunner
             int worked = 0, tried = 0;
             foreach (var trap in Traps(b, template))
             {
+                for (int t = 0; template == 5 && trap[0x2a] != 0x0a && t < 200; t++) b.Advance(1 / 18.2);   // the previous soldier sank this wall too: a rising wall crushes whoever is put into it (3F8, FS:157 with CL = FFh) before it looks around
                 int tx = BitConverter.ToInt32(trap, 4) >> 5, ty = BitConverter.ToInt32(trap, 8) >> 5; var man = b.SpawnForTest(0, new Vector2I(tx, template == 4 ? ty + 2 : ty), 0); tried++;   // the way goes below the face, which is a rock itself
                 bool acted = false;
                 for (int t = 0; t < 300 && !acted; t++) { if (man.Alive) man.Record[0x19] = 100; else if (template == 5) man = b.SpawnForTest(0, new Vector2I(tx, ty), 0);   // the enemies of the map 3 may kill him before the wall sees him

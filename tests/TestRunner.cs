@@ -71,6 +71,7 @@ public partial class TestRunner : Node
                 case "player-away-ai-scene": await PlayerAwayAiSceneChecks(); break;
                 case "start-phantom": StartPhantomChecks(); break;
                 case "start-phantom-scene": await StartPhantomSceneChecks(); break;
+                case "voice-phase-scene": await VoicePhaseSceneChecks(); break;
                 case "campaign-time-scene": await CampaignTimeSceneChecks(); break;
                 case "arrival-world": ArrivalWorldChecks(); break;
                 case "container-world": ContainerWorldChecks(); break;

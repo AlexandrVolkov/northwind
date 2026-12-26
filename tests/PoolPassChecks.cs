@@ -143,7 +143,7 @@ public partial class TestRunner
         Check(lasts == 4, $"The flash of a mage's strike lasts 4 updates ({lasts})");
     }
 
-    /// <summary>ARMY__05.WRK 27..31: a bird calls A444 before its vitals with no sound. A444 draws a byte when the low byte of ESI − [1C49] + [19EA] is 0 (the mask FFh); 90E9 always draws one, and nothing else of a flying bird does.</summary>
+    /// <summary>ARMY__05.WRK 27..31: a bird calls A444 before its vitals with no sound. A444 draws a byte when the low byte of ESI − [1C49] + [19EA] (with the distance of the two blocks, docs/voice-phase.md) is 0 (the mask FFh); 90E9 always draws one, and nothing else of a flying bird does.</summary>
     private void VoiceOfTheBirds(Skirmish battle, int map)
     {
         var turns = new List<(byte[] Record, byte Index)>(); int birds = 0, voices = 0, wrong = 0;
@@ -154,7 +154,7 @@ public partial class TestRunner
             foreach (var (one, next) in turns.Zip(turns.Skip(1)))
             {
                 if (!flying.TryGetValue(one.Record, out var bird) || bird.PoolRecord < 0) continue;
-                bool voice = (byte)(bird.PoolRecord - bird.Source.TemplateIndex * 0xab + battle.GlobalTick) == 0; int drawn = (byte)(next.Index - one.Index);
+                bool voice = (byte)(bird.PoolRecord - bird.Source.TemplateIndex * 0xab + battle.GlobalTick + battle.VoicePhase[bird.Record[0]]) == 0; int drawn = (byte)(next.Index - one.Index);
                 birds++; if (voice) voices++; if (drawn != (voice ? 2 : 1)) wrong++;
             }
         }
