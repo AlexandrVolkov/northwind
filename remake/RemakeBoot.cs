@@ -11,7 +11,7 @@ public partial class RemakeBoot : Node
     {
         GetWindow().Title = "Орда — Северный ветер: ремейк";
         if (OwnFolder() && DisplayServer.GetName() != "headless") DisplaySettings.Apply();
-        CheatSettings.Load(); CallDeferred(MethodName.Start);
+        DisplaySettings.UseStrongAi(); CheatSettings.Load(); CallDeferred(MethodName.Start);
     }
     private void Start()
     {

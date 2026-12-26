@@ -22,6 +22,10 @@ public partial class DisplaySettings : CanvasLayer
     public static bool ClassicLayout { get; private set; }
     /// <summary>Play against the original's ported AI logic (default, the user's decision of 23.12) instead of the port's improved one.</summary>
     public static bool OriginalAi { get; private set; } = true;
+    /// <summary>A game built on the port has a strong AI of its own and plays against it by default (docs/remake.md); its choice is stored apart from that of the port.</summary>
+    public static bool StrongAi { get; private set; }
+    private static bool? _strongChoice;
+    public static void UseStrongAi() { StrongAi = true; OriginalAi = _strongChoice == false; Load(); }
 
     /// <summary>The death of the leader brings the game back to the autosave about five minutes before (the user's wish, docs/questions.md, question 5); off: the game ends, as in the original.</summary>
     public static bool ReturnOnDeath { get; private set; } = true;
@@ -35,6 +39,8 @@ public partial class DisplaySettings : CanvasLayer
         /// <summary>The choice of the improved AI. The files written before 23.12 hold «OriginalAi»: false there was the old default, stored with any other setting, not a choice, so that name is not read.</summary>
         public bool ImprovedAi { get; set; }
         public bool ReturnOnDeath { get; set; } = true;
+        /// <summary>The choice of the strong AI, null: never made.</summary>
+        public bool? StrongAi { get; set; }
     }
 
     private DisplaySettingsWindow _window = null!;
@@ -62,7 +68,7 @@ public partial class DisplaySettings : CanvasLayer
             if (saved == null) return;
             var chosen = new Vector2I(saved.Width, saved.Height);
             Resolution = Resolutions.Contains(chosen) ? chosen : Resolutions[0];
-            Fullscreen = saved.Fullscreen; ClassicLayout = saved.ClassicLayout; OriginalAi = !saved.ImprovedAi; ReturnOnDeath = saved.ReturnOnDeath;
+            Fullscreen = saved.Fullscreen; ClassicLayout = saved.ClassicLayout; _strongChoice = saved.StrongAi; OriginalAi = StrongAi ? saved.StrongAi == false : !saved.ImprovedAi; ReturnOnDeath = saved.ReturnOnDeath;
         }
         catch (Exception error) { GD.PushWarning($"Display settings ignored: {error.Message}"); }
     }
@@ -70,7 +76,7 @@ public partial class DisplaySettings : CanvasLayer
     private static void Save()
     {
         using var file = FileAccess.Open(File, FileAccess.ModeFlags.Write);
-        file?.StoreString(JsonSerializer.Serialize(new Saved { Width = Resolution.X, Height = Resolution.Y, Fullscreen = Fullscreen, ClassicLayout = ClassicLayout, ImprovedAi = !OriginalAi, ReturnOnDeath = ReturnOnDeath }));
+        file?.StoreString(JsonSerializer.Serialize(new Saved { Width = Resolution.X, Height = Resolution.Y, Fullscreen = Fullscreen, ClassicLayout = ClassicLayout, ImprovedAi = !StrongAi && !OriginalAi, StrongAi = _strongChoice, ReturnOnDeath = ReturnOnDeath }));
     }
 
     /// <summary>Applies the settings to the window. Fullscreen uses the monitor's own resolution (borderless);
@@ -96,7 +102,7 @@ public partial class DisplaySettings : CanvasLayer
         if (resolution is { } r && Resolutions.Contains(r)) Resolution = r;
         if (fullscreen is { } f) Fullscreen = f;
         if (classic is { } c) ClassicLayout = c;
-        if (originalAi is { } a) OriginalAi = a;
+        if (originalAi is { } a) { OriginalAi = a; if (StrongAi) _strongChoice = !a; }
         if (returnOnDeath is { } d) ReturnOnDeath = d;
         Save();
         if (DisplayServer.GetName() != "headless") Apply();

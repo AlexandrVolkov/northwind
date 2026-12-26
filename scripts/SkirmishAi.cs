@@ -275,7 +275,7 @@ public sealed partial class Skirmish
                 TurnEnded?.Invoke(p, before);
             }
             _aiSlot = Rules.EnemySlot; PlayerPurse(true);
-            if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
+            if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => { StrongSettlement(slot); ImprovedStrategy(slot); });
             return;
         }
         var mine = _aiBlocks[player];
@@ -307,7 +307,7 @@ public sealed partial class Skirmish
         else foreach (int slot in led.Append(player).Order())   // the absence (10E19): the player's settlement has the character 1 and its whole turn, in its place of the walk 1E7F7
             { _aiSlot = slot; if (slot == player) LedTurn(player); else TurnOf((byte)slot); }
         _aiSlot = Rules.EnemySlot; PlayerPurse(true);
-        if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
+        if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => { StrongSettlement(slot); ImprovedStrategy(slot); });
     }
 
     /// <summary>Per-section timings of the world step (milliseconds, count), filled while <see cref="ProfileOn"/> is set.</summary>
