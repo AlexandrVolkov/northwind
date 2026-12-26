@@ -68,6 +68,7 @@ public partial class TestRunner : Node
                 case "worker-squad-world": WorkerSquadWorldChecks(); break;
                 case "worker-squad-world-scene": WorkerSquadWorldSceneChecks(); break;
                 case "player-away-ai": PlayerAwayAiChecks(); break;
+                case "absent-player": AbsentPlayerChecks(); break;
                 case "player-away-ai-scene": await PlayerAwayAiSceneChecks(); break;
                 case "start-phantom": StartPhantomChecks(); break;
                 case "start-phantom-scene": await StartPhantomSceneChecks(); break;

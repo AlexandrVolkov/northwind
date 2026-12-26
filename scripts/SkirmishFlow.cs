@@ -133,7 +133,7 @@ public sealed partial class Skirmish
 
     /// <summary>The flow adapters the user asked for on 22.11 (docs/flow.md: the ring of the buildings is left, a neighbouring free tree instead of waiting) work for the units of the player with either AI; the units of the AI
     /// follow them only with the improved one, so the original AI is not changed.</summary>
-    internal bool FlowHelps(SkirmishActor unit) => ImprovedAi || unit.Team == 0 && !PlainPaths;
+    internal bool FlowHelps(SkirmishActor unit) => ImprovedAi || unit.Team == 0 && !PlainPaths && !PlayerLed;
     /// <summary>For the comparison with the original (campaign-soak): the units of the player get no help either.</summary>
     internal bool PlainPaths { get; set; }
     private int _flowSweep;
@@ -154,7 +154,7 @@ public sealed partial class Skirmish
     /// <summary>A produced unit walks off the exit to a free cell a few steps away (and not into a ring) instead of standing in the doorway.</summary>
     private void RecruitStepsAway(SkirmishActor recruit, SkirmishActor producer)
     {
-        if (!FlowAdapters) return;
+        if (!FlowAdapters || PlayerLed && producer.Team == 0) return;
         if (ParkingCell(recruit, recruit.Cell, 7, recruit.Cell, 3) is { } spot) OrderMove(recruit, spot, 1);
     }
 
@@ -162,7 +162,7 @@ public sealed partial class Skirmish
     /// each retry of the producer moves the next.</summary>
     internal void ClearExit(SkirmishActor producer, TemplateEntry template)
     {
-        if (!FlowAdapters) return;
+        if (!FlowAdapters || PlayerLed && producer.Team == 0) return;
         var exit = RecruitExit(producer, template); var cell = new Vector2I((int)(exit.X >> 5), (int)(exit.Y >> 5));
         var blocker = Actors.Where(a => a.Team == producer.Team && IdleForFlow(a) && Math.Max(Math.Abs(a.Cell.X - cell.X), Math.Abs(a.Cell.Y - cell.Y)) <= 2)
             .OrderBy(a => (a.Cell - cell).LengthSquared()).FirstOrDefault();
@@ -174,7 +174,7 @@ public sealed partial class Skirmish
     /// full or busy → the same mine). A move order or Stop forgets the job.</summary>
     private void WorkerRetryTick(SkirmishActor worker)
     {
-        if (!FlowAdapters) return;
+        if (!FlowAdapters || PlayerLed) return;
         if (worker.Team != 0 || worker.LastJob is not { } job) return;
         bool idle = !worker.Stepping && worker.Goal == null && worker.Route.Count == 0 && worker.Record[0x31] == 0 && (worker.Record[0x14] & 0x47) == 0;
         if (!idle) { worker.IdleSince = -1; return; }

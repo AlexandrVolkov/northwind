@@ -82,7 +82,8 @@ public sealed partial class Skirmish
             if (_aiBlocks.Length > i && _aiBlocks[i] is { } block) block.AsSpan(0, Math.Min(S, block.Length)).CopyTo(states.AsSpan(i * S));
         }
         uint budget = away, time = 0; var world = new CatchUpWorld(this, () => { for (int i = 0; i < count; i++) participants.AsSpan(i * P + 0xb9, 16).CopyTo(_participants[i].AsSpan(0xb9)); SyncDiplomacy(); });
-        OriginalCampaignCatchup.Away(region, states, participants, count, ref budget, ref time, 0, 1, 0, (byte)Rules.PlayerSlot, world);
+        try { OriginalCampaignCatchup.Away(region, states, participants, count, ref budget, ref time, 0, 1, 0, (byte)Rules.PlayerSlot, world); }
+        finally { EndAbsence(); }   // 338E, before 10802 receives the leader
         AwaySteps += time;
     }
     /// <summary>The part of the time of the world [1CA9] that this map has not stepped itself: the time it began with (337E) and the steps on the other maps beyond the 800h of the catch-up (10E2E).</summary>
@@ -95,12 +96,33 @@ public sealed partial class Skirmish
             if (battle._aiBlocks[army] is not { } block) return;
             OriginalCampaignLosses.Apply(block, loss, battle.AiChain((byte)army));
         }
-        public void ResetMission() => relations();   // the relations of the region are in the participants now; 1E6C2 itself gives the player his character 0, which he has already
-        /// <summary>1E740(player, 1): the settlement of the player is led by the character 1 while the time passes, and 338E (1E6C2) takes it back. DEBT: the port has no AI turn for the player's participant
-        /// (<see cref="AiSlots"/>), so his settlement only works off its orders.</summary>
-        public void System(byte army, byte mode) { }
+        public void ResetMission() => relations();   // the relations of the region are in the participants now; 1E6C2 itself (10EB2) returns at once: the player has the character 0 (1E6CD)
+        /// <summary>1E740(player, 1): the settlement of the player is led by the character 1 while the time passes, and 338E (1E6C2) takes it back (<see cref="EndAbsence"/>).</summary>
+        public void System(byte army, byte mode) => battle.BeginAbsence(army, mode);
         public void RunWorld(uint steps) => battle.RunSteps(steps);
     }
+    /// <summary>1E740(player, character) of 10E19 has given the player a character: the whole turn 1E7EA runs for his settlement (<see cref="TickAi"/>), and the help the port gives to his units and producers (docs/flow.md) rests.</summary>
+    [field: ImageDefault] internal bool PlayerLed { get; private set; }
+    /// <summary>10EBE: 1E740 for the player. The AI of the port also needs what it knows of an army (<see cref="AiContext"/>); the player's is ARMY__02, for the time of the absence only.</summary>
+    internal void BeginAbsence(byte player, byte character)
+    {
+        if (Rules.OldAbsence || !AiEnabled || _aiStates == null || _aiCharacters.Length == 0) return;
+        _aiContexts[player] = SettlementContext(_participants[player][0], FileOf(player));
+        OriginalAiRules.SetCharacter(_aiBlocks[player], _participants[player], character, _aiCharacters);
+        PlayerLed = true;
+    }
+    /// <summary>338E: 1E6C2 gives the player the character 0 again and empties his plans; the squads, the buildings begun and the queues of the producers stay as the AI has left them. The other half of 1E6C2 — the first
+    /// participant with the character 0 before him takes that of the scenario (1E70F..1E72E, one and no more) — finds nobody: no participant of the twelve scenarios but the player has the character 0.</summary>
+    internal void EndAbsence()
+    {
+        if (!PlayerLed) return;
+        byte player = (byte)Rules.PlayerSlot; PlayerLed = false; _aiContexts.Remove(player);
+        OriginalAiRules.SetCharacter(_aiBlocks[player], _participants[player], 0, _aiCharacters);
+    }
+    /// <summary>For the checks (absent-player): an object goes out of the world as in 103EC, without the file of the campaign.</summary>
+    internal void LeaveWorldForTest(SkirmishActor actor) => LeaveWorld(actor);
+    /// <summary>For the checks (absent-player): [19EB], [19EC] and [19ED] of the original at 1E807, the start of each turn of the player's settlement; null in the game.</summary>
+    [field: ImageDefault] internal Queue<(byte First, byte Second, byte Third)>? LedRandomForTest { get; set; }
     /// <summary>11087: 42BB, 96CD, D3E5, 1E7EA, 9BF9 per step, without 44C0 and without sound; an update of the port is two steps, an odd one is made alone.</summary>
     private void RunSteps(uint steps)
     {

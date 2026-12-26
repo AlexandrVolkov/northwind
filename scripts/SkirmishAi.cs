@@ -54,6 +54,20 @@ public sealed partial class Skirmish
         public readonly Dictionary<(byte Producer, byte Made), byte> Intervals = [];
     }
     private readonly Dictionary<int, AiContext> _aiContexts = [];
+    /// <summary>The context of a settlement of the army <paramref name="army"/>: its templates and the producers of data/original_producers.json (ARMY__02).</summary>
+    private AiContext SettlementContext(byte army, string file)
+    {
+        var context = new AiContext { Army = army, Templates = _templates.Armies[file].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
+        using var producers = GameData.Read<System.Text.Json.JsonDocument>("res://data/original_producers.json");
+        foreach (var item in producers.RootElement.GetProperty("producers").EnumerateObject())
+        {
+            byte producer = byte.Parse(item.Name);
+            var makes = item.Value.GetProperty("makes").EnumerateArray().Select(v => (byte)v.GetInt32()).ToArray(); var intervals = item.Value.GetProperty("intervals").EnumerateArray().Select(v => (byte)v.GetInt32()).ToArray();
+            context.Makes[producer] = makes; context.TableOffsets[producer] = item.Value.GetProperty("wrk_table_offset").GetInt32();
+            for (int i = 0; i < intervals.Length; i++) context.Intervals.TryAdd((producer, makes[i]), intervals[i]);
+        }
+        return context;
+    }
     private AiContext Ctx(int slot) => _aiContexts.TryGetValue(slot, out var c) ? c : _aiContexts.Values.First();
     private byte[][] _aiTemplates => Ctx(_aiSlot).Templates;
     private byte _aiArmy => Ctx(_aiSlot).Army;
@@ -189,9 +203,10 @@ public sealed partial class Skirmish
     }
 
     /// <summary>The chain of the participant as the AI reads it: its records that 98DB has not taken out of the chain yet (a dead unit leaves it at the end of its death, <see cref="DetachFromPool"/>),
-    /// without the units of the improved AI's waves (<see cref="SkirmishActor.Detached"/>).</summary>
+    /// without the units of the improved AI's waves (<see cref="SkirmishActor.Detached"/>). The settlement of the absent player is walked by the addresses of the pool, as in the original; the others still in the order of the
+    /// port's list, which differs after a birth in a freed place.</summary>
     internal List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
-        Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached).Select(a => (a.Record, a.Parameters)).ToList();
+        (PlayerLed && participant == Rules.PlayerSlot ? PlayerChain.OrderBy(PoolOrder) : Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached)).Select(a => (a.Record, a.Parameters)).ToList();
 
     /// <summary>Participant records from the diplomacy state: +12 war mask, +34 message queue, +B9 relations.</summary>
     private void SyncParticipants()
@@ -228,10 +243,13 @@ public sealed partial class Skirmish
         SyncParticipants(); PlayerPurse(false);
         byte player = (byte)Rules.PlayerSlot;
         var mine = _aiBlocks[player];
-        BinaryPrimitives.WriteUInt32LittleEndian(mine.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) + 1);
-        if ((BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) & 0x1f) == 0)
-            OriginalAiRules.Census(mine, _participants[player], AiChain(player), (byte)Map.Width, (byte)Map.Height);
-        TickPlayerSquads(player);   // 1ED26, 1F078; the rest of the turn (209B0..23C11) is closed for the player by the flags +19E4..+1A34 of the character 0
+        if (!PlayerLed)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(mine.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) + 1);
+            if ((BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) & 0x1f) == 0)
+                OriginalAiRules.Census(mine, _participants[player], AiChain(player), (byte)Map.Width, (byte)Map.Height, Rules.OldAbsence ? null : _aiSquadWorld!.Fog);
+        }
+        if (!PlayerLed) TickPlayerSquads(player);   // 1ED26, 1F078; the rest of the turn (209B0..23C11) is closed for the player by the flags +19E4..+1A34 of the character 0
         // 1E7F7 walks all [6C8] = [6C6] blocks (docs/ai.md «Какие участники получают ИИ»): the counter +1 and the census 1E87A every 32 steps run for every participant, also the mages', the animals'
         // and the neutral ones (their strength +19F1 gates the multi-pit wrapper 2B74 and FS:1B7 readers). The rest of their turn (1ED26..23C11) is still not run for them (debt, docs/continuation.md).
         var led = AiSlots;
@@ -243,9 +261,11 @@ public sealed partial class Skirmish
                 OriginalAiRules.Census(other, _participants[p], AiChain(p), (byte)Map.Width, (byte)Map.Height);
             OriginalAiTurn.Tribute(_aiTurnWorld!, p);
         }
-        OriginalAiTurn.Tribute(_aiTurnWorld!, player);   // 23244 stands before the test of the character: a player who has capitulated pays too
+        if (!PlayerLed) OriginalAiTurn.Tribute(_aiTurnWorld!, player);   // 23244 stands before the test of the character: a player who has capitulated pays too
 
-        foreach (int slot in AiSlots) { _aiSlot = slot; TurnOf((byte)slot); }
+        if (!PlayerLed) foreach (int slot in led) { _aiSlot = slot; TurnOf((byte)slot); }
+        else foreach (int slot in led.Append(player).Order())   // the absence (10E19): the player's settlement has the character 1 and its whole turn, in its place of the walk 1E7F7
+            { _aiSlot = slot; if (slot == player) LedTurn(player); else TurnOf((byte)slot); }
         _aiSlot = Rules.EnemySlot; PlayerPurse(true);
         if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
     }
@@ -676,7 +696,7 @@ public sealed partial class Skirmish
             battle.Inside(new Vector2I(x, y)) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(battle, participant),
                 Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[(byte)templateArmy].RawRecordHex), (byte)templateArmy, 2, participant, (uint)(x * 32 + 16), (uint)(y * 32 + 16));
         public byte[]? Create(byte participant, byte army, byte template, byte variant, uint x, uint y) =>
-            battle.AiSlots.Contains(participant) ? battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), participant).Record : null;
+            battle.AiSlots.Contains(participant) || battle.PlayerLed && participant == battle.Rules.PlayerSlot ? battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), participant).Record : null;
         public void Register(byte[] record) { }
         /// <summary>A4C2: the squad's message is a sound of WORK.FX at the squad's centre.</summary>
         public void Message(ReadOnlySpan<byte> squad, uint text) => battle.WorkSound(text, squad[0x20], squad[0x21]);
@@ -689,8 +709,8 @@ public sealed partial class Skirmish
         public byte ParticipantCount => battle._participantCount;
         /// <summary>Adapter: siege engines (16, 26) do not march with the campaign's army yet (they stay idle at home and the army never reports ready), so the
         /// fill of the army request leaves them out; other requests may still order them.</summary>
-        public bool Improved => battle.ImprovedAi;
-        public IReadOnlyList<byte> ArmyFill(byte participant, uint mask, uint value) => battle.ImprovedAi ? Buildable(participant, mask, value) : Buildable(participant, mask, value).Where(t => t is not (16 or 26)).ToList();
+        public bool Improved => battle.ImprovedAi && battle._aiSlot != battle.Rules.PlayerSlot;   // the settlement of the absent player is led by the original's character 1
+        public IReadOnlyList<byte> ArmyFill(byte participant, uint mask, uint value) => Improved ? Buildable(participant, mask, value) : Buildable(participant, mask, value).Where(t => t is not (16 or 26)).ToList();
         public IReadOnlyList<byte> Buildable(byte participant, uint mask, uint value) => OriginalTechRules.Buildable(battle.Ctx(participant).Templates, battle.TreeOf(participant), true, mask, value);
         public byte[] Template(byte participant, byte template) => battle.Ctx(participant).Templates[template];
         public uint Reference(byte[] record) { long t = battle.P0(); var id = battle.ActorOfRecord(record)?.Id ?? 0; battle.P1("w.reference", t); return id; }
