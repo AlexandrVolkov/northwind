@@ -458,6 +458,11 @@ public partial class OriginalHud : Node2D
         if (button == MouseButton.Left && BuildItemAt(point) != null) { Game.ClickBuildPanel(point - new Vector2(Shift, 0)); QueueRedraw(); return true; }
         if (MapRect.HasPoint(point)) return false;
         point = ToClassic(point);
+        if (!MenuOpen && Minimap.HasPoint(point))
+        {
+            Game.ClickMinimap((point - Minimap.Position) / Minimap.Size * new Vector2(Game.Battle.Map.Width, Game.Battle.Map.Height) * 32, button == MouseButton.Right);
+            QueueRedraw(); return true;
+        }
         if (button != MouseButton.Left) return true;
         if (MenuOpen)
         {
@@ -471,8 +476,6 @@ public partial class OriginalHud : Node2D
             else if (ScrollFaster.HasPoint(point)) Game.ChangeScrollSpeed(+1);
         }
         else if (MenuButton.HasPoint(point)) MenuOpen = true;
-        else if (Minimap.HasPoint(point))
-            Game.FocusWorld((point - Minimap.Position) / Minimap.Size * new Vector2(Game.Battle.Map.Width, Game.Battle.Map.Height) * 32);
         else if (Game.Battle.Actors.FirstOrDefault(a => Game.Selection.Contains(a.Id)) is { } unit)
         {
             if (CommandAt(point) is { } command) Game.OrderSlot(unit, command);
