@@ -1027,3 +1027,9 @@
 Сделано: создан отчёт `docs/last-participants.md` с таблицей слотов `6, 7, 8` по всем 12 картам.
 Доказательства: найдена ошибка адаптера `scripts/SkirmishMessages.cs:53` — жёстко заданный слот `7` при войне с `6` на карте `05` (`slots=9`) объявляет войну **Кевину** (`ARMY__03:18`, слот 7), а не лесу (`ARMY__05`, слот `8`).
 Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G106: Поход среди врагов: целый ход юнита на x86 — 2026-12-25
+Коммиты: см. следующий коммит `G106:` в `gemini-work`.
+Сделано: создан оракул полного прохода `42BB` `tools/march_in_battle_x86.py` (`--write`/`--check`, без `except: pass`), фикстура `tests/fixtures/march-in-battle-x86.json` (**12 сцен** × 300 обновлений на `war1-300`/`war5-300`), обновлён `docs/march-in-battle.md` и `tests/test_march_in_battle.py`.
+Доказательства: во всех 12 сценах 0 ошибок x86. Воин (`CC`) в мире дошёл до `[21, 28]` (`t=194`), а под ударом (`d=1`) бросил поход на `t=20` инструкцией `LE:1 8266` (`+14: 01 → 00`, `+1C=4C00` сохранился); предводитель (`63`) под ударом бросил поход на `t=36` (`LE:1 8266`).
+Проверки: `python3 tools/march_in_battle_x86.py --check`, `python3 -m unittest tests/test_march_in_battle.py -v`, `python3 tools/docs_link_audit.py --check`.
