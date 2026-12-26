@@ -55,6 +55,8 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
     public Action<uint, ushort, DiplomacyMessage>? Unhandled { get; set; }
     /// <summary>The dialog handlers of <see cref="OriginalQuestRules"/>: they may replace the type of the message (the stack slot [ESP+4] that EDD5 stores back).</summary>
     public Func<uint, ushort, DiplomacyMessage, byte>? QuestHandler { get; set; }
+    /// <summary>F000: the 2500 taken off the counter +73h of the block of the one on whom the war is declared (the block is the skirmish's; <see cref="DiplomacyState.Reputation"/> keeps the counter of the checks).</summary>
+    [field: ImageDefault] public Action<byte>? WarPenalty { get; set; }   // an image older than the version 24 has none, and its rules have OldMutiny
     private int _patchedType = -1;
     private bool _reacting;
     private readonly List<(byte Me, byte Them, int Offset, uint Table)> _deferred = [];
@@ -94,6 +96,7 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
                     byte them = record.Other;
                     state.Reputation[them] -= 2500;
                     if (state.Reputation[them] <= 0) state.Reputation[them] = 0;
+                    WarPenalty?.Invoke(them);
                     War(state, bl, them);
                     React(state, bl, them);
                     return;

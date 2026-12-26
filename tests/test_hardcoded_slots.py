@@ -29,12 +29,12 @@ class HardcodedSlotsAuditTest(unittest.TestCase):
         self.assertEqual(m5["slots_3_4_6_7_8"]["8"]["scn_character"], 6)
 
         by_id = {f["id"]: f for f in payload["findings"]}
-        # High-priority G141 map-5 bugs must all be present with map 5 flagged
-        for key in ("S13", "S14", "S15", "S07", "S16"):
+        # The sites that look at the participants 6 and 7 are flagged on the map 5; the war of the slot 7 is kept for old saves only
+        for key in ("S23", "S24", "S07", "S16"):
             self.assertIn(key, by_id)
             self.assertIn(5, by_id[key]["wrong_maps"])
-        # Closed G74 regressions must stay absent
-        for closed in ("S01", "S02", "S03", "S04"):
+        # Closed regressions (G74, G141) must stay absent
+        for closed in ("S01", "S02", "S03", "S04", "S13", "S14", "S15"):
             self.assertNotIn(closed, by_id)
         # No unclassified generic findings in current codebase
         self.assertFalse(any(fid.startswith("U") for fid in by_id))
@@ -48,6 +48,11 @@ class HardcodedSlotsAuditTest(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual([f["id"] for f in audit.scan_findings(Path(td), [])], ["S04"])
+            p.write_text("public bool Stat5(int owner) => battle.Diplomacy.Dead[owner & 7];\n", encoding="utf-8")
+            (p.parent / "Skirmish.cs").write_text("if (them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);\n", encoding="utf-8")
+            (p.parent / "SkirmishMessages.cs").write_text(
+                "if (type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);\n", encoding="utf-8")
+            self.assertEqual({f["id"] for f in audit.scan_findings(Path(td), [])}, {"S13", "S14", "S15"})
 
     def test_sabotage_new_hardcoded_slot_in_cs_is_caught(self) -> None:
         """Real input sabotage: inject an unexpected `owner == 7` check into a temp copy of scripts/."""
@@ -71,7 +76,7 @@ class HardcodedSlotsAuditTest(unittest.TestCase):
             self.assertIn(5, res[0]["wrong_maps"])
 
     def test_sabotage_scenario_json_changes_wrong_maps_evaluation(self) -> None:
-        """Real data sabotage: turn map 1 into a 9-slot map (slot 7 = mage, slot 8 = beasts) and verify S13/S15 flag map 1."""
+        """Real data sabotage: turn map 1 into a 9-slot map (slot 7 = mage, slot 8 = beasts) and verify S23/S07 flag map 1."""
         with tempfile.TemporaryDirectory() as td:
             fake_root = Path(td)
             shutil.copytree(ROOT / "scripts", fake_root / "scripts")
@@ -93,8 +98,8 @@ class HardcodedSlotsAuditTest(unittest.TestCase):
 
             sabotaged = audit.build_payload(fake_root)
             by_id = {f["id"]: f for f in sabotaged["findings"]}
-            self.assertEqual(by_id["S13"]["wrong_maps"], [1, 5])
-            self.assertEqual(by_id["S15"]["wrong_maps"], [1, 5])
+            self.assertEqual(by_id["S23"]["wrong_maps"], [1, 5])
+            self.assertEqual(by_id["S07"]["wrong_maps"], [1, 5])
 
 
 if __name__ == "__main__":

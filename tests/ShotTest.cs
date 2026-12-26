@@ -243,9 +243,16 @@ public partial class TestRunner
         GetTree().Root.Size = new Vector2I(1280, 720);
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
         scene.SelectCastle(); scene.BuildMenuOpen = true;
-        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        GetViewport().GetTexture().GetImage().SavePng("res://build/shot-list.png");
+        async System.Threading.Tasks.Task Shot(string name)
+        {
+            for (int i = 0; i < 60; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"res://build/{name}.png");
+        }
+        await Shot("shot-list");
+        for (int i = 0; i < 5; i++) scene.Battle.OrderUnit(scene.Battle.PlayerCastle, 10); await Shot("shot-queue");
+        scene.OrderSlot(scene.Battle.PlayerCastle, scene.Hud.Commands()[4]); await Shot("shot-produce");   // the queue of the panel (64AD)
+        scene.Battle.CancelRecruitment(); scene.BuildMenuOpen = true; scene.BeginBarracksPlacement(); await Shot("shot-placing");   // the list is away while the building is placed
         GetTree().Quit();
     }
 }

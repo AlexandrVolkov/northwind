@@ -192,7 +192,7 @@ def run_soak_mode(
     }
 
 
-def trace_native_start_phantom(game: Path, updates: int = 60, seed: int = 0, shift_u31: int = 0) -> dict:
+def trace_native_start_phantom(game: Path, updates: int = 60, seed: int = 0, shift_u31: int = 0, zero_phase: bool = False) -> dict:
     """Run native 319F..3221 on map 1 (verify_start_phantom setup) and trace every 9E41/9E55 call."""
     import verify_campaign_revisit as core
     from campaign_runtime import initializer, run
@@ -206,7 +206,7 @@ def trace_native_start_phantom(game: Path, updates: int = 60, seed: int = 0, shi
         UC_X86_REG_ESP,
     )
 
-    out: dict = {}
+    out: dict = {"walk_frames": []}
 
     def observe(cpu, state, case, player, place):
         run(cpu, 0x1E6C2)
@@ -218,10 +218,12 @@ def trace_native_start_phantom(game: Path, updates: int = 60, seed: int = 0, shi
         pool = struct.unpack("<I", bytes(cpu.mem_read(0x6AA, 4)))[0]
         wrk_bases: dict[int, int] = {}
         voice_phases: dict[str, str] = {}
+        dat_bases: dict[int, int] = {}
         for army in range(6):
             dat = struct.unpack("<I", bytes(cpu.mem_read(0x6CE + army * 86, 4)))[0]
             wrk = struct.unpack("<I", bytes(cpu.mem_read(0x6CA + army * 86 + 9, 4)))[0]
             if dat:
+                dat_bases[army] = dat
                 voice_phases[str(army)] = f"0x{(pool - dat) & 0xFF:02X}"
             if wrk:
                 wrk_bases[army] = wrk
@@ -235,6 +237,15 @@ def trace_native_start_phantom(game: Path, updates: int = 60, seed: int = 0, shi
             off = address - BASE
             frame = cur_frame[0]
             u = frame // 2 + 1
+            if off == 0x42DB:   # 42BB walks the objects in this frame ([1C4F] ran out)
+                out["walk_frames"].append(frame)
+                return
+            if off == 0xA463:   # EAX = ESI - [1C49]: take the distance of the two memory blocks of this harness out, as the port does (VoicePhase = 0)
+                if zero_phase:
+                    army = uc.mem_read(uc.reg_read(UC_X86_REG_ESI), 1)[0]
+                    distance = (pool - dat_bases[army]) & 0xFF
+                    uc.reg_write(UC_X86_REG_EAX, (uc.reg_read(UC_X86_REG_EAX) - distance) & 0xFFFFFFFF)
+                return
             if off == 0x1E7EA:
                 if shift_u31 and frame == 60:
                     idx = uc.mem_read(0x19EB, 1)[0]
@@ -282,7 +293,7 @@ def trace_native_start_phantom(game: Path, updates: int = 60, seed: int = 0, shi
                 )
 
         hooks = []
-        for off in (0x9E41, 0x9E55, 0x1E7EA, 0x2284C, 0x22864, 0x2287B):
+        for off in (0x42DB, 0xA463, 0x9E41, 0x9E55, 0x1E7EA, 0x2284C, 0x22864, 0x2287B):
             hooks.append(cpu.hook_add(UC_HOOK_CODE, on_hook, begin=BASE + off, end=BASE + off))
         cpu.ctl_remove_cache(BASE, BASE + 0x40000)
 
@@ -376,6 +387,25 @@ def build_fixture(game: Path, dump_path: Path) -> dict:
                 "matches_port_exact": shifted_u31 == port_u31,
                 "orig_u31_events": t0["u31_ai_events"],
                 "shifted_u31_events": t1["u31_ai_events"],
+            }
+        )
+
+    # The same run without the distance of the memory blocks (the port's VoicePhase = 0): how long do the streams stay equal?
+    zero_rows = []
+    for seed in (0, 1, 255):
+        t = trace_native_start_phantom(game, updates=60, seed=seed, zero_phase=True)
+        walks = t["walk_frames"]
+        if walks != list(range(0, 120, 2)):
+            raise RuntimeError(f"Seed {seed}: the walks of 42BB are not in the even frames: {walks[:8]}")
+        first = next((row for row in t["by_update"] if row["orig_rng"] != sp_port_by_seed[seed][row["u"] - 1]["rng"][:2]), None)
+        zero_rows.append(
+            {
+                "seed": seed,
+                "same_updates": 60 if first is None else first["u"] - 1,
+                "first_update": None if first is None else first["u"],
+                "orig_rng": None if first is None else first["orig_rng"],
+                "port_rng": None if first is None else sp_port_by_seed[seed][first["u"] - 1]["rng"][:2],
+                "callers": {} if first is None else first["callers"],
             }
         )
 
@@ -487,9 +517,9 @@ def build_fixture(game: Path, dump_path: Path) -> dict:
             "field": f"[19EB]: orig {first_osc['orig_rng'][0]} vs port {first_osc['port_rng'][0]} (колебание ±1 на u=2..30)",
             "instruction": "LE1:A45B..A46D (ESI - [1C49] + [19EA] == 0 -> call 9E41)",
             "port_symbol": "Skirmish.ObjectVoice (VoicePhase[0..7] == 0)",
-            "category": "отличие порта",
+            "category": "расстояние блоков памяти",
             "resolved_by_ai": False,
-            "cause": "Отличие порта: VoicePhase[army] = 0 вместо DPMI-разности (pool - dat) & 0xFF; голоса A46D сдвигаются по обновлениям.",
+            "cause": "Расстояние (pool - dat) & 0xFF между пулом и таблицей армии. Его задают размеры файлов армий; в порте до версии сохранений 19 стоял 0. Голоса A46D сдвигаются по обновлениям.",
         }
     )
     divergences.append(
@@ -498,11 +528,11 @@ def build_fixture(game: Path, dump_path: Path) -> dict:
             "update": u31_row["u"],
             "record": "уч. 3 ИИ (+34F, 22806) и голос 460051",
             "field": f"RNG: orig {tuple(u31_row['orig_rng'])} vs port {tuple(u31_row['port_rng'])} (delta {tuple(u31_row['delta'])})",
-            "instruction": "LE1:319F ([1C4F]) + LE1:A46D -> LE1:22847 (22E66) -> LE1:2285F (22F4D) -> LE1:2287B -> Mode 5 (22A6D/22A7E/22ACD)",
-            "port_symbol": "Skirmish.SingleStep + Skirmish.ObjectVoice + OriginalAiOrders.Process",
-            "category": "отличие порта",
+            "instruction": "LE1:A46D -> LE1:22847 (22E66) -> LE1:2285F (22F4D) -> LE1:2287B -> Mode 5 (22A6D/22A7E/22ACD)",
+            "port_symbol": "Skirmish.ObjectVoice (VoicePhase)",
+            "category": "расстояние блоков памяти",
             "resolved_by_ai": False,
-            "cause": "Ошибка порта: из-за порядка SingleStep (42BB до 1E7EA) и VoicePhase=0 на u=31 перед 1E7EA берётся +1 байт 9E41; 22E46 выбирает шаблон 201h вместо 215h, 22E85 даёт BL=0 вместо BL=2, и в том же проходе исполняется Mode 5 (+2 9E41, +1 9E55).",
+            "cause": "Следствие того же расстояния: голос A46D у порта на u=31, у стенда на u=34, поэтому перед 1E7EA взят +1 байт 9E41; 22E46 выбирает шаблон 201h вместо 215h, 22E85 даёт BL=0 вместо BL=2, и в том же проходе исполняется Mode 5 (+2 9E41, +1 9E55).",
         }
     )
 
@@ -521,6 +551,7 @@ def build_fixture(game: Path, dump_path: Path) -> dict:
         "voice_phases_native": native_60["voice_phases"],
         "a46d_native_u1_60": native_60["a46d_events"],
         "u31_shift_proof": u31_seeds,
+        "zero_phase_proof": zero_rows,
         "caller_totals_u1_60": {k: caller_totals[k] for k in sorted(caller_totals)},
         "rng_by_update_u1_60": rng_by_update,
         "divergences": divergences,
@@ -558,18 +589,17 @@ def render_doc(fx: dict) -> str:
         f"   При запуске с `--ai` все эти расхождения и расхождения RNG `601AC` исчезают полностью "
         f"(до обн. 143 все {with_ai['units_total']} юнитов и пул эффектов совпадают без единого расхождения).",
         "",
-        "2. **Полный кадр `start-phantom.md` (`LE:1 319F..3221`, C124):** доказаны **две реальные причины отличия порта**:",
-        "   - **Колебания ±1 на обн. 2–30 (`[19EB]`):** это не перенос байта через границу снимка, а нулевой `VoicePhase` в `Skirmish.ObjectVoice` "
-        "(`scripts/SkirmishFauna.cs`). Оригинал в `LE:1 A45B..A46D` проверяет `(ESI - [1C49] + [19EA]) & 0xFF == 0`, где разность DPMI-баз пула `[6AA]` и `DAT[army]` "
-        f"ненулевая ({', '.join(f'army {k}={v}' for k, v in sorted(fx['voice_phases_native'].items()))}). В порте `VoicePhase[0..7] == 0`, поэтому те же животные "
-        "тратят байт `A46D -> 9E41` на других обновлениях (`u=2` вместо `u=7`, `11` вместо `12`, `15` вместо `14`, `17` вместо `16`, `24` вместо `23`, **`31` вместо `34`**).",
-        "   - **Постоянный разрыв на обн. 31 (`orig=[197,139]`, `port=[200,140]`, разница `(+3,+1)` для seed 0):** "
-        "в конце обн. 30 ряды совпадают (`[116,118]`). В оригинале `[1C4F]` стартует с 1, поэтому на первом полукадре обн. 31 (`frame=60`) `42BB` пропускает объекты, "
-        "а `1E7EA` запускает `22806` для участника 3 (`+1 == 64`) **до** прохода объектов. В порте `Skirmish.SingleStep` начинает с `HalfStep = false`, "
-        "то есть прогоняет `ObjectPass` (`42BB`, где `Skirmish.ObjectVoice` тратит `+1` байт `9E41`) **до** `1E7EA` (`WorldStep(1)`). "
-        "Сдвиг `[19EB]` на `+1` перед `1E7EA` на `frame=60` меняет выбор `LE:1 22847 -> 22E46 (22E66)` с `0x215` на `0x201`; `22E85 (22F4D)` возвращает `BL=0` вместо `BL=2`, "
-        "ставит в `+34F` заявку Mode 5 (`2287B -> 1EB5C`), и она исполняется в том же проходе `227D0` (`22A6D`, `22A7E`, `22ACD`: ещё `+2` `9E41` и `+1` `9E55`). "
-        "Итого `(+3, +1)` — точное совпадение с портом на всех трёх сидах (`0`, `1`, `255`).",
+        "2. **Полный кадр `start-phantom.md` (`LE:1 319F..3221`, C124): все различия до обновления 58 давало одно число — `Skirmish.VoicePhase` (исправлено 26.12, [voice-phase.md](voice-phase.md)).** "
+        "`A45B..A46D` решает, взять ли байт на голос, по младшему байту `ESI - [1C49] + [19EA]`, то есть по расстоянию между пулом `[6AA]` и таблицей армии. "
+        f"На стенде, где звук не загружен, оно равно {', '.join(f'{k}: {v}' for k, v in sorted(fx['voice_phases_native'].items()))}; в порте до версии сохранений 19 стоял 0.",
+        "   - Оба блока памяти начинаются на границе страницы, поэтому младший байт зависит только от размеров файлов. Со звуком между таблицами армий лежат файлы `ARMY__0N.FX`, "
+        "и значения другие: `F2 4A 7F 0D 39`. Оба набора прочитаны в памяти живой игры (DOSBox-X, другой поток проекта); разница между ними отдельно сверена с размерами `ARMY__00..03.FX` и совпала. "
+        "Порт берёт набор со звуком; числа стенда годятся только для игры без звука.",
+        "   - Если на стенде вычесть это расстояние, ряды `[19EB]`/`[19EC]` оригинала и порта совпадают на обновлениях "
+        f"1–{min(z['same_updates'] for z in fx['zero_phase_proof'])} при всех трёх сидах (таблица ниже): исчезают и колебания ±1, и разрыв на обновлении 31.",
+        "   - Порядок шагов порта верен: `2577` ставит `[1C4F] = 1`, `42C8` уменьшает его до 0, и `42BB` обходит объекты в чётных кадрах (0, 2, …, 60), до `1E7EA`. "
+        "Первая редакция отчёта утверждала обратное и советовала менять `Skirmish.SingleStep` — **менять его не нужно**.",
+        "   - Сдвиг `[19EB]` на +1 перед `1E7EA` в кадре 60 воспроизводит числа порта (таблица по трём сидам ниже): так один байт голоса меняет заказ ИИ участника 3.",
         "",
         "3. **Помощь порта юнитам игрока (`Skirmish.ClearExit`, `Skirmish.SearchPath`, `Skirmish.StandingGrid`):** "
         "в первых 60 обновлениях старта карты 1 она не вмешивается. Первое её проявление в `v17/map1-1.json` (с `--ai`) — обновление **144** у бойца `32` "
@@ -646,11 +676,20 @@ def render_doc(fx: dict) -> str:
 
     lines += [
         "",
+        "## Тот же прогон без расстояния между блоками памяти (исполнено в Unicorn)",
+        "",
+        "| Seed | Совпало обновлений | Первое расхождение | Оригинал | Порт | Кто берёт байты в этом обновлении |",
+        "|---:|---:|---:|---|---|---|",
+    ]
+    for z in fx["zero_phase_proof"]:
+        calls = ", ".join(f"`{k}`×{v}" for k, v in z["callers"].items())
+        lines.append(f"| {z['seed']} | {z['same_updates']} | {z['first_update']} | `{z['orig_rng']}` | `{z['port_rng']}` | {calls} |")
+    lines += [
+        "",
         "## Что сделать Claude",
         "",
-        "1. Задать `Skirmish.VoicePhase` по таблице DPMI-разностей (или принять стабильную фазу, синхронную с оригиналом) — исчезнут колебания ±1 на обн. 2–30.",
-        "2. Согласовать начальную фазу `HalfStep` в `Skirmish.SingleStep` с начальным `[1C4F] = 1` в `LE:1 319F` (либо учесть это в `StartPhantomChecks`), чтобы на обн. 31 `1E7EA` шла до `ObjectPass` — тогда ряды `9E41`/`9E55` не разойдутся на обн. 31.",
-        "3. После этого поднять `StartPhantomSame` в `tests/StartPhantomChecks.cs`.",
+        "1. Сделано 26.12: `Skirmish.VoicePhase` равен `F2 4A 7F 0D 39`, для старых сохранений — `OldVoice` (версия 19). `Skirmish.SingleStep` не менялся.",
+        "2. Сделано 26.12: сверка старта ставит порту расстояния стенда, `start-phantom.json` пересобирать не нужно. Следующее расхождение, на обновлении 59, — в таблице выше (G151).",
         "",
     ]
     return "\n".join(lines)

@@ -700,6 +700,74 @@
       ]
     }
   ],
+  "zero_phase_proof": [
+    {
+      "seed": 0,
+      "same_updates": 58,
+      "first_update": 59,
+      "orig_rng": [
+        155,
+        219
+      ],
+      "port_rng": [
+        154,
+        219
+      ],
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "seed": 1,
+      "same_updates": 58,
+      "first_update": 59,
+      "orig_rng": [
+        156,
+        220
+      ],
+      "port_rng": [
+        155,
+        220
+      ],
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    },
+    {
+      "seed": 255,
+      "same_updates": 58,
+      "first_update": 59,
+      "orig_rng": [
+        150,
+        216
+      ],
+      "port_rng": [
+        149,
+        216
+      ],
+      "callers": {
+        "9E41@LE1:11B66": 20,
+        "9E41@LE1:23D48": 1,
+        "9E41@LE1:9124": 59,
+        "9E41@LE1:B5B0": 1,
+        "9E41@LE1:BE7A": 1,
+        "9E55@LE1:11B73": 20,
+        "9E55@WRK3:1A1": 1
+      }
+    }
+  ],
   "caller_totals_u1_60": {
     "9E41@LE1:10B0B": 1,
     "9E41@LE1:11B66": 1200,
@@ -2434,20 +2502,20 @@
       "field": "[19EB]: orig 156 vs port 157 (колебание ±1 на u=2..30)",
       "instruction": "LE1:A45B..A46D (ESI - [1C49] + [19EA] == 0 -> call 9E41)",
       "port_symbol": "Skirmish.ObjectVoice (VoicePhase[0..7] == 0)",
-      "category": "отличие порта",
+      "category": "расстояние блоков памяти",
       "resolved_by_ai": false,
-      "cause": "Отличие порта: VoicePhase[army] = 0 вместо DPMI-разности (pool - dat) & 0xFF; голоса A46D сдвигаются по обновлениям."
+      "cause": "Расстояние (pool - dat) & 0xFF между пулом и таблицей армии. Его задают размеры файлов армий; в порте стоит 0. Голоса A46D сдвигаются по обновлениям."
     },
     {
       "source": "start-phantom (319F)",
       "update": 31,
       "record": "уч. 3 ИИ (+34F, 22806) и голос 460051",
       "field": "RNG: orig (197, 139) vs port (200, 140) (delta (3, 1))",
-      "instruction": "LE1:319F ([1C4F]) + LE1:A46D -> LE1:22847 (22E66) -> LE1:2285F (22F4D) -> LE1:2287B -> Mode 5 (22A6D/22A7E/22ACD)",
-      "port_symbol": "Skirmish.SingleStep + Skirmish.ObjectVoice + OriginalAiOrders.Process",
-      "category": "отличие порта",
+      "instruction": "LE1:A46D -> LE1:22847 (22E66) -> LE1:2285F (22F4D) -> LE1:2287B -> Mode 5 (22A6D/22A7E/22ACD)",
+      "port_symbol": "Skirmish.ObjectVoice (VoicePhase)",
+      "category": "расстояние блоков памяти",
       "resolved_by_ai": false,
-      "cause": "Ошибка порта: из-за порядка SingleStep (42BB до 1E7EA) и VoicePhase=0 на u=31 перед 1E7EA берётся +1 байт 9E41; 22E46 выбирает шаблон 201h вместо 215h, 22E85 даёт BL=0 вместо BL=2, и в том же проходе исполняется Mode 5 (+2 9E41, +1 9E55)."
+      "cause": "Следствие того же расстояния: голос A46D у порта на u=31, у стенда на u=34, поэтому перед 1E7EA взят +1 байт 9E41; 22E46 выбирает шаблон 201h вместо 215h, 22E85 даёт BL=0 вместо BL=2, и в том же проходе исполняется Mode 5 (+2 9E41, +1 9E55)."
     }
   ]
 }

@@ -16,6 +16,13 @@ OUT_DOC = ROOT / "docs" / "adapters-undocumented.md"
 
 # Curated technical descriptions keyed by (file, symbol). No guesses: uncertain items are marked disputed=True.
 CATALOG: dict[tuple[str, str], dict[str, Any]] = {
+    ("scripts/CampaignState.cs", "Count"): {
+        "port": "Считает обновления мира, сыгранные в кампании (`Counter`): часы записи, оставшейся от сохранения версии 5. Таблицу регионов не меняет.",
+        "origin": "`LE:1 10BD4`, `110C8` (в оригинале их никто не зовёт)",
+        "player": "Не видно: рост регионов и победа по регионам убраны 26.12.",
+        "replace": "Удалить счётчик, когда сохранения версии 5 перестанут поддерживаться.",
+        "disputed": False,
+    },
     ("scripts/CampaignWindowFont.cs", "Draw"): {
         "port": "Шрифт окон кампании рисует сдвиг `[1F10]` (команда `7Eh`); если атласа для сдвига нет — рисует базовыми цветами.",
         "origin": "`LE:1 6C66`, `6C6D`, `6BA3`",
@@ -176,6 +183,13 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "player": "При расхождении порядка `9D39` внутри кадра возможен сдвиг снимка на 1 обновление.",
         "replace": "Перенести вызов `9D39` в точную точку цикла `319F..3221` (сверить с `#984`).",
         "disputed": True,
+    },
+    ("scripts/SkirmishMain.cs", "ApplyPanelOrder"): {
+        "port": "Место, которому порт отказал, оставляет приказ с панели взведённым и беззвучным.",
+        "origin": "`LE:1 4D50`, `50F4`, `4938`",
+        "player": "Щелчок «Идти» или «Рубить» по негодному месту не даёт звука, и можно щёлкнуть ещё раз.",
+        "replace": "Принимать любое место, как `4D50` и `50F4`: звук 4, затем `4938` снимает режим.",
+        "disputed": False,
     },
     ("scripts/SkirmishMain.cs", "OrderTimber"): {
         "port": "В смешанном отряде (рабочие + бойцы) рубить лес идут только рабочие по отдельности.",

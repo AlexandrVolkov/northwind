@@ -52,6 +52,23 @@ public sealed class SkirmishRules
     public bool OldPits { get; set; }
     /// <summary>A journal older than the version 17: a unit of the player whose search leads it round and round goes on so, as in the original (docs/route-circles.md).</summary>
     public bool OldCircles { get; set; }
+    /// <summary>A journal older than the version 18: the hermits and the beasts count as settlements when a war is declared on them (F000 in place of F057), the war on the participant 6 is declared to the participant 7 too, and a
+    /// chest or a jug of a peaceful hermit is struck without the question about the war (docs/war-declarations.md).</summary>
+    public bool OldWars { get; set; }
+    /// <summary>A journal older than the version 19: the distance between the pool and the tables of the armies counts as 0 for the voice of an object at rest (<see cref="Skirmish.VoicePhase"/>), so it draws its random byte in other updates.</summary>
+    public bool OldVoice { get; set; }
+    /// <summary>A journal older than the version 20: the settlement of the player is led by nobody while he is on other maps (<see cref="Skirmish.PlayerLed"/>), and his census does not count the explored share +1A01.</summary>
+    public bool OldAbsence { get; set; }
+    /// <summary>A journal older than the version 21: the hermits, their phantoms and the beasts get no turn of the AI and never leave their places by themselves (<see cref="Skirmish.LesserTurn"/>).</summary>
+    public bool OldLesserTurns { get; set; }
+    /// <summary>A journal older than the version 22: only the settlements of the AI collect the tax and pay the wages every 8192 turns, not the player (<see cref="OriginalAiEconomy.Tax"/>, docs/tax.md).</summary>
+    public bool OldTaxes { get; set; }
+    /// <summary>A journal older than the version 23: only the settlements the port lists (<see cref="Skirmish.AiSlots"/>) have the whole turn 1E7F7, after the turns of all the others and along the chains of the port's list; the map 10 has no turns at all (docs/turn-order.md).</summary>
+    public bool OldTurnOrder { get; set; }
+    /// <summary>A journal older than the version 24: nobody mutinies over unpaid wages, and a war does not calm the discontented (<see cref="Skirmish.Discontent"/>, docs/mutiny.md).</summary>
+    public bool OldMutiny { get; set; }
+    /// <summary>A journal older than the version 25: the order «go» of one unit to a taken or closed cell gets a free cell beside it (<see cref="Skirmish.Move"/>), and the guidance leads him round a taken goal he has reached (docs/move-order.md).</summary>
+    public bool OldMoveCell { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -535,6 +552,7 @@ public sealed partial class Skirmish : IDisposable
         InitializePits(scenario);
         InitializeRockfalls(scenario);
         InitializeOtherAiBlocks();   // 1E53A for the participants outside the AI and the player, once their objects are loaded
+        if (!Rules.OldVoice) VoiceWithSound.CopyTo(VoicePhase, 0);
         if (Rules.OldLoad) StartBuildingScripts(); else LoadWind(default);
         EnsureFog();   // [18DA] is closed until the first walk of the objects opens it (81D9)
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");
@@ -697,6 +715,8 @@ public sealed partial class Skirmish : IDisposable
             // The original (7FF0 -> 73F5) walks the partial path and searches again from the new cell; when the search gives no step the unit stops (80A2).
             // The provisional AStar guidance below is a port-only adaptation of the improved mode (docs/reference-run.md: oracle on the live original).
             if (!guided) return native;
+            // Beside a goal he cannot stand on there is no nearer cell: the unit rests, as in the original, instead of going round to another neighbour (docs/move-order.md).
+            if (!Rules.OldMoveCell && Math.Max(Math.Abs(goal.X - actor.Cell.X), Math.Abs(goal.Y - actor.Cell.Y)) == 1 && !CanStand(actor, goal)) return native;
             actor.GuidanceGoal = goal;
         }
         // Provisional distant-order guidance. Do not present these waypoints as recovered AI.
@@ -834,9 +854,17 @@ public sealed partial class Skirmish : IDisposable
         LogOrder("Move", ids, destination.X, destination.Y);
         if (Paused || Outcome != "" || !Inside(destination)) return 0;
         int accepted = 0; var used = new HashSet<(Vector2I Cell, int Layer)>();
-        foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure))
+        var ordered = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure).ToList();
+        foreach (var actor in ordered)
         {
             bool assigned = false;
+            // 4DC8..4DD8: one unit gets the very cell of the click, whoever stands there; 7FA7 leads it to the nearest point. The rings around the service buildings stay out of it (docs/flow.md, the user's exception).
+            if (!Rules.OldMoveCell && ordered.Count == 1 && TakesOrders(actor) && !IsServiceCell(destination, actor.Team))
+            {
+                actor.Target = 0; actor.Goal = destination; actor.ResumeGoal = null; actor.ReplanTimer = 0; actor.LastJob = null;
+                actor.Record[0x22] = (byte)destination.X; actor.Record[0x23] = (byte)destination.Y; WriteOrder(actor, 0x48); accepted++;
+                continue;
+            }
             // First pass keeps out of the rings around the service buildings (the way to a mine, a sawmill, the castle must stay open), the second takes any cell.
             for (int pass = 0; pass < 2 && !assigned; pass++)
             for (int radius = 0; radius <= 5 && !assigned; radius++)
@@ -900,7 +928,7 @@ public sealed partial class Skirmish : IDisposable
         for (int p = 0; p < count; p++) Diplomacy.Relations[p, count - 1] = 1;
         _diplomacyRules = new OriginalDiplomacyRules(GameData.Read<OriginalDiplomacyData>("res://data/original_diplomacy.json"));
         // the dialog handlers (LE:1 F072..F5CE): the type they leave in the queue may differ from the one sent
-        _diplomacyRules.QuestHandler = RunQuest;
+        _diplomacyRules.QuestHandler = RunQuest; if (!Rules.OldMutiny) _diplomacyRules.WarPenalty = WarPenalty;
     }
     private byte RunQuest(uint handler, ushort regs, DiplomacyMessage record) => OriginalQuestRules.Run(ItemWorldForQuest, handler, (byte)(regs & 255), (byte)(regs >> 8), record.Other, record.Parameter, record.Type);
     /// <summary>4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (class 2) ask for the war first (4F04).
@@ -911,16 +939,21 @@ public sealed partial class Skirmish : IDisposable
     private bool DeclareWarByOrder(SkirmishActor foe)
     {
         byte me = (byte)Rules.PlayerSlot, them = foe.Record[3];
-        if ((PlayerObjectClass(foe) & 3) != 2) return true;   // 4EF9..4F02: the question only for [0D] & 3 = 2 (another owner, no war); a jug, a chest or an object of [1971] is struck without it
+        if ((PlayerObjectClass(foe) & 3) != 2) return true;   // 4EF9..4F02: the question only for [0D] & 3 = 2 (another owner, no war); an object of [1971] is struck without it
         if (_warWarning != foe.Id)
         {
             _warWarning = foe.Id;
+            if (!Rules.OldWars)
+            {   // 4F12..4F26: the message 93h «Нападение на обьект развяжет войну!» to the player himself, a waiting one is replaced
+                for (int s = 0; s < 8; s++) if (Diplomacy.Queue[me, s] is { Type: 0x93 } m && m.Other == me) { Diplomacy.Queue[me, s].Type = 0xff; break; }
+                Diplomacy.Time = WorldTime; _diplomacyRules.Send(Diplomacy, 0x93, me, me, 0, 0);
+            }
             Log("Этот народ с вами не воюет. Повторите приказ атаки, чтобы объявить войну.");
             return false;
         }
         Diplomacy.Time = WorldTime;
         _diplomacyRules.Send(Diplomacy, 5, them, me, them, 0);
-        if (them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);   // the beasts are Rufin's allies: war on him is war with the forest
+        if (Rules.OldWars && them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);   // 21459 joins two participants only: the tame wolves (ARMY__05:4) belong to the hermit himself, the wolves 2 and the bears hunt everybody without a war
         Log("Вы объявили войну.");
         return Diplomacy.AtWar(me, them);
     }

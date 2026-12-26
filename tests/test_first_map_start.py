@@ -28,6 +28,11 @@ class TestFirstMapStart(unittest.TestCase):
         self.assertEqual([s["seed"] for s in fx["u31_shift_proof"]], [0, 1, 255])
         for s in fx["u31_shift_proof"]:
             self.assertTrue(s["matches_port_exact"], f"u=31 mismatch for seed {s['seed']}")
+        # Without the distance of the memory blocks of the harness (the port's VoicePhase = 0) both random streams agree for 58 updates:
+        # the differences before that come from this distance alone, not from the order of the steps.
+        self.assertEqual([z["seed"] for z in fx["zero_phase_proof"]], [0, 1, 255])
+        for z in fx["zero_phase_proof"]:
+            self.assertGreaterEqual(z["same_updates"], 58)
         # No hardcoded /tmp paths anywhere in the tool
         tool_src = (ROOT / "tools" / "first_map_start_audit.py").read_text()
         self.assertNotIn("/tmp/", tool_src)

@@ -1,0 +1,352 @@
+{
+  "format_version": 1,
+  "game_commit": "3e83c6fb",
+  "comparator_sha256": "494a67f29260e1542134a9c448bb56910472c34b57be8c27a84aafdd1f713d6e",
+  "rows": [
+    {
+      "army": 1,
+      "job": "timber",
+      "dump_sha256": "8bc097e886b02df58f073586a02d3922080a26cfaa8c7bd44601dc1c5ca26ed9",
+      "updates": 149,
+      "pre_commands": 8,
+      "compared_ids": [
+        1048576,
+        1048577,
+        1048578,
+        1048579,
+        1048580,
+        1048581,
+        1048582
+      ],
+      "taken": {
+        "random turn": 0,
+        "order": 0
+      },
+      "workers": [
+        {
+          "id": 1048579,
+          "first": [
+            34,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048580,
+          "first": [
+            23,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048581,
+          "first": [
+            20,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048582,
+          "first": [
+            20,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        }
+      ],
+      "receivers": [
+        {
+          "id": 1048576,
+          "first": null
+        },
+        {
+          "id": 1048577,
+          "first": null
+        },
+        {
+          "id": 1048578,
+          "first": null
+        }
+      ],
+      "effects_first": [
+        4,
+        2
+      ],
+      "stores": null
+    },
+    {
+      "army": 1,
+      "job": "ore",
+      "dump_sha256": "7c1a77adffe40b275b482ca8e428773610eb092d21fb703e945725b99f2100fc",
+      "updates": 149,
+      "pre_commands": 8,
+      "compared_ids": [
+        1048576,
+        1048577,
+        1048578,
+        1048579,
+        1048580,
+        1048581,
+        1048582
+      ],
+      "taken": {
+        "random turn": 0,
+        "order": 0
+      },
+      "workers": [
+        {
+          "id": 1048579,
+          "first": [
+            16,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048580,
+          "first": [
+            79,
+            "the phase of the walk +24",
+            "03",
+            "00"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048581,
+          "first": [
+            93,
+            "the target +1C",
+            "00120000",
+            "00140000"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048582,
+          "first": [
+            16,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        }
+      ],
+      "receivers": [
+        {
+          "id": 1048576,
+          "first": null
+        },
+        {
+          "id": 1048577,
+          "first": null
+        },
+        {
+          "id": 1048578,
+          "first": [
+            93,
+            "the work +20",
+            "ff0000019c1f0000",
+            "ff00000100200000"
+          ]
+        }
+      ],
+      "effects_first": [
+        4,
+        2
+      ],
+      "stores": null
+    },
+    {
+      "army": 2,
+      "job": "timber",
+      "dump_sha256": "57a3e7c141ab061b0e01d83fd7a3e07a07c0811f285278b8564a94f6754038f2",
+      "updates": 149,
+      "pre_commands": 8,
+      "compared_ids": [
+        1048576,
+        1048577,
+        1048578,
+        1048579,
+        1048580,
+        1048581,
+        1048582
+      ],
+      "taken": {
+        "random turn": 0,
+        "order": 0
+      },
+      "workers": [
+        {
+          "id": 1048579,
+          "first": [
+            34,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048580,
+          "first": [
+            23,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048581,
+          "first": [
+            20,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048582,
+          "first": [
+            20,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        }
+      ],
+      "receivers": [
+        {
+          "id": 1048576,
+          "first": null
+        },
+        {
+          "id": 1048577,
+          "first": null
+        },
+        {
+          "id": 1048578,
+          "first": null
+        }
+      ],
+      "effects_first": [
+        20,
+        2
+      ],
+      "stores": null
+    },
+    {
+      "army": 2,
+      "job": "ore",
+      "dump_sha256": "397b811af4099ffaff41c11418c0c4d945a9c77d87d78f4f3293ce3f9510e56d",
+      "updates": 149,
+      "pre_commands": 5,
+      "compared_ids": [
+        1048576,
+        1048577,
+        1048578,
+        1048579,
+        1048580,
+        1048581,
+        1048582
+      ],
+      "taken": {
+        "random turn": 0,
+        "order": 0
+      },
+      "workers": [
+        {
+          "id": 1048579,
+          "first": [
+            16,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048580,
+          "first": [
+            47,
+            "the phase of the walk +24",
+            "03",
+            "00"
+          ],
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048581,
+          "first": null,
+          "rng_differences": [],
+          "orders": []
+        },
+        {
+          "id": 1048582,
+          "first": [
+            16,
+            "the state +14",
+            "00",
+            "01"
+          ],
+          "rng_differences": [],
+          "orders": []
+        }
+      ],
+      "receivers": [
+        {
+          "id": 1048576,
+          "first": null
+        },
+        {
+          "id": 1048577,
+          "first": null
+        },
+        {
+          "id": 1048578,
+          "first": [
+            125,
+            "the flags +17",
+            "0000",
+            "4000"
+          ]
+        }
+      ],
+      "effects_first": [
+        25,
+        2
+      ],
+      "stores": null
+    }
+  ]
+}

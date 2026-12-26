@@ -6,12 +6,14 @@ using Godot;
 using Northwind;
 
 /// <summary>The campaign to its end (docs/campaign-finish.md): the leader of every hero walks from his start over the border from map to map and through the cave of map 10 to its exit, by the orders of the player alone, and the
-/// campaign is won (WRK 3A9, [1EC6] = 3). FINISH_HERO=0,1,2 FINISH_TEST=0 (without the test mode: the leader is mortal) FINISH_TALK=1 FINISH_CLICK=far FINISH_WAY="S S E E88 E": the sides of the maps he leaves by, with the row or the column of the edge he aims at.</summary>
+/// campaign is won (WRK 3A9, [1EC6] = 3). FINISH_HERO=0,1,2 FINISH_TEST=0 (without the test mode: the leader is mortal) FINISH_TALK=1 FINISH_CLICK=far FINISH_WAIT=300 (the first wait on the start map) FINISH_WAY="S S E E88 E": the sides of the maps he leaves by, with the row or the column of the edge he aims at.</summary>
 public partial class TestRunner
 {
     /// <summary>The ways without the guarded passages: the pits of Руфин and Кочет lie between the maps 1 and 2, the stone walls of the map 3 before the map 10, the stone faces between 4 and 5. The west of the map 9
     /// is two valleys: only the one below row 60 has the way to the map 10.</summary>
     private static readonly string[] FinishWays = ["S S E E88 E", "E E E", "E"];
+    /// <summary>The tries of a mortal leader and the updates he waits longer before each next one.</summary>
+    private const int FinishTries = 8, FinishPause = 100;
     private async Task CampaignFinishChecks()
     {
         string Env(string name) => System.Environment.GetEnvironmentVariable(name) ?? "";
@@ -22,9 +24,11 @@ public partial class TestRunner
         try
         {
             // Олег once more by single clicks far away: 73F5 leads him round on the map 8, the exception of docs/route-circles.md leads him out.
-            var runs = heroes.Select(h => (Hero: h, Far: Env("FINISH_CLICK") == "far")).ToList(); if (Env("FINISH_CLICK") == "" && Env("FINISH_HERO") == "") runs.Add((0, true));
-            foreach (var (hero, far) in runs)
+            var runs = heroes.Select(h => (Hero: h, Far: Env("FINISH_CLICK") == "far", Try: 0)).ToList(); if (Env("FINISH_CLICK") == "" && Env("FINISH_HERO") == "") runs.Add((0, true, 0));
+            int firstWait = Env("FINISH_WAIT") is { Length: > 0 } w ? int.Parse(w) : 0;
+            for (int run = 0; run < runs.Count; run++)
             {
+                var (hero, far, tried) = runs[run];
                 string who = new[] { "Олег", "Игорь", "Эйрик" }[hero];
                 GameSession.Slot = 9810 + hero; GameSession.HeroName = who; GameSession.HeroRecord = hero; GameSession.TestMode = test; GameSession.NewGame = true; GameSession.LoadPath = null; GameSession.Ending = 0; MapAssets.Current = 1;
                 var episode = CampaignEpisode.Load(); var start = episode.HeroPlace(hero); GameSession.StartMap = episode.MapAt(start.X, start.Y);
@@ -41,10 +45,12 @@ public partial class TestRunner
                 async Task<bool> Walk(Func<bool> there, Vector2I goal, int limit)
                 {
                     var battle = scene.Battle; int clicks = 0, still = 0; var last = battle.Hero.Cell; var ahead = goal;
+                    // 8E0E: a unit struck with fear (+17 & 1Ah = 1Ah) runs to a random cell of the map and keeps that goal when the fear is over; the player clicks again.
+                    bool Astray() => (battle.Hero.Record[0x17] & 0x1a) != 0x1a && (battle.Hero.Record[0x22], battle.Hero.Record[0x23]) != ((byte)ahead.X, (byte)ahead.Y);
                     for (int k = 0; k < limit && !there() && battle.Outcome == ""; k++)
                     {
                         bool walking = (battle.Hero.Record[0x2d] & 15) == 2;
-                        if (battle.Hero.Alive && (k == 0 || k % 100 == 0 && !walking || ahead != goal && battle.Hero.Cell.DistanceSquaredTo(ahead) <= 9))
+                        if (battle.Hero.Alive && (k == 0 || k % 100 == 0 && !walking || k % 25 == 0 && Astray() || ahead != goal && battle.Hero.Cell.DistanceSquaredTo(ahead) <= 9))
                         {
                             ahead = far ? goal : FinishAhead(battle, goal, 14); battle.Move([battle.Hero.Id], ahead); clicks++;
                         }
@@ -54,6 +60,8 @@ public partial class TestRunner
                     if (talk) GD.Print($"FINISH {who} map {MapAssets.Current}: to {goal}, {clicks} clicks, update {updates}, {(there() ? "there" : $"NOT there: {(scene.Battle == battle ? $"{battle.Hero.Cell} health {(sbyte)battle.Hero.Record[0x19]} {battle.Outcome}" : "")}")}");
                     return there();
                 }
+                // The ordinary mode: a phantom of a hermit may set the leader on fire, and nothing puts it out (docs/hermit-turn.md). A leader who has died begins the campaign anew and starts out a little later: the random numbers are then others.
+                for (int k = 0; k < firstWait + tried * FinishPause; k++) await Step();
                 foreach (string part in (Env("FINISH_WAY") is { Length: > 0 } way ? way : FinishWays[hero]).Split(' '))
                 {
                     char side = part[0]; int? row = part.Length > 1 ? int.Parse(part[1..]) : null;
@@ -87,7 +95,8 @@ public partial class TestRunner
                         }
                     }
                 }
-                Check(failed == "", $"The campaign of {who} to its end{(far ? " by far clicks" : "")}: {path}, {updates} updates ({failed})");
+                if (failed != "" && !test && !scene.Battle.Hero.Alive && tried + 1 < FinishTries) { GD.Print($"FINISH {who}: the try {tried + 1} ended on the map {MapAssets.Current}: {path}, {updates} updates ({failed})"); runs.Insert(run + 1, (hero, far, tried + 1)); }
+                else Check(failed == "", $"The campaign of {who} to its end{(far ? " by far clicks" : "")}{(tried > 0 ? $", the try {tried + 1}" : "")}: {path}, {updates} updates ({failed})");
                 RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
         }

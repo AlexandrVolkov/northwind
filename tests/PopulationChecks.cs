@@ -38,6 +38,11 @@ public partial class TestRunner
         for (int y = -12; y <= 12; y++) for (int x = -12; x <= 12; x++) cells.Add(battle.PlayerCastle.Cell + new Vector2I(x, y));
         return cells.OrderBy(c => ((Vector2)c).DistanceSquaredTo(battle.PlayerCastle.Cell)).First(c => battle.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear);
     }
+    /// <summary>Waits for the free people. The leader is kept whole: without orders he goes after the phantom from the jug and may burn in the wood it sets on fire (docs/turn-order.md).</summary>
+    private static void GrowPeople(Skirmish battle, int people, int updates)
+    {
+        for (int i = 0; i < updates && battle.FreePeople < people; i++) { battle.Hero.Health = battle.Hero.Template.InitialCondition; battle.Advance(1.0 / battle.Rules.TicksPerSecond); }
+    }
     private async Task PopulationChecks()
     {
         GetTree().Root.Size = new Vector2I(1280, 800);
@@ -106,7 +111,7 @@ public partial class TestRunner
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = screen });
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(!scene.PlacingBuilding && scene.Battle.Find(scene.Selection.Single())?.Source.TemplateName == "Ферма", $"Mouse places and selects a farm through the castle build flow: placing={scene.PlacingBuilding}, cell={cell}, screen={screen}, events={string.Join(";", scene.Battle.Events)}");
-        for (int i = 0; i < 4200 && scene.Battle.FreePeople < 3; i++) scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond);
+        GrowPeople(scene.Battle, 3, 4200);
         var barracks = scene.Battle.BuildBarracks(BarracksSite(scene.Battle))!;
         var stageFrames = new List<int>();
         for (int i = 0; i < 700 && barracks.ConstructionRemaining > 0; i++) { scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond); stageFrames.Add(BitConverter.ToUInt16(barracks.Record, 1)); }

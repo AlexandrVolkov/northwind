@@ -152,7 +152,7 @@ public partial class TestRunner
         LeftClick(OriginalHud.Slot(1).GetCenter());
         Check(scene.PendingOrder == 8, "Paused battle does not accept a new panel command");
         scene.Battle.Paused = false;
-        for (int i = 0; i < 9000 && scene.Battle.FreePeople < 4; i++) scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond);
+        GrowPeople(scene.Battle, 4, 9000);
         var mineSite = (from y in Enumerable.Range(1, scene.Battle.Map.Height - 2)
                         from x in Enumerable.Range(1, scene.Battle.Map.Width - 2)
                         let cell = new Vector2I(x, y)

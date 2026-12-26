@@ -824,7 +824,7 @@
   "findings": [
     {
       "id": "S05",
-      "priority": "высокая",
+      "priority": "средняя",
       "kind": "порт",
       "file": "scripts/Skirmish.cs",
       "symbol": "SkirmishRules.EnemySlot",
@@ -843,81 +843,6 @@
       "code": "public int EnemySlot { get; set; } = 3;"
     },
     {
-      "id": "S07",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/SkirmishFauna.cs",
-      "symbol": "Skirmish.IsFaunaSlot",
-      "number": "6, 7",
-      "assumption": "`IsFaunaSlot` жёстко включает слоты `6` и `7` вместе с `_lastSlot`",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (оба маги `ch=2`), звери в s8; на всех картах объединяет магов (`ch=2`) и зверей (`ch=6`) в один признак",
-      "replacement": "разделить по `SCN +13h` (`scn_character == 2` маги, `slot == _lastSlot` / `scn_character == 6` звери)",
-      "code": "private bool IsFaunaSlot(int slot) => slot is 6 or 7 || (_lastSlot > 7 && slot == _lastSlot);"
-    },
-    {
-      "id": "S13",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/Skirmish.cs",
-      "symbol": "Skirmish.DeclareWarByOrder",
-      "number": "6, 7",
-      "assumption": "`DeclareWarByOrder`: война со слотом `6` автоматически шлёт `EDD5(5)` слоту `7`",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
-      "replacement": "убрать адаптер (в оригинале `F000` не связывает слот 6 со зверями, G125); если оставлять, слать только в `_lastSlot` при `ch == 6`",
-      "code": "if (them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
-    },
-    {
-      "id": "S14",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/SkirmishMessages.cs",
-      "symbol": "Skirmish.SendMessage",
-      "number": "6, 7",
-      "assumption": "`SendMessage`: объявление войны слоту `6` из окна дипломатии автоматически шлёт `EDD5(5)` слоту `7`",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
-      "replacement": "убрать адаптер (оригинал `EDD5`/`F000` не связывает слот 6 со слотом 7, G125) либо брать `_lastSlot`",
-      "code": "if (type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
-    },
-    {
-      "id": "S15",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/SkirmishContainers.cs",
-      "symbol": "Skirmish.SkirmishItemWorld.Stat5",
-      "number": "7 (& 7)",
-      "assumption": "`Stat5(owner)` маскирует номер участника по `& 7` (только `0..7`)",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5 (`[6C6]=9`): `owner=8` (звери (28)) сворачивается по `& 7` в `0` (Олег (поселение, 0))",
-      "replacement": "`(uint)owner < (uint)battle.Diplomacy.Dead.Length && battle.Diplomacy.Dead[owner]`",
-      "code": "public bool Stat5(int owner) => battle.Diplomacy.Dead[owner & 7];"
-    },
-    {
-      "id": "S16",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/SkirmishFauna.cs",
-      "symbol": "Skirmish._lastSlot",
-      "number": "7",
-      "assumption": "начальное значение `_lastSlot = 7` до `InitializeDiplomacy`",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5 (`[6C6]=9`, `[1971]=8`: s8=звери (28))",
-      "replacement": "вычислять `_lastSlot = scenario.SlotCount - 1` в начале конструктора `Skirmish`",
-      "code": "private int _lastSlot = 7;"
-    },
-    {
       "id": "S06",
       "priority": "средняя",
       "kind": "порт",
@@ -932,6 +857,21 @@
       "wrong_maps_text": "карты 10, 21 (`s4` пуст); карты 3, 7, 8, 9 (`s4` = Теймур с ролью `SCN +13h = 1` поселение, но слот всё равно 4)",
       "replacement": "выбирать по `ARMY__01.DAT` / `SCN +13h` из сценария (на всех 12 картах это слот `4`, на 10 и 21 он пуст)",
       "code": "rules.HordeSlot = 4;"
+    },
+    {
+      "id": "S07",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/SkirmishFauna.cs",
+      "symbol": "Skirmish.IsFaunaSlot",
+      "number": "6, 7",
+      "assumption": "`IsFaunaSlot` жёстко включает слоты `6` и `7` вместе с `_lastSlot`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (оба маги `ch=2`), звери в s8; на всех картах объединяет магов (`ch=2`) и зверей (`ch=6`) в один признак",
+      "replacement": "разделить по `SCN +13h` (`scn_character == 2` маги, `slot == _lastSlot` / `scn_character == 6` звери)",
+      "code": "private bool IsFaunaSlot(int slot) => slot is 6 or 7 || (_lastSlot > 7 && slot == _lastSlot);"
     },
     {
       "id": "S08",
@@ -995,41 +935,6 @@
       "code": "if (s.SlotIndex != player && s.SlotIndex != enemy && s.SlotIndex != horde && s.SlotIndex is not (6 or 7) && !(last > 7 && s.SlotIndex == last) && HasSettlement(scenario, s.SlotIndex)) return s.SlotIndex;"
     },
     {
-      "id": "S18",
-      "priority": "средняя",
-      "kind": "порт",
-      "file": "scripts/Skirmish.cs",
-      "symbol": "Skirmish.Diplomacy",
-      "number": "8",
-      "assumption": "начальный размер `Diplomacy` равен `8` до `InitializeDiplomacy`",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5 (`[6C6]=9`, `[1971]=8`: s8=звери (28))",
-      "replacement": "`new(ParticipantCapacity)` или инициализация из `scenario.SlotCount`",
-      "code": "public DiplomacyState Diplomacy { get; private set; } = new(8);"
-    },
-    {
-      "id": "S19",
-      "priority": "средняя",
-      "kind": "порт",
-      "file": "scripts/SkirmishAi.cs",
-      "symbol": "Skirmish._aiSlot",
-      "number": "3",
-      "assumption": "начальный `_aiSlot = 3`",
-      "wrong_maps": [
-        2,
-        5,
-        8,
-        10,
-        21,
-        22
-      ],
-      "wrong_maps_text": "карты 10, 21 (`s3` пуст); карты 2, 5, 8, 22 (два ИИ-поселения `ARMY__02`: `s3` и `s5`)",
-      "replacement": "инициализировать из `Rules.EnemySlot` / первого активного слота `AiSlots`",
-      "code": "private int _aiSlot = 3;"
-    },
-    {
       "id": "S20",
       "priority": "средняя",
       "kind": "порт",
@@ -1053,7 +958,7 @@
       ],
       "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
       "replacement": "адресовать владельца напрямую по `Record[3]` без обратной свёртки через `Team = 4`",
-      "code": "public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;"
+      "code": "public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team >= FoundedTeam ? team - FoundedTeam : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;"
     },
     {
       "id": "S21",
@@ -1149,6 +1054,56 @@
       "code": "Template = entry, Parameters = parameters, Record = record, Rules = SpecOf(file, entry, parameters), Team = 4, Scenery = true, PoolRecord = offset };"
     },
     {
+      "id": "S16",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishFauna.cs",
+      "symbol": "Skirmish._lastSlot",
+      "number": "7",
+      "assumption": "начальное значение `_lastSlot = 7` до `InitializeDiplomacy`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5 (`[6C6]=9`, `[1971]=8`: s8=звери (28))",
+      "replacement": "не ошибка: `Skirmish.InitializeDiplomacy` ставит `_lastSlot = count - 1` раньше `InitializeFauna`",
+      "code": "private int _lastSlot = 7;"
+    },
+    {
+      "id": "S18",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Skirmish.Diplomacy",
+      "number": "8",
+      "assumption": "начальный размер `Diplomacy` равен `8` до `InitializeDiplomacy`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5 (`[6C6]=9`, `[1971]=8`: s8=звери (28))",
+      "replacement": "не ошибка: `Skirmish.InitializeDiplomacy` создаёт состояние на число участников карты",
+      "code": "public DiplomacyState Diplomacy { get; private set; } = new(8);"
+    },
+    {
+      "id": "S19",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishAi.cs",
+      "symbol": "Skirmish._aiSlot",
+      "number": "3",
+      "assumption": "начальный `_aiSlot = 3`",
+      "wrong_maps": [
+        2,
+        5,
+        8,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 10, 21 (`s3` пуст); карты 2, 5, 8, 22 (два ИИ-поселения `ARMY__02`: `s3` и `s5`)",
+      "replacement": "не ошибка: `_aiSlot` получает `Rules.EnemySlot` при запуске ИИ",
+      "code": "private int _aiSlot = 3;"
+    },
+    {
       "id": "S22",
       "priority": "низкая",
       "kind": "порт",
@@ -1173,6 +1128,36 @@
       "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
       "replacement": "`Team = TeamOfSlot(record[3])`",
       "code": "var actor = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(obj.TemplateFile, template, parameters), Team = obj.TemplateFile == \"ARMY__03.DAT\" && obj.TemplateIndex is 0 or 22 or 23 ? TeamOfSlot(record[3]) : 4, Scenery = true };"
+    },
+    {
+      "id": "S23",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Skirmish.DeclareWarByOrder",
+      "number": "6, 7",
+      "assumption": "`DeclareWarByOrder`: только журнал старше версии 18 (`SkirmishRules.OldWars`) шлёт войну слоту `7` вслед за слотом `6`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
+      "replacement": "не нужна: старое сохранение повторяется по правилам, с которыми играли; в новой игре связки нет (исправлено 26.12)",
+      "code": "if (Rules.OldWars && them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
+    },
+    {
+      "id": "S24",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishMessages.cs",
+      "symbol": "Skirmish.SendMessage",
+      "number": "6, 7",
+      "assumption": "`SendMessage`: только журнал старше версии 18 (`SkirmishRules.OldWars`) шлёт войну слоту `7` вслед за слотом `6`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
+      "replacement": "не нужна: старое сохранение повторяется по правилам, с которыми играли; в новой игре связки нет (исправлено 26.12)",
+      "code": "if (Rules.OldWars && type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
     },
     {
       "id": "O01",

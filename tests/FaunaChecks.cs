@@ -35,7 +35,7 @@ public partial class TestRunner
         Place(worker, cell); worker.Goal = null; worker.Route.Clear();
         Run(20);
         Check(worker.Health == workerBefore && wolf.Alive, "In peace the wolf does not bite");
-        // In peace the hero does not strike a wolf that stands beside him either (the beasts are Rufin's, user 23.11).
+        // In peace the hero does not strike a wolf that stands beside him either (the wolves 4 are Rufin's, their script 2F7 does not hunt).
         Vector2I? spot = null;
         for (int r = 6; r < 16 && spot == null; r++)
             for (int dx = -r; dx <= r && spot == null; dx++) { var c = battle.PlayerCastle.Cell + new Vector2I(dx, r); if (battle.Inside(c + Vector2I.Right) && battle.CanStand(hero, c) && battle.CanStand(wolf, c + Vector2I.Right)) spot = c; }
@@ -45,7 +45,9 @@ public partial class TestRunner
         for (int t = 0; t < 30 * 18; t++) { battle.Advance(1 / 18.2); struck |= hero.Target == wolf.Id || wolf.Target == hero.Id; }
         Check(!struck && wolf.Alive && hero.Health == heroBefore, "In peace the hero and the wolf beside him leave each other alone");
         DeclareWarOnRufin(battle);
-        Check(battle.Diplomacy.AtWar(7, 0) && battle.Diplomacy.AtWar(6, 0), "War on Rufin is war with the beasts of both slots");
+        Check(wolf.Record[3] == 6 && wolf.Source.TemplateIndex == 4 && battle.Diplomacy.AtWar(6, 0) && !battle.Diplomacy.AtWar(7, 0), "War on Rufin is war with his own wolves (template 4, slot 6), not with the forest (21459 joins the two of the message)");
+        for (int t = 0; t < 60 && (hero.Stepping || (hero.Record[0x14] & 0x47) != 0); t++) battle.Advance(1 / 18.2);   // the step after «Стоять» ends first: a wolf put beside a hero who leaves is left alone
+        Check(!hero.Stepping && (hero.Record[0x14] & 0x47) == 0, "The hero stands before the wolf is put beside him");
         foreach (var d in new[] { Vector2I.Right, Vector2I.Left, Vector2I.Down, Vector2I.Up }) if (battle.CanStand(wolf, hero.Cell + d)) { Place(wolf, hero.Cell + d); break; }
         wolf.Goal = null; wolf.Route.Clear(); wolf.Stepping = false;
         Run(40);
@@ -60,7 +62,7 @@ public partial class TestRunner
         battle.Advance(1 / 18.2);   // 90EF at the next turn finds the health 0
         Check(OriginalTechRules.Researchable(tree).Contains(ballista), "A bear's death near the enemy opens the research of the ballista (event 200, kind 3)");
         var moved = battle.Animals.Count(a => a.Alive && a.Cell != new Vector2I((int)(a.Source.RawX >> 5), (int)(a.Source.RawY >> 5)));
-        Check(moved <= 2, $"Animals do not roam: only the beasts that hunted the hero have left their places ({moved} moved; the original scripts have no walk without a target)");
+        Check(moved > 2, $"The beasts roam: every 2048 steps of the world the garrison 209B0 of their participant sends some to a random cell ({moved} moved; docs/hermit-turn.md)");
         // A444 draws the random table [19EB] (256 bytes, 8-bit index) once every 256 updates of an animal (the key pointer + [19EA]): with a steady use of the stream per update every animal meets the same byte each
         // time, so whether a voice is heard in a run depends on the other consumers. The check therefore asks that the scripts reach A444 and that A444 plays the voice once the key and the random byte allow it.
         battle.Sounds.Clear(); int calls = battle.FaunaVoiceCalls; Run(30);

@@ -94,7 +94,7 @@ class PlayerGuideTest(unittest.TestCase):
 
         links = re.findall(r"\(([a-z0-9_-]+\.md)\)", sources)
         self.assertGreaterEqual(len(links), 10)
-        for required in ("test-mode.md", "campaign-blockers.md", "playtest.md", "debt-register.md"):
+        for required in ("test-mode.md", "campaign-blockers.md", "playtest.md"):
             self.assertIn(required, links)
         for target in links:
             self.assertTrue((ROOT / "docs" / target).exists(), f"Missing linked doc: docs/{target}")

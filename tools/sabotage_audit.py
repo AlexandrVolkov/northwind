@@ -16,8 +16,16 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "absent_player_world": "Unicorn: 3 валидные поломки оплаты/допуска постройки; 14×800h настоящих шагов, исходы ИИ игрока с замком и без; [test_absent_player_world](../tests/test_absent_player_world.py)",
+    "hermit_turn": "Unicorn: 3 валидные поломки 209B0 (приказ отшельника, частота и отбор зверей), 640 ходов карты 4, у каждой свои ходы; [test_hermit_turn](../tests/test_hermit_turn.py)",
+    "worker_squad_world": "Unicorn: 3 валидные поломки рубки/раздачи шахты; 8×300 шагов мира, настоящие WRK и приёмники; [test_worker_squad_world](../tests/test_worker_squad_world.py)",
+    "player_away_ai": "Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py)",
+
     "pit_place": "Unicorn: 4 поломки DE0C (третья плоскость, оба сравнения свойства, шаг строки), 600 мест; [test_worker_pit](../tests/test_worker_pit.py)",
     "start_phantom": "Unicorn: 3 валидные поломки появления/жизни/частоты; 6×300 обновлений карты 1, реальные службы; [test_start_phantom](../tests/test_start_phantom.py)",
+    "mutiny": "Unicorn: 3 валидные поломки 117C5/116BA (половина запасов, цена бойца, сила нового поселения); 20 мятежей на картах 1–10; [test_mutiny](../tests/test_mutiny.py)",
+    "turn_order": "Unicorn: 2 валидные поломки (условие 1E877, регистр CH в 1EB11); 10 карт × 2112 шагов D3E5/1E7EA; [test_turn_order](../tests/test_turn_order.py)",
+    "voice_phase": "Unicorn: 3 валидные поломки A444 (расстояние, часы, проверка BL), 300 обновлений карты 1; [test_voice_phase](../tests/test_voice_phase.py)",
     "campaign_time": "Unicorn: 3 валидные поломки фазы/разрядности/первых шагов; 30 случаев настоящей загрузки и 11087; [test_campaign_time](../tests/test_campaign_time.py)",
     "template_pointer": "Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py)",
     "campaign_map_input": "Unicorn: 3 поломки кнопок/закрытия, реальные косвенные вызовы и 96 кадров; [test_campaign_map_input](../tests/test_campaign_map_input.py)",
