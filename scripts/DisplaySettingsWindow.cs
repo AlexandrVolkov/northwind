@@ -51,7 +51,7 @@ public partial class DisplaySettingsWindow : Node2D
             () => DisplaySettings.Set(fullscreen: !DisplaySettings.Fullscreen));
         Add(new(Window.Position.X + 28, Window.Position.Y + 129), DisplaySettings.ClassicLayout ? "Рамка: оригинал 4:3" : "Рамка: широкий экран", false,
             () => DisplaySettings.Set(classic: !DisplaySettings.ClassicLayout));
-        Add(new(Window.Position.X + 28, Window.Position.Y + 145), DisplaySettings.OriginalAi ? "ИИ: оригинальный" : "ИИ: улучшенный", false,
+        Add(new(Window.Position.X + 28, Window.Position.Y + 145), DisplaySettings.OriginalAi ? "ИИ: оригинальный" : DisplaySettings.StrongAi ? "ИИ: сильный" : "ИИ: улучшенный", false,
             () => DisplaySettings.Set(originalAi: !DisplaySettings.OriginalAi));
         Add(new(Window.Position.X + 28, Window.Position.Y + 161), DisplaySettings.ReturnOnDeath ? "Гибель героя: вернуться" : "Гибель героя: конец игры", false,
             () => DisplaySettings.Set(returnOnDeath: !DisplaySettings.ReturnOnDeath));

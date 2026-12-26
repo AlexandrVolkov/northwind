@@ -49,16 +49,16 @@ public sealed partial class Skirmish
         if (foes.Length == 0 || targets.Count == 0 || (wave.Count > 0 && wave.Count * 3 < _waveSize.GetValueOrDefault(slot)))
         {
             foreach (var unit in wave) { unit.Detached = false; unit.Target = 0; unit.Goal = null; unit.Route.Clear(); }
-            if (wave.Count > 0) _waveCooldown[slot] = Elapsed + 90;
+            if (wave.Count > 0) _waveCooldown[slot] = Elapsed + WavePause;
             if (foes.Length == 0 || targets.Count == 0 || wave.Count > 0) return;
         }
         if (wave.Count == 0)
         {
-            if (Elapsed < _waveCooldown.GetValueOrDefault(slot)) return;
+            if (Elapsed < _waveCooldown.GetValueOrDefault(slot) || Elapsed < FirstWave) return;
             var ready = mine.Where(a => !a.Detached && a.Parameters[3] > 0).ToList();
             int strength = ready.Sum(a => a.Parameters[0x76] >= 50 ? 2 : 1);
             if (strength < WaveStrength) return;
-            int take = Math.Max(WaveStrength / 2, ready.Count * 4 / 5);
+            int take = WaveTake(ready.Count);
             var centre0 = new Vector2(ready.Average(a => a.Position.X), ready.Average(a => a.Position.Y));
             var first = PickTarget(centre0, targets)!;
             foreach (var unit in ready.OrderBy(a => a.Position.DistanceSquaredTo(first.Position)).Take(take)) { unit.Detached = true; unit.Record[0x1b] = 0; wave.Add(unit); }

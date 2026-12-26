@@ -226,7 +226,7 @@ public partial class TestRunner
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         string file = game.CampaignSavePath; game.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-remake-{System.Environment.ProcessId}.sav"); game.SetProcess(false);
         game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true }, "The remake has its rules");
-        void Run(Skirmish w, double seconds) { for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
+        void Run(Skirmish w, double seconds) { w.FrameBudgetMs = 0; for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
         // The repair by itself.
         var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");
         game.SelectOne(castle.Id); var card = overlay.Panel.Commands.Card(); Check(card.Single(c => c.Mending) is { Armed: true, Key: "V" } && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The card shows the repair by itself on");
@@ -236,11 +236,11 @@ public partial class TestRunner
         // The leader falls and comes back at the castle.
         var hero = b.Hero; hero.Record[0x16] = 33; b.SettlementItems((byte)b.Rules.PlayerSlot)[0] = 5; hero.Health = 0; Run(b, 3);
         Check(!b.Hero.Alive && b.Outcome == "" && b.HeroReturnsIn is > 20 and < 30, $"The fallen leader is awaited ({b.HeroReturnsIn:0.0} s, {b.Outcome})"); overlay.Alerts.Tick(); await RemakeShot("remake-fallen");
-        Run(b, 32); Check(b.Hero.Alive && b.Hero.Id != hero.Id && b.Outcome == "", "The leader is back"); Check((b.Hero.Position - castle.Position).Length() < 320, $"at the castle ({b.Hero.Cell}, {castle.Cell})");
+        Run(b, 32); Check(b.Hero.Alive && b.Hero.Id != hero.Id && b.Outcome == "", $"The leader is back (alive {b.Hero.Alive} {b.Hero.Id} after {hero.Id}, health {b.Hero.Health}, at {b.Hero.Cell}, returns in {b.HeroReturnsIn:0.0}, outcome «{b.Outcome}», castle {b.PlayerCastle.Health}, {b.Journal.Count} entries, last {string.Join(" ", b.Journal.TakeLast(6).Select(e => e.Op + ":" + string.Join(",", e.Ints)))})"); Check((b.Hero.Position - castle.Position).Length() < 320, $"at the castle ({b.Hero.Cell}, {castle.Cell})");
         Check(b.Hero.Record[0x16] >= 33 && b.Hero.Health >= b.Hero.MaxHealth / 2 && b.SettlementItems((byte)b.Rules.PlayerSlot)[0] == 5, "with his experience, half of his health and his items");
         var from = b.Hero.Cell; b.Move([b.Hero.Id], from + new Vector2I(0, 4)); Run(b, 6); Check(b.Hero.Cell != from, "and he takes orders");
         // Another map without a castle: he goes back to the first one.
-        Check(game.TravelTo(2) && MapAssets.Current == 2, "The leader goes to the map 2"); var second = game.Battle; Check(second.HeroCastle() == null, "There is no castle of his there");
+        Check(game.TravelTo(2) && MapAssets.Current == 2, "The leader goes to the map 2"); var second = game.Battle; second.FrameBudgetMs = 0; Check(second.HeroCastle() == null, "There is no castle of his there");
         second.Hero.Health = 0; for (int k = 0; k < 400 && MapAssets.Current == 2 && second.Outcome == ""; k++) { game._Process(.1); }
         Check(MapAssets.Current == 1 && game.Battle.Hero.Alive && game.Battle.Outcome == "", $"He comes back on the map 1 (map {MapAssets.Current}, «{second.Outcome}»)");
         if (MapAssets.Current == 1 && game.Battle.HeroCastle() is { } home) Check((game.Battle.Hero.Position - home.Position).Length() < 480, $"near his castle ({game.Battle.Hero.Cell}, {home.Cell})");

@@ -10,13 +10,13 @@ public partial class TestRunner
     private async System.Threading.Tasks.Task RemakeCampaignChecks()
     {
         async System.Threading.Tasks.Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
-        await Frames(2); var director = RemakeDirector.Install(GetTree()); string part = System.Environment.GetEnvironmentVariable("REMAKE_PART") ?? "";
+        DisplaySettings.UseStrongAi(); await Frames(2); var director = RemakeDirector.Install(GetTree()); string part = System.Environment.GetEnvironmentVariable("REMAKE_PART") ?? "";
         // On every map the hero comes to, the rules of the remake are on and its panel lies over the mission.
         var maps = new SortedSet<int>(); var wrong = new SortedSet<int>(); RemakeOverlay? seen = null;
         void Look()
         {
             if (!GodotObject.IsInstanceValid(seen)) seen = null; seen ??= GetChildren().OfType<SkirmishMain>().SelectMany(g => g.GetChildren().OfType<RemakeOverlay>()).FirstOrDefault();
-            if (seen?.GetParent() is not SkirmishMain { Battle: { } b }) return; maps.Add(MapAssets.Current); if (b.Rules is not { HeroReturns: true, AutoRepair: true, TowerKinds: true }) wrong.Add(MapAssets.Current);
+            if (seen?.GetParent() is not SkirmishMain { Battle: { } b }) return; maps.Add(MapAssets.Current); if (b.Rules is not { HeroReturns: true, AutoRepair: true, TowerKinds: true, AiLevel: > 0 }) wrong.Add(MapAssets.Current);
         }
         GetTree().ProcessFrame += Look;
         try { if (part != "tour") await CampaignFinishChecks(); if (part != "finish") await CampaignTourChecks(); }

@@ -252,13 +252,15 @@ public partial class SkirmishMain : Node2D
     public override void _ExitTree() { _playing--; StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
     /// <summary>What a game built on the port adds to the rules of a new map (docs/remake.md); null in the port.</summary>
     public static Action<SkirmishRules>? ExtraRules { get; set; }
+    /// <summary>How many maps the leader has left behind when the rules of a new one are made.</summary>
+    public static int MapsBehind { get; private set; }
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
         _leaderRecorded = false;
         var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
         var rules = CampaignRules(scenario, PlayerSlot);
-        ExtraRules?.Invoke(rules);
+        MapsBehind = _left.Count; ExtraRules?.Invoke(rules);
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);

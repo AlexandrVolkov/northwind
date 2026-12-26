@@ -22,6 +22,8 @@ public sealed class SkirmishRules
     public bool AutoRepair { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishTowerKinds.cs</c>): towers with a catapult, a ballista or a scout on the top.</summary>
     public bool TowerKinds { get; set; }
+    /// <summary>Not the original, 0 in the port (<c>SkirmishStrongAi.cs</c>): how strong the settlements of the AI are, 1 on the first map of the leader and one more on every next one, 10 at the most.</summary>
+    public int AiLevel { get; set; }
     /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from
     /// the rules kept in a save made before that, so that its journal is played on the stores it was made with, and from the checks that need rich sides.</summary>
     public uint PlayerStartBoost { get; set; } = 1;
@@ -152,6 +154,8 @@ public sealed class SkirmishActor
     /// <summary>What stands on this tower and where its machine looks (<see cref="SkirmishRules.TowerKinds"/>).</summary>
     [field: ImageDefault] public TowerKind TowerKind { get; set; }
     [field: ImageDefault] public int TowerFacing { get; set; }
+    /// <summary>The strong AI has thought about what stands on this tower of its own.</summary>
+    [field: ImageDefault] internal bool TowerThought { get; set; }
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
     /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
@@ -554,7 +558,7 @@ public sealed partial class Skirmish : IDisposable
         _resolveMovement = ResolveMovementObject;
         _armyFiles = scenario.ArmyFiles.ToList(); _templateData = templates;
         foreach (var s in scenario.Slots) _colorTables[s.SlotIndex] = Convert.FromHexString(s.RawRecordHex)[0];
-        Map = map; Rules = rules; _properties = Convert.FromHexString(map.SegmentPropertiesHex);
+        Map = map; Rules = rules; if (rules.AiLevel > 0) ImprovedAi = true; _properties = Convert.FromHexString(map.SegmentPropertiesHex);
         var snapshot = OriginalOccupancySnapshot.Build(map, scenario, templates);
         if (!snapshot.MatchesReference) throw new InvalidDataException("Scenario occupancy does not match its source profile");
         Occupancy = snapshot.Grid; _firstPass = true;
