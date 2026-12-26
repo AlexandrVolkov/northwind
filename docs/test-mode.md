@@ -56,13 +56,13 @@
 
 ## Сборка для Windows
 
-`export_presets.cfg` содержит пресет «Windows Desktop». В пакет включаются нересурсные файлы,
+`export_presets.cfg` содержит пресеты «Port Windows Desktop» (порт) и «Windows Desktop» (ремейк, [remake.md](remake.md)). В пакет включаются нересурсные файлы,
 которые игра читает сама: `*.json`, `*.OBE`, `*.SCN`. `Northwind.sln` нужен экспорту .NET.
 
 Нужны шаблоны экспорта 4.7.2 .NET (`Godot_v4.7.2-stable_mono_export_templates.tpz`; достаточно
 `windows_release_x86_64*.exe` и `version.txt` в `export_templates/4.7.2.stable.mono`). Команда:
 
-    godot --headless --path . --export-release "Windows Desktop" build/export/windows/Northwind.exe
+    godot --headless --path . --export-release "Port Windows Desktop" build/export/port-windows/Northwind.exe
 
 Результат — `Northwind.exe`, `Northwind.pck` и папка `data_Northwind_windows_x86_64` со средой
 .NET. Устанавливать .NET отдельно не нужно.
