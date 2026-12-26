@@ -385,6 +385,11 @@
         "snippet": "b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;"
       },
       {
+        "file": "tests/RemakeChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "byte me = (byte)b.Rules.PlayerSlot, foe = (byte)b.Rules.EnemySlot; b.Diplomacy.Relations[me, foe] = b.Diplomacy.Relations[foe, me] = 1;"
+      },
+      {
         "file": "tests/ShotTest.cs",
         "kind": "manual_relations_1",
         "snippet": "b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);"
