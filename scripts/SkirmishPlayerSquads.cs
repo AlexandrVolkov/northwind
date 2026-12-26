@@ -118,6 +118,17 @@ public sealed partial class Skirmish
         var before = PlayerChain.Where(a => a.Record[0x1b] != 0 && a.Alive).Select(a => (Unit: a, Order: OrderOf(a))).ToList();
         int turn = _aiSlot; _aiSlot = player;
         try { OriginalAiSquadSteps.Tick(block, _aiSquadWorld!); _aiStates!.Run(block); } finally { _aiSlot = turn; }
+        TakeWritten(before);
+    }
+    /// <summary>The turn 1E7EA of the player's settlement while he is away (<see cref="PlayerLed"/>): <see cref="TurnOf"/>, whose orders reach his units as those of his squads do.</summary>
+    private void LedTurn(byte player)
+    {
+        var before = PlayerChain.Where(a => !a.Structure && a.Alive).Select(a => (Unit: a, Order: OrderOf(a))).ToList();
+        if (LedRandomForTest is { Count: > 0 } random) (_terrainCatalog.RandomIndex, _terrainCatalog.SecondaryIndex, _aiRandom3) = random.Dequeue();
+        TurnOf(player); TakeWritten(before);
+    }
+    private void TakeWritten(List<(SkirmishActor Unit, (byte State, uint Target, ushort Point) Order)> before)
+    {
         foreach (var (unit, order) in before)
         {
             var now = OrderOf(unit); if (now == order) continue;
