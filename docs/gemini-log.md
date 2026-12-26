@@ -1003,3 +1003,9 @@
 Сделано: добавлен раздел «Кто и когда вызывает `10BD4` (G122)» в `docs/campaign-endings.md`.
 Доказательства: полный поиск по `NORWIND.EXE` (`LE:1/LE:2/LE:3`) и `ARMY__00..05.WRK` дал **0** прямых/косвенных вызовов, **0** поправок `LE:1/LE:3` и **0** сырых байтов для `10BD4` (и `110C8`); счётчик `[0x3E8B]` используется только в `10BE3`/`10BE9` внутри `10BD4`. Контроль метода: `10CA0` (`9D94`, `FAB4`) и `10E19` (`336F`) находятся штатно. Выведен список всех 26 прямых вызовов `319F..3221`; сопоставлено с `CampaignState.Advance` (`scripts/CampaignState.cs:41-51`).
 Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G115: Какой счётчик читает каждый скрипт — 2026-12-25
+Коммиты: см. следующий коммит `G115:` в `gemini-work`.
+Сделано: создан инструмент `tools/counter_audit.py` (`--write`/`--check`), отчёт `docs/counters.md` (**136** обращений в `NORWIND.LE1.asm` и `ARMY__00..05.WRK.asm`) и тест `tests/test_counter_audit.py` (с синтетической проверкой).
+Доказательства: подтверждено по `NORWIND.LE1.asm`, что `fs:[0x10]` пишется только в `262C` и `42E1` (`[19EA]`, раз за обновление объектов), а `[19E9]` — в `9C08` (раз за шаг мира). Найдены 3 места порта (`другой`), передающие `Tick19E9` вместо `_globalTick` (`fs:[10]`): `scripts/SkirmishRockfall.cs:171`, `scripts/SkirmishDeathEffects.cs:59`, `scripts/SkirmishGroundItems.cs:105`.
+Проверки: `python3 tools/counter_audit.py --write && --check`, `python3 -m unittest tests/test_counter_audit.py -v`, `python3 tools/docs_link_audit.py --check`.
