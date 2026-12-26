@@ -1,0 +1,304 @@
+using Godot;
+namespace Northwind.Remake;
+
+/// <summary>The panel of the remake (docs/remake.md): the layout of StarCraft II in the carved wood of the original. Everything is laid out for a screen 1080 high and <see cref="Wide"/> wide and scaled to the window.
+/// The pictures are those of the original, enlarged four times (<c>remake/art</c>).</summary>
+public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Control
+{
+    public RemakePanel() : this(null!, null!) { }
+    private const string Art = "res://remake/art/";
+    private const int Times = 4;
+    private static readonly Color Ink = new("f2e2c4"), Dim = new("c9a877"), Edge = new("6b4120"), Bronze = new("a8702f"), Shine = new("eabf6e"), Dark = new("1b0b04"), Gold = new("ffd36b"), Well = new("0d0502b8"), CellBack = new("1a0b05");
+    public RemakeCommands Commands { get; } = new(game);
+    /// <summary>Screen points per point of the layout; the width of the screen in the layout.</summary>
+    public float Unit { get; private set; } = 1;
+    public float Wide { get; private set; } = 1920;
+    private readonly Dictionary<int, InterfaceArmy> _armies = [];
+    private readonly Dictionary<string, Texture2D> _art = [];
+    private InterfaceAtlas _heroes = null!;
+    private Font _font = null!, _bold = null!;
+    private Vector2[] _outline = [];
+    private bool _mapDrag;
+
+    public override void _Ready()
+    {
+        SetAnchorsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Stop; FocusMode = FocusModeEnum.None;
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps; TextureRepeat = TextureRepeatEnum.Enabled;
+        var data = InterfaceData.Load(); foreach (var army in data.Armies) _armies[army.Army] = army; _heroes = data.HeroPortraits;
+        _font = LoadFont("500"); _bold = LoadFont("800"); Arrange();
+    }
+    private static Godot.Collections.Dictionary Figures => new() { [TextServerManager.GetPrimaryInterface().NameToTag("lnum")] = 1 };   // figures of one height
+    private static FontVariation LoadFont(string weight) => new() { BaseFont = GD.Load<Font>($"{Art}alegreya-sans-cyrillic-{weight}.woff2"), Fallbacks = [new FontVariation { BaseFont = GD.Load<Font>($"{Art}alegreya-sans-latin-{weight}.woff2"), OpentypeFeatures = Figures }], OpentypeFeatures = Figures };
+    private Texture2D Picture(string name) => _art.TryGetValue(name, out var known) ? known : _art[name] = GD.Load<Texture2D>(Art + name + ".webp");
+
+    // ---- the layout ----
+    public Rect2 MiniRect => new(28, 802, 264, 264);
+    public Rect2 IdleRect => new(8, 706, 66, 56);
+    public Rect2 MenuRect => new(0, 0, 372, 46);
+    public Rect2 GoodsRect => new(Wide - 500, 0, 500, 50);
+    public Rect2 InfoRect => new(404, 900, Wide - 1158, 164);
+    public Rect2 WhoRect => new(Wide - 736, 900, 210, 164);
+    public Rect2 CardRect => new(Wide - 464, 828, 442, 232);
+    public Rect2 CellRect(int cell) => new(CardRect.Position + new Vector2(14 + cell % 5 * 84, 14 + cell / 5 * 70), new Vector2(78, 64));
+    public Rect2 TabRect(int place) => new(404 + place * 84, 838, 80, 34);
+    /// <summary>Where the units of the selected group stand: as many columns as fit, smaller pictures for a big group.</summary>
+    public List<Rect2> UnitRects(int count)
+    {
+        var room = InfoRect.GrowIndividual(-16, -14, -16, -14); float scale = 1; int columns;
+        while (true)
+        {
+            columns = Math.Max(1, (int)((room.Size.X + 9) / (75 * scale))); int rows = (count + columns - 1) / columns;
+            if (rows * 65 * scale - 9 * scale <= room.Size.Y || scale < .3f) break;
+            scale -= .05f;
+        }
+        return [.. Enumerable.Range(0, count).Select(k => new Rect2(room.Position + new Vector2(k % columns * 75, k / columns * 65) * scale, new Vector2(66, 56) * scale))];
+    }
+    /// <summary>A narrow window (4:3) has no room for the second portrait: the queue takes the whole box, the health goes under the name.</summary>
+    private bool Narrow => InfoRect.Size.X < 560;
+    private float TextLeft => Narrow ? 18 : 172;
+    public Rect2 QueueRect(int slot)
+    {
+        float step = Math.Min(75, (InfoRect.Size.X - TextLeft - 9) / 5), scale = step / 75;
+        return new(InfoRect.Position + new Vector2(TextLeft + slot * step, 86), new Vector2(66, 56) * scale);
+    }
+    private Rect2 PortraitRect => new(InfoRect.Position + new Vector2(18, 16), new Vector2(132, 104));
+
+    private void Arrange()
+    {
+        var size = GetViewportRect().Size; Size = size; float unit = size.Y / 1080, wide = Math.Max(1400, size.X / unit);
+        unit = size.X / wide;   // a narrow window keeps the panel whole
+        game.MapArea = new Rect2(0, 0, size.X, size.Y - 208 * unit); game.MapSlack = new Vector2(50, 100) * unit;
+        if (_outline.Length > 0 && unit == Unit && wide == Wide) return;
+        Unit = unit; Wide = wide; float top = Drop;
+        var points = new List<Vector2> { new(0, 772 + top) };
+        void Bend(Vector2 a, Vector2 b, Vector2 c) { for (int k = 0; k <= 6; k++) { float t = k / 6f; points.Add(a.Lerp(b, t).Lerp(b.Lerp(c, t), t) + new Vector2(0, top)); } }
+        Bend(new(318, 772), new(340, 772), new(346, 796)); Bend(new(356, 848), new(361, 872), new(386, 872));
+        Bend(new(wide - 542, 872), new(wide - 517, 872), new(wide - 512, 848)); Bend(new(wide - 502, 796), new(wide - 496, 772), new(wide - 474, 772));
+        points.Add(new(wide, 772 + top)); _outline = [.. points];
+    }
+    /// <summary>The panel stands at the lower edge: with a narrow window the layout is higher than 1080.</summary>
+    private float Drop => GetViewportRect().Size.Y / Unit - 1080;
+    /// <summary>A screen point in the layout; the panel at the bottom moves with <see cref="Drop"/>.</summary>
+    public Vector2 ToLayout(Vector2 screen) { var p = screen / Unit; return p.Y > 200 ? p - new Vector2(0, Drop) : p; }
+    public Vector2 ToScreen(Vector2 layout) => (layout.Y > 200 ? layout + new Vector2(0, Drop) : layout) * Unit;
+
+    /// <summary>The panel stands here, not the map.</summary>
+    public bool Covers(Vector2 screen)
+    {
+        var p = ToLayout(screen);
+        if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0) return true;
+        if (p.Y >= 772 && (p.X < 340 || p.X > Wide - 496) || p.Y >= 872) return true;
+        return Tabs().Where((_, k) => TabRect(k).HasPoint(p)).Any();
+    }
+    public override bool _HasPoint(Vector2 point) => overlay.MapActive && Covers(point);
+    private List<int> Tabs() => [.. Enumerable.Range(1, ControlGroups.Count).Where(n => overlay.Groups.Members(game.Battle, n).Count > 0)];
+    private List<SkirmishActor> Selected() => [.. game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().OrderBy(a => a.Source.TemplateIndex).ThenBy(a => a.Id)];
+
+    // ---- the mouse ----
+    public override void _GuiInput(InputEvent e)
+    {
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } b)
+        {
+            if (b.Pressed) Press(ToLayout(b.Position), b.ButtonIndex, b.ShiftPressed, b.CtrlPressed); else _mapDrag = false;
+            AcceptEvent();
+        }
+        else if (e is InputEventMouseMotion m && _mapDrag)
+        {
+            if ((m.ButtonMask & MouseButtonMask.Left) == 0) _mapDrag = false; else ClickMap(ToLayout(m.Position), MouseButton.Left);
+        }
+        else if (e is InputEventMouseButton) AcceptEvent();   // the wheel over the panel does not zoom the map
+    }
+    private void ClickMap(Vector2 p, MouseButton button)
+    {
+        var at = ((p - MiniRect.Position) / MiniRect.Size).Clamp(Vector2.Zero, Vector2.One * .999f);
+        game.ClickMinimap(at * new Vector2(game.Battle.Map.Width, game.Battle.Map.Height) * 32, button == MouseButton.Right);
+    }
+    /// <summary>A press at a point of the layout.</summary>
+    public void Press(Vector2 p, MouseButton button, bool shift = false, bool ctrl = false)
+    {
+        if (!overlay.MapActive) return;
+        if (MiniRect.HasPoint(p)) { _mapDrag = button == MouseButton.Left && game.PendingOrder != 2; ClickMap(p, button); return; }
+        if (button != MouseButton.Left) return;
+        if (MenuRect.HasPoint(p)) { if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 262) overlay.OpenDiplomacy(); else game.ToggleCampaignMap(); return; }
+        if (IdleRect.HasPoint(p)) { overlay.NextIdleWorker(); return; }
+        if (Commands.Card().FirstOrDefault(c => CellRect(c.Cell).HasPoint(p)) is { } command) { Commands.Press(command, shift); return; }
+        var tabs = Tabs(); for (int k = 0; k < tabs.Count; k++) if (TabRect(k).HasPoint(p)) { overlay.UseGroup(tabs[k]); return; }
+        var units = Selected();
+        if (units.Count > 1)
+        {
+            var rects = UnitRects(units.Count); int hit = rects.FindIndex(r => r.HasPoint(p)); if (hit < 0) return;
+            if (shift) ControlGroups.SelectUnits(game, [.. units.Where((_, k) => k != hit).Select(a => a.Id)]);
+            else if (ctrl) ControlGroups.SelectUnits(game, [.. units.Where(a => a.Source.TemplateName == units[hit].Source.TemplateName).Select(a => a.Id)]);
+            else game.SelectOne(units[hit].Id);
+        }
+        else if (units is [var one] && QueueRect(0).HasPoint(p)) game.Battle.ClearWaitingQueue(one);
+        else if (units is [var shown] && !Narrow && PortraitRect.HasPoint(p)) game.FocusWorld(shown.Position);
+    }
+
+    // ---- the drawing ----
+    public override void _Process(double delta)
+    {
+        if (!game.ReadyToPlay) return;
+        Arrange(); Visible = !game.CampaignMapOpen; QueueRedraw();
+    }
+    private Rect2 S(Rect2 r) => new(ToScreen(r.Position), r.Size * Unit);
+    private float Fit(Font font, string text, float size, float room) { float width = TextWidth(font, text, size); return width <= room ? size : size * room / width; }
+    private float TextWidth(Font font, string text, float size) => font.GetStringSize(text, HorizontalAlignment.Left, -1, 64).X * size / 64;
+    /// <summary>A line whose left (or right) upper corner is at the point.</summary>
+    private void Write(string text, Vector2 at, float size, Color color, bool bold = false, bool right = false, bool halo = false)
+    {
+        var font = bold ? _bold : _font; int px = Math.Max(6, Mathf.RoundToInt(size * Unit)); var p = ToScreen(at);
+        if (right) p.X -= font.GetStringSize(text, HorizontalAlignment.Left, -1, px).X;
+        p.Y += font.GetAscent(px);
+        if (halo) DrawStringOutline(font, p, text, HorizontalAlignment.Left, -1, px, Math.Max(2, px / 4), new Color(0, 0, 0, .85f));
+        DrawString(font, p, text, HorizontalAlignment.Left, -1, px, color);
+    }
+    private void Box(Rect2 layout, Color back, Color line, float width = 1.5f)
+    {
+        var r = S(layout); DrawRect(r, back); DrawRect(r, line, false, Math.Max(1, width * Unit));
+    }
+    private void Bar(Rect2 layout, float share, Color color)
+    {
+        var r = S(layout); DrawRect(r, new Color("120703")); r = r.Grow(-Math.Max(.7f, Unit)); DrawRect(new Rect2(r.Position, r.Size * new Vector2(Mathf.Clamp(share, 0, 1), 1)), color);
+    }
+    public static Color HealthColor(float share) => new(share > .6f ? "79cf46" : share > .33f ? "e2b23a" : "dd4a30");
+    /// <summary>A region cut to the shape of the place, without the frame the original has around its portraits.</summary>
+    private void Cut(string name, Rect2 cell, Rect2 layout, float inner, Color? light = null)
+    {
+        var from = new Rect2(cell.Position * Times, cell.Size * Times); from = new Rect2(from.GetCenter() - from.Size * inner / 2, from.Size * inner);
+        float shape = layout.Size.X / layout.Size.Y; var size = from.Size;
+        if (size.X / size.Y > shape) size.X = size.Y * shape; else size.Y = size.X / shape;
+        DrawTextureRectRegion(Picture(name), S(layout), new Rect2(from.GetCenter() - size / 2, size), light ?? Colors.White);
+    }
+    private void Face(SkirmishActor unit, Rect2 layout, Color? light = null)
+    {
+        DrawRect(S(layout), CellBack);
+        if (game.Hud.Leader(unit) is { } leader) Cut("hero_portraits", _heroes.Region(leader.Sprite - _heroes.FirstSprite), layout, .92f, light);
+        else if (game.Hud.Template(unit) is { } t) Cut($"army0{t.Army}_portraits", _armies[t.Army].Portraits.Region(t.Portrait), layout, .86f, light);
+    }
+    private void Kind(int template, Rect2 layout, Color? light = null) => Cut("army02_portraits", _armies[2].Portraits.Region(_armies[2].Templates[template].Portrait), layout, .86f, light);
+
+    public override void _Draw()
+    {
+        if (!game.ReadyToPlay || _outline.Length == 0) return;
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard();
+    }
+    private void DrawWood()
+    {
+        float bottom = 1080 + Drop; var body = new List<Vector2>(_outline) { new(Wide, bottom), new(0, bottom) };
+        var points = body.Select(p => p * Unit).ToArray(); var uv = body.Select(p => p / new Vector2(560, 520)).ToArray();
+        for (int k = 5; k > 0; k--) DrawPolyline([.. _outline.Select(p => (p - new Vector2(0, k * 2)) * Unit)], new Color(0, 0, 0, .1f), 6 * Unit);   // the shadow on the map
+        DrawPolygon(points, body.Select(p => Colors.White.Darkened(Mathf.Clamp((p.Y - Drop - 772) / 308, 0, 1) * .5f)).ToArray(), uv, Picture("wood"));
+        var edge = _outline.Select(p => p * Unit).ToArray();
+        DrawPolyline(edge, Dark, 11 * Unit, true); DrawPolyline(edge, Bronze, 5 * Unit, true); DrawPolyline(edge, Shine, Math.Max(1, 1.5f * Unit), true);
+        var wave = new List<Vector2>(); for (float x = 420; x <= Wide - 560; x += 3) wave.Add(ToScreen(new Vector2(x, 885 - 4.5f * MathF.Sin((x - 420) / 36 * MathF.Tau))));
+        DrawPolyline([.. wave], new Color(Dark, .8f), 4 * Unit, true); DrawPolyline([.. wave], new Color("b9803a"), Math.Max(1, 1.8f * Unit), true);
+        foreach (var (x, y) in new[] { (16f, 788f), (304, 788), (Wide - 454, 794), (Wide - 22, 794), (388, 1060), (Wide - 508, 1060) })
+        {
+            var c = ToScreen(new Vector2(x, y));
+            DrawCircle(c, 9 * Unit, Dark, true, -1, true); DrawCircle(c, 7 * Unit, new Color("8a5824"), true, -1, true); DrawCircle(c - Vector2.One * 1.2f * Unit, 5 * Unit, new Color("d39a48"), true, -1, true); DrawCircle(c - new Vector2(2, 3) * Unit, 2 * Unit, new Color("ffe6ae"), true, -1, true);
+        }
+    }
+    private void Plank(Rect2 layout)
+    {
+        var r = S(layout); DrawTextureRectRegion(Picture("wood"), r, new Rect2(Vector2.Zero, layout.Size), new Color(.8f, .8f, .8f));
+        bool left = layout.Position.X <= 0; float x = left ? r.End.X : r.Position.X, y = r.End.Y, w = GetViewportRect().Size.X;
+        Vector2[] line = [new(x, 0), new(x, y - 14 * Unit), new(x + (left ? -4 : 4) * Unit, y - 4 * Unit), new(x + (left ? -14 : 14) * Unit, y), new(left ? 0 : w, y)];
+        DrawPolyline(line, Dark, 9 * Unit, true); DrawPolyline(line, Bronze, 4 * Unit, true); DrawPolyline(line, Shine, Math.Max(1, 1.2f * Unit), true);
+    }
+    private void DrawTop()
+    {
+        Plank(MenuRect); float x = 20;
+        foreach (var (text, key) in new[] { ("Меню", "F10"), ("Дипломатия", ""), ("Карта", "Tab") })
+        { Write(text, new(x, 9), 21, Ink, true); x += TextWidth(_bold, text, 21) + 6; Write(key, new(x, 9), 21, Dim); x += key == "" ? 14 : TextWidth(_font, key, 21) + 16; }
+        Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 24;
+        foreach (var (icon, value) in new[] { (1, b.Metal), (2, b.Wood), (0, b.Gold) })
+        { DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(x, 12, 44, 24)), new Rect2(icon * 128, 0, 117, 64)); Write(value.ToString("N0", Numbers), new(x + 50, 8), 24, Ink, true); x += 124; }
+        Write($"Люди {b.FreePeople}", new(x, 8), 24, b.FreePeople == 0 ? new Color("ff8f6a") : Ink, true);
+    }
+    private static readonly System.Globalization.NumberFormatInfo Numbers = new() { NumberGroupSeparator = "\u00a0", NumberDecimalDigits = 0 };
+    private void DrawMap()
+    {
+        var r = S(MiniRect); DrawRect(r.Grow(4 * Unit), Bronze); DrawRect(r.Grow(2 * Unit), Dark); DrawTextureRect(game.SmallMap(), r, false);
+        var world = new Vector2(game.Battle.Map.Width, game.Battle.Map.Height) * 32; var view = game.VisibleWorld();
+        var seen = new Rect2(r.Position + view.Position / world * r.Size, view.Size / world * r.Size).Intersection(r); DrawRect(seen, Colors.White, false, Math.Max(1, 2 * Unit));
+        if (overlay.Notice is { Length: > 0 } notice) Write(notice, new(92, 722), 21, Ink, true, false, true);
+        var idle = overlay.IdleWorkers(); if (idle.Count == 0) return;
+        Face(idle[0], IdleRect); Box(IdleRect, Colors.Transparent, Bronze, 2); Write("F3", IdleRect.Position + new Vector2(4, 0), 15, Gold, true, false, true); Write(idle.Count.ToString(), IdleRect.End - new Vector2(5, 25), 20, Gold, true, true, true);
+    }
+    private void DrawGroups()
+    {
+        var tabs = Tabs();
+        for (int k = 0; k < tabs.Count; k++)
+        {
+            var members = overlay.Groups.Members(game.Battle, tabs[k]); var r = TabRect(k); bool on = members.Count == game.Selection.Count && members.All(a => game.Selection.Contains(a.Id));
+            Box(r, new Color("2c1408"), on ? Gold : Bronze, on ? 2.5f : 1.5f); Write(tabs[k].ToString(), r.Position + new Vector2(8, 7), 16, Dim, true);
+            Face(members[0], new Rect2(r.Position + new Vector2(22, 5), new Vector2(32, 24))); Write(members.Count.ToString(), new(r.End.X - 8, r.Position.Y + 5), 19, Ink, true, true);
+        }
+    }
+    private void DrawSelected()
+    {
+        Box(InfoRect, Well, Edge); Box(WhoRect, Well, Edge); var units = Selected(); if (units.Count == 0) return;
+        var lead = units[0]; string name = game.Hud.Leader(lead)?.Name ?? lead.Source.TemplateName; var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
+        Face(lead, face); Box(face, Colors.Transparent, Edge); Write(name, WhoRect.Position + new Vector2(12, 112), Fit(_bold, name, 21, 186), Ink, true);
+        Write(units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : lead.Structure ? "постройка" : lead.Worker ? "рабочий" : "воин", WhoRect.Position + new Vector2(12, 136), 17, Dim);
+        if (units.Count > 1)
+        {
+            var rects = UnitRects(units.Count);
+            for (int k = 0; k < units.Count; k++)
+            {
+                float share = (float)units[k].Health / units[k].MaxHealth; var r = rects[k]; Face(units[k], r); Box(r, Colors.Transparent, r.HasPoint(Mouse) ? Gold : Edge, 2);
+                Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), share, HealthColor(share));
+            }
+            return;
+        }
+        float health = (float)lead.Health / lead.MaxHealth; var left = PortraitRect;
+        if (Narrow) { Bar(new Rect2(face.Position.X, face.End.Y - 9, face.Size.X, 9), health, HealthColor(health)); Write($"{Math.Max(0, lead.Health)} / {lead.MaxHealth}", WhoRect.Position + new Vector2(198, 136), 17, Dim, false, true); }
+        else { Face(lead, left); Box(left, Colors.Transparent, Edge, 2); Bar(new Rect2(left.Position.X, left.End.Y + 5, left.Size.X, 9), health, HealthColor(health)); Write($"{Math.Max(0, lead.Health)} / {lead.MaxHealth}", new(left.Position.X, left.End.Y + 14), 16, Dim); }
+        var at = InfoRect.Position + new Vector2(TextLeft, 14); float room = InfoRect.End.X - at.X - 18; var slots = game.Hud.QueueSlots();
+        if (lead.Team == 0 && lead.ConstructionRemaining > 0) { Write($"Строится, ещё {Math.Ceiling(lead.ConstructionRemaining):0} с", at, 21, Ink, true); return; }
+        if (slots.Any(s => s != 0xff)) { DrawQueue(lead, slots, at, room); return; }
+        string line = lead.Team != 0 ? "" : lead.Worker ? lead.JobText : lead.Source.TemplateName == "Шахта" ? $"Руда: {Skirmish.OreName(lead.Record[0x23])}" : !lead.Structure ? $"Опыт {Math.Min(127, (int)lead.Record[0x16])} из 127" : "";
+        Write(name, at, 26, Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim);
+    }
+    private void DrawQueue(SkirmishActor producer, byte[] slots, Vector2 at, float room)
+    {
+        bool placing = game.PlacingBuilding || game.PlacingBridge; int first = Array.FindIndex(slots, s => s != 0xff); var template = game.Battle.TemplateOf(slots[first]);
+        float share = !placing && first == 0 && producer.Record[0x27] <= template.InitialCondition ? (float)producer.Record[0x27] / Math.Max(1, (int)template.InitialCondition) : 0; bool working = producer.Record[0x15] != 0;
+        string head = placing ? $"Укажите место: {template.Name}" : working ? $"Готовится: {template.Name}" : $"В очереди: {template.Name}", missing = placing || working ? "" : game.Battle.MissingResources(template);
+        Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); if (placing) return;
+        Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
+        if (missing != "" && !game.Battle.CanAfford(template)) Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
+        for (int k = 0; k < 5; k++) { var r = QueueRect(k); if (slots[k] != 0xff) Kind(slots[k], r); else DrawRect(S(r), new Color(CellBack, .5f)); Box(r, Colors.Transparent, slots[k] != 0xff ? Bronze : Edge); }
+    }
+    /// <summary>Tests: a point of the layout in place of the real pointer.</summary>
+    public Vector2? Pointer { get; set; }
+    private Vector2 Mouse => Pointer ?? ToLayout(GetViewport().GetMousePosition());
+    private void DrawCard()
+    {
+        Box(CardRect, new Color("0d050299"), Edge); var card = game.Battle.Outcome == "" ? Commands.Card() : []; bool live = overlay.MapActive; RemakeCommand? hover = null;
+        for (int cell = 0; cell < RemakeCommands.Cells; cell++)
+        {
+            var r = CellRect(cell); if (card.FirstOrDefault(c => c.Cell == cell) is not { } command) { Box(r, new Color(CellBack, .4f), new Color(Edge, .5f)); continue; }
+            bool over = live && r.HasPoint(Mouse); if (over) hover = command; bool pressed = over && Input.IsMouseButtonPressed(MouseButton.Left); var light = !command.Enabled || !live ? new Color(.38f, .38f, .38f) : pressed ? new Color(.75f, .75f, .75f) : over ? new Color(1.18f, 1.18f, 1.18f) : Colors.White;
+            DrawRect(S(r), CellBack);
+            if (command.Slot is { } slot) Cut($"army0{slot.Army}_buttons", _armies[slot.Army].Buttons.Region(slot.Button!.Value), r, .96f, light);
+            else Kind(command.Item!.TemplateIndex, r, light);
+            Box(r, Colors.Transparent, command.Armed || over ? Gold : Edge, command.Armed ? 3 : 1.5f);
+            Write(command.Key, r.Position + new Vector2(5, 0), 16, new Color("ffe2a0"), true, false, true);
+        }
+        if (hover != null) DrawHint(hover);
+    }
+    private void DrawHint(RemakeCommand command)
+    {
+        var price = command.Item is { } item ? Skirmish.Price(item.Template) : default; string missing = command.Item is { } wanted && !game.Battle.CanAfford(wanted.Template) ? game.Battle.MissingResources(wanted.Template) : "";
+        bool priced = command.Item != null; float height = 40 + (priced ? 32 : 0) + (missing != "" ? 26 : 0), width = Math.Max(priced ? 352 : 300, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, missing, 17) + 32));
+        var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2);
+        Write(command.Label, r.Position + new Vector2(16, 7), 21, Ink, true); if (command.Key != "") Write($"[{command.Key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true);
+        if (!priced) return; float x = r.Position.X + 16, y = r.Position.Y + 38;
+        foreach (var (icon, value) in new[] { (1, price.First), (2, price.Second), (0, price.Third) })
+            if (value > 0) { DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(x, y + 2, 34, 19)), new Rect2(icon * 128, 0, 117, 64)); Write(value.ToString(), new(x + 38, y - 1), 19, Ink, true); x += 82; }
+        if (price.Fourth > 0) Write($"Люди {price.Fourth}", new(x, y - 1), 19, Ink, true);
+        if (missing != "") Write(missing, new(r.Position.X + 16, y + 28), 17, new Color("ff8f6a"));
+    }
+}

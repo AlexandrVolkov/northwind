@@ -1,0 +1,60 @@
+using Godot;
+namespace Northwind.Remake;
+
+/// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed);
+
+/// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
+public sealed class RemakeCommands(SkirmishMain game)
+{
+    public const int Cells = 15;
+    /// <summary>The letters of the grid by the cell.</summary>
+    public const string Grid = "QWERTASDFGZXCVB";
+
+    private SkirmishActor? Single => game.Selection.Count == 1 ? game.Battle.Find(game.Selection.Single()) : null;
+    private SkirmishActor? First => game.Battle.Actors.FirstOrDefault(a => game.Selection.Contains(a.Id));
+
+    public List<RemakeCommand> Card()
+    {
+        var card = new List<RemakeCommand>();
+        foreach (var slot in game.Hud.Commands())
+            if (slot is { Present: true, Button: not null, Mode: not 7 } && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
+                card.Add(new(at.Cell, at.Key, slot.Label, slot, null, true, (game.PendingOrder, slot.Mode) is (2, 1) or (3, 2) or (4, 4) or (6, 6) or (8, 8) || slot.Mode == 5 && game.PlacingLeader));
+        if (Single is { Alive: true, ConstructionRemaining: <= 0 } producer && CanList(producer))
+        {
+            int cell = 0;
+            foreach (var item in game.BuildItems().Take(10))
+                card.Add(new(cell, Grid[cell++].ToString(), item.Template.Name, null, item, IsUnit(producer, item) || game.Battle.CanAfford(item.Template), game.PlacingTemplate?.TemplateIndex == item.TemplateIndex));
+        }
+        return card;
+    }
+    private bool CanList(SkirmishActor producer) => producer.Id == game.Battle.PlayerCastle.Id || game.SelectedProducer != null;
+    /// <summary>The castle makes only the worker (10), the factory only its machines; everything else on their lists is placed on the map (<c>SkirmishMain.StartItem</c>).</summary>
+    private bool IsUnit(SkirmishActor producer, SkirmishMain.BuildItem item) => producer.Id == game.Battle.PlayerCastle.Id ? item.TemplateIndex == 10 : item.TemplateIndex is not (5 or 7 or 13 or 14);
+
+    private static (int Cell, string Key)? Place(InterfaceSlot slot) => (slot.Mode, slot.RawGroup) switch
+    {
+        (0, 1) => (1, "S"), (1, 2) => (0, "M"), (2, 3) => (4, "A"), (4, 4) => (5, "G"), (8, 7) => (6, "V"), (0, 5) => (7, "C"), (6, 6) => (5, "C"), (5, _) => (10, "B"), (11, _) => (11, "I"),
+        (9, _) => (0, "Q"),
+        _ => slot.Label switch
+        {
+            "Открыть" => (0, "Q"), "Закрыть" => (1, "W"), "Автомат" => (2, "E"),
+            "Построить" => (10, "Z"), "Отмена" => (11, "X"), "Ремонт" => (12, "C"),
+            "Разрушить" => (14, ""),   // no key: a slip must not pull the building down
+            _ => null,
+        },
+    };
+
+    public bool Press(RemakeCommand command, bool many = false)
+    {
+        if (!command.Enabled) return false;
+        if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); return true; }
+        if (command.Item is not { } item || Single is not { } producer) return false;
+        if (!IsUnit(producer, item)) { item.Start(); return true; }
+        int free = producer.Record.AsSpan(0x22, 5).ToArray().Count(t => t == 0xff);
+        for (int k = 0; k < (many ? Math.Max(1, free) : 1); k++) item.Start();
+        if ((producer.Record[0x14] & 7) != 4 && (producer.Record[0x14] & 0x40) == 0) game.Battle.StartProduction(producer);   // the original waits for «Построить»; here the order starts at once
+        return true;
+    }
+    public bool PressKey(string letter, bool many) => Card().FirstOrDefault(c => c.Key == letter) is { } command && Press(command, many);
+}
