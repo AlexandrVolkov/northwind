@@ -33,6 +33,7 @@ public partial class TestRunner : Node
                 case "hud": await HudChecks(); break;
                 case "pause": await PauseChecks(); break;
                 case "remake": await RemakeChecks(); break;
+                case "remake-rules": await RemakeRuleChecks(); break;
                 case "shots": await Shots(); break;
                 case "horde-shot": await HordeShot(); break;
                 case "bridge-shot": await BridgeShot(); break;

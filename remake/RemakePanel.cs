@@ -241,6 +241,11 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             DrawArc((r.Position + alert.At / world * r.Size).Clamp(r.Position, r.End), (4 + 14 * t) * Unit, 0, Mathf.Tau, 24, new Color(color, 1 - t), Math.Max(1, 2 * Unit), true);
             if (overlay.MapActive) { Write(alert.Text, new(92, line), 21, color, true, false, true); line -= 30; }
         }
+        if (!HasHero && game.Battle.HeroReturnsIn > 0)
+        {
+            Face(game.Battle.Hero, HeroRect, new Color(.35f, .35f, .4f)); Box(HeroRect, Colors.Transparent, Bronze, 2);
+            Write($"{Math.Ceiling(game.Battle.HeroReturnsIn):0}", HeroRect.Position + new Vector2(46, 14), 26, Ink, true, true, true);
+        }
         if (HasHero)
         {
             var hero = game.Battle.Hero; float share = (float)hero.Health / hero.MaxHealth; bool danger = overlay.Alerts.HeroInDanger, flash = danger && now / 350 % 2 == 0;
@@ -298,6 +303,9 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     /// <summary>Tests: a point of the layout in place of the real pointer.</summary>
     public Vector2? Pointer { get; set; }
     private Vector2 Mouse => Pointer ?? ToLayout(GetViewport().GetMousePosition());
+    /// <summary>The picture of the button «Ремонт» of the original.</summary>
+    private int RepairButton => _repairButton ??= _armies[2].Templates.SelectMany(t => t.Slots).First(s => s.Label == "Ремонт" && s.Button != null).Button!.Value;
+    private int? _repairButton;
     private void DrawCard()
     {
         Box(CardRect, new Color("0d050299"), Edge); var card = game.Battle.Outcome == "" ? Commands.Card() : []; bool live = overlay.MapActive; RemakeCommand? hover = null;
@@ -307,7 +315,14 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             bool over = live && r.HasPoint(Mouse); if (over) hover = command; bool pressed = over && Input.IsMouseButtonPressed(MouseButton.Left); var light = !command.Enabled || !live ? new Color(.38f, .38f, .38f) : pressed ? new Color(.75f, .75f, .75f) : over ? new Color(1.18f, 1.18f, 1.18f) : Colors.White;
             DrawRect(S(r), CellBack);
             if (command.Slot is { } slot) Cut($"army0{slot.Army}_buttons", _armies[slot.Army].Buttons.Region(slot.Button!.Value), r, .96f, light);
+            else if (command.Mending) Cut($"army02_buttons", _armies[2].Buttons.Region(RepairButton), r, .96f, command.Armed ? light : light.Darkened(.5f));
             else Kind(command.Item!.TemplateIndex, r, light);
+            if (command.Mending)
+            {   // the round arrow: by itself
+                var c = ToScreen(r.GetCenter()); float size = 21 * Unit; var tint = command.Armed ? new Color("8fe05a") : new Color("8a7a66"); var tip = c + Vector2.Right.Rotated(5.2f) * size;
+                DrawArc(c, size, .3f, 5.2f, 32, new Color(0, 0, 0, .7f), 6 * Unit, true); DrawArc(c, size, .3f, 5.2f, 32, tint, 3 * Unit, true);
+                var along = Vector2.Right.Rotated(5.2f + Mathf.Pi / 2); var across = Vector2.Right.Rotated(5.2f); DrawColoredPolygon([tip + along * 9 * Unit, tip + across * 7 * Unit, tip - across * 7 * Unit], tint);
+            }
             Box(r, Colors.Transparent, command.Armed || over ? Gold : Edge, command.Armed ? 3 : 1.5f);
             Write(command.Key, r.Position + new Vector2(5, 0), 16, new Color("ffe2a0"), true, false, true);
         }

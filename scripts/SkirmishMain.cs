@@ -250,12 +250,15 @@ public partial class SkirmishMain : Node2D
         LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
     public override void _ExitTree() { _playing--; StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
+    /// <summary>What a game built on the port adds to the rules of a new map (docs/remake.md); null in the port.</summary>
+    public static Action<SkirmishRules>? ExtraRules { get; set; }
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
         _leaderRecorded = false;
         var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
         var rules = CampaignRules(scenario, PlayerSlot);
+        ExtraRules?.Invoke(rules);
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
@@ -294,7 +297,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>The line of the test mode over the map: the time to the next autosave, the keys and the last messages of the game (the port's log, otherwise seen only in the F1 panel).</summary>
     private void RefreshTestLine()
     {
-        _testLabel.Visible = Battle.Rules.TestMode || NoticeText != "";
+        _testLabel.Visible = Battle.Rules.TestMode || NoticeText != "" && !Hud.PanelHidden;   // who hides the panel shows the line in his own place
         if (!Battle.Rules.TestMode) { _testLabel.Text = NoticeText; return; }
         int left = Math.Max(0, (int)(AutoSaveSeconds - (Battle.Elapsed - _lastAutoSave)));
         string head = Battle.Outcome.StartsWith("Поражение") || (Battle.HasPlayer && !Battle.Hero.Alive) ? "ПРЕДВОДИТЕЛЬ ПОГИБ — F8: загрузить автосохранение, F9: сохранение (F5)"
@@ -866,7 +869,7 @@ public partial class SkirmishMain : Node2D
         if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
         if (Battle.Paused) { RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
-        ApplyLostLeaders(); ApplyViewRequest();
+        ApplyLostLeaders(); SendHeroHome(); ApplyViewRequest();
         Campaign.Count((int)(Battle.UpdatesRun - before));
         if (Battle.LoopState != 3) { if (Campaign.State == 3) Campaign.State = 0; }   // a campaign «won» by the regions in an older build goes on
         else if (Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves

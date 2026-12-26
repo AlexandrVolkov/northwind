@@ -182,6 +182,7 @@ public sealed partial class Skirmish
             foreach (var b in Actors)
                 if (b.Team != 0 && b.Alive && b.Structure && !b.Repairing && b.ConstructionRemaining <= 0 && !b.Ruined && (sbyte)b.Record[0x19] < b.Template.InitialCondition && b.Record[0x19] > 0)
                     StartRepair(b, byAi: true);
+        StartAutoRepairs();
         foreach (var b in Actors.Where(a => a.Repairing).ToArray())
         {
             if (!b.Alive || b.Ruined || b.ConstructionRemaining > 0) { b.Repairing = false; b.Record[0x0f] = b.RepairFlags; continue; }
@@ -194,7 +195,7 @@ public sealed partial class Skirmish
             SetWallet(b.Team, new ResourceQuad(m.Balances.First, m.Balances.Second, m.Balances.Third, wallet.Fourth));
             if (m.ContinueAction) continue;
             b.Repairing = false; b.Record[0x0f] = b.RepairFlags;
-            if (b.Team == 0) Log(b.Record[0x19] >= b.Template.InitialCondition ? $"{b.Source.TemplateName}: ремонт закончен." : $"{b.Source.TemplateName}: ремонт остановлен — не хватает ресурсов.");
+            if (b.Team == 0 && !Rules.AutoRepair) Log(b.Record[0x19] >= b.Template.InitialCondition ? $"{b.Source.TemplateName}: ремонт закончен." : $"{b.Source.TemplateName}: ремонт остановлен — не хватает ресурсов.");
         }
     }
     /// <summary>The «Разрушить» button: the player pulls his own building down.</summary>

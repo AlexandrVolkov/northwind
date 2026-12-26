@@ -26,7 +26,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     }
 
     /// <summary>A line over the small map for a few seconds; empty when there is none.</summary>
-    public string Notice => _noticeTime > 0 && MapActive ? _notice : "";
+    public string Notice => !MapActive ? "" : _noticeTime > 0 ? _notice : game.NoticeText;   // the port tells of its saves
     private string _notice = ""; private double _noticeTime;
     public void Tell(string text) { _notice = text; _noticeTime = 4; }
     /// <summary>The button «Дипломатия» of the port reads the mouse itself, so its press is played to it: the pointer comes, presses and lets go.</summary>

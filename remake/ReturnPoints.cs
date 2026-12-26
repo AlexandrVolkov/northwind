@@ -9,6 +9,9 @@ public sealed class ReturnPoints(SkirmishMain game)
     private Skirmish? _battle; private double _last;
     public static string PathOf(int number) => SkirmishMain.SlotFile($"return{number}");
 
+    /// <summary>A new campaign in the slot starts without the autosaves of the old one, as those of the port.</summary>
+    public static void Clear() { for (int k = 0; k <= Count; k++) System.IO.File.Delete(PathOf(k)); }
+
     /// <summary>Saves when the time has come; true when it did.</summary>
     public bool Tick()
     {
