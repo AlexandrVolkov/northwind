@@ -1057,3 +1057,9 @@
 Сделано: создан оракул Unicorn `tools/campaign_exit_order_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/campaign-exit-order.json` (**24** случая по `LE:1 10799..107E3`, `9A8E`, `44C0`), тест `tests/test_campaign_exit_order.py` (2/2 OK) и раздел в `docs/campaign-transition.md`.
 Доказательства: после `103EC` (`[1EC6]=1` в `10756`) кадр `319F` проверяет `[1EC6]` только в `3221` — успевают исполниться хвост `42BB`, `96CD`, `D3E5`, `11B4E`, `12383`, хвост `44C0` (с `4543`, пропуская проверку смерти `44C9..4542`), `F5CE`, `1E7EA`, `1495C`, `E08B`, `9BF9`, `9C57`. `9A8E`: при `(+2D & 0Fh) != 2` сразу `ret` (`9B0C_RET`), при `== 2` дописывает шаг (`+2C < 16` → `9B07`, `+2C >= 16` → перенос занятости `9AEA`).
 Проверки: `python3 tools/campaign_exit_order_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_exit_order.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G121: Поселение игрока, пока его нет — 2026-12-26
+Коммиты: см. следующий коммит `G121:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/absent_settlement_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/absent-settlement.json` (карты `1`, `7`, `9`), отчёт `docs/absent-settlement.md` и тест `tests/test_absent_settlement.py` (2/2 OK).
+Доказательства: исполнены `LE:1 1E740(player, 1)` и `1E740(player, 0)` над реальной таблицей характеров `LE:3 DS:ED43` (`146` изменённых байт ИИ-блока, пороги `1/255/1/255/1/255`); описаны `10E19` (`22344..22389`), `1E6C2` (`40447..40482`) и 5 списков заявок `1EB33`. Точка подключения порта — заглушка `CatchUpWorld.System` (`scripts/SkirmishRevisit.cs:102`) и `SkirmishAi.AiSlots`.
+Проверки: `python3 tools/absent_settlement_audit.py --write && --check`, `python3 -m unittest tests/test_absent_settlement.py -v`, `python3 tools/docs_link_audit.py --check`.
