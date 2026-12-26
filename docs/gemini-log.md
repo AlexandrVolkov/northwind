@@ -1087,3 +1087,9 @@
 Сделано: создан отчёт `docs/stale-references.md` с таблицей «поле → писатель/читатель (`LE:1`) → через 1/6/1000 обновлений → порт (`scripts/`)» по целям `+1C`, отрядам `+0F` (`1F096`), заявкам ИИ (`1EB5C`), гарнизонам (`20D4B..20DC2`), составу участника (`D453`/`1E87A` vs `B5D8`/`B9EB`/`BA2E`), выделению `[1969]`, предводителю `[1974]` (`44C0`), рабочим/шахтам `+32` и пулу эффектов.
 Доказательства: сверены инструкции `LE:1 D298..D2A4`, `1F089..1F09C`, `44C9..44D7`, `1EB5C`, `84D6..86C5` и строки `scripts/Skirmish.cs:357-397`, `SkirmishMain.cs:648`, `SkirmishMessages.cs:31-35`; перекрёстная ссылка на Unicorn-доказательства G113 (`dead-record-walks.md`).
 Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G114: Байты эффекта, которых скрипт не пишет — 2026-12-26
+Коммиты: см. следующий коммит `G114:` в `gemini-work`.
+Сделано: создан оракул Unicorn с хуками `UC_HOOK_MEM_READ`/`UC_HOOK_MEM_WRITE` `tools/effect_stale_bytes_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/effect-stale-bytes.json` (**34** типа эффектов `ARMY__00..05.WRK` × `AH=0/1` × `00/FF/rand`), отчёт `docs/effect-stale-bytes.md` и тест `tests/test_effect_stale_bytes.py` (2/2 OK).
+Доказательства: **29 из 34** типов читают неписаные `9727` байты слота `0x22` раньше записи (точные `байт@EIP`: `+12..+15@58A`, `+18..+1B@10BA`, `+03/+04/+16/+17@13D..192`, `+06@68C`, `+0B@696`), а у **23 из 34** поведение (`FS`-вызовы / записанные байты) напрямую зависит от старого содержимого слота. Ошибки Unicorn (`ARMY__02:28`, `ARMY__03:0,2..4`) записаны без подавления.
+Проверки: `python3 tools/effect_stale_bytes_audit.py --write && --check`, `python3 -m unittest tests/test_effect_stale_bytes.py -v`, `python3 tools/docs_link_audit.py --check`.
