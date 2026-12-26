@@ -93,6 +93,7 @@ public partial class SkirmishMain : Node2D
             Restart(); _ready = true;
             if (GameSession.LoadPath is { } load) LoadGame(load);
             else if (GameSession.NewGame && GameSession.TestMode) { if (GameSession.StartMap == MapAssets.Current || !TravelTo(GameSession.StartMap)) AutoSave(); }
+            else if (GameSession.NewGame) Checkpoint();
             GameSession.NewGame = false; GameSession.LoadPath = null;
         }
         catch (Exception error) { GD.PushError(error.ToString()); _status.Text = "Не удалось загрузить схватку.\nСкачайте проект целиком."; }
@@ -105,7 +106,7 @@ public partial class SkirmishMain : Node2D
     {
         var episode = CampaignEpisode.Load(); var (x, y) = episode.HeroPlace(hero);
         ForgetLeft(); PlayerSlot = hero; Campaign.PlaceX = (byte)x; Campaign.PlaceY = (byte)y; MapAssets.Current = episode.MapAt(x, y);
-        foreach (var file in new[] { CampaignPath, AutoSavePath }) if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
+        foreach (var file in Enumerable.Range(0, CheckpointCount).Select(CheckpointPath).Append(CampaignPath).Append(BackupPath)) if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
     }
     /// <summary>The textures that belong to the map (docs/campaign-plan.md): the terrain tiles, their colours and the minimap.</summary>
     private void LoadMapTextures()
@@ -160,7 +161,7 @@ public partial class SkirmishMain : Node2D
             var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
-            if (Battle.Rules.TestMode) AutoSave();
+            if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
         }
         // The loop of [1EC6] = 1 (3180..): 3C61 darkens the screen before the next mission is loaded (3321). Only as the game's scene: a nested skirmish (the tests) loads at once.
         CrossingMessages = simulated ? [0x4b, 0x4d] : [0x4b];
@@ -190,7 +191,7 @@ public partial class SkirmishMain : Node2D
         BeginBattle();
         Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
         if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {MapAssets.Current}: предводитель вернулся.");
-        if (Battle.Rules.TestMode) AutoSave();
+        if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
     }
     internal static Skirmish RestoreSkirmish(SkirmishSave.Data data) => SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
         GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
@@ -248,7 +249,7 @@ public partial class SkirmishMain : Node2D
         MapAssets.Current = maps[(maps.IndexOf(MapAssets.Current) + 1) % maps.Count];
         LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
-    public override void _ExitTree() { StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
+    public override void _ExitTree() { _playing--; StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
@@ -293,8 +294,8 @@ public partial class SkirmishMain : Node2D
     /// <summary>The line of the test mode over the map: the time to the next autosave, the keys and the last messages of the game (the port's log, otherwise seen only in the F1 panel).</summary>
     private void RefreshTestLine()
     {
-        _testLabel.Visible = Battle.Rules.TestMode;
-        if (!Battle.Rules.TestMode) return;
+        _testLabel.Visible = Battle.Rules.TestMode || NoticeText != "";
+        if (!Battle.Rules.TestMode) { _testLabel.Text = NoticeText; return; }
         int left = Math.Max(0, (int)(AutoSaveSeconds - (Battle.Elapsed - _lastAutoSave)));
         string head = Battle.Outcome.StartsWith("Поражение") || (Battle.HasPlayer && !Battle.Hero.Alive) ? "ПРЕДВОДИТЕЛЬ ПОГИБ — F8: загрузить автосохранение, F9: сохранение (F5)"
             : $"ТЕСТ · карта {MapAssets.Current} · автосохранение через {left / 60}:{left % 60:00} · F5 сохранить · F9 загрузить · F8 автосохранение · F2 следующая карта";
@@ -313,8 +314,9 @@ public partial class SkirmishMain : Node2D
         return Travel(map, there.Value.X, there.Value.Y, TestEntry.X, TestEntry.Y, (from.X, from.Y));
     }
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_NN.sav.</summary>
-    public void SaveGame() => SaveGame(SavePath, "Игра");
-    public void SaveGame(string path, string kind)
+    public void SaveGame() { if (SaveGame(SavePath, "Игра")) Notice("Игра сохранена. F9: загрузить."); }
+    /// <summary>False: the file could not be written, and the player is told why.</summary>
+    public bool SaveGame(string path, string kind)
     {
         try
         {
@@ -323,18 +325,18 @@ public partial class SkirmishMain : Node2D
             var table = new FileSaveDos(CampaignSavePath); Campaign.Write(table); table.Close();   // FEC6 writes the table of the regions and the time as they are now, not as they were at the arrival
             var data = SkirmishSave.Capture(Battle, $"{GameSession.HeroName} к.{MapAssets.Current} {(int)Battle.Elapsed / 60}:{(int)Battle.Elapsed % 60:00}{(kind == "Игра" ? "" : " авто")}", image: true) with
                 { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)] };
-            SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена.");
+            SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена."); return true;
         }
-        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); Notice($"Сохранить не удалось: {e.Message}", 10); return false; }
     }
     /// <summary>F9: the load of the save: the same rules, the orders and the updates of the journal run again.</summary>
-    public void LoadGame() => LoadGame(SavePath);
+    public void LoadGame() { if (LoadGame(SavePath)) Notice("Игра загружена."); }
     /// <summary>The load of a save of any map: the map of the save and the file of the campaign it kept are put back, then the arrival (if the leader came from another map) and the journal run again.</summary>
     public bool LoadGame(string path)
     {
         SkirmishSave.Data data;
         try { data = SkirmishSave.Read(path); }
-        catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException) { Battle.Log($"Загрузить не удалось: {e.Message}"); return false; }
+        catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException) { Battle.Log($"Загрузить не удалось: {e.Message}"); Notice(System.IO.File.Exists(path) ? $"Загрузить не удалось: {e.Message}" : "Такого сохранения ещё нет."); return false; }
         if (!MapAssets.Exists(data.MapNumber)) { Battle.Log($"Сохранение с карты {data.MapNumber}: её файлов нет в проекте."); return false; }
         if (data.Campaign != null)
         {
@@ -782,7 +784,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>Pointer scrolling at the screen edge (can be turned off for tests).</summary>
     public bool EdgeScrolling { get; set; } = true;
     /// <summary>The exit to the menu (states 2, 3, FFh): 3C61 first darkens the screen (also before the next map, state 1).</summary>
-    public void ExitMission() => FadeOut(() => GetTree().ChangeSceneToFile("res://scenes/menus.tscn"));
+    public void ExitMission() { Checkpoint(); FadeOut(() => GetTree().ChangeSceneToFile("res://scenes/menus.tscn")); }   // 32E0: FEC6 on the way out
 
     private CanvasLayer? _fadeLayer; private ColorRect? _fade; private double _fadeTime; private System.Action? _afterFade;
     /// <summary>The refresh of the 640×480 mode that 3C61 waits for (port 3DAh bit 3, once per step); 60 Hz assumed.</summary>
@@ -859,19 +861,21 @@ public partial class SkirmishMain : Node2D
     private void ProcessBody(double delta)
     {
         if (!_ready) return;
+        _noticeLeft = Math.Max(0, _noticeLeft - delta);
         Layout();
         if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
-        if (Battle.Paused) { RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
+        if (Battle.Paused) { RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
         ApplyLostLeaders(); ApplyViewRequest();
         Campaign.Count((int)(Battle.UpdatesRun - before));
         if (Battle.LoopState != 3) { if (Campaign.State == 3) Campaign.State = 0; }   // a campaign «won» by the regions in an older build goes on
         else if (Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
-        if (Battle.MessageTime >> 12 != time >> 12) RecordMission();   // 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
+        if (Battle.MessageTime >> 12 != time >> 12) { RecordMission(); Checkpoint(); }   // 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
         {
             // The test mode keeps the leader in the campaign file and stays on the map: the autosave (F8) or a save (F9) goes on from there.
             if (Battle.Rules.TestMode) { _leaderRecorded = true; Battle.Log("Предводитель погиб: F8 — загрузить автосохранение, F9 — сохранение."); }
+            else if (ReturnFromDeath()) return;
             else { CampaignLeaderLost(); LeaveForDefeat(); }
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
@@ -980,11 +984,11 @@ public partial class SkirmishMain : Node2D
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
-                case Key.R: if (!Battle.Rules.TestMode) Restart(); break;   // in the campaign test a restart would lose the leader who arrived on this map
                 case Key.F5: SaveGame(); break;
                 case Key.F9: LoadGame(); break;
-                case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else NextMap(); break;
-                case Key.F8: if (Battle.Rules.TestMode) LoadGame(AutoSavePath); break;
+                case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else SaveBackup(); break;   // 9D72
+                case Key.F3: LoadBackup(); break;   // 9D81
+                case Key.F8: if (LoadGame(AutoSavePath)) Notice("Автосохранение загружено."); break;
                 case Key.Tab or Key.M: if (!WindowOverMap) ToggleCampaignMap(); break;   // 9D4A: Tab; M is the key of the port
                 case Key.X: Battle.Stop(Selection); break;
                 case Key.Escape:
@@ -995,7 +999,7 @@ public partial class SkirmishMain : Node2D
                     else if (BuildMenuVisible) BuildMenuOpen = false;   // 53A8: the key 1 (Esc)
                     else Selection.Clear();
                     break;
-                case Key.F10: GetTree().ChangeSceneToFile("res://scenes/main.tscn"); break;
+                case Key.F10: if (Battle.Rules.TestMode) GetTree().ChangeSceneToFile("res://scenes/main.tscn"); else SaveBySlotKey(); break;
                 case Key.F1: _ui.Visible = !_ui.Visible; break;
                 case Key.F4: ShowFog = !ShowFog; _smallMapUpdate = -1; RedrawWorld(); Hud.QueueRedraw(); break;
             }
@@ -1430,7 +1434,7 @@ public partial class SkirmishMain : Node2D
         Button("НАЧАТЬ ЗАНОВО  [R]", Restart);
         Text("ЛКМ / рамка — выделить\nПКМ — идти / атаковать / рубить\nShift — добавить · Home — замок\nWASD, стрелки, СКМ — камера", 12);
         _events = Text("", 12);
-        Button("ЛАБОРАТОРИЯ  [F10]", () => GetTree().ChangeSceneToFile("res://scenes/main.tscn"));
+        Button("ЛАБОРАТОРИЯ  [F10]", () => { Checkpoint(); GetTree().ChangeSceneToFile("res://scenes/main.tscn"); });
         Text("Ранняя версия: бой и ИИ временные. Кампания ещё в работе.", 11);
     }
     private Rect2 MiniRect()
@@ -1445,7 +1449,7 @@ public partial class SkirmishMain : Node2D
     private void RefreshUi()
     {
         if (Battle == null) return;
-        _status.Text = Battle.Outcome != "" ? Battle.Outcome + "\nR — повторить" : Battle.Paused ? "ПАУЗА · Esc — продолжить" :
+        _status.Text = Battle.Outcome != "" ? Battle.Outcome + "\nF9 — загрузить" : Battle.Paused ? "ПАУЗА · Esc — продолжить" :
             Battle.HasObjective && !Battle.Objective.Standing ? $"Замок разрушен\nОсталось защитников: {Battle.Actors.Count(a => a.Team == 1 && !a.Structure && a.Alive)} · T — найти" :
             $"Время {TimeSpan.FromSeconds(Battle.Elapsed):mm\\:ss} · ×{Speed}";
         var units = Selection.Select(Battle.Find).OfType<SkirmishActor>().ToArray();
