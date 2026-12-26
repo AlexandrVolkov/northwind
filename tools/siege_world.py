@@ -10,7 +10,7 @@ from verify_campaign_marks import BASE, STOP
 import verify_campaign_revisit as core
 
 
-def capture(game, mission, steps=1500, *, assault=False, hits=None):
+def capture(game, mission, steps=1500, *, assault=False, hits=None, paths=None):
     owner = {2: 0, 7: 1, 9: 2}[mission]
     result = dict(map=mission, owner=owner, actors=[], frames=[], events=[])
 
@@ -126,6 +126,22 @@ def capture(game, mission, steps=1500, *, assault=False, hits=None):
             step += 1
 
         cpu.hook_add(UC_HOOK_CODE, tick, begin=BASE + 0x42BB, end=BASE + 0x42BB)
+
+        if paths is not None:
+
+            def sample(*args):
+                if step <= 50:
+                    xy = [
+                        (
+                            [u(pool + a["ref"] + 4), u(pool + a["ref"] + 8)]
+                            if result["detached"][i] is None
+                            else None
+                        )
+                        for i, a in enumerate(result["actors"][3:], 3)
+                    ]
+                    paths.append(dict(map=mission, step=step, xy=xy))
+
+            cpu.hook_add(UC_HOOK_CODE, sample, begin=BASE + 0x110BD, end=BASE + 0x110BD)
 
         def detach(c, pc, size, data):
             ref = c.reg_read(UC_X86_REG_ESI) - pool

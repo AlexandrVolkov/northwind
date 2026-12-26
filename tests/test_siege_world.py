@@ -41,15 +41,43 @@ class SiegeWorldTests(unittest.TestCase):
             hit = next(e for e in row["events"] if e[1:3] == [1, 25])
             self.assertEqual(hit, [first, 1, 25, 50, 49, "0xbffe"])
 
+    def test_paths(self):
+        from siege_paths import first_moves
+
+        paths = json.loads((ROOT / "tests/fixtures/siege-paths.json").read_text())
+        self.assertFalse(first_moves(paths, paths))
+        port = json.loads((ROOT / "tests/fixtures/siege-paths-port-9de8ec88.json").read_text())
+        self.assertEqual(
+            first_moves(paths, port),
+            {
+                (2, 5): (43, [1264, 1520], [1262, 1520]),
+                (7, 4): (33, [784, 3024], [784, 3022]),
+                (9, 4): (33, [3086, 1424], [3088, 1424]),
+            },
+        )
+        with self.assertRaises(ValueError):
+            first_moves(paths[:-1], paths[:-1])
+        for row, frame in zip(ASSAULT, paths[49::50], strict=True):
+            self.assertEqual(
+                frame["xy"],
+                [
+                    [int.from_bytes(bytes.fromhex(raw)[i : i + 4], "little") for i in (4, 8)] if raw else None
+                    for raw in row["frames"][0][3:]
+                ],
+            )
+
     @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "requires original game")
     def test_native(self):
         from siege_world import capture
 
+        paths = []
         for row, step in zip(ASSAULT, [63, 75, 67], strict=True):
             hits = []
             self.assertEqual(
-                capture(Path(os.environ["NORTHWIND_GAME"]), row["map"], assault=True, hits=hits), row
+                capture(Path(os.environ["NORTHWIND_GAME"]), row["map"], assault=True, hits=hits, paths=paths),
+                row,
             )
             self.assertEqual(next(hit for hit in hits if hit[3] == 1), [row["map"], step, 3, 1, 50, 49])
+        self.assertEqual(paths, json.loads((ROOT / "tests/fixtures/siege-paths.json").read_text()))
         for row in ROWS:
             self.assertEqual(capture(Path(os.environ["NORTHWIND_GAME"]), row["map"]), row)

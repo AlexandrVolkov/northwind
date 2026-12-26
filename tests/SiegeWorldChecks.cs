@@ -16,6 +16,7 @@ public partial class TestRunner
         var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
         int previous = MapAssets.Current;
         var rows = new List<object>();
+        var paths = new List<object>();
         try
         {
             foreach (var row in fixture.RootElement.EnumerateArray())
@@ -72,6 +73,9 @@ public partial class TestRunner
                 var prior = State();
                 battle.ArrivalSteps(1500, i =>
                 {
+                    if (assault && i < 50)
+                        paths.Add(new { map, step = i + 1, xy = actors.Skip(3).Select(a =>
+                            new[] { BitConverter.ToInt32(a.Record, 4), BitConverter.ToInt32(a.Record, 8) }).ToArray() });
                     var now = State();
                     for (int j=0;j<now.Length;j++)
                         if (now[j]!=prior[j]) events.Add([i+1,j/4,fields[j%4],prior[j],now[j]]);
@@ -85,6 +89,8 @@ public partial class TestRunner
             var path=Godot.ProjectSettings.GlobalizePath(assault ? "res://build/siege-assault-port.json" : "res://build/siege-port.json");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path,JsonSerializer.Serialize(rows));
+            if (assault)
+                File.WriteAllText(Path.Combine(Path.GetDirectoryName(path)!, "siege-paths.json"), JsonSerializer.Serialize(paths));
         }
         finally { MapAssets.Current=previous; }
     }
