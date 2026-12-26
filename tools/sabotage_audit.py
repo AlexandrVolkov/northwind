@@ -17,6 +17,7 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 OTHER_CHECKS = {
     "absent_player_world": "Unicorn: 3 валидные поломки оплаты/допуска постройки; 14×800h настоящих шагов, исходы ИИ игрока с замком и без; [test_absent_player_world](../tests/test_absent_player_world.py)",
+    "hermit_turn": "Unicorn: 3 валидные поломки 209B0 (приказ отшельника, частота и отбор зверей), 640 ходов карты 4, у каждой свои ходы; [test_hermit_turn](../tests/test_hermit_turn.py)",
     "worker_squad_world": "Unicorn: 3 валидные поломки рубки/раздачи шахты; 8×300 шагов мира, настоящие WRK и приёмники; [test_worker_squad_world](../tests/test_worker_squad_world.py)",
     "player_away_ai": "Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py)",
 
