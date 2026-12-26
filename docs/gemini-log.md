@@ -1033,3 +1033,15 @@
 Сделано: создан оракул полного прохода `42BB` `tools/march_in_battle_x86.py` (`--write`/`--check`, без `except: pass`), фикстура `tests/fixtures/march-in-battle-x86.json` (**12 сцен** × 300 обновлений на `war1-300`/`war5-300`), обновлён `docs/march-in-battle.md` и `tests/test_march_in_battle.py`.
 Доказательства: во всех 12 сценах 0 ошибок x86. Воин (`CC`) в мире дошёл до `[21, 28]` (`t=194`), а под ударом (`d=1`) бросил поход на `t=20` инструкцией `LE:1 8266` (`+14: 01 → 00`, `+1C=4C00` сохранился); предводитель (`63`) под ударом бросил поход на `t=36` (`LE:1 8266`).
 Проверки: `python3 tools/march_in_battle_x86.py --check`, `python3 -m unittest tests/test_march_in_battle.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G129: Звуки, которые берут случайные байты — 2026-12-26
+Коммиты: см. следующий коммит `G129:` в `gemini-work`.
+Сделано: добавлен раздел «Звуки и счётчик `[19ED]` (`9E69`, G129)» в `docs/rng-audit.md` с таблицей всех **12** вызовов `LE:1 1416B` (`A43C`, `A4A1`, `A4BA`, `A4D7`, `148ED..14956`, `1CC14`, `1CC47`) и проверкой `ARMY__00..05.WRK.asm` (0 вызовов `1416B`/`9E69`).
+Доказательства: единственный звуковой вызов `9E69` — `LE:1 14188` (пропускается при `[0x9091] == 0`); вне звука и окон (`E7B6..F6EF`) `[19ED]` читают только `LE:1 11F9F` и `20D7E`. Выключение звука не влияет на `[19EB]` (`9E41`) и `[19EC]` (`9E55`). В порте `SkirmishMessageWindow.cs:9-10, 63` держит отдельный счётчик окна.
+Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G113: Кто видит старую запись после `D1BA` — 2026-12-26
+Коммиты: см. следующий коммит `G113:` в `gemini-work`.
+Сделано: создан инструмент `tools/dead_record_walks_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/dead-record-walks.json`, отчёт `docs/dead-record-walks.md` и тест `tests/test_dead_record_walks.py` (2/2 OK). Исправлен шаблон поиска `dword ptr [reg + 0x10]` (найдено **68** обходов цепочки участника в `NORWIND.LE1.asm`, **46** без проверки `+0x19` рядом с шагом цикла).
+Доказательства: 4 контрольные пробы Unicorn (цепочка со старой записью `+19=0` vs без неё, `[0x988]`/`[0x983]`): `B9EB` `0 → 1`, `BA2E` `0 → 255`, `B5D8` `1 → 3` (все три видят мёртвую запись!), контроль `BA60` (`+19 <= 0` на `BAA0`) `0 → 0`.
+Проверки: `python3 tools/dead_record_walks_audit.py --write && --check`, `python3 -m unittest tests/test_dead_record_walks.py -v`, `python3 tools/docs_link_audit.py --check`.
