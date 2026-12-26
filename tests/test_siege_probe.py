@@ -42,3 +42,13 @@ class SiegeProbeTests(unittest.TestCase):
                     ["strike", str(source), str({7: 1, 9: 2}[row["map"]]), "0", str(row["ids"][victim])],
                 )
                 self.assertEqual(entries[1], ["hit", "3", "0", "5", "5", "StrikeEffect"])
+
+    def test_self_hits(self):
+        from siege_gate_check import self_hits
+
+        lines = (ROOT / "tests/fixtures/siege-gate-1041.txt").read_text().splitlines()
+        markers = ["TRACE 2 31 223 1 tower 1048578 1048581", "C# siege-world: PASS (77 checks)"]
+        self.assertEqual(self_hits(lines + markers), [987, 1049, 1111, 1113, 1175])
+        self.assertFalse(self_hits([line.replace("True","False") for line in lines] + markers))
+        with self.assertRaises(ValueError):
+            self_hits(lines)
