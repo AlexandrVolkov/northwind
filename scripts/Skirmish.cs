@@ -1094,7 +1094,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        Prof("pass", () => WalkPool(dt));
+        CheatStep(); Prof("pass", () => WalkPool(dt));
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
@@ -1502,11 +1502,12 @@ public sealed partial class Skirmish : IDisposable
             uint x = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(7)), y = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(0xc));
             var found = OriginalCombatRules.FindStruck(x, y, arrow[5], (byte)Map.Width, Map.Cells, _properties,
                 (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
-            var victim = FindStanding(found.Reference);
+            var victim = FindStanding(found.Reference); byte owner = arrow[2]; int whole = victim?.Health ?? 0;
             var (state, arrowSound, argument) = OriginalArrowRules.Step(arrow, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : new byte[171],
                 victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
             EffectSound(arrow, arrowSound);
             if (state == ArrowState.Flying) return;
+            OneBlow(owner, victim, whole);
             // The arrow's record goes on in its slot: as a spark (6FE, 735: the pool steps it), as a fallen arrow (7FE) or one that sticks in the object (AEB).
             if (state is ArrowState.Dropped or ArrowState.Stuck) { if (!Fx.SpendArrow(arrow, state == ArrowState.Stuck, argument)) Stones.Remove(arrow); }
             else if (state == ArrowState.Freed) Stones.Remove(arrow);
@@ -1539,7 +1540,7 @@ public sealed partial class Skirmish : IDisposable
         if (stone[0] == ArrowType) { StepArrow(stone); return; }
         int plane = Occupancy.Width * Occupancy.Height;
         {
-            if (stone[0] == OriginalCatapultRules.Stone) OriginalCatapultRules.StoneStep(new StoneBridge(this), stone);
+            if (stone[0] == OriginalCatapultRules.Stone) OriginalCatapultRules.StoneStep(new StoneBridge(this, stone[2]), stone);
             else if (stone[0] == OriginalCatapultRules.Explosion) OriginalCatapultRules.Smoke(stone, Wind.X, Wind.Y);
             else if (stone[0] == OriginalCatapultRules.Bolt)
             {
@@ -1559,7 +1560,7 @@ public sealed partial class Skirmish : IDisposable
                     OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 3, 3, bx, by, 1, 1, (byte)Map.Width, (byte)Map.Height,
                         (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0,
                         r => { if (Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
-                    foreach (var victim in struck) if (!victim.Alive) Kill(victim);
+                    foreach (var victim in struck) { OneBlow(stone[2], victim, victim.Health); if (!victim.Alive) Kill(victim); }
                     EffectSound(stone, OriginalCatapultRules.CreateBigExplosion(stone));
                 }
             }
@@ -1567,7 +1568,7 @@ public sealed partial class Skirmish : IDisposable
             else if (stone[0] is 0x0d or 0x0e) OriginalObjectScripts.Explosion(new ExplosionWorld(this, stone), stone, 1, 0, stone[0] == 0x0e);   // AD5: the frames, then free
             else if (stone[0] == OriginalFireRules.Shot)
             {
-                SkirmishActor? hit = null;
+                SkirmishActor? hit = null; byte owner = stone[2]; int whole = 0;
                 var (outcome, fireSound) = OriginalFireRules.Step(stone, (x0, y0) =>
                     {
                         if (x0 >= Map.Width * 32 || y0 >= Map.Height * 32) return;   // 9727 rejects points outside the map
@@ -1579,9 +1580,10 @@ public sealed partial class Skirmish : IDisposable
                     {
                         var found = OriginalCombatRules.FindStruck(px, py, stone[5], (byte)Map.Width, Map.Cells, _properties,
                             (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
-                        hit = FindStanding(found.Reference);
+                        hit = FindStanding(found.Reference); whole = hit?.Health ?? 0;
                         return (hit != null ? (hit.Record, hit.Parameters) : null, found.TerrainClass);
                     }, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
+                if (outcome != FireOutcome.Flying) OneBlow(owner, hit, whole);
                 if (hit is { Alive: false }) Kill(hit);
                 EffectSound(stone, fireSound);
                 FireWorld.Current = stone;
@@ -1601,7 +1603,7 @@ public sealed partial class Skirmish : IDisposable
         _fireWorld?.Touched.Clear();
     }
     /// <summary>The services of the stone script (85A) over the skirmish: the cell is struck by BD0F with the attack 0Ah of kind 2 on planes 0 and 1, the crater is CFAC AX = 300h.</summary>
-    private sealed class StoneBridge(Skirmish battle) : OriginalCatapultRules.IStoneWorld
+    private sealed class StoneBridge(Skirmish battle, byte owner) : OriginalCatapultRules.IStoneWorld
     {
         public uint WidthPixels => (uint)(battle.Map.Width * 32);
         public uint HeightPixels => (uint)(battle.Map.Height * 32);
@@ -1613,7 +1615,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
-            foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
+            foreach (var victim in struck) { battle.OneBlow(owner, victim, victim.Health); if (!victim.Alive) battle.Kill(victim); }
         }
         public void Crater(byte x, byte y)
         {
@@ -1706,12 +1708,13 @@ public sealed partial class Skirmish : IDisposable
             var found = OriginalCombatRules.FindStruck(impact.X, impact.Y, impact.Layer, (byte)Map.Width, Map.Cells, _properties,
                 (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
             var victim = FindStanding(found.Reference);
-            var strike = new byte[0x22]; strike[5] = impact.Layer;   // 9727: BH
+            var strike = new byte[0x22]; strike[5] = impact.Layer; int whole = victim?.Health ?? 0;   // 9727: BH
             int? strikeSound = OriginalCombatRules.StrikeEffect(strike, actor.Record, victim != null ? victim.Record : new byte[54],
                 victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte);
             var point = new byte[0x22]; BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(0xc), impact.Y);
             EffectSound(point, strikeSound);
             if (strike[0] is 4 or 5) AddSpark(strike, impact.X, impact.Y);
+            OneBlow(actor.Record[3], victim, whole);
             if (victim is { Alive: false }) Kill(victim);
             return;
         }

@@ -75,6 +75,7 @@ public sealed partial class Skirmish
                     case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
                     case "Repair": For(b => StartRepair(b, e.Ints[0] != 0)); break;
                     case "AutoRepair": For(b => SetAutoRepair(b, e.Ints[0] != 0)); break;
+                    case "Cheats": SetCheats((SkirmishCheats)e.Ints[0]); break;
                     case "BuildTower": BuildTower((TowerKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;

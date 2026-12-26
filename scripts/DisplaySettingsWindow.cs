@@ -12,6 +12,9 @@ public partial class DisplaySettingsWindow : Node2D
     private InterfaceAtlas? _cursorAtlas;
     private OriginalFont _font = null!;
     private float _scale = 1; private Vector2 _origin;
+    /// <summary>A second page of the window with its rows of switches; null in the port. The remake keeps its cheats there.</summary>
+    public static (string Title, Func<IEnumerable<(string Text, bool On, Action Do)>> Rows)? Extra { get; set; }
+    public bool ShowsExtra { get; set; }
     private readonly List<(Rect2 Hit, string Text, bool Current, Action Do)> _items = [];
 
     public override void _Ready()
@@ -27,6 +30,16 @@ public partial class DisplaySettingsWindow : Node2D
     public IReadOnlyList<(Rect2 Hit, string Text, bool Current, Action Do)> Items()
     {
         _items.Clear();
+        if (Extra is { } page)
+        {
+            Add(new(Window.Position.X + 52, Window.Position.Y + 6), "Экран", !ShowsExtra, () => ShowsExtra = false);
+            Add(new(Window.End.X - 52 - _font.Width(page.Title), Window.Position.Y + 6), page.Title, ShowsExtra, () => ShowsExtra = true);
+            if (ShowsExtra)
+            {
+                int line = 0; foreach (var (text, on, act) in page.Rows()) _items.Add((new Rect2(Window.Position.X + 24, Window.Position.Y + 34 + line++ * 19, 202, 18), text, on, act));
+                AddBack(); return _items;
+            }
+        }
         var r = DisplaySettings.Resolutions;
         for (int k = 0; k < r.Length; k++)
         {
@@ -42,10 +55,9 @@ public partial class DisplaySettingsWindow : Node2D
             () => DisplaySettings.Set(originalAi: !DisplaySettings.OriginalAi));
         Add(new(Window.Position.X + 28, Window.Position.Y + 161), DisplaySettings.ReturnOnDeath ? "Гибель героя: вернуться" : "Гибель героя: конец игры", false,
             () => DisplaySettings.Set(returnOnDeath: !DisplaySettings.ReturnOnDeath));
-        string back = "Назад";
-        Add(new(Window.GetCenter().X - _font.Width(back) / 2f, Window.End.Y - 22), back, false, () => Visible = false);
-        return _items;
+        AddBack(); return _items;
     }
+    private void AddBack() { string back = "Назад"; Add(new(Window.GetCenter().X - _font.Width(back) / 2f, Window.End.Y - 22), back, false, () => Visible = false); }
 
     private void Add(Vector2 at, string text, bool current, Action action) => _items.Add((new Rect2(at - new Vector2(2, 2), _font.Width(text) + 4, 16), text, current, action));
 
@@ -63,13 +75,23 @@ public partial class DisplaySettingsWindow : Node2D
     {
         DrawSetTransform(_origin, 0, Vector2.One * _scale);
         DrawTexture(_scroll, Window.Position);
-        string title = "Экран";
-        _font.Draw(this, new Vector2(Window.GetCenter().X - _font.Width(title) / 2f, Window.Position.Y + 6), title);
-        _font.Draw(this, new Vector2(Window.Position.X + 28, Window.Position.Y + 30), "16:9");
-        _font.Draw(this, new Vector2(Window.Position.X + 140, Window.Position.Y + 30), "16:10");
+        string title = "Экран"; bool extra = Extra != null && ShowsExtra;
+        if (Extra == null) _font.Draw(this, new Vector2(Window.GetCenter().X - _font.Width(title) / 2f, Window.Position.Y + 6), title);
+        if (!extra)
+        {
+            _font.Draw(this, new Vector2(Window.Position.X + 28, Window.Position.Y + 30), "16:9");
+            _font.Draw(this, new Vector2(Window.Position.X + 140, Window.Position.Y + 30), "16:10");
+        }
         var mouse = Mouse;
         foreach (var (hit, text, current, _) in Items())
         {
+            if (extra && hit.Size.Y > 16)   // a switch: a box and its line
+            {
+                var box = new Rect2(hit.Position + new Vector2(2, 3), 11, 11); DrawRect(box, new Color(0, 0, 0, .45f)); DrawRect(box, Gold, false, 1);
+                if (current) { DrawLine(box.Position + new Vector2(2, 5), box.Position + new Vector2(5, 9), Gold, 2); DrawLine(box.Position + new Vector2(5, 9), box.Position + new Vector2(10, 1), Gold, 2); }
+                _font.Draw(this, hit.Position + new Vector2(20, 3), text); if (hit.HasPoint(mouse)) DrawRect(new Rect2(hit.Position.X + 20, hit.End.Y - 1, _font.Width(text), 1), Gold);
+                continue;
+            }
             _font.Draw(this, hit.Position + new Vector2(2, 2), text);
             if (current) DrawRect(new Rect2(hit.Position.X - 6, hit.Position.Y + 6, 4, 4), Gold);
             if (hit.HasPoint(mouse)) DrawRect(new Rect2(hit.Position.X + 2, hit.End.Y - 2, hit.Size.X - 4, 1), Gold);

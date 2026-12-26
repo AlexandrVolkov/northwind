@@ -137,7 +137,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
-        Marches.Tick(); Rally.Tick(); Alerts.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); Marches.Tick(); Rally.Tick(); Alerts.Tick();
         if (MapActive && Returns.Tick()) Tell("Игра сохранена, вернуться: F8");
     }
 
