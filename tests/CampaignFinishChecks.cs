@@ -41,10 +41,12 @@ public partial class TestRunner
                 async Task<bool> Walk(Func<bool> there, Vector2I goal, int limit)
                 {
                     var battle = scene.Battle; int clicks = 0, still = 0; var last = battle.Hero.Cell; var ahead = goal;
+                    // 8E0E: a unit struck with fear (+17 & 1Ah = 1Ah) runs to a random cell of the map and keeps that goal when the fear is over; the player clicks again.
+                    bool Astray() => (battle.Hero.Record[0x17] & 0x1a) != 0x1a && (battle.Hero.Record[0x22], battle.Hero.Record[0x23]) != ((byte)ahead.X, (byte)ahead.Y);
                     for (int k = 0; k < limit && !there() && battle.Outcome == ""; k++)
                     {
                         bool walking = (battle.Hero.Record[0x2d] & 15) == 2;
-                        if (battle.Hero.Alive && (k == 0 || k % 100 == 0 && !walking || ahead != goal && battle.Hero.Cell.DistanceSquaredTo(ahead) <= 9))
+                        if (battle.Hero.Alive && (k == 0 || k % 100 == 0 && !walking || k % 25 == 0 && Astray() || ahead != goal && battle.Hero.Cell.DistanceSquaredTo(ahead) <= 9))
                         {
                             ahead = far ? goal : FinishAhead(battle, goal, 14); battle.Move([battle.Hero.Id], ahead); clicks++;
                         }

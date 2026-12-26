@@ -74,6 +74,7 @@ public partial class TestRunner
         {
             var (battle, workers, mill, tree) = Create(true);
             using var _ = battle;
+            battle.TreeKillPercent = 0;   // the port's own chance of 1 % that a felled tree strikes another worker has its check elsewhere
             var w = workers[0]; Order(w, tree);
             int loads = 0, deliveries = 0; bool zero = false; byte cargo = 0;
             for (int t = 0; t < 18 * 240; t++)

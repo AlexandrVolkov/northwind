@@ -55,6 +55,8 @@ public sealed class SkirmishRules
     /// <summary>A journal older than the version 18: the hermits and the beasts count as settlements when a war is declared on them (F000 in place of F057), the war on the participant 6 is declared to the participant 7 too, and a
     /// chest or a jug of a peaceful hermit is struck without the question about the war (docs/war-declarations.md).</summary>
     public bool OldWars { get; set; }
+    /// <summary>A journal older than the version 19: the distance between the pool and the tables of the armies counts as 0 for the voice of an object at rest (<see cref="Skirmish.VoicePhase"/>), so it draws its random byte in other updates.</summary>
+    public bool OldVoice { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -538,6 +540,7 @@ public sealed partial class Skirmish : IDisposable
         InitializePits(scenario);
         InitializeRockfalls(scenario);
         InitializeOtherAiBlocks();   // 1E53A for the participants outside the AI and the player, once their objects are loaded
+        if (!Rules.OldVoice) VoiceWithSound.CopyTo(VoicePhase, 0);
         if (Rules.OldLoad) StartBuildingScripts(); else LoadWind(default);
         EnsureFog();   // [18DA] is closed until the first walk of the objects opens it (81D9)
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");

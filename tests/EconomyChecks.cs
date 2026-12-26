@@ -4,7 +4,7 @@ using Northwind;
 
 public partial class TestRunner
 {
-    private static Vector2I EconomyTree(Skirmish battle, SkirmishActor worker)
+    private static Vector2I EconomyTree(Skirmish battle, SkirmishActor worker, Func<Vector2I, bool>? free = null)
     {
         var trees = new List<Vector2I>();
         for (int y = 0; y < battle.Map.Height; y++) for (int x = 0; x < battle.Map.Width; x++)
@@ -21,7 +21,7 @@ public partial class TestRunner
                 OriginalForestryRules.IsTimber(OriginalForestryRules.Property(properties, cells[tree.Y * map.Width + tree.X]));
         });
         // Keep the forestry scenario anchored to the original army, independent of the new production exit.
-        foreach (var tree in trees.OrderBy(c => ((Vector2)c).DistanceSquaredTo(battle.Hero.Cell)))
+        foreach (var tree in trees.Where(c => free?.Invoke(c) != false).OrderBy(c => ((Vector2)c).DistanceSquaredTo(battle.Hero.Cell)))
         foreach (var d in new[] { Vector2I.Up, Vector2I.Down, Vector2I.Left, Vector2I.Right })
         {
             var cell = tree + d;
@@ -29,14 +29,14 @@ public partial class TestRunner
         }
         throw new InvalidOperationException("No reachable forest near the source castle");
     }
-    private static Vector2I EconomyMillCell(Skirmish battle, Vector2I tree, SkirmishActor? worker = null)
+    private static Vector2I EconomyMillCell(Skirmish battle, Vector2I tree, SkirmishActor? worker = null, Func<Vector2I, bool>? explored = null)
     {
         var cells = new List<Vector2I>();
         for (int y = -12; y <= 12; y++) for (int x = -12; x <= 12; x++) cells.Add(battle.PlayerCastle.Cell + new Vector2I(x, y));
         var p = battle.MillTemplate.Construction;
         return cells.OrderBy(c => ((Vector2)c).DistanceSquaredTo(tree)).First(c =>
             !new Rect2I(c - new Vector2I(p.FootprintWidth / 2, p.FootprintHeight / 2), new(p.FootprintWidth, p.FootprintHeight)).HasPoint(tree) &&
-            battle.ProbeMill(c).Status == ConstructionPlacementStatus.Clear &&
+            battle.ProbeMill(c).Status == ConstructionPlacementStatus.Clear && explored?.Invoke(c) != false &&
             (worker == null || (battle.MillEntry(c).Valid && battle.CanStand(worker, new((int)(battle.MillEntry(c).X >> 5), (int)(battle.MillEntry(c).Y >> 5))))));
     }
     private async Task EconomyChecks()
@@ -166,12 +166,13 @@ public partial class TestRunner
         var hired = WaitForRecruit(scene.Battle, previousRecruit);
         scene.Selection.Clear(); scene.Selection.Add(hired.Id);
         Check(hired.Worker, "Castle UI hires and selects the new worker");
-        var forest = EconomyTree(scene.Battle, hired);
+        var forest = EconomyTree(scene.Battle, hired, c => scene.Pick((Vector2)(c * 32) + Vector2.One * 16) == null);   // a unit whose picture covers the click takes it, as in the game
         scene.IssueOrder((Vector2)(forest * 32) + Vector2.One * 16);
         Check(scene.Battle.HasTimberOrder(hired) && Skirmish.TreeOf(hired) == forest, "Context right-click on forest assigns the selected worker");
         scene.SelectCastle(); scene.BeginMillPlacement();
         Check(scene.PlacingMill, "Castle UI enters placement mode");
-        var site = EconomyMillCell(scene.Battle, forest); scene.Camera.Zoom = Vector2.One * 2; scene.FocusWorld((Vector2)(site * 32));
+        var site = EconomyMillCell(scene.Battle, forest, explored: scene.Explored);   // AFA6: the click builds only where the player has been
+        scene.Camera.Zoom = Vector2.One * 2; scene.FocusWorld((Vector2)(site * 32));
         for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var screen = scene.GetViewport().GetCanvasTransform() * ((Vector2)(site * 32) + Vector2.One * 16);
         if (DisplayServer.GetName() != "headless")
