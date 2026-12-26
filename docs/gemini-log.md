@@ -1110,3 +1110,9 @@
 Коммиты: см. следующий коммит `G130:` в `gemini-work`.
 Сделано: создан инструмент `tools/debt_register_audit.py` (`--write`/`--check`), отчёт `docs/debt-register.md` из трёх списков («открыто, видно игроку», «открыто, не видно», «закрыто, пометку убрать») и тест `tests/test_debt_register.py` (2/2 OK, с синтетической проверкой классификации).
 Проверки: `python3 tools/debt_register_audit.py --write && --check`, `python3 -m unittest tests/test_debt_register.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G124: Застрявший юнит: что делает оригинал — 2026-12-26
+Коммиты: см. следующий коммит `G124:` в `gemini-work`.
+Сделано: создан оракул Unicorn полного прохода `LE:1 42BB` `tools/stalled_unit_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/stalled-unit.json` (**20** сцен × 300 обновлений на v16 дампах `war1-300`, `map2-21800`, 0 ошибок), отчёт `docs/stalled-unit.md` и тест `tests/test_stalled_unit.py` (2/2 OK).
+Доказательства: **17/20** сцен сбросили приказ (`+14 & 7 == 0`) за `3..225` обновлений без единого таймера на 120 шагов; рабочие/носильщики делают `1434..1450` вызовов `7FA7` и `150..153` `73F5`/`7FF0`, всадник держит `+14=01` все 300 шагов.
+Проверки: `python3 tools/stalled_unit_audit.py --write && --check`, `python3 -m unittest tests/test_stalled_unit.py -v`, `python3 tools/docs_link_audit.py --check`.
