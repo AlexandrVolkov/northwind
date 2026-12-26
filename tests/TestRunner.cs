@@ -66,6 +66,7 @@ public partial class TestRunner : Node
                 case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
                 case "campaign-time": CampaignTimeChecks(); ClockStepChecks(); break;
                 case "campaign-frames": CampaignFrameChecks(); break;
+                case "siege-world": SiegeWorldChecks(); break;
                 case "absent-settlement-replay": AbsentSettlementReplayChecks(); break;
                 case "worker-squad-world": WorkerSquadWorldChecks(); break;
                 case "worker-squad-world-scene": WorkerSquadWorldSceneChecks(); break;
