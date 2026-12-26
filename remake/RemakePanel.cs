@@ -285,6 +285,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (Narrow) { Bar(new Rect2(face.Position.X, face.End.Y - 9, face.Size.X, 9), health, HealthColor(health)); Write($"{Math.Max(0, lead.Health)} / {lead.MaxHealth}", WhoRect.Position + new Vector2(198, 136), 17, Dim, false, true); }
         else { Face(lead, left); Box(left, Colors.Transparent, Edge, 2); Bar(new Rect2(left.Position.X, left.End.Y + 5, left.Size.X, 9), health, HealthColor(health)); Write($"{Math.Max(0, lead.Health)} / {lead.MaxHealth}", new(left.Position.X, left.End.Y + 14), 16, Dim); }
         var at = InfoRect.Position + new Vector2(TextLeft, 14); float room = InfoRect.End.X - at.X - 18; var slots = game.Hud.QueueSlots();
+        if (lead.Team == 0 && lead.TowerWork > 0) { Write($"Перестраивается, ещё {Math.Ceiling(lead.TowerWork / game.Battle.Rules.TicksPerSecond):0} с", at, 21, Ink, true); return; }
         if (lead.Team == 0 && lead.ConstructionRemaining > 0) { Write($"Строится, ещё {Math.Ceiling(lead.ConstructionRemaining):0} с", at, 21, Ink, true); return; }
         if (slots.Any(s => s != 0xff)) { DrawQueue(lead, slots, at, room); return; }
         string line = lead.Team != 0 ? "" : lead.Worker ? lead.JobText : lead.Source.TemplateName == "Шахта" ? $"Руда: {Skirmish.OreName(lead.Record[0x23])}" : !lead.Structure ? $"Опыт {Math.Min(127, (int)lead.Record[0x16])} из 127" : "";

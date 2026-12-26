@@ -390,6 +390,11 @@
         "snippet": "byte me = (byte)b.Rules.PlayerSlot, foe = (byte)b.Rules.EnemySlot; b.Diplomacy.Relations[me, foe] = b.Diplomacy.Relations[foe, me] = 1;"
       },
       {
+        "file": "tests/RemakeTowerChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "w.Diplomacy.Hostile[p] |= 1u << e; w.Diplomacy.Hostile[e] |= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return "
+      },
+      {
         "file": "tests/ShotTest.cs",
         "kind": "manual_relations_1",
         "snippet": "b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);"
