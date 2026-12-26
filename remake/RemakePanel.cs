@@ -184,6 +184,13 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (game.Hud.Leader(unit) is { } leader) Cut("hero_portraits", _heroes.Region(leader.Sprite - _heroes.FirstSprite), layout, .92f, light);
         else if (game.Hud.Template(unit) is { } t) Cut($"army0{t.Army}_portraits", _armies[t.Army].Portraits.Region(t.Portrait), layout, .86f, light);
     }
+    /// <summary>The top of a tower over its portrait.</summary>
+    private void TowerPicture(TowerKind kind, Rect2 layout, Color light)
+    {
+        var size = layout.Size.Y * new Vector2(1, 1); var at = S(new Rect2(layout.GetCenter() - size / 2, size)); DrawRect(S(layout), new Color(0, 0, 0, .35f));
+        if (kind != TowerKind.Scout) DrawTextureRectRegion(TowerTops.Sheet, at, new Rect2(TowerTops.Region(TowerTops.Row(kind) + 1, 0).Position + new Vector2(9, 1), new Vector2(46, 46)), light);
+        else foreach (int column in new[] { 2, 0, 1 }) DrawTextureRectRegion(TowerTops.Sheet, at, new Rect2(TowerTops.Region(16, column).Position + new Vector2(18, 10), new Vector2(44, 44)), light);
+    }
     private void Kind(int template, Rect2 layout, Color? light = null) => Cut("army02_portraits", _armies[2].Portraits.Region(_armies[2].Templates[template].Portrait), layout, .86f, light);
 
     public override void _Draw()
@@ -268,7 +275,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawSelected()
     {
         Box(InfoRect, Well, Edge); Box(WhoRect, Well, Edge); var units = Selected(); if (units.Count == 0) return;
-        var lead = units[0]; string name = game.Hud.Leader(lead)?.Name ?? lead.Source.TemplateName; var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
+        var lead = units[0]; string name = game.Hud.Leader(lead)?.Name ?? (lead.TowerKind != TowerKind.Plain ? Skirmish.TowerName(lead.TowerKind) : lead.Source.TemplateName); var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
         Face(lead, face); Box(face, Colors.Transparent, Edge); Write(name, WhoRect.Position + new Vector2(12, 112), Fit(_bold, name, 21, 186), Ink, true);
         Write(units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : lead.Structure ? "постройка" : lead.Worker ? "рабочий" : "воин", WhoRect.Position + new Vector2(12, 136), 17, Dim);
         if (units.Count > 1)
@@ -285,7 +292,6 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (Narrow) { Bar(new Rect2(face.Position.X, face.End.Y - 9, face.Size.X, 9), health, HealthColor(health)); Write($"{Math.Max(0, lead.Health)} / {lead.MaxHealth}", WhoRect.Position + new Vector2(198, 136), 17, Dim, false, true); }
         else { Face(lead, left); Box(left, Colors.Transparent, Edge, 2); Bar(new Rect2(left.Position.X, left.End.Y + 5, left.Size.X, 9), health, HealthColor(health)); Write($"{Math.Max(0, lead.Health)} / {lead.MaxHealth}", new(left.Position.X, left.End.Y + 14), 16, Dim); }
         var at = InfoRect.Position + new Vector2(TextLeft, 14); float room = InfoRect.End.X - at.X - 18; var slots = game.Hud.QueueSlots();
-        if (lead.Team == 0 && lead.TowerWork > 0) { Write($"Перестраивается, ещё {Math.Ceiling(lead.TowerWork / game.Battle.Rules.TicksPerSecond):0} с", at, 21, Ink, true); return; }
         if (lead.Team == 0 && lead.ConstructionRemaining > 0) { Write($"Строится, ещё {Math.Ceiling(lead.ConstructionRemaining):0} с", at, 21, Ink, true); return; }
         if (slots.Any(s => s != 0xff)) { DrawQueue(lead, slots, at, room); return; }
         string line = lead.Team != 0 ? "" : lead.Worker ? lead.JobText : lead.Source.TemplateName == "Шахта" ? $"Руда: {Skirmish.OreName(lead.Record[0x23])}" : !lead.Structure ? $"Опыт {Math.Min(127, (int)lead.Record[0x16])} из 127" : "";
@@ -318,6 +324,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             if (command.Slot is { } slot) Cut($"army0{slot.Army}_buttons", _armies[slot.Army].Buttons.Region(slot.Button!.Value), r, .96f, light);
             else if (command.Mending) Cut($"army02_buttons", _armies[2].Buttons.Region(RepairButton), r, .96f, command.Armed ? light : light.Darkened(.5f));
             else Kind(command.Item!.TemplateIndex, r, light);
+            if (command.Tower != TowerKind.Plain) TowerPicture(command.Tower, r, light);
             if (command.Mending)
             {   // the round arrow: by itself
                 var c = ToScreen(r.GetCenter()); float size = 21 * Unit; var tint = command.Armed ? new Color("8fe05a") : new Color("8a7a66"); var tip = c + Vector2.Right.Rotated(5.2f) * size;
@@ -342,7 +349,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     }
     private void DrawHint(RemakeCommand command)
     {
-        var price = command.Item is { } item ? Skirmish.Price(item.Template) : default; string missing = command.Item is { } wanted && !game.Battle.CanAfford(wanted.Template) ? game.Battle.MissingResources(wanted.Template) : "";
+        var price = command.Item is not { } item ? default : command.Tower != TowerKind.Plain ? game.Battle.TowerPrice(command.Tower) : Skirmish.Price(item.Template); string missing = command.Item != null ? game.Battle.MissingResources(price) : "";
         bool priced = command.Item != null; float height = 40 + (priced ? 32 : 0) + (missing != "" ? 26 : 0), width = Math.Max(priced ? 352 : 300, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, missing, 17) + 32));
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2);
         Write(command.Label, r.Position + new Vector2(16, 7), 21, Ink, true); if (command.Key != "") Write($"[{command.Key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true);

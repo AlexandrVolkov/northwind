@@ -550,10 +550,23 @@ public partial class SkirmishMain : Node2D
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
         _placingIndex = 15; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = false; RefreshUi();
     }
-    public void BeginTowerPlacement()
+    /// <summary>The pictures of the towers of another kind (<see cref="SkirmishRules.TowerKinds"/>): the frame of the building and what is drawn over it. Null in the port, which has no such towers.</summary>
+    public static (Func<SkirmishActor, int> Frame, Action<SkirmishMain, SkirmishActor> Draw)? TowerLook { get; set; }
+    /// <summary>A part of a unit's frame with the colours of a participant, its centre at the point.</summary>
+    internal void DrawUnitFrame(string army, int template, int number, Vector2 centre, byte owner, Rect2 part)
+    {
+        if (!_frames.TryGetValue((army, template, number), out var frame)) return;
+        var at = new Rect2(centre - new Vector2(frame.Width, frame.Height) / 2 + part.Position, part.Size);
+        if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(owner), out var sheet))
+            DrawTextureRectRegion(sheet, at, new Rect2(frame.TeamSlot % 64 * 64 + part.Position.X, frame.TeamSlot / 64 * 64 + part.Position.Y, part.Size));
+        else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, at, new Rect2(frame.X + part.Position.X, frame.Y + part.Position.Y, part.Size));
+    }
+    /// <summary>The kind of the tower that is being placed (<see cref="PlacingFactory"/> with the template 13).</summary>
+    public TowerKind PlacingTower { get; private set; }
+    public void BeginTowerPlacement(TowerKind kind = TowerKind.Plain)
     {
         if (Battle.Paused || Battle.Outcome != "" || SelectedFactory == null) return;
-        _placingIndex = 13; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
+        PlacingTower = kind; _placingIndex = 13; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
     }
     public void BeginCastlePlacementFactory(int index)
     {
@@ -1037,7 +1050,7 @@ public partial class SkirmishMain : Node2D
                     RefreshUi(); return;
                 }
                 if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
-                var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
+                var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? _placingIndex == 13 && PlacingTower != TowerKind.Plain ? Battle.BuildTower(PlacingTower, cell) : Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and brings its list back after placing (5580 → 538D).
                 if (mill != null) InterfaceSound(SiteSound);   // 5084
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
@@ -1152,7 +1165,7 @@ public partial class SkirmishMain : Node2D
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
             var parameters = (PlacingTemplate ?? Battle.MillTemplate).Construction;
             var rect = new Rect2((Vector2)((cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2)) * 32), new Vector2(parameters.FootprintWidth * 32, parameters.FootprintHeight * 32));
-            bool clear = !Battle.Paused && Explored(cell) && (PlacingLeader || Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate)) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+            bool clear = !Battle.Paused && Explored(cell) && (PlacingLeader || (PlacingFactory && _placingIndex == 13 ? Battle.CanAfford(Battle.TowerPrice(PlacingTower)) : Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate))) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
             if (_ui.Visible) { var color = clear ? new Color("8de5b8") : new Color("ef8272"); DrawRect(rect, new Color(color, .2f)); DrawRect(rect, color, false, 2); }
             else
             {
@@ -1348,7 +1361,7 @@ public partial class SkirmishMain : Node2D
             }
             return;
         }
-        int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : TowerFrame(actor);
+        int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : actor.TowerKind != TowerKind.Plain && TowerLook is { } look ? look.Frame(actor) : actor.Frame;
         if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex), out var frame))
             if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out frame) && FrameOfArmy(actor.Source.TemplateFile, frameIndex, out var shared))
                 frame = shared;   // the same sprite frame of another template of the army (the hermits 14..21 share Rufin's frames, ARMY__03.SPR from 4)
@@ -1365,7 +1378,7 @@ public partial class SkirmishMain : Node2D
                 DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, place, new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
         }
         else if (!actor.Dying) DrawCircle(point - Vector2.Down * 12, 9, color);
-        DrawTowerTop(actor);
+        if (actor.TowerKind != TowerKind.Plain) TowerLook?.Draw(this, actor);
         if (actor.Dying) return; // death frames only, no ring or health bar
         if (Selection.Contains(actor.Id)) DrawCorners(actor.Structure ? Battle.Bounds(actor) : new Rect2(point - Vector2.One * 16, Vector2.One * 32));
         if (!debug) return;   // labels, rings and bars below belong to the debug view (F1), the original has none

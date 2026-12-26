@@ -29,7 +29,7 @@ public partial class TestRunner
             throw new InvalidOperationException("no field");
         }
         var b = Fresh(false); var tower = b.SpawnForTest(13, Field(b), 0); Run(b, 1);
-        game.SelectOne(tower.Id); Check(!b.RebuildTower(tower, TowerKind.Scout) && overlay.Panel.Commands.Card().All(c => c.Tower == TowerKind.Plain), "Without the rule a tower stays a tower");
+Check(b.BuildTower(TowerKind.Scout, tower.Cell + new Vector2I(6, 0)) == null, "Without the rule there are no such towers");
 
         var found = new Dictionary<TowerKind, (int Kills, int Damage)>();
         foreach (var kind in new[] { TowerKind.Plain, TowerKind.Catapult, TowerKind.Ballista })
@@ -48,17 +48,18 @@ public partial class TestRunner
         Check(found[TowerKind.Plain].Damage == 0 && found[TowerKind.Catapult].Damage > 0 && found[TowerKind.Ballista].Damage > 0, "The machines break buildings, the arrows do not");
         Check(found[TowerKind.Catapult].Kills > 0 && found[TowerKind.Ballista].Kills > 0, "The machines kill men");
 
-        // The order: the card, the price, the work, no arrows meanwhile; the journal and the image of the world keep it.
-        b = Fresh(); var at = Vector2I.Zero;
-        for (int r = 4; r < 20 && at == Vector2I.Zero; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { var c = b.PlayerCastle.Cell + new Vector2I(x, y); if (at == Vector2I.Zero && b.ProbeIndex(13, c).Status == ConstructionPlacementStatus.Clear) at = c; }
-        tower = b.BuildIndex(13, at)!; game.SelectOne(tower.Id); Check(overlay.Panel.Commands.Card().All(c => c.Tower == TowerKind.Plain), "A tower under construction gets no machine");
-        for (int k = 0; k < 400 && tower.ConstructionRemaining > 0; k++) Run(b, 1); Run(b, 1); var card = overlay.Panel.Commands.Card();
-        Check(card.Count(c => c.Tower != TowerKind.Plain) >= 1 && card.Select(c => c.Cell).Distinct().Count() == card.Count, $"The finished tower offers {string.Join(", ", card.Where(c => c.Tower != TowerKind.Plain).Select(c => c.Label))}");
-        overlay.Panel.Pointer = overlay.Panel.CellRect(2).GetCenter(); game.FocusWorld(tower.Position); await RemakeShot("remake-tower-card"); overlay.Panel.Pointer = null;
-        long gold = b.Gold; overlay.Panel.Commands.PressKey("E", false); Check(tower.TowerNext == TowerKind.Scout && b.Gold == gold - 30, $"E puts a scout on it for 30 gold ({gold} -> {b.Gold})");
-        Check(!b.RebuildTower(tower, TowerKind.Catapult), "One work at a time"); Run(b, 5); Check(tower.TowerKind == TowerKind.Plain && tower.TowerWork > 0, "The work takes time"); Run(b, 6); Check(tower.TowerKind == TowerKind.Scout, "The scout is up");
+        // The order: the list of the factory, the price, the work; the save keeps it.
+        b = Fresh(); Vector2I Site(int index) { for (int r = 4; r < 24; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { var c = b.PlayerCastle.Cell + new Vector2I(x, y); if (b.ProbeIndex(index, c).Status == ConstructionPlacementStatus.Clear) return c; } throw new InvalidOperationException("no site"); }
+        void Finish(SkirmishActor a) { for (int k = 0; k < 600 && a.ConstructionRemaining > 0; k++) Run(b, 1); Run(b, 1); }
+        var factory = b.BuildIndex(15, Site(15))!; Finish(factory); game.SelectOne(factory.Id); var card = overlay.Panel.Commands.Card(); var towers = card.Where(c => c.Tower != TowerKind.Plain).ToArray();
+        Check(towers.Any(c => c.Tower == TowerKind.Scout) && card.Select(c => c.Cell).Distinct().Count() == card.Count, $"The factory offers {string.Join(", ", card.Select(c => c.Key + " " + c.Label))}");
+        overlay.Panel.Pointer = overlay.Panel.CellRect(towers[^1].Cell).GetCenter(); game.FocusWorld(factory.Position); await RemakeShot("remake-tower-card"); overlay.Panel.Pointer = null;
+        overlay.Panel.Commands.PressKey(towers[^1].Key, false); Check(game is { PlacingFactory: true, PlacingTower: TowerKind.Scout }, "Its key begins the placing");
+        long gold = b.Gold, folk = b.FreePeople; var plainSite = Site(13); var usual = b.BuildIndex(13, plainSite)!; Check(gold - b.Gold == 200 && usual.TowerKind == TowerKind.Plain, "The plain tower costs what it did"); gold = b.Gold; folk = b.FreePeople;
+        tower = b.BuildTower(TowerKind.Scout, Site(13))!; Check(tower is { TowerKind: TowerKind.Scout } && gold - b.Gold == 230 && folk - b.FreePeople == 5, $"The tower with a scout: 230 gold and 5 men ({gold - b.Gold}, {folk - b.FreePeople})");
+        Check(!b.Scouted(tower.Cell, b.Rules.PlayerSlot), "He sees nothing until it is ready"); Finish(tower); Check(b.Scouted(tower.Cell, b.Rules.PlayerSlot) && tower.Health == tower.MaxHealth, "The scout looks out");
         var data = SkirmishSave.Capture(b, "towers"); var again = SkirmishMain.RestoreSkirmish(data); var same = again.Find(tower.Id);
-        Check(b.Journal.Any(e => e.Op == "TowerKind") && same is { TowerKind: TowerKind.Scout } && again.Gold == b.Gold, $"The save keeps the scout ({same?.TowerKind}, {again.Gold}, {b.Gold})"); again.Dispose();
+        Check(b.Journal.Any(e => e.Op == "BuildTower") && same is { TowerKind: TowerKind.Scout } && again.Gold == b.Gold, $"The save keeps it ({same?.TowerKind}, {again.Gold}, {b.Gold})"); again.Dispose();
 
         // The forest: the plain tower does not see the man in it, with a scout near by it does; so does the player.
         b = Fresh(); var wood = Vector2I.Zero; var place = Vector2I.Zero; var home = b.PlayerCastle.Cell;
@@ -76,7 +77,7 @@ public partial class TestRunner
         int whole = foe.Health; for (int k = 0; k < 20 && foe.Alive && foe.Health == whole; k++) { Teleport(b, foe, (uint)(wood.X * 32 + 16), (uint)(wood.Y * 32 + 16)); Run(b, 1); } Check(foe.Health < whole, "and the tower hits him"); scout.Health = 0; Run(b, 1); Check(!b.Scouted(wood, b.Rules.PlayerSlot), "A fallen scout tower sees nothing");
 
         // The pictures of all four side by side.
-        b = Fresh(); var row = Field(b); for (int k = 0; k < 4; k++) { var t = b.SpawnForTest(13, row + new Vector2I(k * 3, 0), 0); t.TowerKind = (TowerKind)k; t.TowerFacing = 2; }
+        b = Fresh(); var row = Field(b); for (int k = 0; k < 4; k++) { var t = b.SpawnForTest(13, row + new Vector2I(k * 3, 0), 0); t.TowerKind = (TowerKind)k; t.TowerFacing = 1; }
         Run(b, 8); foreach (var t in b.Actors.Where(a => a.Index02 == 13)) BitConverter.TryWriteBytes(t.Record.AsSpan(1), (ushort)1616); game.FocusWorld(new Vector2(row.X + 5, row.Y) * 32); await RemakeShot("remake-towers");
         director.QueueFree(); game.QueueFree(); await Frames(1); if (drawn) RenderingServer.RenderLoopEnabled = true;
     }
