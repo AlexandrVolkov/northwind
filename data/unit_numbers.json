@@ -1,0 +1,4765 @@
+{
+ "format_version": 1,
+ "updates_per_second": 18.2065,
+ "timing_source": "LE1:418A (PIT 1193182/16384=72.826 Hz) -> A10B ([908E]=0xFD, /2=36.413 steps/s) -> 42BB (/2=18.2065 upd/s)",
+ "sources": {
+  "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "ARMY__01.DAT": "a8c5aa398ff63219eefcd58e56f89653b1135cd1443fed9d7cedd2cb03c61d6e",
+  "ARMY__01.WRK": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
+  "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+  "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
+  "ARMY__03.DAT": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a",
+  "ARMY__05.DAT": "2ec96a210a3cca53c1c50cb5fbd52686e40e8878098010a9905891471660d013"
+ },
+ "entries": [
+  {
+   "army": 1,
+   "template": 0,
+   "id": "A1:0",
+   "name": "Мечник",
+   "kind": "unit",
+   "flags_hex": "0x001800",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 40,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 111,
+    "seconds": 6.1,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 10,
+      "updates": 111,
+      "seconds": 6.1,
+      "wrk_offset": "0x336"
+     },
+     {
+      "producer": "Шатер",
+      "producer_template": 18,
+      "interval": 1,
+      "updates": 12,
+      "seconds": 0.66,
+      "wrk_offset": "0xDCD"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__01.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 5,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 4,
+    "swing_updates": 7,
+    "cycle_updates": 11,
+    "cycle_seconds": 0.6,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 1,
+   "id": "A1:1",
+   "name": "Лучник",
+   "kind": "unit",
+   "flags_hex": "0x001900",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 10,
+    "gold": 30,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 111,
+    "seconds": 6.1,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 10,
+      "updates": 111,
+      "seconds": 6.1,
+      "wrk_offset": "0x336"
+     },
+     {
+      "producer": "Шатер",
+      "producer_template": 18,
+      "interval": 1,
+      "updates": 12,
+      "seconds": 0.66,
+      "wrk_offset": "0xDCD"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__01.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 4,
+    "attack_text": "4",
+    "d895_filter_71": 4,
+    "fx70": "0x82",
+    "source": "DAT[0x70]=0x82 -> ARMY__00.WRK:0x593 (0x620)"
+   },
+   "range": {
+    "cells": 7,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 15,
+    "swing_updates": 13,
+    "cycle_updates": 28,
+    "cycle_seconds": 1.54,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 2,
+   "id": "A1:2",
+   "name": "Замок",
+   "kind": "building",
+   "flags_hex": "0x200518",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 10,
+    "gold": 10,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 127,
+    "damage_threshold": 20,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 504,
+    "seconds": 27.68,
+    "formula": "(127-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 3,
+   "id": "A1:3",
+   "name": "Казарма",
+   "kind": "building",
+   "flags_hex": "0x000018",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 50,
+    "gold": 50,
+    "people": 2,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 80,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 316,
+    "seconds": 17.36,
+    "formula": "(80-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 4,
+   "id": "A1:4",
+   "name": "Ферма",
+   "kind": "building",
+   "flags_hex": "0x000118",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 30,
+    "gold": 30,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 70,
+    "damage_threshold": 10,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 207,
+    "seconds": 11.37,
+    "formula": "(70-1)*3",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": {
+    "direct_gold": 0,
+    "support_dat78": 10,
+    "pop_growth_updates_by_band": [
+     512,
+     256,
+     128,
+     64
+    ],
+    "pop_growth_seconds_by_band": [
+     28.12,
+     14.06,
+     7.03,
+     3.52
+    ],
+    "tax_per_free_person": {
+     "metal": 2,
+     "wood": 2,
+     "gold": 8
+    },
+    "tax_period_updates": 4096,
+    "tax_period_seconds": 224.97,
+    "source": "DAT[0x78]=10 -> LE1:D4C1/D40C (прирост) + LE1:21E99 (налог)"
+   },
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 5,
+   "id": "A1:5",
+   "name": "Мавр",
+   "kind": "unit",
+   "flags_hex": "0x001800",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 60,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 2,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 111,
+    "seconds": 6.1,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 10,
+      "updates": 111,
+      "seconds": 6.1,
+      "wrk_offset": "0x336"
+     },
+     {
+      "producer": "Шатер",
+      "producer_template": 18,
+      "interval": 1,
+      "updates": 12,
+      "seconds": 0.66,
+      "wrk_offset": "0xDCD"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__01.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 5,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 8,
+    "swing_updates": 8,
+    "cycle_updates": 16,
+    "cycle_seconds": 0.88,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 6,
+   "id": "A1:6",
+   "name": "Завод",
+   "kind": "building",
+   "flags_hex": "0x000018",
+   "cost_upfront": {
+    "metal": 50,
+    "wood": 50,
+    "gold": 200,
+    "people": 5,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 80,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 316,
+    "seconds": 17.36,
+    "formula": "(80-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 7,
+   "id": "A1:7",
+   "name": "Всадник",
+   "kind": "unit",
+   "flags_hex": "0x000B00",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 80,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 20,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 421,
+    "seconds": 23.12,
+    "producers": [
+     {
+      "producer": "Конюшня",
+      "producer_template": 14,
+      "interval": 20,
+      "updates": 421,
+      "seconds": 23.12,
+      "wrk_offset": "0xA65"
+     },
+     {
+      "producer": "Шатер",
+      "producer_template": 18,
+      "interval": 1,
+      "updates": 22,
+      "seconds": 1.21,
+      "wrk_offset": "0xDCD"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__01.WRK (0xA65)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 4,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 1,
+    "swing_updates": 13,
+    "cycle_updates": 14,
+    "cycle_seconds": 0.77,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 15,
+    "open_px_per_upd": 3.75,
+    "open_upd_per_cell": 8.53,
+    "open_cells_per_sec": 2.13,
+    "forest_raw_59": 0,
+    "forest_upd_per_cell": null,
+    "forest_cells_per_sec": null,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 5,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 5,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 8,
+   "id": "A1:8",
+   "name": "Забор",
+   "kind": "building",
+   "flags_hex": "0x0006FC",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 30,
+    "gold": 50,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 0,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 735,
+    "seconds": 40.37,
+    "formula": "(50-1)*15",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     0
+    ],
+    "updates_per_1hp": 15,
+    "seconds_per_1hp": 0.82,
+    "hp_per_sec": 1.21,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 9,
+   "id": "A1:9",
+   "name": "Мост",
+   "kind": "building",
+   "flags_hex": "0x0000FE",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 50,
+    "gold": 100,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 196,
+    "seconds": 10.77,
+    "formula": "(50-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 10,
+   "id": "A1:10",
+   "name": "Башня",
+   "kind": "building",
+   "flags_hex": "0x010959",
+   "cost_upfront": {
+    "metal": 30,
+    "wood": 50,
+    "gold": 100,
+    "people": 4,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 110,
+    "damage_threshold": 14,
+    "defence": 3,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 327,
+    "seconds": 17.96,
+    "formula": "(110-1)*3",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": {
+    "attack_base": 4,
+    "attack_text": "4",
+    "d895_filter_71": 4,
+    "fx70": "0x82",
+    "source": "DAT[0x70]=0x82 -> ARMY__00.WRK:0x593 (0x620)"
+   },
+   "range": {
+    "cells": 9,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 10,
+    "cycle_updates": 16,
+    "cycle_seconds": 0.88,
+    "source": "LE1:CA7C (DAT[0x75]=10 + проверка раз в 8 обн. CA98)"
+   },
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 11,
+   "id": "A1:11",
+   "name": "Ворота",
+   "kind": "building",
+   "flags_hex": "0x000778",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 10,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 0,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "instant_gate",
+    "updates": 0,
+    "seconds": 0.0,
+    "source": "ARMY__02.WRK/01.WRK (ворота без стадии стройки, docs/gates.md)"
+   },
+   "damage": null,
+   "range": {
+    "cells": 5,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 12,
+   "id": "A1:12",
+   "name": "Поджигатель",
+   "kind": "unit",
+   "flags_hex": "0x001900",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 10,
+    "gold": 80,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 111,
+    "seconds": 6.1,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 10,
+      "updates": 111,
+      "seconds": 6.1,
+      "wrk_offset": "0x336"
+     },
+     {
+      "producer": "Шатер",
+      "producer_template": 18,
+      "interval": 1,
+      "updates": 12,
+      "seconds": 0.66,
+      "wrk_offset": "0xDCD"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__01.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 4,
+    "attack_text": "4 + огонь (5 / 16 тиков)",
+    "d895_filter_71": 10,
+    "fx70": "0x91",
+    "source": "DAT[0x70]=0x91 -> ARMY__00.WRK:0xBAB (0xCE3 огонь)"
+   },
+   "range": {
+    "cells": 5,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 30,
+    "swing_updates": 13,
+    "cycle_updates": 43,
+    "cycle_seconds": 2.36,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 5,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 5,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 13,
+   "id": "A1:13",
+   "name": "Лесопилка",
+   "kind": "building",
+   "flags_hex": "0x010259",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 30,
+    "gold": 50,
+    "people": 2,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 70,
+    "damage_threshold": 10,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 276,
+    "seconds": 15.16,
+    "formula": "(70-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 14,
+   "id": "A1:14",
+   "name": "Конюшня",
+   "kind": "building",
+   "flags_hex": "0x000018",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 100,
+    "gold": 200,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 80,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 316,
+    "seconds": 17.36,
+    "formula": "(80-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 15,
+   "id": "A1:15",
+   "name": "Рабочий",
+   "kind": "unit",
+   "flags_hex": "0x020300",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 40,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 5,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 61,
+    "seconds": 3.35,
+    "producers": [
+     {
+      "producer": "Замок",
+      "producer_template": 2,
+      "interval": 10,
+      "updates": 61,
+      "seconds": 3.35,
+      "wrk_offset": "0x21B"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__01.WRK (0x21B)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5, kind!=3)",
+    "d895_filter_71": 4,
+    "fx70": "0x86",
+    "source": "DAT[0x70]=0x86 -> ARMY__00.WRK:0x762"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 8,
+    "swing_updates": 7,
+    "cycle_updates": 15,
+    "cycle_seconds": 0.82,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 16,
+   "id": "A1:16",
+   "name": "Рабочий",
+   "kind": "unit",
+   "flags_hex": "0x020300",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 5,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 17,
+   "id": "A1:17",
+   "name": "Рабочий",
+   "kind": "unit",
+   "flags_hex": "0x020300",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 5,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 18,
+   "id": "A1:18",
+   "name": "Шатер",
+   "kind": "building",
+   "flags_hex": "0x200A18",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 10,
+    "gold": 10,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 127,
+    "damage_threshold": 20,
+    "defence": 3,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 504,
+    "seconds": 27.68,
+    "formula": "(127-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 1,
+   "template": 19,
+   "id": "A1:19",
+   "name": "Заговоренный",
+   "kind": "unit",
+   "flags_hex": "0x001800",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 100,
+    "damage_threshold": 0,
+    "defence": 2,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 10,
+    "attack_text": "10",
+    "d895_filter_71": 10,
+    "fx70": "0x9C",
+    "source": "DAT[0x70]=0x9C -> ARMY__00.WRK:0x129D (0x129F mov al,0x0A -> BFC9)"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 2,
+    "swing_updates": 8,
+    "cycle_updates": 10,
+    "cycle_seconds": 0.55,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 20,
+   "id": "A1:20",
+   "name": "Закованный воин",
+   "kind": "building",
+   "flags_hex": "0x00007C",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 20,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 1,
+   "template": 21,
+   "id": "A1:21",
+   "name": "Тюрьма",
+   "kind": "building",
+   "flags_hex": "0x00007C",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 20,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 57,
+    "seconds": 3.13,
+    "formula": "(20-1)*3",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     0,
+     0
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 2,
+   "template": 0,
+   "id": "A2:0",
+   "name": "Ополченец",
+   "kind": "unit",
+   "flags_hex": "0x001800",
+   "cost_upfront": {
+    "metal": 10,
+    "wood": 0,
+    "gold": 40,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 441,
+    "seconds": 24.22,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 40,
+      "updates": 441,
+      "seconds": 24.22,
+      "wrk_offset": "0x336"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 5,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 4,
+    "swing_updates": 7,
+    "cycle_updates": 11,
+    "cycle_seconds": 0.6,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=65 vs DAT=10"
+  },
+  {
+   "army": 2,
+   "template": 1,
+   "id": "A2:1",
+   "name": "Лучник",
+   "kind": "unit",
+   "flags_hex": "0x001900",
+   "cost_upfront": {
+    "metal": 5,
+    "wood": 10,
+    "gold": 30,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 441,
+    "seconds": 24.22,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 40,
+      "updates": 441,
+      "seconds": 24.22,
+      "wrk_offset": "0x336"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 4,
+    "attack_text": "4",
+    "d895_filter_71": 4,
+    "fx70": "0x82",
+    "source": "DAT[0x70]=0x82 -> ARMY__00.WRK:0x593 (0x620)"
+   },
+   "range": {
+    "cells": 7,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 15,
+    "swing_updates": 13,
+    "cycle_updates": 28,
+    "cycle_seconds": 1.54,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=45 vs DAT=10"
+  },
+  {
+   "army": 2,
+   "template": 2,
+   "id": "A2:2",
+   "name": "Замок",
+   "kind": "building",
+   "flags_hex": "0x200518",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 127,
+    "damage_threshold": 20,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 504,
+    "seconds": 27.68,
+    "formula": "(127-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=260 vs DAT=127"
+  },
+  {
+   "army": 2,
+   "template": 3,
+   "id": "A2:3",
+   "name": "Казарма",
+   "kind": "building",
+   "flags_hex": "0x000018",
+   "cost_upfront": {
+    "metal": 50,
+    "wood": 80,
+    "gold": 150,
+    "people": 2,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 80,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 316,
+    "seconds": 17.36,
+    "formula": "(80-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=180 vs DAT=80"
+  },
+  {
+   "army": 2,
+   "template": 4,
+   "id": "A2:4",
+   "name": "Лесопилка",
+   "kind": "building",
+   "flags_hex": "0x010259",
+   "cost_upfront": {
+    "metal": 30,
+    "wood": 50,
+    "gold": 80,
+    "people": 2,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 70,
+    "damage_threshold": 10,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 276,
+    "seconds": 15.16,
+    "formula": "(70-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=180 vs DAT=70"
+  },
+  {
+   "army": 2,
+   "template": 5,
+   "id": "A2:5",
+   "name": "Забор",
+   "kind": "building",
+   "flags_hex": "0x0006FC",
+   "cost_upfront": {
+    "metal": 5,
+    "wood": 30,
+    "gold": 50,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 0,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 735,
+    "seconds": 40.37,
+    "formula": "(50-1)*15",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     0
+    ],
+    "updates_per_1hp": 15,
+    "seconds_per_1hp": 0.82,
+    "hp_per_sec": 1.21,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 2,
+   "template": 6,
+   "id": "A2:6",
+   "name": "Шахта",
+   "kind": "building",
+   "flags_hex": "0x010459",
+   "cost_upfront": {
+    "metal": 50,
+    "wood": 50,
+    "gold": 150,
+    "people": 4,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 70,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 690,
+    "seconds": 37.9,
+    "formula": "(70-1)*10",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 10,
+    "seconds_per_1hp": 0.55,
+    "hp_per_sec": 1.82,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=120 vs DAT=70"
+  },
+  {
+   "army": 2,
+   "template": 7,
+   "id": "A2:7",
+   "name": "Мост",
+   "kind": "building",
+   "flags_hex": "0x0000FE",
+   "cost_upfront": {
+    "metal": 50,
+    "wood": 50,
+    "gold": 100,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 196,
+    "seconds": 10.77,
+    "formula": "(50-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=100 vs DAT=50"
+  },
+  {
+   "army": 2,
+   "template": 8,
+   "id": "A2:8",
+   "name": "Рабочий",
+   "kind": "unit",
+   "flags_hex": "0x020300",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 5,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=35 vs DAT=5"
+  },
+  {
+   "army": 2,
+   "template": 9,
+   "id": "A2:9",
+   "name": "Ферма",
+   "kind": "building",
+   "flags_hex": "0x000158",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 30,
+    "gold": 50,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 70,
+    "damage_threshold": 10,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 207,
+    "seconds": 11.37,
+    "formula": "(70-1)*3",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": {
+    "direct_gold": 0,
+    "support_dat78": 10,
+    "pop_growth_updates_by_band": [
+     512,
+     256,
+     128,
+     64
+    ],
+    "pop_growth_seconds_by_band": [
+     28.12,
+     14.06,
+     7.03,
+     3.52
+    ],
+    "tax_per_free_person": {
+     "metal": 2,
+     "wood": 2,
+     "gold": 8
+    },
+    "tax_period_updates": 4096,
+    "tax_period_seconds": 224.97,
+    "source": "DAT[0x78]=10 -> LE1:D4C1/D40C (прирост) + LE1:21E99 (налог)"
+   },
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=100 vs DAT=70"
+  },
+  {
+   "army": 2,
+   "template": 10,
+   "id": "A2:10",
+   "name": "Рабочий",
+   "kind": "unit",
+   "flags_hex": "0x020300",
+   "cost_upfront": {
+    "metal": 5,
+    "wood": 0,
+    "gold": 40,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 5,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 181,
+    "seconds": 9.94,
+    "producers": [
+     {
+      "producer": "Замок",
+      "producer_template": 2,
+      "interval": 30,
+      "updates": 181,
+      "seconds": 9.94,
+      "wrk_offset": "0x221"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0x221)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5, kind!=3)",
+    "d895_filter_71": 4,
+    "fx70": "0x86",
+    "source": "DAT[0x70]=0x86 -> ARMY__00.WRK:0x762"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 8,
+    "swing_updates": 7,
+    "cycle_updates": 15,
+    "cycle_seconds": 0.82,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=35 vs DAT=5"
+  },
+  {
+   "army": 2,
+   "template": 11,
+   "id": "A2:11",
+   "name": "Рабочий",
+   "kind": "unit",
+   "flags_hex": "0x020300",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 5,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=35 vs DAT=5"
+  },
+  {
+   "army": 2,
+   "template": 12,
+   "id": "A2:12",
+   "name": "Лаборатория",
+   "kind": "building",
+   "flags_hex": "0x000818",
+   "cost_upfront": {
+    "metal": 30,
+    "wood": 50,
+    "gold": 100,
+    "people": 3,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 60,
+    "damage_threshold": 10,
+    "defence": 3,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 236,
+    "seconds": 12.96,
+    "formula": "(60-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     0,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=120 vs DAT=60"
+  },
+  {
+   "army": 2,
+   "template": 13,
+   "id": "A2:13",
+   "name": "Башня",
+   "kind": "building",
+   "flags_hex": "0x010959",
+   "cost_upfront": {
+    "metal": 30,
+    "wood": 180,
+    "gold": 200,
+    "people": 4,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 110,
+    "damage_threshold": 14,
+    "defence": 3,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 327,
+    "seconds": 17.96,
+    "formula": "(110-1)*3",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": {
+    "attack_base": 4,
+    "attack_text": "4",
+    "d895_filter_71": 4,
+    "fx70": "0x82",
+    "source": "DAT[0x70]=0x82 -> ARMY__00.WRK:0x593 (0x620)"
+   },
+   "range": {
+    "cells": 9,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 10,
+    "cycle_updates": 16,
+    "cycle_seconds": 0.88,
+    "source": "LE1:CA7C (DAT[0x75]=10 + проверка раз в 8 обн. CA98)"
+   },
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 2,
+   "template": 14,
+   "id": "A2:14",
+   "name": "Ворота",
+   "kind": "building",
+   "flags_hex": "0x000778",
+   "cost_upfront": {
+    "metal": 50,
+    "wood": 100,
+    "gold": 150,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 0,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "instant_gate",
+    "updates": 0,
+    "seconds": 0.0,
+    "source": "ARMY__02.WRK/01.WRK (ворота без стадии стройки, docs/gates.md)"
+   },
+   "damage": null,
+   "range": {
+    "cells": 5,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 2,
+   "template": 15,
+   "id": "A2:15",
+   "name": "Завод",
+   "kind": "building",
+   "flags_hex": "0x000018",
+   "cost_upfront": {
+    "metal": 100,
+    "wood": 90,
+    "gold": 200,
+    "people": 5,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 80,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 316,
+    "seconds": 17.36,
+    "formula": "(80-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=160 vs DAT=80"
+  },
+  {
+   "army": 2,
+   "template": 16,
+   "id": "A2:16",
+   "name": "Катапульта",
+   "kind": "unit",
+   "flags_hex": "0x010A11",
+   "cost_upfront": {
+    "metal": 20,
+    "wood": 50,
+    "gold": 60,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 3,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 991,
+    "seconds": 54.43,
+    "producers": [
+     {
+      "producer": "Завод",
+      "producer_template": 15,
+      "interval": 90,
+      "updates": 991,
+      "seconds": 54.43,
+      "wrk_offset": "0xF54"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0xF54)"
+   },
+   "damage": {
+    "attack_base": 10,
+    "attack_text": "10",
+    "d895_filter_71": 10,
+    "fx70": "0x88",
+    "source": "DAT[0x70]=0x88 -> ARMY__00.WRK:0x85A -> LE1:BD0F"
+   },
+   "range": {
+    "cells": 6,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 60,
+    "swing_updates": 12,
+    "cycle_updates": 72,
+    "cycle_seconds": 3.95,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 0,
+    "forest_upd_per_cell": null,
+    "forest_cells_per_sec": null,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": {
+    "direct_area_cells": "1x1",
+    "direct_radius_cells": 0,
+    "scatter_accuracy": 1,
+    "secondary_shots": 0,
+    "source": "ARMY__00.WRK:0x85A (9A1B acc=1, BD0F 1x1 planes 0..1)"
+   },
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=60 vs DAT=10"
+  },
+  {
+   "army": 2,
+   "template": 17,
+   "id": "A2:17",
+   "name": "Поджигатель",
+   "kind": "unit",
+   "flags_hex": "0x001900",
+   "cost_upfront": {
+    "metal": 5,
+    "wood": 10,
+    "gold": 80,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 441,
+    "seconds": 24.22,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 40,
+      "updates": 441,
+      "seconds": 24.22,
+      "wrk_offset": "0x336"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 4,
+    "attack_text": "4 + огонь (5 / 16 тиков)",
+    "d895_filter_71": 10,
+    "fx70": "0x91",
+    "source": "DAT[0x70]=0x91 -> ARMY__00.WRK:0xBAB (0xCE3 огонь)"
+   },
+   "range": {
+    "cells": 5,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 30,
+    "swing_updates": 13,
+    "cycle_updates": 43,
+    "cycle_seconds": 2.36,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 5,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 5,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=50 vs DAT=10"
+  },
+  {
+   "army": 2,
+   "template": 18,
+   "id": "A2:18",
+   "name": "Рыцарь",
+   "kind": "unit",
+   "flags_hex": "0x001800",
+   "cost_upfront": {
+    "metal": 40,
+    "wood": 0,
+    "gold": 60,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 2,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 441,
+    "seconds": 24.22,
+    "producers": [
+     {
+      "producer": "Казарма",
+      "producer_template": 3,
+      "interval": 40,
+      "updates": 441,
+      "seconds": 24.22,
+      "wrk_offset": "0x336"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0x336)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 5,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 5,
+    "swing_updates": 7,
+    "cycle_updates": 12,
+    "cycle_seconds": 0.66,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 7,
+    "open_px_per_upd": 1.75,
+    "open_upd_per_cell": 18.29,
+    "open_cells_per_sec": 1.0,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=90 vs DAT=10"
+  },
+  {
+   "army": 2,
+   "template": 19,
+   "id": "A2:19",
+   "name": "Яма-Ловушка",
+   "kind": "building",
+   "flags_hex": "0x00E07C",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 30,
+    "gold": 50,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 20,
+    "damage_threshold": 19,
+    "defence": 255,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 76,
+    "seconds": 4.17,
+    "formula": "(20-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     0,
+     0
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 2,
+   "template": 20,
+   "id": "A2:20",
+   "name": "Предводитель",
+   "kind": "unit",
+   "flags_hex": "0x200F00",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 0,
+    "defence": 3,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 5,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 6,
+    "swing_updates": 7,
+    "cycle_updates": 13,
+    "cycle_seconds": 0.71,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=140 vs DAT=50"
+  },
+  {
+   "army": 2,
+   "template": 21,
+   "id": "A2:21",
+   "name": "Всадник",
+   "kind": "unit",
+   "flags_hex": "0x000B00",
+   "cost_upfront": {
+    "metal": 50,
+    "wood": 0,
+    "gold": 90,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 20,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 1261,
+    "seconds": 69.26,
+    "producers": [
+     {
+      "producer": "Конюшня",
+      "producer_template": 22,
+      "interval": 60,
+      "updates": 1261,
+      "seconds": 69.26,
+      "wrk_offset": "0x130C"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0x130C)"
+   },
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 5,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 1,
+    "swing_updates": 13,
+    "cycle_updates": 14,
+    "cycle_seconds": 0.77,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 15,
+    "open_px_per_upd": 3.75,
+    "open_upd_per_cell": 8.53,
+    "open_cells_per_sec": 2.13,
+    "forest_raw_59": 0,
+    "forest_upd_per_cell": null,
+    "forest_cells_per_sec": null,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 5,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 5,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=80 vs DAT=20"
+  },
+  {
+   "army": 2,
+   "template": 22,
+   "id": "A2:22",
+   "name": "Конюшня",
+   "kind": "building",
+   "flags_hex": "0x000018",
+   "cost_upfront": {
+    "metal": 50,
+    "wood": 100,
+    "gold": 200,
+    "people": 6,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 80,
+    "damage_threshold": 15,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 316,
+    "seconds": 17.36,
+    "formula": "(80-1)*4",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     2,
+     2
+    ],
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_per_sec": 4.55,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=140 vs DAT=80"
+  },
+  {
+   "army": 2,
+   "template": 23,
+   "id": "A2:23",
+   "name": "Мельница",
+   "kind": "building",
+   "flags_hex": "0x000B18",
+   "cost_upfront": {
+    "metal": 100,
+    "wood": 200,
+    "gold": 300,
+    "people": 10,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 70,
+    "damage_threshold": 10,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 207,
+    "seconds": 11.37,
+    "formula": "(70-1)*3",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=110 vs DAT=70"
+  },
+  {
+   "army": 2,
+   "template": 24,
+   "id": "A2:24",
+   "name": "Церковь",
+   "kind": "building",
+   "flags_hex": "0x000C18",
+   "cost_upfront": {
+    "metal": 100,
+    "wood": 500,
+    "gold": 500,
+    "people": 20,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 100,
+    "damage_threshold": 10,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 297,
+    "seconds": 16.31,
+    "formula": "(100-1)*3",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "нет",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     1
+    ],
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_per_sec": 6.07,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=150 vs DAT=100"
+  },
+  {
+   "army": 2,
+   "template": 25,
+   "id": "A2:25",
+   "name": "Забор",
+   "kind": "building",
+   "flags_hex": "0x0006FC",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 1,
+    "gold": 1,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 50,
+    "damage_threshold": 0,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "construct",
+    "updates": 735,
+    "seconds": 40.37,
+    "formula": "(50-1)*15",
+    "source": "LE1:C80D + DAT[0x45], DAT[0x57]"
+   },
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 1,
+    "vet_bonus": "нет",
+    "from_forest_cells": 1,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": {
+    "cost_per_1hp": [
+     0,
+     1,
+     0
+    ],
+    "updates_per_1hp": 15,
+    "seconds_per_1hp": 0.82,
+    "hp_per_sec": 1.21,
+    "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
+   },
+   "farm_income": null,
+   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+  },
+  {
+   "army": 2,
+   "template": 26,
+   "id": "A2:26",
+   "name": "Балиста",
+   "kind": "unit",
+   "flags_hex": "0x010A11",
+   "cost_upfront": {
+    "metal": 20,
+    "wood": 50,
+    "gold": 60,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 3,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": {
+    "mode": "recruit",
+    "updates": 991,
+    "seconds": 54.43,
+    "producers": [
+     {
+      "producer": "Завод",
+      "producer_template": 15,
+      "interval": 90,
+      "updates": 991,
+      "seconds": 54.43,
+      "wrk_offset": "0xF54"
+     }
+    ],
+    "source": "LE1:A879 + ARMY__02.WRK (0xF54)"
+   },
+   "damage": {
+    "attack_base": 10,
+    "attack_text": "10 + 5×(4 + огонь)",
+    "d895_filter_71": 10,
+    "fx70": "0x9D",
+    "source": "DAT[0x70]=0x9D -> ARMY__00.WRK:0x12EC -> LE1:BD0F + 5×0xBAB"
+   },
+   "range": {
+    "cells": 6,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 60,
+    "swing_updates": 16,
+    "cycle_updates": 76,
+    "cycle_seconds": 4.17,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 0,
+    "forest_upd_per_cell": null,
+    "forest_cells_per_sec": null,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": {
+    "direct_area_cells": "1x1",
+    "direct_radius_cells": 0,
+    "scatter_accuracy": 0,
+    "secondary_shots": 5,
+    "secondary_radius_px": 64,
+    "secondary_radius_cells": 2,
+    "source": "ARMY__00.WRK:0x12EC (9A1B acc=0, BD0F 1x1 + 5 fire shots ±64 px)"
+   },
+   "repair": null,
+   "farm_income": null,
+   "port_diff": "data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=60 vs DAT=10"
+  },
+  {
+   "army": 2,
+   "template": 27,
+   "id": "A2:27",
+   "name": "Непобедимый",
+   "kind": "unit",
+   "flags_hex": "0x001800",
+   "cost_upfront": {
+    "metal": 40,
+    "wood": 0,
+    "gold": 60,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 100,
+    "damage_threshold": 0,
+    "defence": 2,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5..8 (((exp+1)>>6)+5)",
+    "d895_filter_71": 5,
+    "fx70": "0x80",
+    "source": "DAT[0x70]=0x80 -> ARMY__00.WRK:0x4F3 -> LE1:BFC9"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 5,
+    "swing_updates": 7,
+    "cycle_updates": 12,
+    "cycle_seconds": 0.66,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 7,
+    "open_px_per_upd": 1.75,
+    "open_upd_per_cell": 18.29,
+    "open_cells_per_sec": 1.0,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 0,
+   "id": "A3:0",
+   "name": "Маг",
+   "kind": "unit",
+   "flags_hex": "0x002000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 1,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 3,
+   "id": "A3:3",
+   "name": "Фантом",
+   "kind": "unit",
+   "flags_hex": "0x002000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 60,
+    "damage_threshold": 0,
+    "defence": 1,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 8,
+   "id": "A3:8",
+   "name": "Ворон",
+   "kind": "unit",
+   "flags_hex": "0x100000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 7,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 3,
+    "attack_text": "3",
+    "d895_filter_71": 4,
+    "fx70": "0x99",
+    "source": "DAT[0x70]=0x99 -> ARMY__00.WRK:0x10B3 (0x10C4 mov al,3 -> BFC9)"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 0,
+    "swing_updates": 4,
+    "cycle_updates": 4,
+    "cycle_seconds": 0.22,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 15,
+    "open_px_per_upd": 3.75,
+    "open_upd_per_cell": 8.53,
+    "open_cells_per_sec": 2.13,
+    "forest_raw_59": 15,
+    "forest_upd_per_cell": 8.53,
+    "forest_cells_per_sec": 2.13,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 8,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 8,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 12,
+   "id": "A3:12",
+   "name": "Яма-Ловушка",
+   "kind": "building",
+   "flags_hex": "0x00807E",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 127,
+    "damage_threshold": 0,
+    "defence": 255,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 0,
+    "vet_bonus": "нет",
+    "from_forest_cells": 0,
+    "into_forest_cells": 0,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 13,
+   "id": "A3:13",
+   "name": "Руфин",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 10,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 10,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 14,
+   "id": "A3:14",
+   "name": "Онис",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 15,
+   "id": "A3:15",
+   "name": "Ирвил",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 16,
+   "id": "A3:16",
+   "name": "Мирон",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 17,
+   "id": "A3:17",
+   "name": "Магус",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 18,
+   "id": "A3:18",
+   "name": "Кевин",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 19,
+   "id": "A3:19",
+   "name": "Гарик",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 20,
+   "id": "A3:20",
+   "name": "Эфил",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 21,
+   "id": "A3:21",
+   "name": "Кочет",
+   "kind": "unit",
+   "flags_hex": "0x202000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 22,
+   "id": "A3:22",
+   "name": "Фарих",
+   "kind": "unit",
+   "flags_hex": "0x002000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 23,
+   "id": "A3:23",
+   "name": "Закир",
+   "kind": "unit",
+   "flags_hex": "0x002000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 120,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 50,
+    "swing_updates": 10,
+    "cycle_updates": 60,
+    "cycle_seconds": 3.3,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 27,
+   "id": "A3:27",
+   "name": "Дракон",
+   "kind": "unit",
+   "flags_hex": "0x004040",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 100,
+    "damage_threshold": 0,
+    "defence": 4,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 5,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 5,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 31,
+   "id": "A3:31",
+   "name": "Яма много.",
+   "kind": "building",
+   "flags_hex": "0x00807E",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 127,
+    "damage_threshold": 0,
+    "defence": 255,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": null,
+   "range": null,
+   "reload": null,
+   "speed": null,
+   "vision": {
+    "base_cells": 0,
+    "vet_bonus": "нет",
+    "from_forest_cells": 0,
+    "into_forest_cells": 0,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 3,
+   "template": 32,
+   "id": "A3:32",
+   "name": "Фантом",
+   "kind": "unit",
+   "flags_hex": "0x402000",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 500,
+    "people": 1,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 100,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)",
+    "d895_filter_71": 10,
+    "fx70": "0x00 (ARMY__03:0)",
+    "source": "ARMY__03.WRK:0x2E4C (bl=0x93 огонь / bl=8 молния)"
+   },
+   "range": {
+    "cells": 10,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 35,
+    "swing_updates": 10,
+    "cycle_updates": 45,
+    "cycle_seconds": 2.47,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 8,
+    "open_px_per_upd": 2.0,
+    "open_upd_per_cell": 16.0,
+    "open_cells_per_sec": 1.14,
+    "forest_raw_59": 4,
+    "forest_upd_per_cell": 32.0,
+    "forest_cells_per_sec": 0.57,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 6,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 6,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 5,
+   "template": 0,
+   "id": "A5:0",
+   "name": "Птица",
+   "kind": "unit",
+   "flags_hex": "0x100004",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 5,
+    "damage_threshold": 0,
+    "defence": 0,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 3,
+    "attack_text": "3",
+    "d895_filter_71": 4,
+    "fx70": "0x99",
+    "source": "DAT[0x70]=0x99 -> ARMY__00.WRK:0x10B3 (0x10C4 mov al,3 -> BFC9)"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 0,
+    "swing_updates": 4,
+    "cycle_updates": 4,
+    "cycle_seconds": 0.22,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 15,
+    "open_px_per_upd": 3.75,
+    "open_upd_per_cell": 8.53,
+    "open_cells_per_sec": 2.13,
+    "forest_raw_59": 15,
+    "forest_upd_per_cell": 8.53,
+    "forest_cells_per_sec": 2.13,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 5,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 5,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 5,
+   "template": 2,
+   "id": "A5:2",
+   "name": "Волк",
+   "kind": "unit",
+   "flags_hex": "0x480004",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 2,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5",
+    "d895_filter_71": 5,
+    "fx70": "0xA1",
+    "source": "DAT[0x70]=0xA1 -> ARMY__00.WRK:0x1481 (0x148B mov al,5 -> BFC9)"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 5,
+    "swing_updates": 7,
+    "cycle_updates": 12,
+    "cycle_seconds": 0.66,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 0,
+    "open_px_per_upd": null,
+    "open_upd_per_cell": null,
+    "open_cells_per_sec": null,
+    "forest_raw_59": 6,
+    "forest_upd_per_cell": 21.33,
+    "forest_cells_per_sec": 0.85,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 5,
+   "template": 3,
+   "id": "A5:3",
+   "name": "Медведь",
+   "kind": "unit",
+   "flags_hex": "0x480004",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 20,
+    "damage_threshold": 0,
+    "defence": 2,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5",
+    "d895_filter_71": 5,
+    "fx70": "0xA2",
+    "source": "DAT[0x70]=0xA2 -> ARMY__00.WRK:0x14CE (0x14D8 mov al,5 -> BFC9)"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 5,
+    "swing_updates": 7,
+    "cycle_updates": 12,
+    "cycle_seconds": 0.66,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 0,
+    "open_px_per_upd": null,
+    "open_upd_per_cell": null,
+    "open_cells_per_sec": null,
+    "forest_raw_59": 6,
+    "forest_upd_per_cell": 21.33,
+    "forest_cells_per_sec": 0.85,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  },
+  {
+   "army": 5,
+   "template": 4,
+   "id": "A5:4",
+   "name": "Волк",
+   "kind": "unit",
+   "flags_hex": "0x080004",
+   "cost_upfront": {
+    "metal": 0,
+    "wood": 0,
+    "gold": 0,
+    "people": 0,
+    "source": "DAT[0x7C/80/84/88]"
+   },
+   "hp": {
+    "max": 10,
+    "damage_threshold": 0,
+    "defence": 2,
+    "source": "DAT[0x45/46/44]"
+   },
+   "build_or_recruit_time": null,
+   "damage": {
+    "attack_base": 5,
+    "attack_text": "5",
+    "d895_filter_71": 5,
+    "fx70": "0xA1",
+    "source": "DAT[0x70]=0xA1 -> ARMY__00.WRK:0x1481 (0x148B mov al,5 -> BFC9)"
+   },
+   "range": {
+    "cells": 1,
+    "source": "DAT[0x72] (LE1:8B5E/D8C7)"
+   },
+   "reload": {
+    "wait_updates": 5,
+    "swing_updates": 7,
+    "cycle_updates": 12,
+    "cycle_seconds": 0.66,
+    "source": "LE1:8AF4 (DAT[0x75]) + LE1:941E..945C (DAT[0x4B..4E])"
+   },
+   "speed": {
+    "open_raw_58": 0,
+    "open_px_per_upd": null,
+    "open_upd_per_cell": null,
+    "open_cells_per_sec": null,
+    "forest_raw_59": 6,
+    "forest_upd_per_cell": 21.33,
+    "forest_cells_per_sec": 0.85,
+    "source": "LE1:7165..7220 (DAT[0x58] поле, DAT[0x59] лес)"
+   },
+   "vision": {
+    "base_cells": 3,
+    "vet_bonus": "+1 при опыте >= 0x28",
+    "from_forest_cells": 3,
+    "into_forest_cells": 1,
+    "into_forest_note": "<=1 кл. (<48 px) по наземным; воздушные без штрафа",
+    "source": "LE1:813E + D8CE (DAT[0x47]); лес: D9E1..D9F5 (<0x30 px)"
+   },
+   "siege_splash": null,
+   "repair": null,
+   "farm_income": null,
+   "port_diff": null
+  }
+ ],
+ "unicorn_proofs": {
+  "damage": [
+   {
+    "case": "melee_vs_militia",
+    "attack": 5,
+    "target_def": 0,
+    "hp_before": 10,
+    "hp_after": 5,
+    "damage_dealt": 5,
+    "entry": "LE1:BFC9"
+   },
+   {
+    "case": "melee_vs_knight",
+    "attack": 5,
+    "target_def": 2,
+    "hp_before": 10,
+    "hp_after": 7,
+    "damage_dealt": 3,
+    "entry": "LE1:BFC9"
+   },
+   {
+    "case": "melee_vs_castle",
+    "attack": 5,
+    "target_def": 4,
+    "hp_before": 127,
+    "hp_after": 126,
+    "damage_dealt": 1,
+    "entry": "LE1:BFC9"
+   },
+   {
+    "case": "arrow_vs_militia",
+    "attack": 4,
+    "target_def": 0,
+    "hp_before": 10,
+    "hp_after": 6,
+    "damage_dealt": 4,
+    "entry": "LE1:BFC9"
+   },
+   {
+    "case": "arrow_vs_tower",
+    "attack": 4,
+    "target_def": 3,
+    "hp_before": 110,
+    "hp_after": 109,
+    "damage_dealt": 1,
+    "entry": "LE1:BFC9"
+   },
+   {
+    "case": "catapult_vs_castle",
+    "attack": 10,
+    "target_def": 4,
+    "hp_before": 127,
+    "hp_after": 121,
+    "damage_dealt": 6,
+    "entry": "LE1:BFC9"
+   },
+   {
+    "case": "bird_vs_militia",
+    "attack": 3,
+    "target_def": 0,
+    "hp_before": 10,
+    "hp_after": 7,
+    "damage_dealt": 3,
+    "entry": "LE1:BFC9"
+   }
+  ],
+  "splash": {
+   "entry": "LE1:BD0F",
+   "grid_units": 9,
+   "area_w_h": [
+    1,
+    1
+   ],
+   "attack": 10,
+   "damaged_cells": [
+    [
+     5,
+     5,
+     10
+    ]
+   ]
+  },
+  "reload": [
+   {
+    "case": "militia",
+    "army": 2,
+    "template": 0,
+    "wait_8af4_updates": 4,
+    "strike_frame_update": 6,
+    "swing_total_updates": 7,
+    "cycle_updates": 11,
+    "cycle_seconds": 0.6,
+    "entry": "LE1:8AF4+9429"
+   },
+   {
+    "case": "archer",
+    "army": 2,
+    "template": 1,
+    "wait_8af4_updates": 15,
+    "strike_frame_update": 4,
+    "swing_total_updates": 13,
+    "cycle_updates": 28,
+    "cycle_seconds": 1.54,
+    "entry": "LE1:8AF4+9429"
+   },
+   {
+    "case": "arsonist",
+    "army": 2,
+    "template": 17,
+    "wait_8af4_updates": 30,
+    "strike_frame_update": 4,
+    "swing_total_updates": 13,
+    "cycle_updates": 43,
+    "cycle_seconds": 2.36,
+    "entry": "LE1:8AF4+9429"
+   },
+   {
+    "case": "catapult",
+    "army": 2,
+    "template": 16,
+    "wait_8af4_updates": 60,
+    "strike_frame_update": 6,
+    "swing_total_updates": 12,
+    "cycle_updates": 72,
+    "cycle_seconds": 3.95,
+    "entry": "LE1:8AF4+9429"
+   },
+   {
+    "case": "ballista",
+    "army": 2,
+    "template": 26,
+    "wait_8af4_updates": 60,
+    "strike_frame_update": 2,
+    "swing_total_updates": 16,
+    "cycle_updates": 76,
+    "cycle_seconds": 4.17,
+    "entry": "LE1:8AF4+9429"
+   },
+   {
+    "case": "knight",
+    "army": 2,
+    "template": 18,
+    "wait_8af4_updates": 5,
+    "strike_frame_update": 6,
+    "swing_total_updates": 7,
+    "cycle_updates": 12,
+    "cycle_seconds": 0.66,
+    "entry": "LE1:8AF4+9429"
+   },
+   {
+    "case": "cavalry",
+    "army": 2,
+    "template": 21,
+    "wait_8af4_updates": 1,
+    "strike_frame_update": 1,
+    "swing_total_updates": 13,
+    "cycle_updates": 14,
+    "cycle_seconds": 0.77,
+    "entry": "LE1:8AF4+9429"
+   },
+   {
+    "case": "tower_ca7c",
+    "army": 2,
+    "template": 13,
+    "dat_75": 10,
+    "shot_updates": [
+     16,
+     32,
+     48,
+     64
+    ],
+    "cycle_updates": 16,
+    "cycle_seconds": 0.88,
+    "entry": "LE1:CA7C"
+   }
+  ],
+  "repair": [
+   {
+    "case": "farm_construct_free",
+    "army": 2,
+    "template": 9,
+    "paid_flag_0f": 0,
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_gained": 1,
+    "cost_spent": [
+     0,
+     0,
+     0
+    ],
+    "entry": "LE1:C80D"
+   },
+   {
+    "case": "farm_repair_paid",
+    "army": 2,
+    "template": 9,
+    "paid_flag_0f": 1,
+    "updates_per_1hp": 3,
+    "seconds_per_1hp": 0.16,
+    "hp_gained": 1,
+    "cost_spent": [
+     0,
+     1,
+     1
+    ],
+    "entry": "LE1:C80D"
+   },
+   {
+    "case": "castle_repair_paid",
+    "army": 2,
+    "template": 2,
+    "paid_flag_0f": 1,
+    "updates_per_1hp": 4,
+    "seconds_per_1hp": 0.22,
+    "hp_gained": 1,
+    "cost_spent": [
+     0,
+     2,
+     2
+    ],
+    "entry": "LE1:C80D"
+   },
+   {
+    "case": "mine_repair_paid",
+    "army": 2,
+    "template": 6,
+    "paid_flag_0f": 1,
+    "updates_per_1hp": 10,
+    "seconds_per_1hp": 0.55,
+    "hp_gained": 1,
+    "cost_spent": [
+     0,
+     1,
+     1
+    ],
+    "entry": "LE1:C80D"
+   },
+   {
+    "case": "fence_repair_paid",
+    "army": 2,
+    "template": 5,
+    "paid_flag_0f": 1,
+    "updates_per_1hp": 15,
+    "seconds_per_1hp": 0.82,
+    "hp_gained": 1,
+    "cost_spent": [
+     0,
+     1,
+     0
+    ],
+    "entry": "LE1:C80D"
+   }
+  ],
+  "farm_growth": [
+   {
+    "farm_support_2c": 0,
+    "growth_in_1024_steps": 1,
+    "period_world_steps": 1024,
+    "period_updates": 512,
+    "period_seconds": 28.12,
+    "entry": "LE1:D40C"
+   },
+   {
+    "farm_support_2c": 32,
+    "growth_in_1024_steps": 2,
+    "period_world_steps": 512,
+    "period_updates": 256,
+    "period_seconds": 14.06,
+    "entry": "LE1:D40C"
+   },
+   {
+    "farm_support_2c": 64,
+    "growth_in_1024_steps": 4,
+    "period_world_steps": 256,
+    "period_updates": 128,
+    "period_seconds": 7.03,
+    "entry": "LE1:D40C"
+   },
+   {
+    "farm_support_2c": 96,
+    "growth_in_1024_steps": 8,
+    "period_world_steps": 128,
+    "period_updates": 64,
+    "period_seconds": 3.52,
+    "entry": "LE1:D40C"
+   }
+  ],
+  "tax_income": [
+   {
+    "case": "10_people_0_units",
+    "free_people": 10,
+    "paid_units_19ed": 0,
+    "delta_metal": 20,
+    "delta_wood": 20,
+    "delta_gold": 80,
+    "period_updates": 4096,
+    "period_seconds": 224.97,
+    "entry": "LE1:21E99..21F0A"
+   },
+   {
+    "case": "10_people_2_units",
+    "free_people": 10,
+    "paid_units_19ed": 2,
+    "delta_metal": 20,
+    "delta_wood": 20,
+    "delta_gold": 48,
+    "period_updates": 4096,
+    "period_seconds": 224.97,
+    "entry": "LE1:21E99..21F0A"
+   },
+   {
+    "case": "25_people_5_units",
+    "free_people": 25,
+    "paid_units_19ed": 5,
+    "delta_metal": 50,
+    "delta_wood": 50,
+    "delta_gold": 120,
+    "period_updates": 4096,
+    "period_seconds": 224.97,
+    "entry": "LE1:21E99..21F0A"
+   }
+  ]
+ }
+}
