@@ -1,0 +1,792 @@
+{
+  "source": "LE:1 FC63/2D9E/10E19/11087 analysis + Unicorn AH=0 probes on ARMY__00..05.WRK",
+  "templates": [
+    {
+      "army": "ARMY__00.DAT",
+      "index": 7,
+      "name": "Посох Магуса",
+      "wrk_off": 288,
+      "wrk_off_hex": "0120",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=15"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 16,
+      "name": "Рукопись 001",
+      "wrk_off": 785,
+      "wrk_off_hex": "0311",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=08"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 17,
+      "name": "Рукопись 010",
+      "wrk_off": 785,
+      "wrk_off_hex": "0311",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=08"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 18,
+      "name": "Рукопись 011",
+      "wrk_off": 785,
+      "wrk_off_hex": "0311",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=08"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 19,
+      "name": "Рукопись 100",
+      "wrk_off": 785,
+      "wrk_off_hex": "0311",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=08"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 20,
+      "name": "Рукопись 101",
+      "wrk_off": 785,
+      "wrk_off_hex": "0311",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=08"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 21,
+      "name": "Рукопись 110",
+      "wrk_off": 785,
+      "wrk_off_hex": "0311",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=08"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 22,
+      "name": "Рукопись 111",
+      "wrk_off": 785,
+      "wrk_off_hex": "0311",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=08"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__00.DAT",
+      "index": 29,
+      "name": "Кувш. фантома",
+      "wrk_off": 1177,
+      "wrk_off_hex": "0499",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=23"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 2,
+      "name": "Замок",
+      "wrk_off": 254,
+      "wrk_off_hex": "00FE",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+22=ff",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff",
+        "+26=ff",
+        "+27=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 3,
+      "name": "Казарма",
+      "wrk_off": 589,
+      "wrk_off_hex": "024D",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+22=ff",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff",
+        "+26=ff",
+        "+27=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 8,
+      "name": "Забор",
+      "wrk_off": 1385,
+      "wrk_off_hex": "0569",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [],
+      "fs_calls": [
+        "FS:1D",
+        "FS:55"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 9,
+      "name": "Мост",
+      "wrk_off": 1566,
+      "wrk_off_hex": "061E",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [],
+      "fs_calls": [
+        "FS:1D",
+        "FS:55"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 10,
+      "name": "Башня",
+      "wrk_off": 1748,
+      "wrk_off_hex": "06D4",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 11,
+      "name": "Ворота",
+      "wrk_off": 1952,
+      "wrk_off_hex": "07A0",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0C=0a",
+        "+0F=04",
+        "+14=04"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 14,
+      "name": "Конюшня",
+      "wrk_off": 2438,
+      "wrk_off_hex": "0986",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+22=ff",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff",
+        "+26=ff",
+        "+27=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 15,
+      "name": "Рабочий",
+      "wrk_off": 2679,
+      "wrk_off_hex": "0A77",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=1f",
+        "+20=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 16,
+      "name": "Рабочий",
+      "wrk_off": 2895,
+      "wrk_off_hex": "0B4F",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=13",
+        "+20=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__01.DAT",
+      "index": 17,
+      "name": "Рабочий",
+      "wrk_off": 3100,
+      "wrk_off_hex": "0C1C",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=13",
+        "+20=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 2,
+      "name": "Замок",
+      "wrk_off": 254,
+      "wrk_off_hex": "00FE",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+22=ff",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff",
+        "+26=ff",
+        "+27=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 3,
+      "name": "Казарма",
+      "wrk_off": 611,
+      "wrk_off_hex": "0263",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+22=ff",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff",
+        "+26=ff",
+        "+27=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 5,
+      "name": "Забор",
+      "wrk_off": 1108,
+      "wrk_off_hex": "0454",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [],
+      "fs_calls": [
+        "FS:1D",
+        "FS:55"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 7,
+      "name": "Мост",
+      "wrk_off": 1697,
+      "wrk_off_hex": "06A1",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [],
+      "fs_calls": [
+        "FS:1D",
+        "FS:55"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 8,
+      "name": "Рабочий",
+      "wrk_off": 2541,
+      "wrk_off_hex": "09ED",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=13",
+        "+20=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 10,
+      "name": "Рабочий",
+      "wrk_off": 2037,
+      "wrk_off_hex": "07F5",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=3f",
+        "+20=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 11,
+      "name": "Рабочий",
+      "wrk_off": 2302,
+      "wrk_off_hex": "08FE",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=13",
+        "+20=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 13,
+      "name": "Башня",
+      "wrk_off": 3257,
+      "wrk_off_hex": "0CB9",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 14,
+      "name": "Ворота",
+      "wrk_off": 3461,
+      "wrk_off_hex": "0D85",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0C=0a",
+        "+0F=04",
+        "+14=84"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 19,
+      "name": "Яма-Ловушка",
+      "wrk_off": 4216,
+      "wrk_off_hex": "1078",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+20=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 22,
+      "name": "Конюшня",
+      "wrk_off": 4653,
+      "wrk_off_hex": "122D",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+22=ff",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff",
+        "+26=ff",
+        "+27=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__02.DAT",
+      "index": 25,
+      "name": "Забор",
+      "wrk_off": 5078,
+      "wrk_off_hex": "13D6",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [],
+      "fs_calls": [
+        "FS:1D",
+        "FS:55"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 0,
+      "name": "Маг",
+      "wrk_off": 0,
+      "wrk_off_hex": "0000",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=0f",
+        "+20=ff",
+        "+31=7f"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 3,
+      "name": "Фантом",
+      "wrk_off": 530,
+      "wrk_off_hex": "0212",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=07",
+        "+14=d8",
+        "+20=ff",
+        "+31=7f",
+        "+32=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 5,
+      "name": "Каменная стена",
+      "wrk_off": 1016,
+      "wrk_off_hex": "03F8",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+01=5f",
+        "+02=01",
+        "+22=bf",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff",
+        "+2A=0a"
+      ],
+      "fs_calls": [
+        "FS:109"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 8,
+      "name": "Ворон",
+      "wrk_off": 1722,
+      "wrk_off_hex": "06BA",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=07",
+        "+2D=60"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 12,
+      "name": "Яма-Ловушка",
+      "wrk_off": 2032,
+      "wrk_off_hex": "07F0",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+01=89",
+        "+02=02",
+        "+22=bf",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 17,
+      "name": "Магус",
+      "wrk_off": 6766,
+      "wrk_off_hex": "1A6E",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=0f",
+        "+20=ff",
+        "+31=7f"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 24,
+      "name": "Рукопись 1",
+      "wrk_off": 10000,
+      "wrk_off_hex": "2710",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=18"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 25,
+      "name": "Рукопись 2",
+      "wrk_off": 10112,
+      "wrk_off_hex": "2780",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=19"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 26,
+      "name": "Рукопись 3",
+      "wrk_off": 10125,
+      "wrk_off_hex": "278D",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=1b"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 27,
+      "name": "Дракон",
+      "wrk_off": 10138,
+      "wrk_off_hex": "279A",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+01=e5",
+        "+02=02",
+        "+04=50",
+        "+08=30",
+        "+22=ff",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 31,
+      "name": "Яма много.",
+      "wrk_off": 11124,
+      "wrk_off_hex": "2B74",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+01=89",
+        "+02=02",
+        "+22=bf",
+        "+23=ff",
+        "+24=ff",
+        "+25=ff"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 32,
+      "name": "Фантом",
+      "wrk_off": 11175,
+      "wrk_off_hex": "2BA7",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=07",
+        "+14=d8",
+        "+20=ff",
+        "+2E=04",
+        "+31=7f",
+        "+32=ff"
+      ],
+      "fs_calls": [
+        "FS:109",
+        "FS:4D"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__03.DAT",
+      "index": 33,
+      "name": "Кувшин+фантом",
+      "wrk_off": 11373,
+      "wrk_off_hex": "2C6D",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+19=64",
+        "+31=22"
+      ],
+      "fs_calls": [],
+      "error": null
+    },
+    {
+      "army": "ARMY__05.DAT",
+      "index": 2,
+      "name": "Волк",
+      "wrk_off": 234,
+      "wrk_off_hex": "00EA",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=07"
+      ],
+      "fs_calls": [
+        "FS:109"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__05.DAT",
+      "index": 3,
+      "name": "Медведь",
+      "wrk_off": 424,
+      "wrk_off_hex": "01A8",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=07"
+      ],
+      "fs_calls": [
+        "FS:109"
+      ],
+      "error": null
+    },
+    {
+      "army": "ARMY__05.DAT",
+      "index": 4,
+      "name": "Волк",
+      "wrk_off": 674,
+      "wrk_off_hex": "02A2",
+      "called_on_11h": false,
+      "called_on_10e19": false,
+      "changed_bytes": [
+        "+0F=07"
+      ],
+      "fs_calls": [
+        "FS:109"
+      ],
+      "error": null
+    }
+  ]
+}
