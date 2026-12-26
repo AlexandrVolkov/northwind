@@ -35,14 +35,14 @@ public partial class TestRunner
             // 11CC9 and 10BD4/110C8 look at the ninth record on the map 5: an army of the beasts above 7CFh is counted there only
             var state = new CampaignState { Player = 0, Counter = 0x3ff }; int at = 0 * Region + 1 + 8 * Record; state.Regions[0] |= 1; state.Regions[at] = 8; state.Regions[at + 0x58] = 1;
             BinaryPrimitives.WriteUInt32LittleEndian(state.Regions.AsSpan(at + 0x17), 0x800); var before = state.Regions.ToArray();
-            state.Participants = 8; state.Advance(1, 0); bool eight = state.Regions.AsSpan(at, Record).SequenceEqual(before.AsSpan(at, Record));
-            state.Counter = 0x3ff; state.Participants = 9; state.Advance(1, 0); bool nine = !state.Regions.AsSpan(at, Record).SequenceEqual(before.AsSpan(at, Record));
+            state.Participants = 8; RegionsStep(state, 1, 0); bool eight = state.Regions.AsSpan(at, Record).SequenceEqual(before.AsSpan(at, Record));
+            state.Counter = 0x3ff; state.Participants = 9; RegionsStep(state, 1, 0); bool nine = !state.Regions.AsSpan(at, Record).SequenceEqual(before.AsSpan(at, Record));
             Check(eight && nine, $"10BD4: the population of the ninth army grows only while [6C6] = 9 ({eight}, {nine})");
             // 110C8: seven free regions and an empty third one win the campaign, unless the ninth army stands in one of them
             byte Won(int participants)
             {
                 var c = new CampaignState { Player = 0, State = 1, Participants = participants, Counter = 0x3ff }; for (int r = 0; r < 7; r++) c.Regions[r * Region] = 1;
-                c.Regions[at] = 8; BinaryPrimitives.WriteUInt32LittleEndian(c.Regions.AsSpan(at + 0x17), 0x800); c.Advance(1, 0); return c.State;
+                c.Regions[at] = 8; BinaryPrimitives.WriteUInt32LittleEndian(c.Regions.AsSpan(at + 0x17), 0x800); RegionsStep(c, 1, 0); return c.State;
             }
             Check(Won(8) == 3 && Won(9) == 1, $"110C8 sees the ninth army ({Won(8)}, {Won(9)})");
 

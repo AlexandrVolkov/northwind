@@ -714,7 +714,7 @@
       "port_file": "scripts/SkirmishMain.cs",
       "test_symbol": "FaunaChecks",
       "test_file": "tests/FaunaChecks.cs",
-      "test_status": "покрыто (`FaunaChecks.LevelExitChecks`, `MenuChecks`, `CampaignEndingChecks`); убрать лишний вызов `110C8` из `CampaignState.Advance`",
+      "test_status": "покрыто (`FaunaChecks.LevelExitChecks`, `MenuChecks`, `CampaignEndingChecks`); лишний вызов `110C8` убран 26.12",
       "port_symbol_found": true,
       "test_file_found": true
     },

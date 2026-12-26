@@ -160,9 +160,9 @@ public sealed class OriginalMessageWindow
     /// <summary>A visible widget of a popup or of a window lies under the point (the map does not get this click: 486D leaves the state of the mouse at 0 while L3[0] is set).</summary>
     public bool Hit(int x, int y)
     {
-        for (int at = Queue + Size; at < End; at += Size)
+        for (int at = Queue; at < End; at += Size)   // the button (type 0, on the panel) is not always the first: the popups of F629 may stand before it
         {
-            if ((L3[at] & 0x40) != 0) continue;
+            if ((L3[at] & 0x40) != 0 || (L3[at] & 0x3f) is not (2 or 5 or 9)) continue;
             var w = L3.AsSpan(at, Size).ToArray(); int left = (int)U32(w, 4), top = (int)U32(w, 8), width, height;
             if ((w[0] & 0x3f) == 5) { if (OriginalGroupPanel.Visible(w) is not { } r) continue; (left, top, width, height) = (r.X, r.Y, r.Width, r.Height); }
             else (width, height) = Measure(TextOf(w));
