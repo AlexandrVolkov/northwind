@@ -100,11 +100,18 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "replace": "Синхронизировать флаг модального окна со всеми панелями оригинала.",
         "disputed": False,
     },
+    ("scripts/SkirmishCheckpoints.cs", "ReturnFromDeath"): {
+        "port": "После гибели предводителя обычная игра загружает автосохранение примерно пятиминутной давности (исключение по просьбе пользователя).",
+        "origin": "`LE:1 44C0`",
+        "player": "Поход не кончается; пункт «Гибель героя» окна «Экран» возвращает экран поражения оригинала.",
+        "replace": "Оставить: решение пользователя (`docs/questions.md`, вопрос 5).",
+        "disputed": False,
+    },
     ("scripts/SkirmishCampaignMap.cs", "RecordMission"): {
-        "port": "Выполняет только снимок региона `10CA0` без полной записи автосохранения `FEC6`/`FAB4` при `[1CA9] % 1000h == 0`.",
+        "port": "Снимок региона `10CA0` при `[1CA9] % 1000h == 0`; файл партии (`FEC6`) пишет рядом `Checkpoint`.",
         "origin": "`LE:1 9D39 → FEC6 → FAB4`, `10CA0`",
-        "player": "Таблица регионов обновляется, но диск не пишется каждые `1000h` шагов.",
-        "replace": "Сверить автосохранение оригинала и подключить запись файла при необходимости.",
+        "player": "Не заметно: автосохранение идёт в тот же момент.",
+        "replace": "Не требуется: порядок сверен 26.12 (`docs/saves-in-play.md`).",
         "disputed": False,
     },
     ("scripts/SkirmishBirds.cs", "StepAdapterBird"): {
@@ -164,10 +171,10 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "disputed": False,
     },
     ("scripts/SkirmishMain.cs", "_leaderRecorded"): {
-        "port": "Флаг однократной записи гибели предводителя (`44C0`) и комментарий старого `F2` перехода карт.",
+        "port": "Флаг однократной записи гибели предводителя (`44C0`) и комментарий при нём.",
         "origin": "`LE:1 44C0`, `FEC6`",
         "player": "Не допускает повторного стирания записи участника в файле кампании.",
-        "replace": "Заменить на проверку `Campaign.IsLost` и убрать устаревший комментарий `F2`.",
+        "replace": "Заменить на проверку `Campaign.IsLost`.",
         "disputed": False,
     },
     ("scripts/SkirmishMain.cs", "PendingOrder"): {

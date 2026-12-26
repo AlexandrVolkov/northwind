@@ -6,10 +6,10 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **117** (из них `исключение пользователя`: **14**)
+- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **15**)
   - статус `ported` по привязанной пометке: **85**
   - статус `partial` / `partial + ported`: **14**
-  - без прямой пометки: **18**
+  - без прямой пометки: **19**
   - с существующей фикстурой/тестом `tests/`: **99**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
@@ -73,6 +73,7 @@
 | `scripts/SkirmishCampaignMap.cs` | `WindowOverMap` | временный адаптер | `LE:1 0x9D87` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishCampaignMap.cs` | `RecordMission` | временный адаптер | `LE:1 0x10CA0`, `LE:1 0x9C57` | ported | да: `campaign-regions.json`, `verify_campaign_regions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishCaptives.cs` | `ReviveBewitched` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishCheckpoints.cs` | `ReturnFromDeath` | исключение пользователя | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishContainers.cs` | `PlacementFree` | временный адаптер | `LE:1 0xA758`, `LE:1 0xA758` | ported | да: `building-lifecycle.json`, `verify_pool_allocator.py` | эффекты камней/посохов/свитков `11F5B..122D6` не подключены | подключить `Fx1105`/`OriginalArmy00Effects` (`0x1A/0x1E..0x20`, G48 пакет A) |
 | `scripts/SkirmishEconomy.cs` | `ProbeEconomyBuilding` | исключение пользователя | `ARMY__02.WRK 0x5D6`, `LE:1 0xA8BB` | partial + ported | да: `mine-deposits.json`, `verify_wrk_worker.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishEconomy.cs` | `Demolish` | временный адаптер | `ARMY__02.WRK 0x5D6`, `LE:1 0xA8BB` | partial + ported | да: `mine-deposits.json`, `verify_wrk_worker.py` | пометка `partial` (ветка разрушения ворот `E53..E62` и `BuildIndex(14)` (G40)) | инициализировать ворота через `OriginalBuildingScripts.Run(ah=0, k=15)` и тикать `Collapsing` |
