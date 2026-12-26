@@ -20,6 +20,8 @@ public sealed class SkirmishRules
     public bool HeroReturns { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishExtraRules.cs</c>): the buildings of the player are repaired by themselves, each of them until it is told not to.</summary>
     public bool AutoRepair { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishTowerKinds.cs</c>): a tower can get a catapult, a ballista or a scout on its top.</summary>
+    public bool TowerKinds { get; set; }
     /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from
     /// the rules kept in a save made before that, so that its journal is played on the stores it was made with, and from the checks that need rich sides.</summary>
     public uint PlayerStartBoost { get; set; } = 1;
@@ -140,6 +142,11 @@ public sealed class SkirmishActor
     public bool Repairing { get; set; }
     /// <summary>The player has switched the repair by itself off here (<see cref="SkirmishRules.AutoRepair"/>).</summary>
     [field: ImageDefault] public bool NoAutoRepair { get; set; }
+    /// <summary>What stands on this tower, what is being put on it and for how many updates more, where its machine looks (<see cref="SkirmishRules.TowerKinds"/>).</summary>
+    [field: ImageDefault] public TowerKind TowerKind { get; set; }
+    [field: ImageDefault] public TowerKind TowerNext { get; set; }
+    [field: ImageDefault] public int TowerWork { get; set; }
+    [field: ImageDefault] public int TowerFacing { get; set; }
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
     /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
@@ -1890,7 +1897,8 @@ public sealed partial class Skirmish : IDisposable
         public byte TerrainClass(ReadOnlySpan<byte> record)
         {
             int index = (int)(BinaryPrimitives.ReadUInt32LittleEndian(record[8..]) >> 5) * battle.Map.Width + (int)(BinaryPrimitives.ReadUInt32LittleEndian(record[4..]) >> 5);
-            return (byte)(battle._properties[(int)(battle.Map.Cells[index] & 0xffff) * 8] & 7);
+            byte kind = (byte)(battle._properties[(int)(battle.Map.Cells[index] & 0xffff) * 8] & 7);
+            return kind == 1 && battle.Scouted(new Vector2I(index % battle.Map.Width, index / battle.Map.Width), owner) ? (byte)0 : kind;
         }
         public void Contacted(FirstContact contact)
         {

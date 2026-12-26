@@ -563,7 +563,7 @@ public sealed partial class Skirmish
             uint reference = BitConverter.ToUInt32(record, 0x1c);
             if (reference == 0) { g.Ebx = (g.Ebx & 0xffffff00) | 3; g.Al = 0xff; g.Zf = false; return; }
             var target = battle.ResolveMovementObject(reference); var cell = new Vector2I((int)(BitConverter.ToUInt32(target.Record, 4) >> 5), (int)(BitConverter.ToUInt32(target.Record, 8) >> 5));
-            byte terrain = (byte)(battle.TerrainByte(cell) & 7);
+            byte terrain = (byte)(battle.TerrainByte(cell) & 7); if (terrain == 1 && battle.Scouted(cell, record[3])) terrain = 0;
             byte code = OriginalCombatRules.Reach(record, actor.Parameters, target.Record, target.Template, terrain);
             g.Ebx = (g.Ebx & 0xffffff00) | code; g.Zf = code == 0; if (code != 0) g.Al = 0xff;
         }
