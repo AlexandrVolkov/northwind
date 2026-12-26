@@ -26,6 +26,7 @@ OTHER_CHECKS = {
     "mutiny": "Unicorn: 3 валидные поломки 117C5/116BA (половина запасов, цена бойца, сила нового поселения); 20 мятежей на картах 1–10; [test_mutiny](../tests/test_mutiny.py)",
     "turn_order": "Unicorn: 2 валидные поломки (условие 1E877, регистр CH в 1EB11); 10 карт × 2112 шагов D3E5/1E7EA; [test_turn_order](../tests/test_turn_order.py)",
     "build_events": "Unicorn: 2 валидные поломки AFDB (вызов A6AE убран, вид события 2 вместо 1); 3×1020 обновлений карты 1; [test_build_events](../tests/test_build_events.py)",
+    "siege": "Unicorn: 2 валидные поломки (порог бегства 916C, запись CD6A за лабораторией убрана); 12 сцен до 3000 шагов карт 2, 7 и 9; [test_siege](../tests/test_siege.py)",
     "voice_phase": "Unicorn: 3 валидные поломки A444 (расстояние, часы, проверка BL), 300 обновлений карты 1; [test_voice_phase](../tests/test_voice_phase.py)",
     "campaign_time": "Unicorn: 3 валидные поломки фазы/разрядности/первых шагов; 30 случаев настоящей загрузки и 11087; [test_campaign_time](../tests/test_campaign_time.py)",
     "template_pointer": "Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py)",

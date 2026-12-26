@@ -78,6 +78,9 @@ public sealed class SkirmishRules
     /// <summary>A journal older than the version 26: a unit leaves its target only when the target has no health at all (it read its own DAT[46]), so it struck an opened chest to pieces, and a fallen target gave it the experience of its own
     /// kind (<see cref="OriginalUnitActions.F8ABF"/>, docs/quest-chests.md).</summary>
     public bool OldBeaten { get; set; }
+    /// <summary>A journal older than the version 28: the wounded flee to the cell of the update before, a goal off the map has no way, a fallen building stays in the chain of its owner, the objects of a new map see each other in the first pass before
+    /// their turn, the requests of the AI follow a building to its new owner, a finished research leaves the neighbour of the laboratory alone (docs/siege.md).</summary>
+    public bool OldSiege { get; set; }
     /// <summary>A journal older than the version 27: a building counts in the development tree when it is finished, not when it is laid (<see cref="Skirmish.BuildingLaid"/>, docs/build-events.md), and the sawmill of the AI has no 64h in +23.</summary>
     public bool OldBuildEvents { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
@@ -413,6 +416,7 @@ public sealed partial class Skirmish : IDisposable
         }
         foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
         if (!Rules.OldOwners) ForgetInSquads(actor.Id);
+        if (!Rules.OldSiege && actor.PoolRecord >= 0) ForgetInRequests(actor.Id, OldRecordIds + (uint)actor.PoolRecord);
         // [1974] stays on the old record, whose health is now 0: 44C0 takes the leader for dead (only Кочет, WRK 25C7: his mask 4800Ch lets the leader through; 11C73 and B319 hand over buildings)
         if (!Rules.OldHermits && actor.Hero && actor.Team == 0 && actor.Alive && newOwner != Rules.PlayerSlot) _leaderTaken = actor.Cell;
         if (!Rules.OldHandOver) { SplitRecord(actor, copy, newOwner); return true; }
@@ -429,6 +433,16 @@ public sealed partial class Skirmish : IDisposable
         foreach (var ai in _aiBlocks)
             for (int k = 0; ai != null && k < ai[OriginalAiSquads.List]; k++)
                 if (BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(OriginalAiSquads.Record(k) + 0x0f)) == id) BinaryPrimitives.WriteUInt32LittleEndian(ai.AsSpan(OriginalAiSquads.Record(k) + 0x0f), 0);
+    }
+    /// <summary>The military requests hold the address of the old record as well (+8 of the kinds 4 and 9): 212D3 finds it without health and the request ends (2142B). The requests of the port go to the old record too.</summary>
+    private void ForgetInRequests(uint id, uint old)
+    {
+        foreach (var ai in _aiBlocks)
+            for (int k = 0; ai != null && k < 20; k++)
+            {
+                var r = ai.AsSpan(OriginalAiMilitary.List + k * OriginalAiMilitary.Size, OriginalAiMilitary.Size);
+                if (r[0] is 4 or 9 && BinaryPrimitives.ReadUInt32LittleEndian(r[8..]) == id) BinaryPrimitives.WriteUInt32LittleEndian(r[8..], old);
+            }
     }
     /// <summary>The record at the first place of the pool (offset 1, the first object of the participant 0), dead or alive (98DB leaves the bytes), or null.</summary>
     internal byte[]? FirstOfPool() => (Actors.FirstOrDefault(a => PoolOrder(a) == 1) ?? Actors.FirstOrDefault(a => ObjectPool.OffsetOf(a.Source) == 1))?.Record;
@@ -452,6 +466,17 @@ public sealed partial class Skirmish : IDisposable
             ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);
         }
         foreach (var (place, old) in _oldRecords) ObjectPool.Store(place, old.Record, old.Record[0], old.Record[0xe]);
+    }
+    /// <summary>CD64..CD6A at the end of a research: the dword at +73 of the laboratory's record, which is shorter than that, so it lies in a neighbour of the pool; when it is not above zero, it becomes 0. A unit there loses its
+    /// +25..+28, a walk its way, the next one something else, as in the original (docs/siege.md).</summary>
+    internal void ClearBehindLab(SkirmishActor lab)
+    {
+        if (Rules.OldSiege || lab.PoolRecord < 0) return;
+        SyncObjectPool(); int at = lab.PoolRecord + 0x73;
+        if (!ObjectPool.ClearIfSpent(at)) return;
+        void Clear(int place, byte[] record, int size) { for (int i = Math.Max(at, place); i < Math.Min(at + 4, place + Math.Min(size, record.Length)); i++) record[i - place] = 0; }
+        foreach (var a in Actors) if (a.PoolRecord >= 0) Clear(a.PoolRecord, a.Record, a.Parameters[0]);
+        foreach (var (record, place) in LooseObjects) Clear(place, record, ArmyTemplate(record[0], record[0xe])[0]);
     }
     /// <summary>The leader of the player ([1974]): the last one, because a leader who left the map and came back is a new object beside his dead record (<see cref="Depart"/>).</summary>
     public SkirmishActor Hero => Actors.LastOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
@@ -530,7 +555,7 @@ public sealed partial class Skirmish : IDisposable
         Map = map; Rules = rules; _properties = Convert.FromHexString(map.SegmentPropertiesHex);
         var snapshot = OriginalOccupancySnapshot.Build(map, scenario, templates);
         if (!snapshot.MatchesReference) throw new InvalidDataException("Scenario occupancy does not match its source profile");
-        Occupancy = snapshot.Grid;
+        Occupancy = snapshot.Grid; _firstPass = true;
         foreach (var (reference, obj) in snapshot.References)
             _sourceMovementObjects[reference] = new(Convert.FromHexString(obj.RawRecordHex),
                 Convert.FromHexString(templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex));
@@ -691,7 +716,9 @@ public sealed partial class Skirmish : IDisposable
     private byte[] _searchCache = [];   // reused between searches (a fresh map-sized array per search cost allocations)
     internal List<Vector2I> SearchPath(SkirmishActor actor, Vector2I goal)
     {
-        if (!Inside(goal) || !Inside(actor.Cell)) return [actor.Cell];   // a goal or a start off the map (a wrapped byte, a retreat past the edge): no route
+        // A goal off the map is a wrapped byte of +22/+23 (a retreat past the edge): 73F5 searches the way to it all the same and goes as near as it can (docs/siege.md).
+        bool off = !Inside(goal);
+        if (!Inside(actor.Cell) || off && (Rules.OldSiege || (byte)goal.X != goal.X || (byte)goal.Y != goal.Y)) return [actor.Cell];
         int fw = actor.Parameters[3], fh = actor.Parameters[4];
         var offset = new Vector2I(fw / 2, fh / 2);
         var start = actor.Cell - offset;
@@ -710,7 +737,9 @@ public sealed partial class Skirmish : IDisposable
             // The search consumes top-left coordinates; UI orders address the anchor cell.
             var end = destination - offset;
             // A top-left outside the map (a unit at the edge with a large footprint, a goal beyond the edge): no route (the contour search accepts only valid top-lefts).
-            if (start.X < 0 || start.Y < 0 || end.X < 0 || end.Y < 0 || start.X > Map.Width - fw || end.X > Map.Width - fw || start.Y > Map.Height - fh || end.Y > Map.Height - fh) return [actor.Cell];
+            if (!Rules.OldSiege) end = new((byte)end.X, (byte)end.Y);   // 74CB..: the corner is counted in bytes
+            if (start.X < 0 || start.Y < 0 || start.X > Map.Width - fw || start.Y > Map.Height - fh) return [actor.Cell];
+            if (Rules.OldSiege && (end.X < 0 || end.Y < 0 || end.X > Map.Width - fw || end.Y > Map.Height - fh)) return [actor.Cell];
             var result = _search.Find(Occupancy.Width, Occupancy.Height, (byte)fw, (byte)fh,
                 new((byte)start.X, (byte)start.Y), new((byte)end.X, (byte)end.Y), Admit);
             var path = new List<Vector2I> { actor.Cell };
@@ -721,7 +750,7 @@ public sealed partial class Skirmish : IDisposable
             }
             return path;
         }
-        bool guided = ProvisionalGuidance && FlowHelps(actor);
+        bool guided = !off && ProvisionalGuidance && FlowHelps(actor);
         if (!guided) actor.GuidanceGoal = null;   // also when the mode of the AI has changed on the way
         if (actor.GuidanceGoal != goal)
         {
@@ -1104,7 +1133,7 @@ public sealed partial class Skirmish : IDisposable
     /// The mages and the phantoms have their whole script there too (<see cref="StepMage"/>).</summary>
     private void WalkPool(double dt)
     {
-        ReviveBewitched();
+        ReviveBewitched(); LiftFootprints();
         (int Owner, int Place) Key(SkirmishActor a) => (a.Record[3], PoolOrder(a));
         List<((int Owner, int Place) Key, SkirmishActor? Actor, byte[] Record)> Chain() => [.. Actors.Where(a => a.Dying || a.Collapsing || !a.Removed && (a.Structure || a.Scenery || a.Alive || StruckDown(a))).Select(a => (Key(a), (SkirmishActor?)a, a.Record))
             .Concat(_scripts.Where(s => !s.Value.Actor).Select(s => (((int)s.Key[3], s.Value.Place), (SkirmishActor?)null, s.Key))).OrderBy(e => e.Item1)];   // OrderBy is stable: those without a place keep the order of their creation
@@ -1113,13 +1142,29 @@ public sealed partial class Skirmish : IDisposable
         {
             var (key, actor, record) = chain[i];
             if (key.Place == int.MaxValue && !unplaced.Add(record)) continue;
+            if (_lifted != null) PutFootprint(actor?.Id ?? (uint)key.Place);
             if (actor != null) VisitObject(actor, dt); else VisitLoose(record);
             if (Actors.Count == count && ReferenceEquals(Actors.LastOrDefault(), last) && !_chainChanged) continue;
             count = Actors.Count; last = Actors.LastOrDefault(); _chainChanged = false; chain = Chain();
             i = chain.FindIndex(e => e.Key.CompareTo(key) > 0 || e.Key.Place == int.MaxValue && e.Key.Owner == key.Owner) - 1;
             if (i < -1) break;   // nothing left behind the current object
         }
+        if (_lifted != null) { foreach (uint id in _lifted.Keys.ToList()) PutFootprint(id); _lifted = null; }   // the objects the port does not walk
     }
+    /// <summary>The loader gives the objects of the scenario no place on the planes: each of them writes it (81D9, D2D1) in the first instructions of its own first turn, so in the first pass of a map an object finds only those of the chains
+    /// before it. Who meets whom first (D997, the message 3) depends on it. The port has them all on the planes from the start (the orders and the camera need them) and lifts them for this pass; journals older than the version 28 do not.</summary>
+    [ImageDefault] private bool _firstPass;
+    [ImageDefault] private Dictionary<uint, List<int>>? _lifted;   // only within the pass
+    private void LiftFootprints()
+    {
+        if (!_firstPass) return;
+        _firstPass = false; if (Rules.OldSiege) return;
+        _lifted = []; var cells = Occupancy.Cells;
+        for (int i = 0; i < cells.Length; i++)
+            if (cells[i] != 0 && _sourceMovementObjects.ContainsKey(cells[i])) { if (!_lifted.TryGetValue(cells[i], out var own)) _lifted[cells[i]] = own = []; own.Add(i); }
+        foreach (uint id in _lifted.Keys) Occupancy.ClearReference(id);
+    }
+    private void PutFootprint(uint id) { if (_lifted!.Remove(id, out var own)) foreach (int cell in own) Occupancy.SetCell(cell, id); }
     /// <summary>An object has moved to the chain of another participant during the pass, or an object without an actor has come or gone.</summary>
     private bool _chainChanged;
     /// <summary>The objects whose script (AH = 1) is not that of a unit or a building, by their record: the place in the pool, whether an actor carries the record (a face, a wall, a chest with birds: his turn runs the script) and the script.</summary>
@@ -1765,6 +1810,8 @@ public sealed partial class Skirmish : IDisposable
     /// <see cref="DebrisAttack"/> (the combat formula BFC9, kind 3), weak ones die. An addition of the port (asked for; the original code of the
     /// ruin effects, ARMY__02 types 21h..28h, only leaves the ruin picture for 5000 ticks).</summary>
     private const byte DebrisAttack = 16;
+    /// <summary>For the checks against the original (mode siege): the debris the user asked for hurts nobody.</summary>
+    [field: ImageDefault] internal bool NoDebris { get; set; }
     /// <summary>Destroyed buildings that are still falling apart (the port's collapse, asked for by the user 22.11): the rest of the destruction frames run, dust rises; Left counts down
     /// from <see cref="CollapseTicks"/>. The ruin that stays after it is the original's: the effect DAT[50] of the pool (<see cref="CollapseEffect"/>).</summary>
     public List<(int Template, ushort Frame, Vector2 Point, byte Owner, int Left)> Ruins { get; } = [];
@@ -1782,13 +1829,16 @@ public sealed partial class Skirmish : IDisposable
     private void CollapseDust((int Template, ushort Frame, Vector2 Point, byte Owner, int Left) ru)
     {
         var template = _templates.Armies["ARMY__02.DAT"].Templates[ru.Template]; var fp = template.Construction;
-        int rx = _terrainCatalog.NextRandomByte() % Math.Max(1, fp.FootprintWidth * 32) - fp.FootprintWidth * 16, ry = _terrainCatalog.NextRandomByte() % Math.Max(1, fp.FootprintHeight * 32) - fp.FootprintHeight * 16;
+        // The dust is a picture of the port: it may not take the random numbers of the world, or every fight after a fallen building goes another way (docs/siege.md).
+        byte Any(int n) => Rules.OldSiege ? _terrainCatalog.NextRandomByte() : (byte)((ru.Left * 0x9e35 + n * 0x5bd1 + (int)ru.Point.X) >> 5);
+        int rx = Any(0) % Math.Max(1, fp.FootprintWidth * 32) - fp.FootprintWidth * 16, ry = Any(1) % Math.Max(1, fp.FootprintHeight * 32) - fp.FootprintHeight * 16;
         var dust = new byte[0x22]; OriginalBurnRules.CreateColumn(dust);
         BinaryPrimitives.WriteUInt32LittleEndian(dust.AsSpan(7), (uint)Math.Max(0, ru.Point.X + rx)); BinaryPrimitives.WriteUInt32LittleEndian(dust.AsSpan(0xc), (uint)Math.Max(0, ru.Point.Y + ry + fp.FootprintHeight * 8));
         Stones.Add(dust);
     }
     private void CollapseDebris(SkirmishActor building)
     {
+        if (NoDebris) return;
         var area = new HashSet<Vector2I>();
         foreach (var cell in FootprintCells(building, building.Cell))
             for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) area.Add(cell + new Vector2I(dx, dy));
@@ -1828,6 +1878,7 @@ public sealed partial class Skirmish : IDisposable
         target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;
         if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks)); if (ruin) CollapseEffect(target); }
+        if (target.Structure && !Rules.OldSiege) DetachFromPool(target);   // 98CC: the record of a fallen building leaves the chain and counts as a loss of its owner ([19F5]/[19F9]); older journals kept it (docs/siege.md)
         if (IsAnimal(target)) AnimalDied(target);
         Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }
@@ -1864,8 +1915,13 @@ public sealed partial class Skirmish : IDisposable
         byte before = actor.Record[0x2d];
         (_vitalsWorld ??= new(this)).Current = actor;
         OriginalCombatRules.Vitals(actor.Record, actor.Parameters, _globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld);
-        // 8E0E requested flight to a random cell; non-workers follow it through the route bridge.
-        if (!actor.Worker && (actor.Record[0x2d] >> 4) == 2 && (before >> 4) != 2)
+        // 8E0E: a unit with +19 of 2 and less draws a new random cell in every update, and 939A of the same update reads that cell from +22/+23. The mirror follows it before the walk (docs/siege.md).
+        if (!Rules.OldSiege)
+        {
+            var point = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
+            if ((actor.Record[0x2d] >> 4) == 2 && actor.Goal != point && (!actor.Worker || RecordLed(actor))) { actor.Goal = point; if (FlowHelps(actor)) actor.Route.Clear(); actor.ReplanTimer = 0; }
+        }
+        else if (!actor.Worker && (actor.Record[0x2d] >> 4) == 2 && (before >> 4) != 2)
         { actor.Target = 0; actor.Goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]); if (FlowHelps(actor)) actor.Route.Clear(); actor.ReplanTimer = 0; }
     }
     private VitalsWorld? _vitalsWorld;
@@ -1892,6 +1948,12 @@ public sealed partial class Skirmish : IDisposable
         {
             // OBE[20] is the record's own visibility mask: creation (A855/8815) and every scenario object use FFh; hidden traps (DC91) differ.
             if (battle.Find(reference) is { } actor) return (actor.Record, actor.Parameters);
+            if (!battle.Rules.OldSiege)
+            {
+                // The reference is an address of the pool: a dead object reads there with the health it died with, and the old record of one that was handed over with 0 (ForgetInRequests), not as the scenario made it.
+                if (reference >= OldRecordIds && battle._oldRecords.TryGetValue((int)(reference - OldRecordIds), out var left)) return (left.Record, left.Parameters);
+                if (battle.ActorOf(reference) is { } dead) return (dead.Record, dead.Parameters);
+            }
             if (battle._sourceMovementObjects.TryGetValue(reference, out var source)) return (source.Record, source.Template);
             var none = new byte[54]; none[0x19] = 0x80; return (none, new byte[171]);
         }

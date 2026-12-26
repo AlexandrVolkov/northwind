@@ -174,6 +174,7 @@ public partial class TestRunner
         Check(overlay.OrderAt(Middle(goal), MouseButton.Left) && game.PendingOrder == 0 && men.All(a => overlay.Marches.Marches(a.Id)), "A on the ground: all three march");
         int health = foe.Health; Run(900, () => !foe.Alive); Check(!foe.Alive || foe.Health < health, $"The enemy on the way is struck ({health} -> {foe.Health})"); Check(!foe.Alive, "The enemy on the way falls");
         Run(900, () => !men.Any(a => overlay.Marches.Marches(a.Id))); Check(men.All(a => !a.Alive || (a.Cell - goal).Length() <= 5), $"Then they come to the place ({string.Join(' ', men.Select(a => a.Cell))}, {goal})");
+        men = [.. men.Where(a => a.Alive)]; Check(men.Length > 1, $"Two men and more are left after the fight ({men.Length})");   // one of them may fall
         overlay.Marches.Order(men.Select(a => a.Id), start); b.Stop([men[0].Id]); overlay.Marches.Tick(); Check(!overlay.Marches.Marches(men[0].Id) && overlay.Marches.Marches(men[1].Id), "Another order ends the march of its unit alone");
 
         // The rally points: the ground, then the forest.
