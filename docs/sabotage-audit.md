@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 253 проверок. Для 234 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 255 проверок. Для 236 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -152,6 +152,7 @@
 | [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs), [LeaderGroundChecks](../tests/LeaderGroundChecks.cs) | Unicorn 125C8, 14 → 13 |
 | [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Копия C# в отдельном каталоге, изменение первого байта каждого из двух шаблонов |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | Unicorn ARMY__03.WRK+DE0 7F → 7E (onis) |
+| [verify_hermit_turn](../tools/verify_hermit_turn.py) | [HermitTurnChecks](../tests/HermitTurnChecks.cs) | Unicorn: 3 валидные поломки хода 209B0; 640 ходов объектов карты 4; [test_hermit_turn](../tests/test_hermit_turn.py) |
 | [verify_horde_ore_cycle](../tools/verify_horde_ore_cycle.py) | [HordeOreCycleChecks](../tests/HordeOreCycleChecks.cs) | Unicorn: 6 поломок рудного цикла C1C/86B6, 12×240 тактов; [test_horde_ore_cycle](../tests/test_horde_ore_cycle.py) |
 | [verify_horde_ore_depletion](../tools/verify_horde_ore_depletion.py) | [HordeOreDepletionChecks](../tests/HordeOreDepletionChecks.cs) | Unicorn: 6 поломок 8F70/истощения, 6×300 тактов; [test_horde_ore_depletion](../tests/test_horde_ore_depletion.py) |
 | [verify_input_interrupts](../tools/verify_input_interrupts.py) | [OriginalInputInterruptsChecks](../tests/OriginalInputInterruptsChecks.cs) | Unicorn 4109, E0 → E1 |
@@ -247,6 +248,7 @@
 | [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | Unicorn ARMY__01.WRK+781 40 → 20, Unicorn ARMY__02.WRK+D66 40 → 20 |
 | [verify_transition_screens](../tools/verify_transition_screens.py) | — | Unicorn 1C4CB, палитра экрана 13 на экране 9 |
+| [verify_turn_order](../tools/verify_turn_order.py) | [TurnOrderChecks](../tests/TurnOrderChecks.cs) | Unicorn: 2 валидные поломки (условие 1E877, регистр CH в 1EB11); 10 карт × 2112 шагов D3E5/1E7EA; [test_turn_order](../tests/test_turn_order.py) |
 | [verify_unit_actions](../tools/verify_unit_actions.py) | [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Unicorn 8E3F, маска 0F → 00 (единственный вход f8e3c) |
 | [verify_unit_motion](../tools/verify_unit_motion.py) | [OriginalUnitMotionChecks](../tests/OriginalUnitMotionChecks.cs) | Unicorn 9227, 40 → 41 |
 | [verify_unit_move](../tools/verify_unit_move.py) | [OriginalUnitMoveChecks](../tests/OriginalUnitMoveChecks.cs) | Unicorn 1295B, FF → FE |
@@ -258,7 +260,7 @@
 | [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | Unicorn 1CCE8, 8F → 90 |
 | [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | C# seed XOR 1 |
 | [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | Unicorn 9036, 08 → 07 |
-| [verify_voice_phase](../tools/verify_voice_phase.py) | [StartPhantomChecks](../tests/StartPhantomChecks.cs) | Unicorn: 3 валидные поломки A444 (расстояние, часы, проверка BL), 64 обновления карты 1; [test_voice_phase](../tests/test_voice_phase.py) |
+| [verify_voice_phase](../tools/verify_voice_phase.py) | [StartPhantomChecks](../tests/StartPhantomChecks.cs) | Unicorn: 3 валидные поломки A444 (расстояние, часы, проверка BL), 300 обновлений карты 1; [test_voice_phase](../tests/test_voice_phase.py) |
 | [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | C# x XOR 1 |
 | [verify_volcano_script](../tools/verify_volcano_script.py) | [VolcanoScriptChecks](../tests/VolcanoScriptChecks.cs) | Unicorn ARMY__04.WRK+A9 01 → 02, Unicorn ARMY__04.WRK+DC 24 → 25, Unicorn ARMY__04.WRK+116 01 → 02 |
 | [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | Unicorn C5BC, 03 → 02 |
