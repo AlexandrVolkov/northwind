@@ -1160,3 +1160,21 @@
 Проверки: `NORTHWIND_GAME=... NORTHWIND_DUMPS=... python3 tools/first_map_start_audit.py --check` (OK, побайтовое совпадение при повторном прогоне Unicorn), `python3 -m unittest tests/test_first_map_start.py -v` (2/2 OK), `python3 tools/docs_link_audit.py --check` (OK).
 Находки для Claude:
 - Задать `Skirmish.VoicePhase` по DPMI-разностям (или синхронизировать фазу голоса) и согласовать начальную фазу `HalfStep` в `Skirmish.SingleStep` с `[1C4F] = 1` в `LE:1 319F` — это устранит и колебания `u=2..30`, и разрыв на `u=31` (после чего можно поднять `StartPhantomSame` в `tests/StartPhantomChecks.cs`).
+
+## G134: Ход ИИ на x86: довести `--ai` до совпадения — 2026-12-26
+Коммиты: см. следующий коммит `G134:` в `gemini-work`.
+Сделано:
+- Составлена полная карта блока ИИ (`1A35h` байт, `[6BA]`) с адресами всех 19 инструкций записи/чтения ссылок пула (`+1AB + 15h*k + 08` режимы 4/9; `+4F3 + 15h*k + 08` режимы 3/5; `+9E0 + 52h*k + 0F`): инструмент `tools/ai_block_map_audit.py` (`--write`/`--check` с повторным исполнением Unicorn и проверкой `NORWIND.LE1.asm`), фикстура `tests/fixtures/ai-block-map.json`, отчёт `docs/ai-block-map.md` и тест `tests/test_ai_block_map.py`.
+- В `tools/compare_soak_with_original.py` строго за ключом `--ai` добавлены: `World.prepare_ai()` (переадресация всех трёх полей ссылок в блоках ИИ, выделение буфера тумана `[18DA]` = `0x250000` со снятием заглушки `813E`, установка `[1CAD]` и `[19ED]`) и чередующийся `World.step_ai()` (`96CD` → сдвиг `[19EB]`/`[19EC]` на `(+10, +10)` за кратеры `11B4E` → фаза `[19E9] = (2*(counter-1)+half) & FFh` → `LE:1 1E7EA`). Обычный режим без `--ai` не затронут (`test_compare_soak.py` 2/2 OK; `war1-300` 80/80, `war7-300` 77/77, `map1-9000` 139/140).
+- Обновлена фикстура/отчёт `G133` (`first-map-start`): теперь на `v17/map1-1.json` с `--ai` **0 расхождений** на обн. `0..143` (устранён остаток `30001` на обн. 28).
+Доказательства (исполнено в Unicorn):
+- `v16/war1-300.json`: с `--ai` `64/80 → 69/81`, при этом **участник 3 (поселение ИИ целиком) — 0 расхождений за все 250 обновлений**; все 12 остатков идут от участника 6 (`LE1:20D45` на обн. 79 — долг порта `SkirmishAi.TickAi`, не запускающий `209B0` для уч. 6/7) и его боя с 3 юнитами уч. 0.
+- `v16/war7-300.json`: с `--ai` `68/77 → 77/79`, пул эффектов совпал полностью; единственные 2 остатка — `30189` (обн. 159, `22FE4`/`AF07` без истории тумана `[18DA]` до снимка) и `60001` (обн. 207, `LE1:20CB4`, долг по уч. 6).
+- `v16/map1-9000.json`: с `--ai` `106/140 → 124/141`; остатки — 4 юнита уч. 3 с обн. 53 (`LE1:1EBEF` патруля по неполной истории тумана `[18DA]`) и 13 юнитов уч. 6/7 на обн. 208 (`LE1:20CB4`/`LE1:20DBE`, долг по уч. 6/7).
+Команда построения: `NORTHWIND_GAME=... NORTHWIND_DISASM=... NORTHWIND_DUMPS=... python3 tools/ai_block_map_audit.py --write`.
+Поломка: (1) отключение переадресации ссылок в `blocks` (`sabotage_skip_remap=True`) немедленно ломает отряды участника 3 на `war1-300` на обн. 18; (2) сброс `[18DA] = 0` и заглушка `813E` (`sabotage_no_fog=True`) немедленно возвращает расхождение замка `30001` на обн. 27 (`LE1:22F89`).
+Не подтверждено / допущения: полная история разведанного тумана до начала снимка отсутствует в дампах `v16` (восстановлена только видимость вокруг живых объектов на кадре 0 через `813E`); `[19ED]` в дампах также не сохраняется.
+Проверки: `ai_block_map_audit.py --check` (OK, повторное исполнение Unicorn + `LE1.asm`), `unittest tests/test_ai_block_map.py tests/test_compare_soak.py tests/test_first_map_start.py -v` (6/6 OK), `docs_link_audit.py --check` (OK).
+Находки для Claude:
+- Добавить в `tests/CampaignSoakChecks.cs` 3 поля (`compare_soak_with_original.py --ai` уже умеет их читать): `fog` (`Skirmish.FogMap`, `[18DA]`), `steps[k][5]`/`rng3` (`Skirmish._aiRandom3`, `[19ED]`), `timer_1cad` (`[1CAD]`).
+- Долг порта `SkirmishAi.TickAi` (`scripts/SkirmishAi.cs`): подключение `209B0` для участников 6/7 (маги/звери) закроет остатки `LE1:20CB4`/`20D45`/`20DBE` на `war1-300`, `war7-300`, `map1-9000`.

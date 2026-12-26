@@ -169,19 +169,9 @@
     "ai": true,
     "da7f_threshold_patch": null,
     "updates": 250,
-    "units_total": 71,
-    "units_matched": 64,
+    "units_total": 73,
+    "units_matched": 67,
     "unit_diffs": [
-      {
-        "id": "30001",
-        "army": "ARMY__02",
-        "template": 2,
-        "owner": 3,
-        "update": 28,
-        "field": "the state +14",
-        "original": "5800",
-        "port": "0000"
-      },
       {
         "id": "32",
         "army": "ARMY__02",
@@ -2425,17 +2415,6 @@
       "category": "ограничение сверки",
       "resolved_by_ai": true,
       "cause": "Ограничение сверки без --ai: AI[6]+19F1=0, DA7F не видит 60358, 82C3 проваливается в 8B4C->B5AB (+1 байт 9E41; с --ai совпало)."
-    },
-    {
-      "source": "v17/map1-1 (с --ai)",
-      "update": 28,
-      "record": "30001 (ARMY__02:2, уч. 3)",
-      "field": "the state +14: orig 5800 vs port 0000",
-      "instruction": "LE1:22F82 (+14 |= 58h, приказ стройки замку)",
-      "port_symbol": "OriginalAiOrders.Build / SkirmishAi.TurnOf",
-      "category": "ограничение --ai (G134)",
-      "resolved_by_ai": false,
-      "cause": "Ограничение стенда --ai (G134): перед 1E7EA не синхронизированы [19EB]/[19EC] и ссылки блока ИИ."
     },
     {
       "source": "v17/map1-1 (с --ai)",

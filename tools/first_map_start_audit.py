@@ -450,8 +450,8 @@ def build_fixture(game: Path, dump_path: Path) -> dict:
             }
         )
 
-    # First --ai divergences in v17/map1-1
-    for d in soak_ai["unit_diffs"][:2]:
+    # First --ai divergence in v17/map1-1 (after G134, u=0..143 have 0 diffs; first is unit 32 at u=144)
+    for d in soak_ai["unit_diffs"][:1]:
         if d["id"] == "30001":
             instr = "LE1:22F82 (+14 |= 58h, приказ стройки замку)"
             port_sym = "OriginalAiOrders.Build / SkirmishAi.TurnOf"
@@ -556,7 +556,7 @@ def render_doc(fx: dict) -> str:
         "   - волк `601AC` (уч. 6) на обн. 24 и 152 не видит кувшин `60358` (`ARMY__00:29`), поэтому `LE:1 82C3` вместо `830A call 902F; jmp 8335` "
         "проваливается в `8311 call 8B4C -> B5AB -> call 9E41` и тратит 2 байта `[19EB]` вместо 1.",
         f"   При запуске с `--ai` все эти расхождения и расхождения RNG `601AC` исчезают полностью "
-        f"(до обн. 143 все юниты и эффекты совпадают, кроме `30001` на обн. 28 из-за ограничения стенда `--ai`, см. G134).",
+        f"(до обн. 143 все {with_ai['units_total']} юнитов и пул эффектов совпадают без единого расхождения).",
         "",
         "2. **Полный кадр `start-phantom.md` (`LE:1 319F..3221`, C124):** доказаны **две реальные причины отличия порта**:",
         "   - **Колебания ±1 на обн. 2–30 (`[19EB]`):** это не перенос байта через границу снимка, а нулевой `VoicePhase` в `Skirmish.ObjectVoice` "
