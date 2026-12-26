@@ -1,0 +1,687 @@
+{
+  "format_version": 1,
+  "ai_block_size": 6709,
+  "regions": [
+    {
+      "range": "0x0000..0x0004",
+      "name": "заголовок",
+      "has_pool_refs": "нет",
+      "description": "+0 участник, +1 u32 счётчик ходов (1E53A, 1E81E)"
+    },
+    {
+      "range": "0x0005..0x0057",
+      "name": "характер ИИ",
+      "has_pool_refs": "нет",
+      "description": "копия записи LE:3 ED43 (53h Б, пороги и флаги характера)"
+    },
+    {
+      "range": "0x0058..0x007A",
+      "name": "сводка и территория",
+      "has_pool_refs": "нет",
+      "description": "+58/+5D люди/фермы, +5C здания, +61/+62 дом, +63..+66 рамка, +6F убыль золота, +77 флаги"
+    },
+    {
+      "range": "0x007B..0x01AA",
+      "name": "пул номеров отрядов",
+      "has_pool_refs": "нет",
+      "description": "256 байт: 1 = номер отряда занят (20095/20143)"
+    },
+    {
+      "range": "0x01AB..0x034E",
+      "name": "список военных заявок",
+      "has_pool_refs": "да (+08, режимы 4 и 9)",
+      "description": "20 записей по 15h Б; режимы 4 (охрана здания) и 9 (цель атаки) хранят в +08 смещение объекта в пуле [6AA]"
+    },
+    {
+      "range": "0x034F..0x04F2",
+      "name": "список заказов стройки/найма",
+      "has_pool_refs": "нет",
+      "description": "20 записей по 15h Б; +8 = шаблон | армия<<8 или количество, ссылок пула нет"
+    },
+    {
+      "range": "0x04F3..0x0696",
+      "name": "список хозяйственных заявок",
+      "has_pool_refs": "да (+08, режимы 3 и 5)",
+      "description": "20 записей по 15h Б; режимы 3 (рабочие в шахту) и 5 (рабочие к лесопилке) хранят в +08 смещение объекта в пуле [6AA]"
+    },
+    {
+      "range": "0x0697..0x083A",
+      "name": "список дипломатических планов",
+      "has_pool_refs": "нет",
+      "description": "20 записей по 15h Б; +4 номер участника-цели, +8 бюджет/таймер, ссылок пула нет"
+    },
+    {
+      "range": "0x083B..0x09DE",
+      "name": "список заявок развития",
+      "has_pool_refs": "нет",
+      "description": "20 записей по 15h Б; +8/+9/+0A узел дерева развития, ссылок пула нет"
+    },
+    {
+      "range": "0x09DF",
+      "name": "счётчик отрядов",
+      "has_pool_refs": "нет",
+      "description": "число активных записей отрядов (0..50)"
+    },
+    {
+      "range": "0x09E0..0x19E3",
+      "name": "массив отрядов (50 × 52h)",
+      "has_pool_refs": "да (+0F, если != 0)",
+      "description": "50 записей по 52h Б; +0F хранит смещение объекта-цели в пуле [6AA] (состояния 4, 5, 9, 10; очищается 1F09C)"
+    },
+    {
+      "range": "0x19E4..0x1A34",
+      "name": "статистика, флаги и дань",
+      "has_pool_refs": "нет",
+      "description": "+19E8 патрули, +19E9 ценность, +19ED спецобъекты, +19F1 сила, +19FF..+1A27 флаги, +1A28..+1A33 снимки запасов дани"
+    }
+  ],
+  "pointer_instructions": [
+    {
+      "field": "0x01AB + 15h*k + 08",
+      "mode": "режим 4 (охрана здания)",
+      "access": "запись",
+      "address": "LE1:20AAB",
+      "instruction": "sub ebp, dword ptr [0x6aa]",
+      "note": "209B0 -> 1EB5C (1EB0A mov [edi+8], ebp)"
+    },
+    {
+      "field": "0x01AB + 15h*k + 08",
+      "mode": "режим 4 (охрана здания)",
+      "access": "чтение",
+      "address": "LE1:20F10",
+      "instruction": "add edx, dword ptr [0x6aa]",
+      "note": "20DD0 проверка живой цели [edi+8]"
+    },
+    {
+      "field": "0x01AB + 15h*k + 08",
+      "mode": "режим 4 (охрана здания)",
+      "access": "чтение",
+      "address": "LE1:20F6A",
+      "instruction": "add edx, dword ptr [0x6aa]",
+      "note": "20DD0 передача цели в 1F9EC"
+    },
+    {
+      "field": "0x01AB + 15h*k + 08",
+      "mode": "режим 9 (атака цели)",
+      "access": "запись",
+      "address": "LE1:21091",
+      "instruction": "sub eax, dword ptr [0x6aa]",
+      "note": "20DD0 -> 2109D mov [edi+8], eax"
+    },
+    {
+      "field": "0x01AB + 15h*k + 08",
+      "mode": "режим 9 (атака цели)",
+      "access": "чтение",
+      "address": "LE1:212CD",
+      "instruction": "add esi, dword ptr [0x6aa]",
+      "note": "20DD0 обработка режима 9 [edi+8]"
+    },
+    {
+      "field": "0x01AB + 15h*k + 08",
+      "mode": "режим 9 (атака цели)",
+      "access": "чтение",
+      "address": "LE1:23AF7",
+      "instruction": "add eax, dword ptr [0x6aa]",
+      "note": "23ABB отмена заявок против цели [edi+8]"
+    },
+    {
+      "field": "0x04F3 + 15h*k + 08",
+      "mode": "режим 3 (рабочие в шахту)",
+      "access": "запись",
+      "address": "LE1:22054",
+      "instruction": "sub ebp, dword ptr [0x6aa]",
+      "note": "21E99 -> 1EB5C (1EB0A mov [edi+8], ebp)"
+    },
+    {
+      "field": "0x04F3 + 15h*k + 08",
+      "mode": "режим 3 (рабочие в шахту)",
+      "access": "чтение",
+      "address": "LE1:22316",
+      "instruction": "add edx, dword ptr [0x6aa]",
+      "note": "221AE -> 1F71A постановка состояния 10"
+    },
+    {
+      "field": "0x04F3 + 15h*k + 08",
+      "mode": "режим 5 (рабочие к лесопилке)",
+      "access": "запись",
+      "address": "LE1:22141",
+      "instruction": "sub ebp, dword ptr [0x6aa]",
+      "note": "21E99 -> 1EB5C (1EB0A mov [edi+8], ebp)"
+    },
+    {
+      "field": "0x04F3 + 15h*k + 08",
+      "mode": "режим 5 (рабочие к лесопилке)",
+      "access": "чтение",
+      "address": "LE1:221FB",
+      "instruction": "add edx, dword ptr [0x6aa]",
+      "note": "221AE -> 1F5F1 постановка состояния 9"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "состояние 9 (лесорубы)",
+      "access": "запись",
+      "address": "LE1:1F5F3",
+      "instruction": "sub eax, dword ptr [0x6aa]",
+      "note": "1F5F1 -> 1F5F9 mov [edi+0xf], eax"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "состояние 10 (шахтёры)",
+      "access": "запись",
+      "address": "LE1:1F71A",
+      "instruction": "sub edx, dword ptr [0x6aa]",
+      "note": "1F71A -> 1F720 mov [edi+0xf], edx"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "состояние 4 (охрана)",
+      "access": "запись",
+      "address": "LE1:1F9EF",
+      "instruction": "sub edx, dword ptr [0x6aa]",
+      "note": "1F9EC -> 1F9F5 mov [edi+0xf], edx"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "состояние 5 (сопровождение)",
+      "access": "запись",
+      "address": "LE1:1FB9F",
+      "instruction": "sub edx, dword ptr [0x6aa]",
+      "note": "1FB9C -> 1FBA5 mov [edi+0xf], edx"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "все состояния (сброс мёртвой)",
+      "access": "чтение/сброс",
+      "address": "LE1:1F090",
+      "instruction": "add eax, dword ptr [0x6aa]",
+      "note": "1F078 -> 1F09C mov [edi+0xf], 0 при +19<=0"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "состояние 10 (шахтёры)",
+      "access": "чтение",
+      "address": "LE1:1F6FB",
+      "instruction": "add edx, dword ptr [0x6aa]",
+      "note": "1F653 проверка запаса руды +24"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "состояние 4 (охрана)",
+      "access": "чтение",
+      "address": "LE1:1F8DA",
+      "instruction": "add edx, dword ptr [0x6aa]",
+      "note": "1F8CF координаты цели и 1F9A9 расчёт силы"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "состояние 5 (сопровождение)",
+      "access": "чтение",
+      "address": "LE1:1FB07",
+      "instruction": "add eax, dword ptr [0x6aa]",
+      "note": "1FAD9 -> 1FECE и 1FB68 проверка владельца"
+    },
+    {
+      "field": "0x09E0 + 52h*k + 0F",
+      "mode": "поиск отряда 2098B",
+      "access": "чтение",
+      "address": "LE1:20994",
+      "instruction": "sub edx, dword ptr [0x6aa]",
+      "note": "2098B сравнение edx с [edi+0xf]"
+    }
+  ],
+  "runs": [
+    {
+      "dump": "v16/war1-300.json",
+      "sha1": "a16a50d90b7fa25f835ee8849315df4a7d05fe43",
+      "updates": 250,
+      "normal_matched": 80,
+      "normal_total": 80,
+      "ai_matched": 69,
+      "ai_total": 81,
+      "remapped_refs": 1,
+      "ai_pool_diff": [
+        109,
+        10
+      ],
+      "ai_diffs_by_owner": {
+        "6": 9,
+        "0": 3
+      },
+      "remaining_diffs": [
+        {
+          "id": "60090",
+          "army": "ARMY__03",
+          "template": 13,
+          "owner": 6,
+          "update": 79,
+          "field": "the target +1C",
+          "original": "00040000",
+          "port": "00000000",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "6014A",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "6017B",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "601AC",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "601DD",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "6020E",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "6023F",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "60270",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "602A1",
+          "army": "ARMY__05",
+          "template": 4,
+          "owner": 6,
+          "update": 79,
+          "field": "the state +14",
+          "original": "50",
+          "port": "00",
+          "write_pc": "LE1:20D45",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "10000A",
+          "army": "ARMY__02",
+          "template": 1,
+          "owner": 0,
+          "update": 107,
+          "field": "the heading +25",
+          "original": "2d",
+          "port": "36",
+          "write_pc": "не в 1E7EA (следствие / нет записи +14)",
+          "cause": "Следствие атаки участника 6 (20D45) по юнитам игрока на обн. 79."
+        },
+        {
+          "id": "10000B",
+          "army": "ARMY__02",
+          "template": 1,
+          "owner": 0,
+          "update": 133,
+          "field": "the motion +2D",
+          "original": "00",
+          "port": "20",
+          "write_pc": "не в 1E7EA (следствие / нет записи +14)",
+          "cause": "Следствие атаки участника 6 (20D45) по юнитам игрока на обн. 79."
+        },
+        {
+          "id": "10000C",
+          "army": "ARMY__02",
+          "template": 1,
+          "owner": 0,
+          "update": 133,
+          "field": "the motion +2D",
+          "original": "30",
+          "port": "20",
+          "write_pc": "не в 1E7EA (следствие / нет записи +14)",
+          "cause": "Следствие атаки участника 6 (20D45) по юнитам игрока на обн. 79."
+        }
+      ]
+    },
+    {
+      "dump": "v16/war7-300.json",
+      "sha1": "442ed39075d2ea84bfc544330e48d9c9365bb571",
+      "updates": 250,
+      "normal_matched": 77,
+      "normal_total": 77,
+      "ai_matched": 77,
+      "ai_total": 79,
+      "remapped_refs": 2,
+      "ai_pool_diff": null,
+      "ai_diffs_by_owner": {
+        "3": 1,
+        "6": 1
+      },
+      "remaining_diffs": [
+        {
+          "id": "30189",
+          "army": "ARMY__02",
+          "template": 2,
+          "owner": 3,
+          "update": 159,
+          "field": "the state +14",
+          "original": "0000",
+          "port": "5800",
+          "write_pc": "не в 1E7EA (следствие / нет записи +14)",
+          "cause": "Нет снимка тумана [18DA] в дампе (CampaignSoakChecks): 22FE4/AF07 отклонил клетку без истории разведки."
+        },
+        {
+          "id": "60001",
+          "army": "ARMY__03",
+          "template": 15,
+          "owner": 6,
+          "update": 207,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20CB4",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        }
+      ]
+    },
+    {
+      "dump": "v16/map1-9000.json",
+      "sha1": "41dc141e737e0d2c4c78f8c34d01e6043ef655c9",
+      "updates": 250,
+      "normal_matched": 139,
+      "normal_total": 140,
+      "ai_matched": 124,
+      "ai_total": 141,
+      "remapped_refs": 10,
+      "ai_pool_diff": [
+        79,
+        22
+      ],
+      "ai_diffs_by_owner": {
+        "3": 4,
+        "6": 1,
+        "7": 12
+      },
+      "remaining_diffs": [
+        {
+          "id": "100035",
+          "army": "ARMY__02",
+          "template": 1,
+          "owner": 3,
+          "update": 53,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:101A7",
+          "cause": "Нет снимка тумана [18DA] в дампе (CampaignSoakChecks): 1EBEF патруля выбрала клетку по статическому туману."
+        },
+        {
+          "id": "60090",
+          "army": "ARMY__03",
+          "template": 13,
+          "owner": 6,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20CB4",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "7016F",
+          "army": "ARMY__05",
+          "template": 2,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "70202",
+          "army": "ARMY__05",
+          "template": 2,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "70328",
+          "army": "ARMY__05",
+          "template": 2,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "7041E",
+          "army": "ARMY__05",
+          "template": 2,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "705A6",
+          "army": "ARMY__05",
+          "template": 2,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "706FD",
+          "army": "ARMY__05",
+          "template": 2,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "70854",
+          "army": "ARMY__05",
+          "template": 2,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "100008",
+          "army": "ARMY__05",
+          "template": 0,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "10000F",
+          "army": "ARMY__05",
+          "template": 0,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "100010",
+          "army": "ARMY__05",
+          "template": 0,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "100014",
+          "army": "ARMY__05",
+          "template": 0,
+          "owner": 7,
+          "update": 208,
+          "field": "the state +14",
+          "original": "48",
+          "port": "00",
+          "write_pc": "LE1:20DBE",
+          "cause": "Долг порта (SkirmishAi.TickAi): для участников 6/7 не запускается 209B0 (гарнизон/блуждание)."
+        },
+        {
+          "id": "100001",
+          "army": "ARMY__02",
+          "template": 15,
+          "owner": 3,
+          "update": 210,
+          "field": "the state +14",
+          "original": "6000",
+          "port": "0000",
+          "write_pc": "LE1:22F7D",
+          "cause": "Следствие первого расхождения отряда/тумана выше."
+        },
+        {
+          "id": "10002F",
+          "army": "ARMY__02",
+          "template": 22,
+          "owner": 3,
+          "update": 210,
+          "field": "the state +14",
+          "original": "0000",
+          "port": "6000",
+          "write_pc": "не в 1E7EA (следствие / нет записи +14)",
+          "cause": "Следствие первого расхождения отряда/тумана выше."
+        },
+        {
+          "id": "100002",
+          "army": "ARMY__02",
+          "template": 3,
+          "owner": 3,
+          "update": 213,
+          "field": "the state +14",
+          "original": "0400",
+          "port": "0401",
+          "write_pc": "не в 1E7EA (следствие / нет записи +14)",
+          "cause": "Следствие первого расхождения отряда/тумана выше."
+        },
+        {
+          "id": "100021",
+          "army": "ARMY__05",
+          "template": 0,
+          "owner": 7,
+          "update": 235,
+          "field": "the place",
+          "original": "32000000430f0000",
+          "port": "360000003e0f0000",
+          "write_pc": "не в 1E7EA (следствие / нет записи +14)",
+          "cause": "Следствие первого расхождения отряда/тумана выше."
+        }
+      ]
+    }
+  ],
+  "missing_dump_fields_for_claude": [
+    {
+      "field": "fog",
+      "where": "tests/CampaignSoakChecks.cs (корень снимка JSON)",
+      "native_addr": "[18DA] (width * height байт)",
+      "port_symbol": "Skirmish.FogMap",
+      "why": "Убирает остатки 22FE4/AF07 (war7-300 у 30189 обн. 159) и 1EBEF патруля (map1-9000 у 100035 обн. 53)."
+    },
+    {
+      "field": "steps[k][5] / rng3",
+      "where": "tests/CampaignSoakChecks.cs (PoolStepping и корень снимка)",
+      "native_addr": "[19ED] (1 байт, 9E69)",
+      "port_symbol": "Skirmish._aiRandom3",
+      "why": "Используется в LE1:20D7E (блуждание гарнизона 209B0) и LE1:11F9F (бегство рабочего)."
+    },
+    {
+      "field": "timer_1cad",
+      "where": "tests/CampaignSoakChecks.cs (корень снимка JSON)",
+      "native_addr": "[1CAD] (u32, -1 вне отсчёта конца миссии)",
+      "port_symbol": "Skirmish / OriginalWorldStep",
+      "why": "Нужен для снимков во время обратного отсчёта конца миссии (по умолчанию -1)."
+    }
+  ]
+}
