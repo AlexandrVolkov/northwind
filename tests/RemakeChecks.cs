@@ -158,7 +158,7 @@ public partial class TestRunner
     private async System.Threading.Tasks.Task OrderChecks(SkirmishMain game, RemakeOverlay overlay)
     {
         game.Restart(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        var b = game.Battle; b.Diplomacy.Hostile[b.Rules.PlayerSlot] |= 1u << b.Rules.EnemySlot; b.Diplomacy.Hostile[b.Rules.EnemySlot] |= 1u << b.Rules.PlayerSlot;
+        var b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; b.Diplomacy.Hostile[b.Rules.PlayerSlot] |= 1u << b.Rules.EnemySlot; b.Diplomacy.Hostile[b.Rules.EnemySlot] |= 1u << b.Rules.PlayerSlot;
         void Run(int updates, Func<bool> done) { for (int k = 0; k < updates && !done(); k += 2) { b.Advance(2 / b.Rules.TicksPerSecond); overlay.Marches.Tick(); overlay.Rally.Tick(); } }
         Vector2 Middle(Vector2I c) => (Vector2)c * 32 + Vector2.One * 16;
         var home = b.PlayerCastle.Cell; var start = Vector2I.Zero; var step = Vector2I.Zero;
@@ -169,6 +169,7 @@ public partial class TestRunner
         Check(step != Vector2I.Zero, "There is a lane for the march");
         var side = new Vector2I(step.Y, step.X); var men = new[] { b.SpawnForTest(0, start, 0), b.SpawnForTest(0, start + side, 0), b.SpawnForTest(0, start - side, 0) };
         var foe = b.SpawnForTest(10, start + step * 7, 1); foe.Record[3] = (byte)b.Rules.EnemySlot; var goal = start + step * 13;
+        foreach (var man in men) man.Health *= 4;   // the march is checked here, not the luck of the fight
         b.Advance(4 / b.Rules.TicksPerSecond); game.FocusWorld(Middle(start + step * 6));
         ControlGroups.SelectUnits(game, [.. men.Select(a => a.Id)]); overlay.Panel.Commands.PressKey("A", false); Check(game.PendingOrder == 3, "A arms the attack");
         Check(overlay.OrderAt(Middle(goal), MouseButton.Left) && game.PendingOrder == 0 && men.All(a => overlay.Marches.Marches(a.Id)), "A on the ground: all three march");
