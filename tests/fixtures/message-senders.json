@@ -1,0 +1,2727 @@
+{
+  "schema_version": 1,
+  "task": "G135",
+  "binary": {
+    "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "army03_wrk_sha256": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27",
+    "le1_call_count": 31,
+    "wrk_call_counts": {
+      "ARMY__03.WRK": 79
+    }
+  },
+  "le1_senders": [
+    {
+      "addr": "0x44F4",
+      "proc": "44C0",
+      "types": [
+        14
+      ],
+      "sample_ah": 0,
+      "sample_bl": 0,
+      "condition": "Предводитель игрока ([1974]) погиб (+19 <= 0)",
+      "port_symbol": "Skirmish.CheckLeader",
+      "port_file": "scripts/SkirmishMessages.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 14,
+          "type_hex": "0x0E",
+          "handler_hex": "0xE65A",
+          "text": "\u0002Главный герой погиб!"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x4F26",
+      "proc": "4E40",
+      "types": [
+        147
+      ],
+      "sample_ah": 0,
+      "sample_bl": 0,
+      "condition": "1-й приказ атаки по мирному объекту ([0D]&3 == 2, [L3+0E] != цель)",
+      "port_symbol": "OriginalPointerCommands.AttackOrder",
+      "port_file": "scripts/OriginalPointerCommands.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 147,
+          "type_hex": "0x93",
+          "handler_hex": "0xE65A",
+          "text": "Нападение на обьект развяжет войну!"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x4F3B",
+      "proc": "4E40",
+      "types": [
+        5
+      ],
+      "sample_ah": 6,
+      "sample_bl": 0,
+      "condition": "2-й приказ атаки по тому же мирному объекту ([L3+0E] == цель)",
+      "port_symbol": "Skirmish.DeclareWarByOrder",
+      "port_file": "scripts/Skirmish.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 5,
+          "type_hex": "0x05",
+          "handler_hex": "0xF000",
+          "text": "\u0003Обьявляю тебе войну %n1!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0xD997",
+      "proc": "D895",
+      "types": [
+        3
+      ],
+      "sample_ah": 0,
+      "sample_bl": 0,
+      "condition": "Встреча с неизвестным народом (отношение +B9 == 0 в зоне обзора)",
+      "port_symbol": "Skirmish.Contact",
+      "port_file": "scripts/Skirmish.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 3,
+          "type_hex": "0x03",
+          "handler_hex": "0xF250",
+          "text": "Обнаружен неизвестный народ!~0"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0xED7D",
+      "proc": "ED64",
+      "types": [
+        5
+      ],
+      "sample_ah": 3,
+      "sample_bl": 0,
+      "condition": "Игрок выбрал строку в окне дипломатии (тип [esi+1A] к [esi+1B])",
+      "port_symbol": "Skirmish.SendMessage",
+      "port_file": "scripts/SkirmishMessages.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 5,
+          "type_hex": "0x05",
+          "handler_hex": "0xF000",
+          "text": "\u0003Обьявляю тебе войну %n1!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0xEDBF",
+      "proc": "ED93",
+      "types": [
+        7
+      ],
+      "sample_ah": 3,
+      "sample_bl": 0,
+      "condition": "Игрок выбрал ответ в окне дипломатии (тип [esi+1A] к [esi+1B])",
+      "port_symbol": "Skirmish.SendMessage",
+      "port_file": "scripts/SkirmishMessages.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 7,
+          "type_hex": "0x07",
+          "handler_hex": "0xF072",
+          "text": "\u0003Согласен с твоим предложением %n1"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0xEE40",
+      "proc": "EE38 (FS:143)",
+      "types": [
+        89
+      ],
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "condition": "Мост FS:143 для всех 79 вызовов скриптов отшельников и магии в ARMY__03.WRK",
+      "port_symbol": "SkirmishRufinWorld.Say",
+      "port_file": "scripts/SkirmishRufin.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 89,
+          "type_hex": "0x59",
+          "handler_hex": "0xE65A",
+          "text": "\u0003Мне не нужна война %n1, давай /       жить в мире..."
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0xEFA7",
+      "proc": "EF3F",
+      "types": [
+        20
+      ],
+      "sample_ah": 2,
+      "sample_bl": 0,
+      "condition": "Реакция 3-й стороны к отправителю BL по таблице [EBP] (DDBh/E23h/E6Bh/EB3h)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt",
+      "port_file": "scripts/OriginalDiplomacyRules.cs",
+      "autonomous_war": true,
+      "type_details": [
+        {
+          "type": 20,
+          "type_hex": "0x14",
+          "handler_hex": "0xF000",
+          "text": "Ты союзник моего врага %n1, /    значит ты и мне враг!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0xEFB7",
+      "proc": "EF3F",
+      "types": [
+        23
+      ],
+      "sample_ah": 2,
+      "sample_bl": 1,
+      "condition": "Реакция 3-й стороны к получателю BH по таблице [EBP] (DDBh/E23h/E6Bh/EB3h)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt",
+      "port_file": "scripts/OriginalDiplomacyRules.cs",
+      "autonomous_war": true,
+      "type_details": [
+        {
+          "type": 23,
+          "type_hex": "0x17",
+          "handler_hex": "0xF000",
+          "text": "Твои союзники развязали войну /   и ты умрешь вместе с ними!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0xF285",
+      "proc": "F250",
+      "types": [
+        3
+      ],
+      "sample_ah": 3,
+      "sample_bl": 3,
+      "condition": "Зеркальное знакомство: получатель 03h отвечает тем же 03h инициатору",
+      "port_symbol": "OriginalDiplomacyRules.Handle",
+      "port_file": "scripts/OriginalDiplomacyRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 3,
+          "type_hex": "0x03",
+          "handler_hex": "0xF250",
+          "text": "Обнаружен неизвестный народ!~0"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0xF38E",
+      "proc": "F358",
+      "types": [
+        49
+      ],
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "condition": "Игрок предъявил предмет 09h (чужой посох отшельника) в диалоге",
+      "port_symbol": "OriginalQuestRules.GiveAndAnswer",
+      "port_file": "scripts/OriginalQuest.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 49,
+          "type_hex": "0x31",
+          "handler_hex": "0xF057",
+          "text": "Это посох моего друга... / Ты заплaтишь за его смерть!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0xF3CB",
+      "proc": "F395",
+      "types": [
+        49
+      ],
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "condition": "Игрок предъявил предмет 0Bh (чужой посох отшельника) в диалоге",
+      "port_symbol": "OriginalQuestRules.GiveAndAnswer",
+      "port_file": "scripts/OriginalQuest.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 49,
+          "type_hex": "0x31",
+          "handler_hex": "0xF057",
+          "text": "Это посох моего друга... / Ты заплaтишь за его смерть!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0xF408",
+      "proc": "F3D2",
+      "types": [
+        49
+      ],
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "condition": "Игрок предъявил предмет 0Ah (чужой посох отшельника) в диалоге",
+      "port_symbol": "OriginalQuestRules.GiveAndAnswer",
+      "port_file": "scripts/OriginalQuest.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 49,
+          "type_hex": "0x31",
+          "handler_hex": "0xF057",
+          "text": "Это посох моего друга... / Ты заплaтишь за его смерть!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0xF57F",
+      "proc": "F550",
+      "types": [
+        126,
+        127
+      ],
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "condition": "Ответ отшельника о синем кристалле ([439A]==0602h -> 7Eh у Кочета, иначе 7Fh)",
+      "port_symbol": "OriginalQuestRules.Run",
+      "port_file": "scripts/OriginalQuest.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 126,
+          "type_hex": "0x7E",
+          "handler_hex": "0xE65A",
+          "text": "Кристалл сейчас у Кочета..."
+        },
+        {
+          "type": 127,
+          "type_hex": "0x7F",
+          "handler_hex": "0xE65A",
+          "text": "Мне не известно где кристалл сейчас"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0xF8AE",
+      "proc": "F862",
+      "types": [
+        149
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "Щелчок по уведомлению «Обнаружен неизвестный народ!» → приветствие 95h",
+      "port_symbol": "OriginalUnitActions.FF862",
+      "port_file": "scripts/OriginalUnitActions.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 149,
+          "type_hex": "0x95",
+          "handler_hex": "0xE65A",
+          "text": "Приветствую тебя %n1!"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x11886",
+      "proc": "117C5 (из 1188F)",
+      "types": [
+        15
+      ],
+      "sample_ah": 0,
+      "sample_bl": 5,
+      "condition": "Мятеж/предательство (D3E5 → 1188F): счётчик [ai+73] > 2710h и (9E41&3Fh)==0",
+      "port_symbol": "OriginalUnitActions.F117C5 (не подключено в Skirmish)",
+      "port_file": "scripts/OriginalUnitActions.cs",
+      "autonomous_war": true,
+      "type_details": [
+        {
+          "type": 15,
+          "type_hex": "0x0F",
+          "handler_hex": "0xF000",
+          "text": "\u0003    Тебя предали %n1!       / Убили твоих людей и забрали золото!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0x12121",
+      "proc": "120F0",
+      "types": [
+        145
+      ],
+      "sample_ah": 0,
+      "sample_bl": 0,
+      "condition": "Применение предмета (синий камень / свиток 10 бессмертных воинов)",
+      "port_symbol": "OriginalItemRules.Use",
+      "port_file": "scripts/OriginalItems.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 145,
+          "type_hex": "0x91",
+          "handler_hex": "0xE65A",
+          "text": "К тебе присоединились / 10 бессмертных воинов!"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x21EC6",
+      "proc": "21E99",
+      "types": [
+        9
+      ],
+      "sample_ah": 3,
+      "sample_bl": 3,
+      "condition": "Сбор налога и выплата жалования ИИ каждые 8192 такта ((turn & 1FFFh) == 0)",
+      "port_symbol": "OriginalAiEconomy.Plan",
+      "port_file": "scripts/OriginalAiSquads.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 9,
+          "type_hex": "0x09",
+          "handler_hex": "0xE65A",
+          "text": "Налог собран. Жалование выплачено"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x2337A",
+      "proc": "2323A",
+      "types": [
+        19
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "Поселение ИИ погибло ([ai+5]=1 при +19F1 > 0): разрывает отношения со всеми знакомыми",
+      "port_symbol": "OriginalAiTurn.Collapse",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": true,
+      "type_details": [
+        {
+          "type": 19,
+          "type_hex": "0x13",
+          "handler_hex": "0xF000",
+          "text": "Мы прекращаем все отношения!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0x234D0",
+      "proc": "2323A",
+      "types": [
+        13
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "Вассал ИИ набрал силу ([ai+19F1] > [ai+35]): отказывается платить дань",
+      "port_symbol": "OriginalAiTurn.Decide",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 13,
+          "type_hex": "0x0D",
+          "handler_hex": "0xF0F3",
+          "text": "\u0003Я больше не буду платить /    тебе дань %n1!"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x23533",
+      "proc": "2323A",
+      "types": [
+        5
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "ИИ (свободный, [ai+1A27]&2 == 0) оценивает угрозу > порога → объявляет войну сам",
+      "port_symbol": "OriginalAiTurn.Decide",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": true,
+      "type_details": [
+        {
+          "type": 5,
+          "type_hex": "0x05",
+          "handler_hex": "0xF000",
+          "text": "\u0003Обьявляю тебе войну %n1!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0x2376E",
+      "proc": "23667",
+      "types": [
+        5
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "Исполнитель планов ИИ (план атаки, rel != 2) → объявляет войну перед походом",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": true,
+      "type_details": [
+        {
+          "type": 5,
+          "type_hex": "0x05",
+          "handler_hex": "0xF000",
+          "text": "\u0003Обьявляю тебе войну %n1!"
+        }
+      ],
+      "declares_war": true
+    },
+    {
+      "addr": "0x237CF",
+      "proc": "23667",
+      "types": [
+        2
+      ],
+      "sample_ah": 0,
+      "sample_bl": 0,
+      "condition": "ИИ получил предложение сдачи (00h) и отклоняет его («Мне нужна твоя жизнь!»)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 2,
+          "type_hex": "0x02",
+          "handler_hex": "0xE65A",
+          "text": "\u0003Мне нужна твоя жизнь %n1!"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x237F3",
+      "proc": "23667",
+      "types": [
+        8
+      ],
+      "sample_ah": 0,
+      "sample_bl": 0,
+      "condition": "ИИ получил предложение союза (06h) и отклоняет его («Смерть сделает тебя лучше»)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 8,
+          "type_hex": "0x08",
+          "handler_hex": "0xE65A",
+          "text": "\u0003Смерть сделает тебя лучше %n1"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x23854",
+      "proc": "23667",
+      "types": [
+        4
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "ИИ переходит к угрозе в плане войны (04h «Ты еще пожалеешь...»)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 4,
+          "type_hex": "0x04",
+          "handler_hex": "0xE65A",
+          "text": "\u0003  Ты еще пожалеешь,   / что встал на моем пути!"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x2388D",
+      "proc": "23667",
+      "types": [
+        1
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "ИИ принимает капитуляцию (00h → ответ 01h, назначение дани)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 1,
+          "type_hex": "0x01",
+          "handler_hex": "0xF09C",
+          "text": "\u0003Принимаю твою капитуляцию %n1, / но ты мне будешь платить дань"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x238C2",
+      "proc": "23667",
+      "types": [
+        7
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "ИИ принимает предложение союза (06h → ответ 07h «Согласен»)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 7,
+          "type_hex": "0x07",
+          "handler_hex": "0xF072",
+          "text": "\u0003Согласен с твоим предложением %n1"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x2395B",
+      "proc": "23667",
+      "types": [
+        6
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "ИИ сам предлагает союз (06h)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 6,
+          "type_hex": "0x06",
+          "handler_hex": "0xF14B",
+          "text": "\u0004Предлагаю тебе союз %n1"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x23990",
+      "proc": "23667",
+      "types": [
+        7
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "ИИ принимает предложение союза в мирной ветке (06h → 07h)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 7,
+          "type_hex": "0x07",
+          "handler_hex": "0xF072",
+          "text": "\u0003Согласен с твоим предложением %n1"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x239BA",
+      "proc": "23667",
+      "types": [
+        1
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "ИИ принимает капитуляцию в мирной ветке (00h → 01h)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 1,
+          "type_hex": "0x01",
+          "handler_hex": "0xF09C",
+          "text": "\u0003Принимаю твою капитуляцию %n1, / но ты мне будешь платить дань"
+        }
+      ],
+      "declares_war": false
+    },
+    {
+      "addr": "0x23A29",
+      "proc": "23667",
+      "types": [
+        0
+      ],
+      "sample_ah": 0,
+      "sample_bl": 3,
+      "condition": "Слабый ИИ сам предлагает капитуляцию (00h)",
+      "port_symbol": "OriginalAiPlans.Execute",
+      "port_file": "scripts/OriginalAiRules.cs",
+      "autonomous_war": false,
+      "type_details": [
+        {
+          "type": 0,
+          "type_hex": "0x00",
+          "handler_hex": "0xF154",
+          "text": "\u0003Мы сдаемся и надеемся / на твою милость %n1"
+        }
+      ],
+      "declares_war": false
+    }
+  ],
+  "wrk_senders": [
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x995",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 40,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x28",
+      "handler_hex": "0xF057",
+      "text": "Как ты посмел строить на моей / территории без моего позволения?! /     Ты заплатишь за это!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x9C0",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 46,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x2E",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне посох Ирвила /   и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x9E1",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 59,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x3B",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне посох Ониса %n1, /    и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xA12",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 33,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x21",
+      "handler_hex": "0xF28B",
+      "text": "Где-то в лесу, у холодного ключа, /  в сундуке лежит сиреневый кристалл. / Если ты принесешь его мне, я позволю /   тебе добывать золото на моей /        территории.",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xA29",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 34,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x22",
+      "handler_hex": "0xE65A",
+      "text": "Ты владеешь сиреневым кристаллом, /   Отдай его мне и я позволю тебе / добывать золото на моей территории",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xA5A",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 41,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x29",
+      "handler_hex": "0xE65A",
+      "text": "Если пойдешь на юг, в каменную падь, /   встретишь там отшельника Мирона.  /     Принеси мне его посох /       и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xA71",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 42,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x2A",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне посох Мирона / и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xA97",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 45,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x2D",
+      "handler_hex": "0xF12B",
+      "text": "Позволь мне стать твоим союзником, /  сильнейший... Ты можешь войти / в мою пещеру и забрать пергамент",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xAFD",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 89,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x59",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xB12",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 90,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x5A",
+      "handler_hex": "0xF12B",
+      "text": "Хорошо, давай жить в мире",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xB46",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 56,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x38",
+      "handler_hex": "0xE65A",
+      "text": "Прошу оставь меня в покое %n1, / я открою тебе путь к теплому озеру!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xB63",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 37,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x25",
+      "handler_hex": "0xE65A",
+      "text": "Пощади меня %n1, за это я отдам /       тебе древний пергамент!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xBE0",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 150,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x96",
+      "handler_hex": "0xE65A",
+      "text": "Теперь здесь ты сможешь пройти /       к теплому озеру",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xC91",
+      "script": "Руфин (ARMY__03:13)",
+      "type": 93,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalRufin.Step",
+      "port_file": "scripts/OriginalRufin.cs",
+      "type_hex": "0x5D",
+      "handler_hex": "0xE65A",
+      "text": "Я забираю твои постройки, которые  /   находятся на моей территории",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xE68",
+      "script": "Онис (ARMY__03:14)",
+      "type": 40,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x28",
+      "handler_hex": "0xF057",
+      "text": "Как ты посмел строить на моей / территории без моего позволения?! /     Ты заплатишь за это!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xE93",
+      "script": "Онис (ARMY__03:14)",
+      "type": 46,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x2E",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне посох Ирвила /   и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xEB4",
+      "script": "Онис (ARMY__03:14)",
+      "type": 61,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x3D",
+      "handler_hex": "0xE65A",
+      "text": "Нет, посох я тебе не отдам",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xEE5",
+      "script": "Онис (ARMY__03:14)",
+      "type": 65,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x41",
+      "handler_hex": "0xF29C",
+      "text": "Где-то в лесу за рекой Белой лежит / розовый кристалл. Если ты принесешь /  его мне, я позволю тебе добывать  /    золото на моей территории.",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xEFC",
+      "script": "Онис (ARMY__03:14)",
+      "type": 66,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x42",
+      "handler_hex": "0xE65A",
+      "text": "Ты владеешь розовым кристаллом %n1 /   Отдай его мне и я позволю тебе / добывать золото на моей территории",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xF2D",
+      "script": "Онис (ARMY__03:14)",
+      "type": 69,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x45",
+      "handler_hex": "0xE65A",
+      "text": "Если пойдешь на запад, по реке / Белой, то встретишь там в Вороньей /      чаще отшельника Ефила. /     Принеси мне его посох /      и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xF44",
+      "script": "Онис (ARMY__03:14)",
+      "type": 70,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x46",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне посох Ефила /  и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xF6A",
+      "script": "Онис (ARMY__03:14)",
+      "type": 45,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x2D",
+      "handler_hex": "0xF12B",
+      "text": "Позволь мне стать твоим союзником, /  сильнейший... Ты можешь войти / в мою пещеру и забрать пергамент",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xFCD",
+      "script": "Онис (ARMY__03:14)",
+      "type": 89,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x59",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0xFE2",
+      "script": "Онис (ARMY__03:14)",
+      "type": 90,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x5A",
+      "handler_hex": "0xF12B",
+      "text": "Хорошо, давай жить в мире",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1016",
+      "script": "Онис (ARMY__03:14)",
+      "type": 79,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x4F",
+      "handler_hex": "0xE65A",
+      "text": "Прошу оставь меня в покое, а я / открою тебе путь к ущелью Шихан!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x102D",
+      "script": "Онис (ARMY__03:14)",
+      "type": 37,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x25",
+      "handler_hex": "0xE65A",
+      "text": "Пощади меня %n1, за это я отдам /       тебе древний пергамент!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x108D",
+      "script": "Онис (ARMY__03:14)",
+      "type": 152,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x98",
+      "handler_hex": "0xE65A",
+      "text": "Теперь здесь ты сможешь пройти /      к Подземной реке",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1169",
+      "script": "Онис (ARMY__03:14)",
+      "type": 93,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalOnis.Step",
+      "port_file": "scripts/OriginalOnis.cs",
+      "type_hex": "0x5D",
+      "handler_hex": "0xE65A",
+      "text": "Я забираю твои постройки, которые  /   находятся на моей территории",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1340",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 40,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x28",
+      "handler_hex": "0xF057",
+      "text": "Как ты посмел строить на моей / территории без моего позволения?! /     Ты заплатишь за это!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x136B",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 59,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x3B",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне посох Ониса %n1, /    и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x138C",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 61,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x3D",
+      "handler_hex": "0xE65A",
+      "text": "Нет, посох я тебе не отдам",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x13BD",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 82,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x52",
+      "handler_hex": "0xF2AD",
+      "text": "Где-то в лесу, на острове Волчий /     находится сундук, а в нем /         хрустальный шар. /  Принеси его мне и я позволю тебе  / добывать золото на моей территории.",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x13D4",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 83,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x53",
+      "handler_hex": "0xE65A",
+      "text": "Ты владеешь хрустальным шаром %n1 /   Отдай его мне и я позволю тебе / добывать золото на моей территории",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1405",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 69,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x45",
+      "handler_hex": "0xE65A",
+      "text": "Если пойдешь на запад, по реке / Белой, то встретишь там в Вороньей /      чаще отшельника Ефила. /     Принеси мне его посох /      и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x141C",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 70,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x46",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне посох Ефила /  и я щедро заплачу!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1442",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 45,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x2D",
+      "handler_hex": "0xF12B",
+      "text": "Позволь мне стать твоим союзником, /  сильнейший... Ты можешь войти / в мою пещеру и забрать пергамент",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x14A8",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 89,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x59",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x14BD",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 90,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x5A",
+      "handler_hex": "0xF12B",
+      "text": "Хорошо, давай жить в мире",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x14FB",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 95,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x5F",
+      "handler_hex": "0xE65A",
+      "text": "Прошу оставь меня в покое, а я отдам /      тебе шар прозрения!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1512",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 37,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x25",
+      "handler_hex": "0xE65A",
+      "text": "Пощади меня %n1, за это я отдам /       тебе древний пергамент!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x159A",
+      "script": "Ирвил (ARMY__03:15)",
+      "type": 93,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalIrvil.Step",
+      "port_file": "scripts/OriginalIrvil.cs",
+      "type_hex": "0x5D",
+      "handler_hex": "0xE65A",
+      "text": "Я забираю твои постройки, которые  /   находятся на моей территории",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x177F",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 151,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x97",
+      "handler_hex": "0xE65A",
+      "text": "Теперь здесь ты сможешь пройти /       к ущелью Шихан",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x17F7",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 118,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x76",
+      "handler_hex": "0xE65A",
+      "text": "Пойди к подземной реке, разбей / решетку. Появится воин Теймура. / Когда он убьет отшельника Гарика, /   ты сможешь завладеть синим / кристаллом. У теплого озера живет / колдун Кочет, отдай ему кристалл /  и он покажет тебе путь к победе..",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1875",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 100,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x64",
+      "handler_hex": "0xE65A",
+      "text": "Если ты согласен добыть мне посох / Ирвила, который живет в Опалевом",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1885",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 103,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x67",
+      "handler_hex": "0xE65A",
+      "text": "У тебя есть посох Ирвила / Отдай его мне и я не буду /  воевать с тобой %n1",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x18BC",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 106,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x6A",
+      "handler_hex": "0xE65A",
+      "text": "Если ты согласен добыть мне посох /  Ониса, который живет на острове",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x18CC",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 109,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x6D",
+      "handler_hex": "0xE65A",
+      "text": "У тебя есть посох Ониса / Отдай его мне и я не буду /  воевать с тобой %n1",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1901",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 146,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x92",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1970",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 119,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x77",
+      "handler_hex": "0xF057",
+      "text": "Ты не принес мне обещанное /  и еще пожалеешь об этом!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x197A",
+      "script": "Мирон (ARMY__03:16)",
+      "type": 120,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMiron.Step",
+      "port_file": "scripts/OriginalMiron.cs",
+      "type_hex": "0x78",
+      "handler_hex": "0xF057",
+      "text": "Я тебе не дам жить спокойно!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1B1A",
+      "script": "Магус (ARMY__03:17)",
+      "type": 90,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMagus.Step",
+      "port_file": "scripts/OriginalMagus.cs",
+      "type_hex": "0x5A",
+      "handler_hex": "0xF12B",
+      "text": "Хорошо, давай жить в мире",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1B27",
+      "script": "Магус (ARMY__03:17)",
+      "type": 89,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMagus.Step",
+      "port_file": "scripts/OriginalMagus.cs",
+      "type_hex": "0x59",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1B45",
+      "script": "Магус (ARMY__03:17)",
+      "type": 121,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMagus.Step",
+      "port_file": "scripts/OriginalMagus.cs",
+      "type_hex": "0x79",
+      "handler_hex": "0xF057",
+      "text": "Убирайся с моей территории!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1B97",
+      "script": "Магус (ARMY__03:17)",
+      "type": 122,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMagus.Step",
+      "port_file": "scripts/OriginalMagus.cs",
+      "type_hex": "0x7A",
+      "handler_hex": "0xE65A",
+      "text": "Если бы ты принес мне синий кристалл, /  я бы указал тебе путь к победе, /  но готов ли ты взяться за это?",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1BA7",
+      "script": "Магус (ARMY__03:17)",
+      "type": 128,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMagus.Step",
+      "port_file": "scripts/OriginalMagus.cs",
+      "type_hex": "0x80",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне синий кристалл и я укажу /   тебе путь к победе...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1BD6",
+      "script": "Магус (ARMY__03:17)",
+      "type": 148,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalMagus.Step",
+      "port_file": "scripts/OriginalMagus.cs",
+      "type_hex": "0x94",
+      "handler_hex": "0xF5AF",
+      "text": "Победа ждет тебя на земле драконов /   за Чертовым отрогом. Если сможешь /    перейти отрог, тебя встретит / пещерная стража. Из трех заклинаний / только красное подействует на нее",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1E15",
+      "script": "Кевин (ARMY__03:18)",
+      "type": 131,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKevin.Step",
+      "port_file": "scripts/OriginalKevin.cs",
+      "type_hex": "0x83",
+      "handler_hex": "0xE65A",
+      "text": "Зачем ты пришел ко мне воин?",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1E2C",
+      "script": "Кевин (ARMY__03:18)",
+      "type": 90,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKevin.Step",
+      "port_file": "scripts/OriginalKevin.cs",
+      "type_hex": "0x5A",
+      "handler_hex": "0xF12B",
+      "text": "Хорошо, давай жить в мире",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1E36",
+      "script": "Кевин (ARMY__03:18)",
+      "type": 89,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKevin.Step",
+      "port_file": "scripts/OriginalKevin.cs",
+      "type_hex": "0x59",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1E5F",
+      "script": "Кевин (ARMY__03:18)",
+      "type": 134,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKevin.Step",
+      "port_file": "scripts/OriginalKevin.cs",
+      "type_hex": "0x86",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Я знаю, что сиреневый и розовый / кристаллы окроют тебе глаза..",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1FCC",
+      "script": "Гарик (ARMY__03:19)",
+      "type": 121,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalGarik.Step",
+      "port_file": "scripts/OriginalGarik.cs",
+      "type_hex": "0x79",
+      "handler_hex": "0xF057",
+      "text": "Убирайся с моей территории!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1FE9",
+      "script": "Гарик (ARMY__03:19)",
+      "type": 90,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalGarik.Step",
+      "port_file": "scripts/OriginalGarik.cs",
+      "type_hex": "0x5A",
+      "handler_hex": "0xF12B",
+      "text": "Хорошо, давай жить в мире",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x1FF3",
+      "script": "Гарик (ARMY__03:19)",
+      "type": 89,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalGarik.Step",
+      "port_file": "scripts/OriginalGarik.cs",
+      "type_hex": "0x59",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x21C8",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 151,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x97",
+      "handler_hex": "0xE65A",
+      "text": "Теперь здесь ты сможешь пройти /       к ущелью Шихан",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x2296",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 100,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x64",
+      "handler_hex": "0xE65A",
+      "text": "Если ты согласен добыть мне посох / Ирвила, который живет в Опалевом",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x22A6",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 103,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x67",
+      "handler_hex": "0xE65A",
+      "text": "У тебя есть посох Ирвила / Отдай его мне и я не буду /  воевать с тобой %n1",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x22DD",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 135,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x87",
+      "handler_hex": "0xE65A",
+      "text": "Если ты согласен добыть мне посох / Руфина, я не буду воевать с тобой",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x22ED",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 138,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x8A",
+      "handler_hex": "0xE65A",
+      "text": "У тебя есть посох Руфина / Отдай его мне и я не буду /   воевать с тобой %n1",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x2322",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 146,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x92",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x239B",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 119,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x77",
+      "handler_hex": "0xF057",
+      "text": "Ты не принес мне обещанное /  и еще пожалеешь об этом!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x23A5",
+      "script": "Эфил (ARMY__03:20)",
+      "type": 120,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalEfil.Step",
+      "port_file": "scripts/OriginalEfil.cs",
+      "type_hex": "0x78",
+      "handler_hex": "0xF057",
+      "text": "Я тебе не дам жить спокойно!",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x2534",
+      "script": "Кочет (ARMY__03:21)",
+      "type": 89,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKochet.Step",
+      "port_file": "scripts/OriginalKochet.cs",
+      "type_hex": "0x59",
+      "handler_hex": "0xE65A",
+      "text": "\u0003Мне не нужна война %n1, давай /       жить в мире...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x2549",
+      "script": "Кочет (ARMY__03:21)",
+      "type": 90,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKochet.Step",
+      "port_file": "scripts/OriginalKochet.cs",
+      "type_hex": "0x5A",
+      "handler_hex": "0xF12B",
+      "text": "Хорошо, давай жить в мире",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x257F",
+      "script": "Кочет (ARMY__03:21)",
+      "type": 122,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKochet.Step",
+      "port_file": "scripts/OriginalKochet.cs",
+      "type_hex": "0x7A",
+      "handler_hex": "0xE65A",
+      "text": "Если бы ты принес мне синий кристалл, /  я бы указал тебе путь к победе, /  но готов ли ты взяться за это?",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x258F",
+      "script": "Кочет (ARMY__03:21)",
+      "type": 128,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKochet.Step",
+      "port_file": "scripts/OriginalKochet.cs",
+      "type_hex": "0x80",
+      "handler_hex": "0xE65A",
+      "text": "Отдай мне синий кристалл и я укажу /   тебе путь к победе...",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x25B7",
+      "script": "Кочет (ARMY__03:21)",
+      "type": 144,
+      "sample_ah": 0,
+      "sample_bl": 2,
+      "port_symbol": "OriginalKochet.Step",
+      "port_file": "scripts/OriginalKochet.cs",
+      "type_hex": "0x90",
+      "handler_hex": "0xF057",
+      "text": "Извини, что обманул тебя %n1,     / но я не знаю, как победить дракона. /   да и воины тебе не помогут",
+      "declares_war": true
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x2FA0",
+      "script": "Взрывы магов (эффекты)",
+      "type": 94,
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "port_symbol": "OriginalObjectScripts.MageBlast",
+      "port_file": "scripts/OriginalObjectScripts.cs",
+      "type_hex": "0x5E",
+      "handler_hex": "0xF58E",
+      "text": "Пусть мое проклятие будет твоей /         наградой!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x2FD2",
+      "script": "Взрывы магов (эффекты)",
+      "type": 98,
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "port_symbol": "OriginalObjectScripts.MageBlast",
+      "port_file": "scripts/OriginalObjectScripts.cs",
+      "type_hex": "0x62",
+      "handler_hex": "0xF599",
+      "text": "Пусть мое проклятие будет твоей /         наградой!",
+      "declares_war": false
+    },
+    {
+      "file": "ARMY__03.WRK",
+      "offset": "0x3004",
+      "script": "Взрывы магов (эффекты)",
+      "type": 99,
+      "sample_ah": 0,
+      "sample_bl": 6,
+      "port_symbol": "OriginalObjectScripts.MageBlast",
+      "port_file": "scripts/OriginalObjectScripts.cs",
+      "type_hex": "0x63",
+      "handler_hex": "0xF5A4",
+      "text": "Пусть мое проклятие будет твоей /         наградой!",
+      "declares_war": false
+    }
+  ],
+  "ef3f_reactions": [
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 0,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 23,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x17",
+      "handler_hex": "0xF000",
+      "text": "Твои союзники развязали войну /   и ты умрешь вместе с ними!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 0,
+      "rel_to_bl": 5,
+      "call_site": "0xEFB7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 1,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 23,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x17",
+      "handler_hex": "0xF000",
+      "text": "Твои союзники развязали войну /   и ты умрешь вместе с ними!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 1,
+      "rel_to_bl": 5,
+      "call_site": "0xEFB7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 0,
+      "call_site": "0xEFA7",
+      "type": 20,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x14",
+      "handler_hex": "0xF000",
+      "text": "Ты союзник моего врага %n1, /    значит ты и мне враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 1,
+      "call_site": "0xEFA7",
+      "type": 20,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x14",
+      "handler_hex": "0xF000",
+      "text": "Ты союзник моего врага %n1, /    значит ты и мне враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 3,
+      "call_site": "0xEFA7",
+      "type": 21,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x15",
+      "handler_hex": "0xF000",
+      "text": "Мы больше не союзники %n1, /    приготовся к войне!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 4,
+      "call_site": "0xEFA7",
+      "type": 20,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x14",
+      "handler_hex": "0xF000",
+      "text": "Ты союзник моего врага %n1, /    значит ты и мне враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 5,
+      "call_site": "0xEFA7",
+      "type": 20,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x14",
+      "handler_hex": "0xF000",
+      "text": "Ты союзник моего врага %n1, /    значит ты и мне враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 4,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 23,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x17",
+      "handler_hex": "0xF000",
+      "text": "Твои союзники развязали войну /   и ты умрешь вместе с ними!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 4,
+      "rel_to_bl": 5,
+      "call_site": "0xEFB7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 0,
+      "call_site": "0xEFA7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 1,
+      "call_site": "0xEFA7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 3,
+      "call_site": "0xEFA7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 4,
+      "call_site": "0xEFA7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xDDB",
+      "trigger": "F000/F057 (война)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 5,
+      "call_site": "0xEFA7",
+      "type": 22,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 0,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 24,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x18",
+      "handler_hex": "0xF000",
+      "text": "Ты враг мего союзника %n1, /     а значит мой враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 0,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 26,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1A",
+      "handler_hex": "0xF072",
+      "text": "Рад вступить в ваш союз %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 1,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 24,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x18",
+      "handler_hex": "0xF000",
+      "text": "Ты враг мего союзника %n1, /     а значит мой враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 1,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 26,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1A",
+      "handler_hex": "0xF072",
+      "text": "Рад вступить в ваш союз %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 0,
+      "call_site": "0xEFA7",
+      "type": 24,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x18",
+      "handler_hex": "0xF000",
+      "text": "Ты враг мего союзника %n1, /     а значит мой враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 1,
+      "call_site": "0xEFA7",
+      "type": 24,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x18",
+      "handler_hex": "0xF000",
+      "text": "Ты враг мего союзника %n1, /     а значит мой враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 26,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1A",
+      "handler_hex": "0xF072",
+      "text": "Рад вступить в ваш союз %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 4,
+      "call_site": "0xEFB7",
+      "type": 27,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1B",
+      "handler_hex": "0xF0F3",
+      "text": "Я договорился с твоим покровителем /         Война окончена!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 5,
+      "call_site": "0xEFA7",
+      "type": 24,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x18",
+      "handler_hex": "0xF000",
+      "text": "Ты враг мего союзника %n1, /     а значит мой враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 0,
+      "call_site": "0xEFB7",
+      "type": 29,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1D",
+      "handler_hex": "0xF0F3",
+      "text": "Я выхожу из союза с тобой %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 1,
+      "call_site": "0xEFB7",
+      "type": 29,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1D",
+      "handler_hex": "0xF0F3",
+      "text": "Я выхожу из союза с тобой %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 21,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x15",
+      "handler_hex": "0xF000",
+      "text": "Мы больше не союзники %n1, /    приготовся к войне!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 4,
+      "call_site": "0xEFB7",
+      "type": 29,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1D",
+      "handler_hex": "0xF0F3",
+      "text": "Я выхожу из союза с тобой %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 5,
+      "call_site": "0xEFB7",
+      "type": 29,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1D",
+      "handler_hex": "0xF0F3",
+      "text": "Я выхожу из союза с тобой %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 4,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 25,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x19",
+      "handler_hex": "0xF000",
+      "text": "Мне не нужна ваша дань, /  готовтесь умереть!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 4,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 28,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1C",
+      "handler_hex": "0xF072",
+      "text": "Мы теперь союзники %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 24,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x18",
+      "handler_hex": "0xF000",
+      "text": "Ты враг мего союзника %n1, /     а значит мой враг!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE23",
+      "trigger": "F072 (союз)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 28,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1C",
+      "handler_hex": "0xF072",
+      "text": "Мы теперь союзники %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 0,
+      "call_site": "0xEFA7",
+      "type": 30,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x1E",
+      "handler_hex": "0xF000",
+      "text": "Ты напал на моего друга %n1, /   и кровью заплатишь за это!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 1,
+      "call_site": "0xEFA7",
+      "type": 30,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x1E",
+      "handler_hex": "0xF000",
+      "text": "Ты напал на моего друга %n1, /   и кровью заплатишь за это!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 31,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1F",
+      "handler_hex": "0xF0F3",
+      "text": "Я договорился с твоим союзником %n1 /         Война окончена!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 4,
+      "call_site": "0xEFB7",
+      "type": 27,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1B",
+      "handler_hex": "0xF0F3",
+      "text": "Я договорился с твоим покровителем /         Война окончена!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 5,
+      "call_site": "0xEFA7",
+      "type": 30,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x1E",
+      "handler_hex": "0xF000",
+      "text": "Ты напал на моего друга %n1, /   и кровью заплатишь за это!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 21,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x15",
+      "handler_hex": "0xF000",
+      "text": "Мы больше не союзники %n1, /    приготовся к войне!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 4,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 25,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x19",
+      "handler_hex": "0xF000",
+      "text": "Мне не нужна ваша дань, /  готовтесь умереть!",
+      "declares_war": true
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 0,
+      "call_site": "0xEFB7",
+      "type": 32,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x20",
+      "handler_hex": "0xF0F3",
+      "text": "\u0002Я нашел другого покровителя %n1 / и больше не буду платить тебе дань!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 1,
+      "call_site": "0xEFB7",
+      "type": 32,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x20",
+      "handler_hex": "0xF0F3",
+      "text": "\u0002Я нашел другого покровителя %n1 / и больше не буду платить тебе дань!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 2,
+      "call_site": "0xEFB7",
+      "type": 32,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x20",
+      "handler_hex": "0xF0F3",
+      "text": "\u0002Я нашел другого покровителя %n1 / и больше не буду платить тебе дань!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 32,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x20",
+      "handler_hex": "0xF0F3",
+      "text": "\u0002Я нашел другого покровителя %n1 / и больше не буду платить тебе дань!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 4,
+      "call_site": "0xEFB7",
+      "type": 32,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x20",
+      "handler_hex": "0xF0F3",
+      "text": "\u0002Я нашел другого покровителя %n1 / и больше не буду платить тебе дань!",
+      "declares_war": false
+    },
+    {
+      "table": "0xE6B",
+      "trigger": "F09C (вассалитет)",
+      "rel_to_bh": 5,
+      "rel_to_bl": 5,
+      "call_site": "0xEFB7",
+      "type": 32,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x20",
+      "handler_hex": "0xF0F3",
+      "text": "\u0002Я нашел другого покровителя %n1 / и больше не буду платить тебе дань!",
+      "declares_war": false
+    },
+    {
+      "table": "0xEB3",
+      "trigger": "F0F3 (мир/разрыв)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 3,
+      "call_site": "0xEFB7",
+      "type": 31,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1F",
+      "handler_hex": "0xF0F3",
+      "text": "Я договорился с твоим союзником %n1 /         Война окончена!",
+      "declares_war": false
+    },
+    {
+      "table": "0xEB3",
+      "trigger": "F0F3 (мир/разрыв)",
+      "rel_to_bh": 2,
+      "rel_to_bl": 4,
+      "call_site": "0xEFB7",
+      "type": 27,
+      "ah_third_party": 2,
+      "bl_recipient": 1,
+      "type_hex": "0x1B",
+      "handler_hex": "0xF0F3",
+      "text": "Я договорился с твоим покровителем /         Война окончена!",
+      "declares_war": false
+    },
+    {
+      "table": "0xEB3",
+      "trigger": "F0F3 (мир/разрыв)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 2,
+      "call_site": "0xEFA7",
+      "type": 31,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x1F",
+      "handler_hex": "0xF0F3",
+      "text": "Я договорился с твоим союзником %n1 /         Война окончена!",
+      "declares_war": false
+    },
+    {
+      "table": "0xEB3",
+      "trigger": "F0F3 (мир/разрыв)",
+      "rel_to_bh": 3,
+      "rel_to_bl": 3,
+      "call_site": "0xEFA7",
+      "type": 29,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x1D",
+      "handler_hex": "0xF0F3",
+      "text": "Я выхожу из союза с тобой %n1!",
+      "declares_war": false
+    },
+    {
+      "table": "0xEB3",
+      "trigger": "F0F3 (мир/разрыв)",
+      "rel_to_bh": 4,
+      "rel_to_bl": 2,
+      "call_site": "0xEFA7",
+      "type": 27,
+      "ah_third_party": 2,
+      "bl_recipient": 0,
+      "type_hex": "0x1B",
+      "handler_hex": "0xF0F3",
+      "text": "Я договорился с твоим покровителем /         Война окончена!",
+      "declares_war": false
+    }
+  ],
+  "war_without_attack": [
+    {
+      "source": "LE1:0xEFA7 (EF3F)",
+      "type_hex": "0x14",
+      "handler_hex": "0xF000",
+      "text": "Ты союзник моего врага %n1, /    значит ты и мне враг!",
+      "condition": "Реакция 3-й стороны к отправителю BL по таблице [EBP] (DDBh/E23h/E6Bh/EB3h)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:0xEFB7 (EF3F)",
+      "type_hex": "0x17",
+      "handler_hex": "0xF000",
+      "text": "Твои союзники развязали войну /   и ты умрешь вместе с ними!",
+      "condition": "Реакция 3-й стороны к получателю BH по таблице [EBP] (DDBh/E23h/E6Bh/EB3h)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:0x11886 (117C5 (из 1188F))",
+      "type_hex": "0x0F",
+      "handler_hex": "0xF000",
+      "text": "\u0003    Тебя предали %n1!       / Убили твоих людей и забрали золото!",
+      "condition": "Мятеж/предательство (D3E5 → 1188F): счётчик [ai+73] > 2710h и (9E41&3Fh)==0",
+      "port_symbol": "OriginalUnitActions.F117C5 (не подключено в Skirmish) (scripts/OriginalUnitActions.cs)"
+    },
+    {
+      "source": "LE1:0x2337A (2323A)",
+      "type_hex": "0x13",
+      "handler_hex": "0xF000",
+      "text": "Мы прекращаем все отношения!",
+      "condition": "Поселение ИИ погибло ([ai+5]=1 при +19F1 > 0): разрывает отношения со всеми знакомыми",
+      "port_symbol": "OriginalAiTurn.Collapse (scripts/OriginalAiRules.cs)"
+    },
+    {
+      "source": "LE1:0x23533 (2323A)",
+      "type_hex": "0x05",
+      "handler_hex": "0xF000",
+      "text": "\u0003Обьявляю тебе войну %n1!",
+      "condition": "ИИ (свободный, [ai+1A27]&2 == 0) оценивает угрозу > порога → объявляет войну сам",
+      "port_symbol": "OriginalAiTurn.Decide (scripts/OriginalAiRules.cs)"
+    },
+    {
+      "source": "LE1:0x2376E (23667)",
+      "type_hex": "0x05",
+      "handler_hex": "0xF000",
+      "text": "\u0003Обьявляю тебе войну %n1!",
+      "condition": "Исполнитель планов ИИ (план атаки, rel != 2) → объявляет войну перед походом",
+      "port_symbol": "OriginalAiPlans.Execute (scripts/OriginalAiRules.cs)"
+    },
+    {
+      "source": "LE1:EF3F (0xEFA7)",
+      "type_hex": "0x14",
+      "handler_hex": "0xF000",
+      "text": "Ты союзник моего врага %n1, /    значит ты и мне враг!",
+      "condition": "Реакция 3-й стороны в 0xDDB F000/F057 (война)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:EF3F (0xEFA7, 0xEFB7)",
+      "type_hex": "0x15",
+      "handler_hex": "0xF000",
+      "text": "Мы больше не союзники %n1, /    приготовся к войне!",
+      "condition": "Реакция 3-й стороны в 0xDDB F000/F057 (война); 0xE23 F072 (союз); 0xE6B F09C (вассалитет)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:EF3F (0xEFA7, 0xEFB7)",
+      "type_hex": "0x16",
+      "handler_hex": "0xF000",
+      "text": "Ты покровитель моего врага %n1 /         Умрешь и ты!",
+      "condition": "Реакция 3-й стороны в 0xDDB F000/F057 (война)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:EF3F (0xEFB7)",
+      "type_hex": "0x17",
+      "handler_hex": "0xF000",
+      "text": "Твои союзники развязали войну /   и ты умрешь вместе с ними!",
+      "condition": "Реакция 3-й стороны в 0xDDB F000/F057 (война)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:EF3F (0xEFA7, 0xEFB7)",
+      "type_hex": "0x18",
+      "handler_hex": "0xF000",
+      "text": "Ты враг мего союзника %n1, /     а значит мой враг!",
+      "condition": "Реакция 3-й стороны в 0xE23 F072 (союз)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:EF3F (0xEFB7)",
+      "type_hex": "0x19",
+      "handler_hex": "0xF000",
+      "text": "Мне не нужна ваша дань, /  готовтесь умереть!",
+      "condition": "Реакция 3-й стороны в 0xE23 F072 (союз); 0xE6B F09C (вассалитет)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "LE1:EF3F (0xEFA7)",
+      "type_hex": "0x1E",
+      "handler_hex": "0xF000",
+      "text": "Ты напал на моего друга %n1, /   и кровью заплатишь за это!",
+      "condition": "Реакция 3-й стороны в 0xE6B F09C (вассалитет)",
+      "port_symbol": "OriginalDiplomacyRules.ReactAt (scripts/OriginalDiplomacyRules.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x995 (Руфин (ARMY__03:13))",
+      "type_hex": "0x28",
+      "handler_hex": "0xF057",
+      "text": "Как ты посмел строить на моей / территории без моего позволения?! /     Ты заплатишь за это!",
+      "condition": "Постройка игроком на земле отшельника (без разрешения)",
+      "port_symbol": "OriginalRufin.Step (scripts/OriginalRufin.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0xE68 (Онис (ARMY__03:14))",
+      "type_hex": "0x28",
+      "handler_hex": "0xF057",
+      "text": "Как ты посмел строить на моей / территории без моего позволения?! /     Ты заплатишь за это!",
+      "condition": "Постройка игроком на земле отшельника (без разрешения)",
+      "port_symbol": "OriginalOnis.Step (scripts/OriginalOnis.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x1340 (Ирвил (ARMY__03:15))",
+      "type_hex": "0x28",
+      "handler_hex": "0xF057",
+      "text": "Как ты посмел строить на моей / территории без моего позволения?! /     Ты заплатишь за это!",
+      "condition": "Постройка игроком на земле отшельника (без разрешения)",
+      "port_symbol": "OriginalIrvil.Step (scripts/OriginalIrvil.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x1970 (Мирон (ARMY__03:16))",
+      "type_hex": "0x77",
+      "handler_hex": "0xF057",
+      "text": "Ты не принес мне обещанное /  и еще пожалеешь об этом!",
+      "condition": "Истёк срок обещания отшельнику Мирону/Эфилу (таймер +4D)",
+      "port_symbol": "OriginalMiron.Step (scripts/OriginalMiron.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x197A (Мирон (ARMY__03:16))",
+      "type_hex": "0x78",
+      "handler_hex": "0xF057",
+      "text": "Я тебе не дам жить спокойно!",
+      "condition": "Истёк срок перемирия с Мироном/Эфилом (таймер +4D)",
+      "port_symbol": "OriginalMiron.Step (scripts/OriginalMiron.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x1B45 (Магус (ARMY__03:17))",
+      "type_hex": "0x79",
+      "handler_hex": "0xF057",
+      "text": "Убирайся с моей территории!",
+      "condition": "Присутствие на земле Магуса (при < 5 свободных регионов) или Гарика",
+      "port_symbol": "OriginalMagus.Step (scripts/OriginalMagus.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x1FCC (Гарик (ARMY__03:19))",
+      "type_hex": "0x79",
+      "handler_hex": "0xF057",
+      "text": "Убирайся с моей территории!",
+      "condition": "Присутствие на земле Магуса (при < 5 свободных регионов) или Гарика",
+      "port_symbol": "OriginalGarik.Step (scripts/OriginalGarik.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x239B (Эфил (ARMY__03:20))",
+      "type_hex": "0x77",
+      "handler_hex": "0xF057",
+      "text": "Ты не принес мне обещанное /  и еще пожалеешь об этом!",
+      "condition": "Истёк срок обещания отшельнику Мирону/Эфилу (таймер +4D)",
+      "port_symbol": "OriginalEfil.Step (scripts/OriginalEfil.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x23A5 (Эфил (ARMY__03:20))",
+      "type_hex": "0x78",
+      "handler_hex": "0xF057",
+      "text": "Я тебе не дам жить спокойно!",
+      "condition": "Истёк срок перемирия с Мироном/Эфилом (таймер +4D)",
+      "port_symbol": "OriginalEfil.Step (scripts/OriginalEfil.cs)"
+    },
+    {
+      "source": "ARMY__03.WRK:0x25B7 (Кочет (ARMY__03:21))",
+      "type_hex": "0x90",
+      "handler_hex": "0xF057",
+      "text": "Извини, что обманул тебя %n1,     / но я не знаю, как победить дракона. /   да и воины тебе не помогут",
+      "condition": "Кочет обманывает игрока после передачи синего кристалла (81h → 90h)",
+      "port_symbol": "OriginalKochet.Step (scripts/OriginalKochet.cs)"
+    }
+  ]
+}
