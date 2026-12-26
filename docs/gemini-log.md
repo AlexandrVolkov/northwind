@@ -1207,3 +1207,22 @@
 Проверки: `revisit_scripts_audit.py --check` (OK, повторное исполнение Unicorn), `unittest tests/test_revisit_scripts.py -v` (2/2 OK), `docs_link_audit.py --check` (OK).
 Находки для Claude:
 - Править `SkirmishRevisit.cs` по поводу `AH = 0` не требуется: поведение порта совпадает с доказанным исполнением оригинала.
+
+## G141: Жёстко заданные участники 6, 7 и 8 в порте — 2026-12-26
+Коммиты: см. следующий коммит `G141:` в `gemini-work`.
+Сделано: расширен существующий инструмент `tools/hardcoded_slots_audit.py` (второй инструмент не создавался): добавлены автоматический разбор всех 12 `scenario.json` (включая `assets/imported/scenario.json` для карты 1 и `assets/imported/maps/*/scenario.json` для карт 2–10, 21, 22), автоматическое определение C#-символов (`Class.Member`), программная проверка каждого правила по данным всех 12 карт, общий перехват новых жёстких сравнений `(slot|owner|other|them|participant) == 3/4/6/7/8`, `& 7`, `< 8` в `scripts/Skirmish*.cs` и `scripts/Campaign*.cs`, фикстура `tests/fixtures/hardcoded-slots.json`, обновлённые `docs/hardcoded-slots.md` и `tests/test_hardcoded_slots.py`.
+Доказательства (по коду `scripts/*.cs` и всем 12 `scenario.json`):
+- Проверены все 12 карт: у 11 карт `[6C6] = 8`, `[1971] = 7` (слот 6 — маг/дракон `ch=2`, слот 7 — звери `ch=6`), а на карте **5** `[6C6] = 9`, `[1971] = 8` (слот 6 — Магус `ch=2`, слот **7 — Кевин `ch=2`**, звери в слоте **8** `ch=6`).
+- В коде порта найдено **18** мест (`6` высокой, `8` средней, `4` низкой важности) и отдельно сверено **8** верных констант оригинала в `Original*.cs` (`ARMY__03.WRK 319C/31D0` владелец `6`, `ARMY__00.WRK 371` / `ARMY__01.WRK F64` владелец `4`, 8-битный туман `[18DA]` / `+20`).
+- Главные ошибки порта для карты 5:
+  1. `Skirmish.DeclareWarByOrder` (`scripts/Skirmish.cs`) и `Skirmish.SendMessage` (`scripts/SkirmishMessages.cs`): `them == 6` / `other == 6` шлёт `EDD5(5)` слоту `7` — на карте 5 это объявляет войну **Кевину** вместо зверей (`8`), а в оригинале `F000` такой связки нет ни на одной карте (G125).
+  2. `Skirmish.SkirmishItemWorld.Stat5` (`scripts/SkirmishContainers.cs`): `Diplomacy.Dead[owner & 7]` для `owner = 8` (звери карты 5) сворачивается в `Diplomacy.Dead[0]` (Олег).
+  3. `Skirmish.IsFaunaSlot` / `Skirmish._lastSlot` / `Skirmish.SlotOfTeam` (`scripts/SkirmishFauna.cs`, `scripts/SkirmishAi.cs`) и `Skirmish.AddBird` (`scripts/SkirmishBirds.cs`, карта 9 слот 2 Эйрика при другом герое).
+Команда построения: `python3 tools/hardcoded_slots_audit.py --write`.
+Поломка: (1) внедрение нового `return owner == 7;` во временной копии `scripts/SkirmishCustom.cs` немедленно ловится сканером как `U01` (`Skirmish.IsWild`, карта 5); (2) изменение `scenario.json` карты 1 во временной копии до 9 слотов (`s7` маг, `s8` звери) программно меняет `wrong_maps` у `S13` и `S15` с `[5]` на `[1, 5]`.
+Не подтверждено / допущения: аудит статический по `scripts/*.cs` и данным `scenario.json`; поведение `F000` взято из доказанного Unicorn в G125; Godot не запускался.
+Проверки: `hardcoded_slots_audit.py --check` (OK, 12 maps, 26 findings), `unittest tests/test_hardcoded_slots.py -v` (5/5 OK), `docs_link_audit.py --check` (OK).
+Находки для Claude:
+- Убрать адаптер 6→7 в `Skirmish.DeclareWarByOrder` (`scripts/Skirmish.cs`) и `Skirmish.SendMessage` (`scripts/SkirmishMessages.cs`) (ломает Кевина на карте 5 и противоречит оригиналу `F000`).
+- Заменить `battle.Diplomacy.Dead[owner & 7]` в `Skirmish.SkirmishItemWorld.Stat5` (`scripts/SkirmishContainers.cs`) на проверку длины `Dead` без `& 7`.
+- Заменить `Team = record[3] == Rules.PlayerSlot ? 0 : 4` в `Skirmish.AddBird` (`scripts/SkirmishBirds.cs`) на `TeamOfSlot(record[3])`, а `IsFaunaSlot` разделить на магов (`SCN +13h == 2`) и зверей (`_lastSlot` / `SCN +13h == 6`).

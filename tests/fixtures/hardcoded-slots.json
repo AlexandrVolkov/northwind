@@ -1,0 +1,1292 @@
+{
+  "schema_version": 2,
+  "task": "G141",
+  "map_count": 12,
+  "maps": [
+    {
+      "map": 1,
+      "path": "assets/imported/scenario.json",
+      "sha256": "3cc90ac070f58add4e06022c0964654baa7fc8aacf8cb86f87398a8e0ec00e62",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Илья",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 6,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role": "орда",
+          "object_count": 4,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Руфин",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 18,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 45,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 2,
+      "path": "assets/imported/maps/02/scenario.json",
+      "sha256": "bad8013d1b7fdda8960da359dc33cdda6c9fe02fa94054c5e8d58d0ac50a7729",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Сергей",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 152,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role": "орда",
+          "object_count": 5,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Кочет",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 26,
+          "armies": [
+            "ARMY__01.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 26,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 3,
+      "path": "assets/imported/maps/03/scenario.json",
+      "sha256": "e4f8b15cea8cc6fba665a6af5fbc3c15b4ce4f9035104b2c62b7cf429d89016c",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Петр",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 106,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 296,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__01.DAT",
+            "ARMY__02.DAT",
+            "ARMY__03.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 7
+        },
+        "6": {
+          "slot": 6,
+          "name": "Злой Колдун",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 7,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 40,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 4,
+      "path": "assets/imported/maps/04/scenario.json",
+      "sha256": "aeef5d614fac1b12f119541afdc887ee9b7abfc2f7d1a8a4065ded2f289590f3",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Кирилл",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 60,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role": "орда",
+          "object_count": 4,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Мирон",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 33,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": true,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 34,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 5,
+      "path": "assets/imported/maps/05/scenario.json",
+      "sha256": "040ce13f2299c0574f5340d4baeacf9f008003f29077d34f6a3a40892e2d5ff7",
+      "slot_count": 9,
+      "last_slot": 8,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Дмитрий",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 169,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role": "орда",
+          "object_count": 8,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__01.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Магус",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 41,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "Кевин",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 2,
+          "armies": [
+            "ARMY__03.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": {
+          "slot": 8,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 28,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        }
+      }
+    },
+    {
+      "map": 6,
+      "path": "assets/imported/maps/06/scenario.json",
+      "sha256": "46575bd72c9b99920bd9a9e1d5a6385afd7d205ce1493d1764edb2851bfc6060",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Николай",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 154,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role": "орда",
+          "object_count": 4,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Гарик",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 37,
+          "armies": [
+            "ARMY__01.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 48,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 7,
+      "path": "assets/imported/maps/07/scenario.json",
+      "sha256": "46ee533215238b879ce01106e18979df17bdccec239a1033bad7d5486eb29620",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Иван",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 13,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 3,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Ирвил",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 16,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": true,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 36,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 8,
+      "path": "assets/imported/maps/08/scenario.json",
+      "sha256": "fa65862b08194efb24784437697a02d79d9a2ee4f84be841d9d722338948eee4",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Степан",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 187,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 5,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Эфил",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 42,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": true,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 34,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 9,
+      "path": "assets/imported/maps/09/scenario.json",
+      "sha256": "0ca82dba203b43a52890c8ba1fcd0d50a7c653e805b4513caaa4a3d1e01326de",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Васил",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 15,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 3,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Онис",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 22,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT",
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 37,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 10,
+      "path": "assets/imported/maps/10/scenario.json",
+      "sha256": "240e63a5390b123b7cd739e242dce8f170d3d99a01dd0c358c9de7dd691ce3c9",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Владимир",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 0,
+          "armies": [],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 0,
+          "armies": [],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Дракон",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 36,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 7
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 0,
+          "armies": [],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 21,
+      "path": "assets/imported/maps/21/scenario.json",
+      "sha256": "57c4632055f67a0a9563433d110878980f5545fe9b9a21d184b09e0eb1bb0fc3",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Владимир",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 0,
+          "armies": [],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Марат",
+          "scn_character": 4,
+          "role": "орда",
+          "object_count": 0,
+          "armies": [],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Руфин",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 3,
+          "armies": [
+            "ARMY__00.DAT",
+            "ARMY__03.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 7
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 0,
+          "armies": [],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    },
+    {
+      "map": 22,
+      "path": "assets/imported/maps/22/scenario.json",
+      "sha256": "c098dd13e9c24f9ba848f0ffb7ff37f924ee66923cc1ba062fbec7102aa50072",
+      "slot_count": 8,
+      "last_slot": 7,
+      "slots_3_4_6_7_8": {
+        "3": {
+          "slot": 3,
+          "name": "Михаил",
+          "scn_character": 1,
+          "role": "поселение",
+          "object_count": 20,
+          "armies": [
+            "ARMY__02.DAT"
+          ],
+          "has_army02": true,
+          "has_castle": true,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "4": {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role": "орда",
+          "object_count": 6,
+          "armies": [
+            "ARMY__00.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "6": {
+          "slot": 6,
+          "name": "Кочет",
+          "scn_character": 2,
+          "role": "маг/нейтрал",
+          "object_count": 4,
+          "armies": [
+            "ARMY__01.DAT",
+            "ARMY__03.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "7": {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role": "звери",
+          "object_count": 5,
+          "armies": [
+            "ARMY__05.DAT"
+          ],
+          "has_army02": false,
+          "has_castle": false,
+          "has_raven": false,
+          "war_mask": 0
+        },
+        "8": null
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "S05",
+      "priority": "высокая",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "SkirmishRules.EnemySlot",
+      "number": "3",
+      "assumption": "`EnemySlot` по умолчанию `3`",
+      "wrong_maps": [
+        2,
+        5,
+        8,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 10, 21 (`s3` пуст); карты 2, 5, 8, 22 (два ИИ-поселения `ARMY__02`: `s3` и `s5`)",
+      "replacement": "брать активные слоты ИИ из данных сценария (`SCN +13h` + объекты `ARMY__02` / `data/campaign_map_roles.json`)",
+      "code": "public int EnemySlot { get; set; } = 3;"
+    },
+    {
+      "id": "S07",
+      "priority": "высокая",
+      "kind": "порт",
+      "file": "scripts/SkirmishFauna.cs",
+      "symbol": "Skirmish.IsFaunaSlot",
+      "number": "6, 7",
+      "assumption": "`IsFaunaSlot` жёстко включает слоты `6` и `7` вместе с `_lastSlot`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (оба маги `ch=2`), звери в s8; на всех картах объединяет магов (`ch=2`) и зверей (`ch=6`) в один признак",
+      "replacement": "разделить по `SCN +13h` (`scn_character == 2` маги, `slot == _lastSlot` / `scn_character == 6` звери)",
+      "code": "private bool IsFaunaSlot(int slot) => slot is 6 or 7 || (_lastSlot > 7 && slot == _lastSlot);"
+    },
+    {
+      "id": "S13",
+      "priority": "высокая",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Skirmish.DeclareWarByOrder",
+      "number": "6, 7",
+      "assumption": "`DeclareWarByOrder`: война со слотом `6` автоматически шлёт `EDD5(5)` слоту `7`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
+      "replacement": "убрать адаптер (в оригинале `F000` не связывает слот 6 со зверями, G125); если оставлять, слать только в `_lastSlot` при `ch == 6`",
+      "code": "if (them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
+    },
+    {
+      "id": "S14",
+      "priority": "высокая",
+      "kind": "порт",
+      "file": "scripts/SkirmishMessages.cs",
+      "symbol": "Skirmish.SendMessage",
+      "number": "6, 7",
+      "assumption": "`SendMessage`: объявление войны слоту `6` из окна дипломатии автоматически шлёт `EDD5(5)` слоту `7`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
+      "replacement": "убрать адаптер (оригинал `EDD5`/`F000` не связывает слот 6 со слотом 7, G125) либо брать `_lastSlot`",
+      "code": "if (type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
+    },
+    {
+      "id": "S15",
+      "priority": "высокая",
+      "kind": "порт",
+      "file": "scripts/SkirmishContainers.cs",
+      "symbol": "Skirmish.SkirmishItemWorld.Stat5",
+      "number": "7 (& 7)",
+      "assumption": "`Stat5(owner)` маскирует номер участника по `& 7` (только `0..7`)",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5 (`[6C6]=9`): `owner=8` (звери (28)) сворачивается по `& 7` в `0` (Олег (поселение, 0))",
+      "replacement": "`(uint)owner < (uint)battle.Diplomacy.Dead.Length && battle.Diplomacy.Dead[owner]`",
+      "code": "public bool Stat5(int owner) => battle.Diplomacy.Dead[owner & 7];"
+    },
+    {
+      "id": "S16",
+      "priority": "высокая",
+      "kind": "порт",
+      "file": "scripts/SkirmishFauna.cs",
+      "symbol": "Skirmish._lastSlot",
+      "number": "7",
+      "assumption": "начальное значение `_lastSlot = 7` до `InitializeDiplomacy`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5 (`[6C6]=9`, `[1971]=8`: s8=звери (28))",
+      "replacement": "вычислять `_lastSlot = scenario.SlotCount - 1` в начале конструктора `Skirmish`",
+      "code": "private int _lastSlot = 7;"
+    },
+    {
+      "id": "S06",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "SkirmishMain.CampaignRules",
+      "number": "4",
+      "assumption": "`HordeSlot` задан числом `4`",
+      "wrong_maps": [
+        10,
+        21
+      ],
+      "wrong_maps_text": "карты 10, 21 (`s4` пуст); карты 3, 7, 8, 9 (`s4` = Теймур с ролью `SCN +13h = 1` поселение, но слот всё равно 4)",
+      "replacement": "выбирать по `ARMY__01.DAT` / `SCN +13h` из сценария (на всех 12 картах это слот `4`, на 10 и 21 он пуст)",
+      "code": "rules.HordeSlot = 4;"
+    },
+    {
+      "id": "S08",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Skirmish.Objective",
+      "number": "1 (Team=1 ← s3)",
+      "assumption": "`Objective` ищет замок только в `Team == 1`",
+      "wrong_maps": [
+        2,
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 10, 21 (в `s3` нет замка); карты 2, 3, 5, 7, 8, 9, 22 (замки есть и вне `Team=1`)",
+      "replacement": "ориентироваться на замки из данных сценария (`castles`) и выход карты 10 (`ARMY__00:24`)",
+      "code": "public SkirmishActor Objective => Actors.FirstOrDefault(a => a.Team == 1 && a.Source.TemplateName == \"Замок\") ?? SkirmishActor.Nobody;"
+    },
+    {
+      "id": "S09",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Skirmish.Tick",
+      "number": "1 (Team=1 ← s3)",
+      "assumption": "проверочная `LocalVictory` учитывает только `Team == 1`",
+      "wrong_maps": [
+        2,
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 10, 21 (в `s3` нет замка); карты 2, 3, 5, 7, 8, 9, 22 (замки есть и вне `Team=1`)",
+      "replacement": "оставить только для тестовых режимов или проверять все ИИ-поселения (`AiSlots`)",
+      "code": "if (LocalVictory && !Rules.TestMode && !(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == \"Замок\" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = \"Победа — вражеское поселение разбито\";"
+    },
+    {
+      "id": "S17",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/SkirmishRival.cs",
+      "symbol": "Skirmish.ScenarioRivalSlot",
+      "number": "6, 7, 8 (last > 7)",
+      "assumption": "`ScenarioRivalSlot` отбрасывает `6`, `7` и `last` по номеру вместо роли `SCN +13h`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (оба маги `ch=2`), звери в s8; на всех картах объединяет магов (`ch=2`) и зверей (`ch=6`) в один признак",
+      "replacement": "проверять роль участника из `SCN +13h` (`raw[0x13] is 1 or 7 or 8`) и `s.SlotIndex != last`",
+      "code": "if (s.SlotIndex != player && s.SlotIndex != enemy && s.SlotIndex != horde && s.SlotIndex is not (6 or 7) && !(last > 7 && s.SlotIndex == last) && HasSettlement(scenario, s.SlotIndex)) return s.SlotIndex;"
+    },
+    {
+      "id": "S18",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Skirmish.Diplomacy",
+      "number": "8",
+      "assumption": "начальный размер `Diplomacy` равен `8` до `InitializeDiplomacy`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5 (`[6C6]=9`, `[1971]=8`: s8=звери (28))",
+      "replacement": "`new(ParticipantCapacity)` или инициализация из `scenario.SlotCount`",
+      "code": "public DiplomacyState Diplomacy { get; private set; } = new(8);"
+    },
+    {
+      "id": "S19",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/SkirmishAi.cs",
+      "symbol": "Skirmish._aiSlot",
+      "number": "3",
+      "assumption": "начальный `_aiSlot = 3`",
+      "wrong_maps": [
+        2,
+        5,
+        8,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 10, 21 (`s3` пуст); карты 2, 5, 8, 22 (два ИИ-поселения `ARMY__02`: `s3` и `s5`)",
+      "replacement": "инициализировать из `Rules.EnemySlot` / первого активного слота `AiSlots`",
+      "code": "private int _aiSlot = 3;"
+    },
+    {
+      "id": "S20",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/SkirmishAi.cs",
+      "symbol": "Skirmish.SlotOfTeam",
+      "number": "4 (команда ← 6/7/8)",
+      "assumption": "`TeamOfSlot`/`SlotOfTeam` сводят слоты `6`, `7` и `_lastSlot` в одну команду `4` (`SlotOfTeam(4)` → `_lastSlot`)",
+      "wrong_maps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
+      "replacement": "адресовать владельца напрямую по `Record[3]` без обратной свёртки через `Team = 4`",
+      "code": "public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;"
+    },
+    {
+      "id": "S21",
+      "priority": "средняя",
+      "kind": "порт",
+      "file": "scripts/SkirmishBirds.cs",
+      "symbol": "Skirmish.AddBird",
+      "number": "4 (команда)",
+      "assumption": "любая неигровая птица получает `Team = 4`",
+      "wrong_maps": [
+        9
+      ],
+      "wrong_maps_text": "карта 9 (s2=Эйрик (герой-2, 5)) (при игре за другого героя ворон чужого слота < 6 получает `Team=4` вместо `TeamOfSlot(owner)`)",
+      "replacement": "`Team = TeamOfSlot(record[3])`",
+      "code": "Team = record[3] == Rules.PlayerSlot ? 0 : 4 };"
+    },
+    {
+      "id": "S10",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishCaptives.cs",
+      "symbol": "Skirmish.InitializeStoryObjects",
+      "number": "4 (команда)",
+      "assumption": "сюжетные объекты получают жёсткую команду `4`",
+      "wrong_maps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
+      "replacement": "`Team = TeamOfSlot(record[3])` (владелец из `+3` записи сценария)",
+      "code": "actor = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = Convert.FromHexString(obj.RawRecordHex), Rules = SpecOf(obj.TemplateFile, template, parameters), Team = 4, Scenery = true };"
+    },
+    {
+      "id": "S11",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishFauna.cs",
+      "symbol": "Skirmish.InitializeFauna",
+      "number": "4 (команда)",
+      "assumption": "звери получают жёсткую команду `4`",
+      "wrong_maps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
+      "replacement": "`Team = TeamOfSlot(slot.SlotIndex)` (или `Record[3]`)",
+      "code": "Rules = SpecOf(FaunaFile, template, parameters), Team = 4 };"
+    },
+    {
+      "id": "S12",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishGroundItems.cs",
+      "symbol": "Skirmish.SpawnGroundItem",
+      "number": "4 (команда)",
+      "assumption": "предметы на земле получают жёсткую команду `4`",
+      "wrong_maps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
+      "replacement": "`Team = TeamOfSlot(owner)`",
+      "code": "Template = entry, Parameters = parameters, Record = record, Rules = SpecOf(file, entry, parameters), Team = 4, Scenery = true, PoolRecord = offset };"
+    },
+    {
+      "id": "S22",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishScenery.cs",
+      "symbol": "Skirmish.InitializeScenery",
+      "number": "4 (команда)",
+      "assumption": "декорации (сундуки/кувшины/ловушки) получают `Team = 4`",
+      "wrong_maps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        21,
+        22
+      ],
+      "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
+      "replacement": "`Team = TeamOfSlot(record[3])`",
+      "code": "var actor = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(obj.TemplateFile, template, parameters), Team = obj.TemplateFile == \"ARMY__03.DAT\" && obj.TemplateIndex is 0 or 22 or 23 ? TeamOfSlot(record[3]) : 4, Scenery = true };"
+    },
+    {
+      "id": "O01",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalObjectScripts.cs",
+      "symbol": "OriginalObjectScripts.MageClear",
+      "number": "6",
+      "assumption": "`ARMY__03.WRK 319C/31D0`: снятие стен у владельца `6`",
+      "wrong_maps": [],
+      "wrong_maps_text": "нет: на всех 12 картах `s6` имеет `ch=2` (на карте 5 — Магус); константа `6` стоит в `ARMY__03.WRK 319C/31D0`",
+      "replacement": "не менять — константа оригинального WRK",
+      "code": "if (w.FindObject(6, parent[0], 5, (byte)skip) is { } wall) Put(wall, 0x22, 0);"
+    },
+    {
+      "id": "O02",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalObjectScripts.cs",
+      "symbol": "OriginalObjectScripts.Switch2",
+      "number": "4",
+      "assumption": "`ARMY__00.WRK 371`: переключатель снимает `+31` у шаблонов 16h/17h владельца `4`",
+      "wrong_maps": [],
+      "wrong_maps_text": "нет: на всех 12 картах `s4` — Теймур/Марат (`ARMY__01`); константа `4` стоит в оригинальном WRK (`ARMY__00.WRK 371`, `ARMY__01.WRK F64`)",
+      "replacement": "не менять — константа оригинального WRK",
+      "code": "if (w.FindObject(4, 3, template, 0) is { } o) o[0x31] = 0;"
+    },
+    {
+      "id": "O03",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalObjectScripts.cs",
+      "symbol": "OriginalObjectScripts.Shackled",
+      "number": "4",
+      "assumption": "`ARMY__01.WRK F64`: освобождённый воин создаётся с владельцем `4`",
+      "wrong_maps": [],
+      "wrong_maps_text": "нет: на всех 12 картах `s4` — Теймур/Марат (`ARMY__01`); константа `4` стоит в оригинальном WRK (`ARMY__00.WRK 371`, `ARMY__01.WRK F64`)",
+      "replacement": "не менять — константа оригинального WRK",
+      "code": "var (created, freed) = w.Create(r[0], 4, 0x13, 1, U32(r, 4), U32(r, 8));"
+    },
+    {
+      "id": "O04",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalVisibilityRules.cs",
+      "symbol": "OriginalVisibilityRules.Reveal",
+      "number": "8",
+      "assumption": "`LE:1 813E`: 1-байтовая карта тумана `[18DA]` хранит биты только для `0..7`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: `s8` (звери) вне 8-битного байта тумана `[18DA]` / маски `+20`, но это поведение самого оригинала (`SHL AL, CL` по байту тумана)",
+      "replacement": "не менять — 8-битный формат `[18DA]` оригинала",
+      "code": "byte mask = owner >= 8 && (owner & 31) >= 8 ? (byte)0xff : (byte)~(1 << (owner & 31));"
+    },
+    {
+      "id": "O05",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalVisibilityRules.cs",
+      "symbol": "OriginalVisibilityRules.Clear",
+      "number": "8",
+      "assumption": "`LE:1 8197`: сброс бита тумана только для `0..7`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: `s8` (звери) вне 8-битного байта тумана `[18DA]` / маски `+20`, но это поведение самого оригинала (`SHL AL, CL` по байту тумана)",
+      "replacement": "не менять — 8-битный формат `[18DA]` оригинала",
+      "code": "byte mask = participant >= 8 && (participant & 31) >= 8 ? (byte)0xff : (byte)~(1 << (participant & 31));"
+    },
+    {
+      "id": "O06",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalFogGraphics.cs",
+      "symbol": "OriginalFogGraphics.FogCorners",
+      "number": "8",
+      "assumption": "`LE:1 813E`/графика тумана: биты `0..7`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: `s8` (звери) вне 8-битного байта тумана `[18DA]` / маски `+20`, но это поведение самого оригинала (`SHL AL, CL` по байту тумана)",
+      "replacement": "не менять — 8-битный формат `[18DA]` оригинала",
+      "code": "byte bit = participant < 8 ? (byte)(1 << participant) : (byte)0;"
+    },
+    {
+      "id": "O07",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalAiSquads.cs",
+      "symbol": "OriginalAiSquadSteps.NearestEnemy",
+      "number": "8",
+      "assumption": "`LE:1` отряды ИИ: проверка бита видимости `+20` для `0..7`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: `s8` (звери) вне 8-битного байта тумана `[18DA]` / маски `+20`, но это поведение самого оригинала (`SHL AL, CL` по байту тумана)",
+      "replacement": "не менять — 8-битная маска `+20` оригинала",
+      "code": "byte visible = (byte)(owner < 8 ? 1 << owner : 0); uint hostile = world.HostileMask(owner);"
+    },
+    {
+      "id": "O08",
+      "priority": "оригинал",
+      "kind": "оригинал",
+      "file": "scripts/OriginalAiSquads.cs",
+      "symbol": "OriginalAiEconomy.Site",
+      "number": "8",
+      "assumption": "`LE:1` туман ИИ: проверка бита `[18DA]` для `0..7`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: `s8` (звери) вне 8-битного байта тумана `[18DA]` / маски `+20`, но это поведение самого оригинала (`SHL AL, CL` по байту тумана)",
+      "replacement": "не менять — 8-битный формат `[18DA]` оригинала",
+      "code": "byte bit = (byte)(participant < 8 ? 1 << participant : 0);"
+    }
+  ]
+}
