@@ -2,10 +2,10 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
-public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false);
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false);
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
-public sealed class RemakeCommands(SkirmishMain game)
+public sealed class RemakeCommands(SkirmishMain game, Producers producers)
 {
     public const int Cells = 15;
     /// <summary>The letters of the grid by the cell.</summary>
@@ -38,6 +38,8 @@ public sealed class RemakeCommands(SkirmishMain game)
                         card.Add(new(cell, Grid[cell++].ToString(), Skirmish.TowerName(kind), null, new(game.Battle.TowerTemplate, 13, () => game.BeginTowerPlacement(kind)), game.Battle.CanAfford(game.Battle.TowerPrice(kind)),
                             game.PlacingTemplate?.TemplateIndex == 13 && game.PlacingTower == kind, false, kind));
         }
+        if (Single is { } maker && RallyPoints.Produces(maker) && card.TrueForAll(c => c.Cell != 9) && (producers.Repeats(maker.Id) || maker.Record.AsSpan(0x22, 5).ToArray().Any(t => t != 0xff)))
+            card.Add(new(9, "G", producers.Repeats(maker.Id) ? "Повтор заказов включён" : "Повторять заказы", null, null, true, producers.Repeats(maker.Id), Repeat: true));
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true));
         return card;
@@ -63,12 +65,12 @@ public sealed class RemakeCommands(SkirmishMain game)
     {
         if (!command.Enabled) return false;
         if (command.Mending) return Single is { } building && game.Battle.SetAutoRepair(building, building.NoAutoRepair);
+        if (command.Repeat) return producers.ToggleRepeat();
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); PatrolArmed = command.Patrol; return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;
         if (!IsUnit(producer, item)) { item.Start(); LastPlacement = (item.Start, producer.Id); return true; }
-        int free = producer.Record.AsSpan(0x22, 5).ToArray().Count(t => t == 0xff);
-        for (int k = 0; k < (many ? Math.Max(1, free) : 1); k++) item.Start();
-        if ((producer.Record[0x14] & 7) != 4 && (producer.Record[0x14] & 0x40) == 0) game.Battle.StartProduction(producer);   // the original waits for «Построить»; here the order starts at once
+        bool taken = producers.Order(item.TemplateIndex); for (int k = 0; many && k < 4; k++) taken |= producers.Order(item.TemplateIndex);   // Shift: five
+        if (!taken) return false;
         return true;
     }
     public bool PressKey(string letter, bool many) => Card().FirstOrDefault(c => c.Key == letter) is { } command && Press(command, many);

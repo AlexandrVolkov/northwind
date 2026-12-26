@@ -65,7 +65,7 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
-        await OrderChecks(game, overlay); await ChainChecks(game, overlay);
+        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -227,6 +227,40 @@ public partial class TestRunner
         }
         Check(await Place(true) && Farms() == before + 1 && game.PlacingBuilding && game.Selection.Contains(castle.Id), $"Shift: the farm is placed and the next one is in hand ({Farms() - before}, {game.PlacingBuilding}, wood {b.Wood}, gold {b.Gold}, {overlay.MapActive})");
         Check(await Place(false) && Farms() == before + 2 && !game.PlacingBuilding, $"Without Shift the second is the last ({Farms() - before}, {game.PlacingBuilding})");
+    }
+    /// <summary>Several barracks as one, one order taken back, the repeat.</summary>
+    private async System.Threading.Tasks.Task ProducerChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        game.Restart(); await Frames(1); var b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; var home = b.PlayerCastle.Cell;
+        void Run(int updates, Func<bool> done) { for (int k = 0; k < updates && !done(); k += 2) { b.Advance(2 / b.Rules.TicksPerSecond); overlay.TickOrders(); } }
+        var easy = SkirmishCheats.EndlessStores | SkirmishCheats.FastBuildings; b.SetCheats(easy); b.Advance(4 / b.Rules.TicksPerSecond);
+        List<SkirmishActor> Works() => b.Actors.Where(a => a is { Team: 0, Alive: true, ConstructionRemaining: <= 0 } && a.Source.TemplateName == "Казарма").OrderBy(a => a.Id).ToList();
+        foreach (var cell in from y in Enumerable.Range(-14, 29) from x in Enumerable.Range(-14, 29) let c = home + new Vector2I(x, y) orderby c.DistanceSquaredTo(home) select c)
+        {   // apart from each other and from the castle, or one shuts the door of the other
+            var sites = b.Actors.Where(a => a is { Team: 0, Alive: true } && a.Source.TemplateName == "Казарма").ToList(); if (sites.Count == 2) break;
+            if ((cell - home).Length() > 6 && sites.All(s => (s.Cell - cell).Length() > 7)) b.BuildBarracks(cell);
+        }
+        Run(3000, () => Works().Count == 2); Check(Works().Count == 2, "Two barracks stand"); var (first, second) = (Works()[0], Works()[1]); game.FocusWorld((first.Position + second.Position) / 2); b.SetCheats(SkirmishCheats.None); await Frames(2);
+        byte[] Row(SkirmishActor p) => p.Record.AsSpan(0x22, 5).ToArray().Where(t => t != 0xff).ToArray();
+        Check(overlay.SelectSameKind(first) && overlay.Producers.Team().Count == 2 && game.Selection.SetEquals([first.Id]), "The double click takes both barracks");
+        var card = overlay.Panel.Commands; card.PressKey("Q", false); card.PressKey("Q", false); card.PressKey("Q", false); Check(Row(first).Length == 2 && Row(second).Length == 1, $"Three orders are shared: {Row(first).Length} and {Row(second).Length}");
+        card.PressKey("Q", true); Check(Row(first).Length + Row(second).Length == 8, "Shift gives five more"); await RemakeShot("remake-barracks");
+        overlay.Groups.Assign(game, 4, [.. overlay.Producers.Team().Select(a => a.Id)]); game.SelectOne(b.Hero.Id); Check(overlay.Producers.Team().Count == 0 && overlay.UseGroup(4) && overlay.Producers.Team().Count == 2, "A group remembers both");
+        overlay.OrderAt(b.PlayerCastle.Position + new Vector2(0, 200), MouseButton.Right); Check(overlay.Rally.Of(first.Id) != null && overlay.Rally.Of(first.Id) == overlay.Rally.Of(second.Id), "They have one rally point");
+
+        // One order back: a waiting one, then the one in work with its price.
+        for (int k = 4; k >= 0; k--) overlay.Producers.Cancel(second, k); Check(Row(second).Length == 0, "Click by click the queue is empty");
+        for (int k = 4; k > 0; k--) overlay.Producers.Cancel(first, k); b.OrderUnit(first, 1 + 0); byte[] row = Row(first); Run(200, () => first.Record[0x15] != 0 && first.Record[0x27] > 0); Check(first.Record[0x15] != 0, "The first is in work");
+        if (row.Length == 1) { b.OrderUnit(first, 0); row = Row(first); }
+        var paid = (b.Metal, b.Gold, b.FreePeople); Check(overlay.Producers.Cancel(first, 0) && Row(first).SequenceEqual(row[1..]) && b.FreePeople > paid.FreePeople, $"The one in work goes back, its people too ({string.Join(' ', Row(first))})");
+        Run(400, () => first.Record[0x15] != 0); Check(first.Record[0x15] != 0, "and the next is begun"); overlay.Producers.Cancel(first, 0); Check(Row(first).Length == 0, "The last one leaves an empty queue");
+
+        // The repeat: more men than were ordered, until it is taken off.
+        b.GrantPeople(40); overlay.Producers.Select([first.Id]); card.PressKey("Q", false); Check(card.PressKey("G", false) && overlay.Producers.Repeats(first.Id), "G repeats the order"); await RemakeShot("remake-repeat"); b.SetCheats(SkirmishCheats.EndlessStores | SkirmishCheats.FastUnits);
+        int Men() => b.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }); int before = Men(); Run(4000, () => Men() >= before + 4); Check(Men() >= before + 4, $"One order makes man after man ({Men() - before}, queue {string.Join(' ', Row(first))}, paid {first.Record[0x15]}, done {first.Record[0x27]}, state {first.Record[0x14]:x2}, {b.BarracksRecruitmentTextFor(first)}, people {b.FreePeople}, gold {b.Gold}, outcome «{b.Outcome}», health {first.Health})");
+        card.PressKey("G", false); Run(2000, () => Row(first).Length == 0); int now = Men(); Run(400, () => false); Check(Row(first).Length == 0 && Men() <= now, $"Without the repeat it stops (queue {string.Join(' ', Row(first))}, {now} men and then {Men()}, repeats {overlay.Producers.Repeats(first.Id)}, second {string.Join(' ', Row(second))}, done {first.Record[0x27]}, paid {first.Record[0x15]}, {b.BarracksRecruitmentTextFor(first).Replace("\n", " ")})");
+        var data = SkirmishSave.Capture(b, "check"); var again = SkirmishMain.RestoreSkirmish(data); Check(again.UpdatesRun == b.UpdatesRun && again.FreePeople == b.FreePeople && again.Actors.Count(a => a is { Team: 0, Alive: true }) == b.Actors.Count(a => a is { Team: 0, Alive: true }) && again.RandomIndices.SequenceEqual(b.RandomIndices), "The journal repeats it all"); again.Dispose();
     }
     /// <summary>The events and the key Space, the leader in danger, the autosaves, the forecast of the treasury.</summary>
     private async System.Threading.Tasks.Task AlertChecks(SkirmishMain game, RemakeOverlay overlay)

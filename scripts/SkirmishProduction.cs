@@ -127,15 +127,29 @@ public sealed partial class Skirmish
     public bool CancelRecruitment() => CancelRecruitment(PlayerCastle);
     public bool CancelBarracksRecruitment() => PlayerBarracks is { } b && CancelRecruitment(b);
     public bool CancelBarracksRecruitment(SkirmishActor barracks) => IsBarracks(barracks) && CancelRecruitment(barracks);
-    internal bool CancelRecruitment(SkirmishActor producer)
+    internal bool CancelRecruitment(SkirmishActor producer, bool log = true)
     {
-        LogOrder("Cancel", [producer.Id]);
+        if (log) LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
         if (producer.Record[0x15] != 0)
             SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
         producer.Record.AsSpan(0x22, 5).Fill(0xff); producer.Record[0x15] = producer.Record[0x27] = 0;
         producer.Record[0x0f] = 0x24; producer.Record[0x14] &= 0xf8;
         SetBlocked(producer, false); Log("Очередь найма очищена. Люди текущего заказа возвращены; материалы — по исходной формуле прогресса."); return true;
+    }
+    /// <summary>NOT the original's (the remake alone gives this order): takes one order out of the queue and leaves the others, where «Отмена» of the original gives back the first and 6562 empties the whole queue.
+    /// The order in work is paid back like there (AA65), and the building goes on with the next one.</summary>
+    public bool CancelOrderAt(SkirmishActor producer, int place)
+    {
+        LogOrder("CancelOne", [producer.Id], place);
+        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || place is < 0 or > 4 || producer.Record[0x22 + place] == 0xff) return false;
+        if (CountQueue(producer) == 1) return CancelRecruitment(producer, false);
+        if (place == 0)
+        {
+            var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
+            OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); return true;
+        }
+        producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; return true;
     }
     private void SetBlocked(SkirmishActor producer, bool blocked)
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
