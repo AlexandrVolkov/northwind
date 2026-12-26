@@ -244,9 +244,9 @@ public partial class TestRunner
         second.Hero.Health = 0; for (int k = 0; k < 400 && MapAssets.Current == 2 && second.Outcome == ""; k++) { game._Process(.1); }
         Check(MapAssets.Current == 1 && game.Battle.Hero.Alive && game.Battle.Outcome == "", $"He comes back on the map 1 (map {MapAssets.Current}, «{second.Outcome}»)");
         if (MapAssets.Current == 1 && game.Battle.HeroCastle() is { } home) Check((game.Battle.Hero.Position - home.Position).Length() < 480, $"near his castle ({game.Battle.Hero.Cell}, {home.Cell})");
-        // The journal repeats the deaths and the returns.
-        var now = game.Battle; var data = SkirmishSave.Capture(now, "check"); var again = SkirmishMain.RestoreSkirmish(data);
-        Check(again.Hero.Cell == now.Hero.Cell && again.Hero.Health == now.Hero.Health && again.PlayerCastle.Health == now.PlayerCastle.Health && again.UpdatesRun == now.UpdatesRun, "The journal gives the same world"); again.Dispose();
+        // The save keeps the world after the returns. Its image, not the journal: the deaths, the wounds and the item above were made by the check, past the journal.
+        var now = game.Battle; now.SyncObjectPool(); var data = SkirmishSave.Capture(now, "check", 1, image: true); var again = SkirmishMain.RestoreSkirmish(data);
+        Check(again.Hero.Cell == now.Hero.Cell && again.Hero.Health == now.Hero.Health && again.PlayerCastle.Health == now.PlayerCastle.Health && again.UpdatesRun == now.UpdatesRun && again.LoadedFromImage && again.RandomIndices.SequenceEqual(now.RandomIndices), "The save gives the same world"); again.Dispose();
         // No castle anywhere: the defeat of the original.
         game.Restart(); b = game.Battle; b.PlayerCastle.Health = 0; b.Hero.Health = 0; for (int k = 0; k < 400 && b.Outcome == ""; k++) b.Advance(10 / b.Rules.TicksPerSecond);
         Check(b.Outcome.StartsWith("Поражение") && !b.Hero.Alive, "Without a castle the mission is lost");

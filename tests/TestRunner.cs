@@ -34,6 +34,7 @@ public partial class TestRunner : Node
                 case "pause": await PauseChecks(); break;
                 case "build-events": await BuildEventsChecks(); break;
                 case "siege": SiegeStormChecks(); break;
+                case "hermit-things": HermitThingsChecks(); break;
                 case "remake": await RemakeChecks(); break;
                 case "remake-rules": await RemakeRuleChecks(); break;
                 case "remake-towers": await RemakeTowerChecks(); break;

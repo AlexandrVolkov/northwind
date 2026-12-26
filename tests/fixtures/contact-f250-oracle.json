@@ -370,6 +370,11 @@
         "snippet": "else { b.Diplomacy.Relations[me, mage] = b.Diplomacy.Relations[mage, me] = 1; b.Inventory[0] = 0x14; }"
       },
       {
+        "file": "tests/HermitThingsChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "battle.Diplomacy.Relations[slot, owner] = battle.Diplomacy.Relations[owner, slot] = 1;"
+      },
+      {
         "file": "tests/OriginalAiChecks.cs",
         "kind": "mock_contact_true",
         "snippet": "public bool Contact(byte owner) => true;"

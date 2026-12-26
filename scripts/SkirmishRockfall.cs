@@ -37,7 +37,8 @@ public sealed partial class Skirmish
 
     private void AddTrap(byte[] record, ObjectRecord source, bool shown)
     {
-        _rockfalls.Add(record); Script(record, ObjectPool.OffsetOf(source), ScriptKind.Rockfall, shown);
+        int place = ObjectPool.OffsetOf(source); _rockfalls.Add(record); Script(record, place, ScriptKind.Rockfall, shown);
+        if (!shown && place >= 0 && !Rules.OldHermitThings) _pitRecords[place] = record;   // FS:14F finds the trap by its place in the chain of the owner: the hermit opens his way through it
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
