@@ -47,13 +47,17 @@ public partial class TestRunner
             scene.SelectOne(b.Hero.Id); scene.IssueOrder(foe.Position); var ordered = b.Journal.Last(e => e.Op is "Attack" or "Move" or "SquadAttack" or "SquadMove").Op;
             Check(ordered == "Move", $"An order into the dark is a move, whatever stands there ({ordered})"); b.Stop([b.Hero.Id]);
             Key_(Key.F4); Check(!scene.ShowFog && scene.Pick(foe.Position) == foe, "F4 of the port opens the map"); scene.SelectOne(foe.Id); scene._Process(0); Check(scene.Selection.Contains(foe.Id), "without the fog the foe can be selected");
-            {   // 6845: an object with DAT[40] 8000h (an item on the ground) is no object for the pointer, so the click is a walk to its cell (4D50); a jug is struck, whole or open, without the question about the war (4E40)
+            {   // 6845: an object with DAT[40] 8000h (an item on the ground) is no object for the pointer, so the click is a walk to its cell (4D50); a jug is struck, whole or open, after the question about the war with its hermit (4E40)
                 var stand = b.Hero.Cell + new Vector2I(3, 0); b.DropItems(player, (byte)stand.X, (byte)stand.Y); b.Inventory[0] = 0x0a; b.DropItems(player, (byte)stand.X, (byte)stand.Y); var item = b.GroundItems.Last();
                 scene.SelectOne(b.Hero.Id); int mark = b.Journal.Count; Check(b.At(item.Position) == item && scene.Pick(item.Position) == null, "67C0 finds no item on the ground"); scene.IssueOrder(item.Position);
                 Check(b.Journal.Skip(mark).Select(e => e.Op).SequenceEqual(["Move"]) && b.Journal[^1].Ints[0] == item.Cell.X && b.Journal[^1].Ints[1] == item.Cell.Y, $"The click on it is a walk to its cell ({string.Join(" ", b.Journal.Skip(mark).Select(e => e.Op))})");
                 var (was, kept20) = (foe.Position, foe.Record[0x20]); Put32(foe.Record, 4, (uint)item.Position.X); Put32(foe.Record, 8, (uint)item.Position.Y - 6u); foe.Record[0x20] |= (byte)(1 << player);
                 Check(scene.Pick(item.Position) == foe, "A unit standing on the item is found before it (67F5..6819: the upper planes first)"); foe.Record[0x20] = kept20; Put32(foe.Record, 4, (uint)was.X); Put32(foe.Record, 8, (uint)was.Y);
                 var jug = b.SceneryObjects.First(a => Skirmish.IsContainer(a) && b.At(a.Position) == a && !b.InForestCell(a.Cell)); jug.Record[0x20] |= (byte)(1 << player); byte state = jug.Record[0x14];
+                scene.IssueOrder(jug.Position); Check(!b.Diplomacy.AtWar(player, jug.Record[3]) && (b.Hero.Record[0x14] & 0x78) != 0x50 && Enumerable.Range(0, 8).Any(q => b.Diplomacy.Queue[player, q].Type == 0x93), "The first click on the jug of a peaceful hermit only warns (93h)");
+                for (int k = 0; k < 40 && scene.Messages!.Widgets().Count(w => (w[0] & 0x3f) == 9) < 2; k++) scene._Process(0.1);
+                var popup = scene.Messages!.Widgets().FirstOrDefault(w => (w[0] & 0x3f) == 9 && w[0x1c] == 0x93); Check(popup != null, "F629 shows it over the map");
+                if (popup != null) { for (int k = 0; k < 20; k++) scene._Process(0.1); popup = scene.Messages!.Widgets().First(w => (w[0] & 0x3f) == 9 && w[0x1c] == 0x93); int px = BitConverter.ToInt32(popup, 4), py = BitConverter.ToInt32(popup, 8); Check(scene.Messages.Hit(px + 6, py + 6) && !scene.Messages.Hit(px + 6, py + 200), "a click on it is not a click on the map, one below it is"); }
                 foreach (byte s in new byte[] { state, 2 })
                 {
                     jug.Record[0x14] = s; mark = b.Journal.Count; scene.IssueOrder(jug.Position);
@@ -89,18 +93,20 @@ public partial class TestRunner
                 Check(b.Occupancy.Cells[high - b.Map.Width * b.Map.Height] == b.Hero.Id && foe.Record[3] != player, "Two objects over one cell"); Key_(Key.F4); Key_(Key.F4); SmallMap("Two planes"); b.Occupancy.SetCell(high, kept);
             }
             // AFA6: the castle does not build where the player has not been
-            int gold = (int)b.Gold, count = b.Actors.Count;
-            scene.Selection.Clear(); if (b.PlayerCastle.Alive) scene.Selection.Add(b.PlayerCastle.Id); scene.BeginFarmPlacement();
+            scene.Selection.Clear(); if (b.PlayerCastle.Alive) scene.Selection.Add(b.PlayerCastle.Id);
+            Key_(Key.Escape); for (int k = 0; k < 3; k++) scene._Process(0.1); Check(!scene.InventoryActive, "the inventory of the hero is closed");   // it takes every click on the map (486D)
+            int gold = (int)b.Gold, count = b.Actors.Count; scene.BeginFarmPlacement();
             if (scene.PlacingFarm)
             {
-                var spot = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(i => new Vector2I(i % b.Map.Width, i / b.Map.Width)).Where(c => b.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear).ToArray();
+                var spot = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(i => new Vector2I(i % b.Map.Width, i / b.Map.Width)).Where(c => c.X >= 16 && c.Y >= 16 && c.X < b.Map.Width - 16 && c.Y < b.Map.Height - 16 && b.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear).ToArray();
                 GD.Print($"farm places {spot.Length}, dark {spot.Count(Dark)}");
                 for (int i = 0; i < b.FogMap.Length; i++) b.FogMap[i] |= (byte)(1 << player);
                 Click(spot[0]); Check(b.Actors.Count == count && scene.PlacingFarm, "AFA6: no farm in the dark"); OriginalFogReaders.ApplyMask(b.FogMap, player); Click(spot[0]); Check(b.Actors.Count == count + 1, "and it stands there when the cell is open");
             }
             void Click(Vector2I c)
             {
-                scene.FocusWorld((Vector2)c * 32 + Vector2.One * 16); scene.Camera.ForceUpdateScroll();
+                scene.FocusWorld((Vector2)(c - new Vector2I(0, 2)) * 32 + Vector2.One * 16);   // between the windows of the messages in the middle and the build list below, which take the clicks
+                scene.Camera.ForceUpdateScroll();
                 scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = scene.GetViewport().GetCanvasTransform() * ((Vector2)c * 32 + Vector2.One * 16) });
             }
             if (shots) await FogPixels(scene, graphics, table);

@@ -75,8 +75,10 @@ public sealed partial class Skirmish
             return battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), owner).Record;
         }
         public void Register(byte[] record) { }
-        public void SetCharacter(byte participant, byte character) =>
-            OriginalAiRules.SetCharacter(battle._aiBlocks[participant], battle._participants[participant], character, battle._aiCharacters);
+        public void SetCharacter(byte participant, byte character)
+        {
+            OriginalAiRules.SetCharacter(battle._aiBlocks[participant], battle._participants[participant], character, battle._aiCharacters); battle.TellCharacters();
+        }
         // 103EC: the beacon leaves for the place (CL, CH) of the campaign; EAX = its side (AL of 11AD9), EBX = 800h (what AH = 0 of the camp left in EBX for the point 0, 0 of A758)
         public void Beacon(byte[] record, byte cellX, byte cellY) => battle.SendLoose(record, cellX, cellY, record[0x22], 0x800);
         public (byte X, byte Y) Cursor => battle.CampaignPlace ?? (0, 0);   // [1CC7]/[1CC8]: the place of this map in the campaign
