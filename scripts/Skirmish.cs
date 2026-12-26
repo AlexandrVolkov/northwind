@@ -52,7 +52,7 @@ public sealed class SkirmishRules
     public bool OldPits { get; set; }
     /// <summary>A journal older than the version 17: a unit of the player whose search leads it round and round goes on so, as in the original (docs/route-circles.md).</summary>
     public bool OldCircles { get; set; }
-    /// <summary>A journal older than the version 19: the settlement of the player is led by nobody while he is on other maps (<see cref="Skirmish.PlayerLed"/>), and his census does not count the explored share +1A01.</summary>
+    /// <summary>A journal older than the version 20: the settlement of the player is led by nobody while he is on other maps (<see cref="Skirmish.PlayerLed"/>), and his census does not count the explored share +1A01.</summary>
     public bool OldAbsence { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;

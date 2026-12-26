@@ -79,10 +79,10 @@ public partial class TestRunner
         Check(buildings == 3 && matched == 13 - 1 && places == 6 * 16 + 6, $"C131: compared {buildings} buildings, {matched} orders, {places} views of the settlements");
 
         var kept = RunAbsent(9, 2, true, true, old: true);
-        Check(!kept.Battle.PlayerLed && kept.Built.Count == 0 && kept.Orders.Count == 0 && kept.Down.All(v => v == 0), "a journal before the version 19: nobody leads the settlement");
+        Check(!kept.Battle.PlayerLed && kept.Built.Count == 0 && kept.Orders.Count == 0 && kept.Down.All(v => v == 0), "a journal before the version 20: nobody leads the settlement");
         var better = RunAbsent(9, 2, true, true, improved: true); Check(better.Battle.PlayerLed && better.Built.Count > 0, "with the improved AI of the settings the settlement builds too");
         byte[] saved = SkirmishSave.Inflate(SkirmishSave.Pack(SkirmishSave.Capture(better.Battle, "absent")));
         bool Old(int version) { BinaryPrimitives.WriteInt32LittleEndian(saved, version); return JsonSerializer.Deserialize<SkirmishRules>(SkirmishSave.Unpack(SkirmishSave.Deflate(saved)).RulesJson)!.OldAbsence; }
-        Check(Old(18) && !Old(19), "a save of the version 18 keeps the old absence, one of the version 19 has the new one");
+        Check(Old(19) && !Old(20), "a save of the version 19 keeps the old absence, one of the version 20 has the new one");
     }
 }
