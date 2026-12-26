@@ -56,7 +56,8 @@ public partial class TestRunner
         GD.Print("BRIDGECELLS " + string.Join(",", Enumerable.Range(-1, 6).Select(k => $"{bx + k}:{battle.CanStand(hero, new(bx + k, by))}")) + " segs " + string.Join(" ", built.Select(a => $"{a.Cell}/{a.Record[0x0d]}/{a.Health}/{a.Parameters[0x46]}")));
         battle.Move([hero.Id], new Vector2I(bx + 4, by)); Run(30);
         Check(hero.Cell.X >= bx + 3, $"The hero crosses the river by the bridge ({hero.Cell}, wanted {bx + 4},{by})");
-        Check(battle.BuildBridge(new(0, 0), new(3, 0)) == 0 && battle.Resources.First == before.First - price.First * (uint)laid, "A refused first segment costs nothing");
+        var kept = battle.Resources;   // the tax may have come since the bridge was laid (docs/tax.md)
+        Check(battle.BuildBridge(new(0, 0), new(3, 0)) == 0 && battle.Resources == kept, "A refused first segment costs nothing");
     }
 }
 
@@ -424,12 +425,17 @@ public partial class TestRunner
         GD.Print("RESEARCH " + string.Join(" | ", rows.Select(r => $"{r.Id}:{r.Text}:{r.Cost}")));
         Check(rows.Count > 0 && rows.All(r => r.Text.Length > 0), $"The laboratory lists researchable items ({rows.Count})");
         // The original lets no player choose: the state 0 handler C91 calls FS:81 = CCCB, which takes a random researchable item for every owner (the screen «Вход» only sets the rate +23 and the staff +22).
-        double gold = battle.Gold;
+        double gold = battle.Gold, taxed = 0;
         for (int t = 0; t < 5 && lab!.Record[0x15] == 0; t++) battle.Advance(1 / 18.2);
         byte item = lab!.Record[0x28];
         Check(lab.Record[0x15] == 1 && rows.Any(r => r.Id == item) && !battle.StartResearch(lab, rows[0]), $"The player's laboratory picks a random researchable item itself (CCCB through its script; item {item}) and takes no choice");
-        for (int t = 0; t < (int)(4000 * 18.2) && lab.Record[0x28] == item && lab.Record[0x15] != 0; t++) battle.Advance(1 / 18.2);
-        Check(battle.Gold < gold && !battle.ResearchRows().Any(r => r.Id == item), $"The research is paid from the player's gold and finished (gold {gold} → {battle.Gold}); the item leaves the list");
+        for (int t = 0; t < (int)(4000 * 18.2) && lab.Record[0x28] == item && lab.Record[0x15] != 0; t++)
+        {
+            double held = battle.Gold; battle.Advance(1 / 18.2);
+            uint turn = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.AiBlockForTest(battle.Rules.PlayerSlot).AsSpan(1)) + 0xd;
+            if ((turn & 0x1fff) < 2) taxed += battle.Gold - held;   // the tax and the wages of this update (docs/tax.md) are no price of the research
+        }
+        Check(battle.Gold - taxed < gold && !battle.ResearchRows().Any(r => r.Id == item), $"The research is paid from the player's gold and finished (gold {gold} → {battle.Gold}, of it the tax {taxed}); the item leaves the list");
         lab.Record[0x15] = 0;   // the AI below starts with an idle laboratory
         // The laboratory of an AI participant: its WRK script (k 29) in the state 0 (C91) calls FS:81 = CCCB, which picks a random researchable item (+28, cost +24, flag +15).
         Check(battle.HandOver(lab!, (byte)battle.Rules.EnemySlot) && lab!.Team != 0, "The laboratory passes to the AI");

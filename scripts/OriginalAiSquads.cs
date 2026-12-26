@@ -1946,26 +1946,33 @@ public sealed class OriginalAiEconomy(IAiEconomyWorld world, OriginalAiMilitary 
     private static void Request(Span<byte> ai, int list, byte mode, byte first, byte third, uint parameter, byte cl = 0, byte ch = 0) =>
         OriginalAiMilitary.Request(ai, list, mode, first, third, cl, ch, 0, 0, parameter);
 
+    /// <summary>21E99..21F0A, the part of 21E99 before its test of +19FF: every participant, the player too, collects the tax and pays the wages (docs/tax.md).</summary>
+    public void Tax(Span<byte> ai) => Collect(ai, world.ParticipantRecord(ai[0]), U32(ai, 1) + 0xd);
+
+    /// <summary>Every 8192 turns: +2 metal, +2 wood and +8 gold for each free person (+24), the message 9 to himself, then 16 gold for each soldier of the census (+19ED); a purse that cannot pay is emptied.</summary>
+    private void Collect(Span<byte> ai, Span<byte> p, uint turn)
+    {
+        if ((turn & 0x1fff) != 0) return;
+        uint income = U32(p, 0x24) << 1;
+        W32(p, 0x18, U32(p, 0x18) + income); W32(p, 0x1c, U32(p, 0x1c) + income);
+        income <<= 2; W32(p, 0x20, U32(p, 0x20) + income);
+        world.Send(9, ai[0], ai[0], 0, income);
+        uint upkeep = U32(ai, 0x19ed) << 4;
+        if (U32(p, 0x20) < upkeep)
+        {
+            W32(p, 0x20, 0);
+            if ((ai[0x1a27] & 2) == 0 && U32(ai, 0x19ed) > 0x1e) W32(ai, 0x73, 0x2711);
+        }
+        else W32(p, 0x20, U32(p, 0x20) - upkeep);
+    }
+
     /// <summary>21E99 (the turn counter is +0Dh for the duration of the step).</summary>
     public void Plan(Span<byte> ai)
     {
         W32(ai, 1, U32(ai, 1) + 0xd);
         uint turn = U32(ai, 1);
         var p = world.ParticipantRecord(ai[0]);
-        if ((turn & 0x1fff) == 0)
-        {
-            uint income = U32(p, 0x24) << 1;
-            W32(p, 0x18, U32(p, 0x18) + income); W32(p, 0x1c, U32(p, 0x1c) + income);
-            income <<= 2; W32(p, 0x20, U32(p, 0x20) + income);
-            world.Send(9, ai[0], ai[0], 0, income);
-            uint upkeep = U32(ai, 0x19ed) << 4;
-            if (U32(p, 0x20) < upkeep)
-            {
-                W32(p, 0x20, 0);
-                if ((ai[0x1a27] & 2) == 0 && U32(ai, 0x19ed) > 0x1e) W32(ai, 0x73, 0x2711);
-            }
-            else W32(p, 0x20, U32(p, 0x20) - upkeep);
-        }
+        Collect(ai, p, turn);
         if ((ai[0x19ff] & 1) != 0)
         {
             if ((turn & 0xff) == 0)

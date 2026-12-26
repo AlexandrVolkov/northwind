@@ -107,6 +107,7 @@ public partial class TestRunner : Node
                 case "campaign-finish": await CampaignFinishChecks(); break;
                 case "route-circles": RouteCircleChecks(); break;
                 case "hermit-turn": HermitTurnChecks(); break;
+                case "tax": TaxChecks(); break;
                 case "campaign-army": await CampaignArmyChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;
