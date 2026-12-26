@@ -1015,3 +1015,9 @@
 Сделано: в `tools/compare_soak_with_original.py` добавлены `World.step_ai()`, ключ CLI `--ai` и инициализация `table + 0x55 = templates_bytes // 0xAB` (`0x71F + 0x56·army`); раздел с таблицей по 8 дампам `v16` добавлен в `docs/campaign-soak.md`.
 Доказательства: без `table + 0x55` `LE:1 22E95` выходил за конец `ARMY__02.DAT` и падал в `D19C` на `0x65940006`. После правки **все 8 дампов `v16` проходят `1E7EA` на x86 без единой ошибки** (`map10`: 28/28, `war1`: 61/77, `war7`: 60/69, `war5`: 64/143, `war3`: 83/155, `map1`: 92/122, `map2`: 131/224, `map6`: 154/204). Указаны точные EIP первых расхождений (`22F85`, `101A3`, `1EF03`) и 3 поля для `tests/CampaignSoakChecks.cs` (`[19EB]/[19EC]` перед `1E7EA`, переадресация пула внутри `blocks[k]`, точный `[19E9]`/`[1CAD]`).
 Проверки: `python3 -m unittest tests/test_compare_soak.py tests/test_compare_soak_effects.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G118: Что стоит в паузе и что идёт дальше — 2026-12-25
+Коммиты: см. следующий коммит `G118:` в `gemini-work`.
+Сделано: создан отчёт `docs/pause.md` — матрица «окно / состояние × шаг и счётчик» (`[19E4]`, `[19E8]`, `[19E9]`, `[1CA9]`/`fs:[17F]`, `[1C4F]`/`[19EA]`/`fs:[10]`, `[19ED]`, `42BB`, `96CD`, `D3E5`, `11B4E`, `12383`, `44C0`, `F5CE`, `1E7EA`, `C06E`, `9D39`) с адресами `LE:1` и строками `SkirmishMain.cs` / `SkirmishMessages.cs` / `SkirmishMessageWindow.cs`.
+Доказательства: сверено напрямую с `NORWIND.LE1.asm` (`A10B..A17C`, `319F..3228`, `42BB..42EE`, `44C0..44CA`, `96CD..96D6`, `9BF9..9C75`, `9D39..9D63`, `C06E..C0A3`, `D3E5..D405`, `F5CE..F5DE`, `11B4E`, `12383`, `1E7EA`).
+Проверки: `python3 tools/docs_link_audit.py --check`.
