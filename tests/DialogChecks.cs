@@ -90,8 +90,8 @@ public partial class TestRunner
         rufin.Record[0x19] = 100;
         var phantom = battle.SummonPhantom(rufin);
         Check(phantom != null && Skirmish.IsPhantom(phantom) && phantom.Record[3] == mage, "A phantom stands up beside Rufin");
-        for (int t = 0; t < 60; t++) battle.Advance(1 / 18.2);
-        Check(phantom!.Record[0x32] == 0 && phantom.Record[0x20] != 0 && (phantom.Record[0x14] & 7) == 0, $"The phantom has appeared (+32 = {phantom.Record[0x32]:X}, state {phantom.Record[0x14]:X}, mask {phantom.Record[0x20]:X}, alive {phantom.Alive})");
+        for (int t = 0; t < 60; t++) battle.Advance(1 / 18.2);   // the state 3 of the appearance is over; then he stands, or the garrison of the hermit (docs/hermit-turn.md) has sent him on a walk
+        Check(phantom!.Record[0x32] == 0 && phantom.Record[0x20] != 0 && (phantom.Record[0x14] & 7) is 0 or 1 or 2, $"The phantom has appeared (+32 = {phantom.Record[0x32]:X}, state {phantom.Record[0x14]:X}, mask {phantom.Record[0x20]:X}, alive {phantom.Alive})");
         Check(battle.MageFights(phantom), "and fights the enemies of its settlement");
         phantom.Record[0x31] = 2;
         for (int t = 0; t < 400 && phantom.Alive; t++) battle.Advance(1 / 18.2);
