@@ -14,7 +14,7 @@ public partial class TestRunner
         var alone = packed.Instantiate<SkirmishMain>(); AddChild(alone); await Frames(2);
         Check(!alone.GetChildren().OfType<RemakeOverlay>().Any(), "The port alone has no overlay of the remake");
         Check(!alone.Hud.PanelHidden && alone.MapArea == null && alone.LetterScrolling, "The port alone keeps its panel, its map window and its keys");
-        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false }, "The port alone has none of the new rules");
+        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false, Smithy: false }, "The port alone has none of the new rules");
         alone.QueueFree(); await Frames(2);
 
         var director = RemakeDirector.Install(GetTree());
@@ -141,7 +141,7 @@ public partial class TestRunner
 
         // The castle.
         await Key_(Key.Backspace); card = panel.Commands.Card(); var worker = card.Single(c => c.Item?.TemplateIndex == 10);
-        Check(card.Count(c => c.Item != null) == game.BuildItems().Length && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The card of the castle shows its whole list at once");
+        Check(card.Count(c => c.Item != null && !c.Smithy) == game.BuildItems().Length && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The card of the castle shows its whole list at once");
         Check(card.Where(c => c.Label == "Разрушить").All(c => c.Key == ""), "«Разрушить» has no key");
         await RemakeShot("remake-castle");
         int before = b.Actors.Count(a => a.Worker && a.Team == 0); await Key_(Enum.Parse<Key>(worker.Key)); Check(castle.Record[0x22] == 10, "The letter puts the worker into the queue");
@@ -515,7 +515,7 @@ public partial class TestRunner
     {
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         string file = game.CampaignSavePath; game.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-remake-{System.Environment.ProcessId}.sav"); game.SetProcess(false);
-        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true }, "The remake has its rules");
+        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true }, "The remake has its rules");
         void Run(Skirmish w, double seconds) { w.FrameBudgetMs = 0; for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
         // The repair by itself.
         var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");

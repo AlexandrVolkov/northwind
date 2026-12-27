@@ -18,7 +18,7 @@ public sealed partial class Skirmish
         if (free != FreePeople) SetResources(Resources with { Fourth = free });
         return open;
     }
-    public static bool IsPlayerLab(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Structure && actor.Index02 == 12 && actor.ConstructionRemaining <= 0;
+    public static bool IsPlayerLab(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Structure && actor.Index02 == 12 && !actor.Smithy && actor.ConstructionRemaining <= 0;
 
     private string TechText(int offset)
     {

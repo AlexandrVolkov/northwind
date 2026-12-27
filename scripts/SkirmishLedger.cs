@@ -16,7 +16,7 @@ public sealed partial class Skirmish
     private void BookOf(LedgerKind kind, SkirmishActor actor, int other = -1)
     { if (Booked == null) return; var p = PriceOf(actor); Booked(new(kind, actor.Record[3], p.First, p.Second, p.Third, actor, other)); }
     /// <summary>What the object cost when it was made.</summary>
-    public ResourceQuad PriceOf(SkirmishActor actor) => actor.TowerKind != TowerKind.Plain ? TowerPrice(actor.TowerKind) : Price(actor.Template);
+    public ResourceQuad PriceOf(SkirmishActor actor) => actor.Smithy ? SmithyPrice : actor.TowerKind != TowerKind.Plain ? TowerPrice(actor.TowerKind) : Price(actor.Template);
     internal static ResourceQuad PurseIn(ReadOnlySpan<byte> participant) => new(BinaryPrimitives.ReadUInt32LittleEndian(participant[0x18..]), BinaryPrimitives.ReadUInt32LittleEndian(participant[0x1c..]),
         BinaryPrimitives.ReadUInt32LittleEndian(participant[0x20..]), BinaryPrimitives.ReadUInt32LittleEndian(participant[0x24..]));
 

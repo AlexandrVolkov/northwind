@@ -22,6 +22,8 @@ public sealed class SkirmishRules
     public bool AutoRepair { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishTowerKinds.cs</c>): towers with a catapult, a ballista or a scout on the top.</summary>
     public bool TowerKinds { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
+    public bool Smithy { get; set; }
     /// <summary>Not the original, 0 in the port (<c>SkirmishStrongAi.cs</c>): how strong the settlements of the AI are, 1 on the first map of the leader and one more on every next one, 10 at the most.</summary>
     public int AiLevel { get; set; }
     /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from
@@ -174,6 +176,15 @@ public sealed class SkirmishActor
     [field: ImageDefault] public int TowerFacing { get; set; }
     /// <summary>The strong AI has thought about what stands on this tower of its own.</summary>
     [field: ImageDefault] internal bool TowerThought { get; set; }
+    /// <summary>This laboratory is a smithy (<see cref="SkirmishRules.Smithy"/>).</summary>
+    [field: ImageDefault] public bool Smithy { get; set; }
+    /// <summary>What the smithy has to forge (<see cref="UpgradeKind"/>, FFh: nothing) and the seconds spent on the first of them.</summary>
+    [field: ImageDefault] internal byte[]? Forge { get; set; }
+    [field: ImageDefault] internal double ForgeDone { get; set; }
+    /// <summary>The upgrades <see cref="Parameters"/> are made with: 1 the reach, 2 the horse.</summary>
+    [field: ImageDefault] internal byte Tuned { get; set; }
+    /// <summary>The name for the player: a smithy is not a laboratory.</summary>
+    public string Title => Smithy ? "Кузница" : TowerKind != TowerKind.Plain ? Skirmish.TowerName(TowerKind) : Source.TemplateName;
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
     /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
@@ -428,6 +439,7 @@ public sealed partial class Skirmish : IDisposable
         // D1BA does not compare the owners: a building held by a soldier of the participant who owns it already (two of them went in one after another) is copied inside the same chain and loses 280h of +17 like any
         // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
         if (newOwner >= SkirmishObjectPool.Owners) return false;
+        if (newOwner != unit[3]) actor.Forge = null;   // the smiths leave their work
         // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
         if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
         int copy = actor.PoolRecord;
@@ -1158,7 +1170,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        CheatStep(); Prof("pass", () => WalkPool(dt));
+        CheatStep(); StepSmithies(dt); Prof("pass", () => WalkPool(dt));
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
@@ -1592,7 +1604,7 @@ public sealed partial class Skirmish : IDisposable
                 victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
             EffectSound(arrow, arrowSound);
             if (state == ArrowState.Flying) return;
-            OneBlow(owner, victim, whole);
+            ForgedBlow(owner, UpgradeBranch.Archers, victim, whole); OneBlow(owner, victim, whole);
             // The arrow's record goes on in its slot: as a spark (6FE, 735: the pool steps it), as a fallen arrow (7FE) or one that sticks in the object (AEB).
             if (state is ArrowState.Dropped or ArrowState.Stuck) { if (!Fx.SpendArrow(arrow, state == ArrowState.Stuck, argument)) Stones.Remove(arrow); }
             else if (state == ArrowState.Freed) Stones.Remove(arrow);
@@ -1620,9 +1632,9 @@ public sealed partial class Skirmish : IDisposable
         public override void EffectAt(byte army, byte type, byte layer, uint x, uint y) => battle.Fx.Create(army, type, layer, x, y, record, 0);
     }
     /// <summary>BDCF takes the object of the plane whether it has health or not: a fallen unit that waits for its turn gets the mark of the blow (+17), and dies by it (95D3).</summary>
-    private (byte[] Record, byte[] Template) StruckRecord(uint reference, List<SkirmishActor> struck)
+    private (byte[] Record, byte[] Template) StruckRecord(uint reference, List<SkirmishActor> struck, List<int>? whole = null)
     {
-        if (Find(reference) is { } standing) { struck.Add(standing); return (standing.Record, standing.Parameters); }
+        if (Find(reference) is { } standing) { struck.Add(standing); whole?.Add(standing.Health); return (standing.Record, standing.Parameters); }
         return !Rules.OldFallenBlows && ActorOf(reference) is { } fallen ? (fallen.Record, fallen.Parameters) : (new byte[0x40], new byte[171]);
     }
     private void StepStone(byte[] stone) { _striker = ShotBy(stone); FlyStone(stone); _striker = 0; }
@@ -1648,11 +1660,11 @@ public sealed partial class Skirmish : IDisposable
                 });
                 if (landed is var (bx, by))
                 {
-                    var struck = new List<SkirmishActor>();
+                    var struck = new List<SkirmishActor>(); var whole = new List<int>();
                     OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 3, 3, bx, by, 1, 1, (byte)Map.Width, (byte)Map.Height,
                         (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0,
-                        r => StruckRecord(r, struck));
-                    foreach (var victim in struck) { OneBlow(stone[2], victim, victim.Health); if (!victim.Alive) Kill(victim); }
+                        r => StruckRecord(r, struck, whole));
+                    foreach (var (victim, health) in struck.Zip(whole)) { ForgedBlow(stone[2], UpgradeBranch.Siege, victim, health); OneBlow(stone[2], victim, victim.Health); if (!victim.Alive) Kill(victim); }
                     EffectSound(stone, OriginalCatapultRules.CreateBigExplosion(stone));
                 }
             }
@@ -1675,7 +1687,7 @@ public sealed partial class Skirmish : IDisposable
                         hit = FindStanding(found.Reference); whole = hit?.Health ?? 0;
                         return (hit != null ? (hit.Record, hit.Parameters) : null, found.TerrainClass);
                     }, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
-                if (outcome != FireOutcome.Flying) OneBlow(owner, hit, whole);
+                if (outcome != FireOutcome.Flying) { ForgedBlow(owner, UpgradeBranch.Archers, hit, whole); OneBlow(owner, hit, whole); }
                 if (hit is { Alive: false }) Kill(hit);
                 EffectSound(stone, fireSound);
                 FireWorld.Current = stone;
@@ -1703,11 +1715,11 @@ public sealed partial class Skirmish : IDisposable
         public void StrikeCell(byte x, byte y)
         {
             int plane = battle.Occupancy.Width * battle.Occupancy.Height;
-            var struck = new List<SkirmishActor>();
+            var struck = new List<SkirmishActor>(); var whole = new List<int>();
             OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => battle.StruckRecord(r, struck));
-            foreach (var victim in struck) { battle.OneBlow(owner, victim, victim.Health); if (!victim.Alive) battle.Kill(victim); }
+                r => battle.StruckRecord(r, struck, whole));
+            foreach (var (victim, health) in struck.Zip(whole)) { battle.ForgedBlow(owner, UpgradeBranch.Siege, victim, health); battle.OneBlow(owner, victim, victim.Health); if (!victim.Alive) battle.Kill(victim); }
         }
         public void Crater(byte x, byte y)
         {
@@ -1809,7 +1821,7 @@ public sealed partial class Skirmish : IDisposable
             var point = new byte[0x22]; BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(0xc), impact.Y);
             EffectSound(point, strikeSound);
             if (strike[0] is 4 or 5) AddSpark(strike, impact.X, impact.Y);
-            OneBlow(actor.Record[3], victim, whole);
+            ForgedBlow(actor.Record[3], BranchOf(actor), victim, whole); OneBlow(actor.Record[3], victim, whole);
             if (victim is { Alive: false }) Kill(victim);
             return;
         }
@@ -1827,7 +1839,7 @@ public sealed partial class Skirmish : IDisposable
             // 9727 places effect type 8 at the strike point; WRK 85A aims and launches the stone.
             var stone = new byte[0x22]; stone[0] = OriginalCatapultRules.Stone; stone[5] = impact.Layer;
             BinaryPrimitives.WriteUInt32LittleEndian(stone.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(stone.AsSpan(0xc), impact.Y);
-            EffectSound(stone, OriginalCatapultRules.Create(stone, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
+            EffectSound(stone, OriginalCatapultRules.Create(stone, AimOf(actor, 1), impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
             Shot(stone); Stones.Add(stone); return;
         }
@@ -1845,7 +1857,7 @@ public sealed partial class Skirmish : IDisposable
             // 9727 places effect type 1Dh at the strike point; WRK 12EC aims and launches the bolt.
             var bolt = new byte[0x22]; bolt[0] = OriginalCatapultRules.Bolt; bolt[5] = impact.Layer;
             BinaryPrimitives.WriteUInt32LittleEndian(bolt.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(bolt.AsSpan(0xc), impact.Y);
-            OriginalCatapultRules.CreateBolt(bolt, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
+            OriginalCatapultRules.CreateBolt(bolt, AimOf(actor, 0), impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
             Shot(bolt); Stones.Add(bolt); return;
         }
@@ -1943,7 +1955,7 @@ public sealed partial class Skirmish : IDisposable
         if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks)); if (ruin) CollapseEffect(target); }
         if (target.Structure && !Rules.OldSiege) DetachFromPool(target);   // 98CC: the record of a fallen building leaves the chain and counts as a loss of its owner ([19F5]/[19F9]); older journals kept it (docs/siege.md)
         if (IsAnimal(target) && Rules.OldRetreat) AnimalDied(target);
-        Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
+        Log($"{target.Title} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }
     /// <summary>95D3/A4DF for dead units: death frames by hit kind, then removal. Occupancy was already cleared by Kill.</summary>
     private void StepDeath(SkirmishActor actor)

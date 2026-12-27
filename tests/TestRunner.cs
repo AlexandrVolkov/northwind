@@ -42,6 +42,7 @@ public partial class TestRunner : Node
                 case "remake-rules": await RemakeRuleChecks(); break;
                 case "remake-look": await RemakeLook(); break;
                 case "remake-towers": await RemakeTowerChecks(); break;
+                case "remake-smithy": await RemakeSmithyChecks(); break;
                 case "remake-campaign": await RemakeCampaignChecks(); break;
                 case "remake-ai": RemakeAiChecks(); break;
                 case "remake-statistics": RemakeStatisticsChecks(); break;

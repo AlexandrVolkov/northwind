@@ -27,6 +27,7 @@ public sealed partial class Skirmish
 
     private void StrongSettlement(int slot)
     {
+        if (Level > 0 && slot != Rules.PlayerSlot) ForgeAi(slot);
         if (Level == 0 || slot == Rules.PlayerSlot || _participants[slot][0] != 2 || _aiBlocks[slot] is not { } ai) return;
         if (Rules.TowerKinds && Level >= 3) foreach (var t in Actors) if (t.Index02 == TowerIndex && t.Record[3] == slot && t is { Alive: true, TowerThought: false, ConstructionRemaining: > 0 }) CrownTower(t, slot);
         TidyOrders(ai, slot);   // after every turn: an order of the planner is carried out in the turn that makes it, and the barracks takes the money in the next update
