@@ -7,6 +7,9 @@ public sealed class Alerts(SkirmishMain game)
     public sealed record Alert(string Text, Vector2 At, ulong Time, bool Bad);
     private const ulong Shown = 6000, Quiet = 10000, Kept = 90000;   // ms
     private const float HeroDanger = .35f;
+    /// <summary>So much ore is ten loads.</summary>
+    public const uint OreWarning = 1000;
+    private readonly Dictionary<uint, uint> _ore = []; private int _unrest;
     private readonly List<Alert> _alerts = [];
     private readonly Dictionary<uint, (int Health, bool Building)> _last = [];
     private Skirmish? _battle; private long _seen = -1; private int _jump; private ulong _jumped; private bool _heroLow, _heroFallen;
@@ -24,7 +27,7 @@ public sealed class Alerts(SkirmishMain game)
     public void Tick()
     {
         PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
-        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = _heroFallen = false; _struck = 0; }
+        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _ore.Clear(); _unrest = b.PlayerDiscontent.Discontent; _heroLow = _heroFallen = false; _struck = 0; }
         Forged(b, first); _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
@@ -41,6 +44,12 @@ public sealed class Alerts(SkirmishMain game)
         }
         foreach (uint gone in _last.Keys.Where(id => !present.Contains(id)).ToList()) _last.Remove(gone);
         bool awaited = b.HeroReturnsIn > 0; if (awaited && !_heroFallen) Add("Предводитель пал, он вернётся в замок", b.Hero.Position, true); else if (!awaited && _heroFallen && b.HasPlayer && b.Hero.Alive) Add("Предводитель вернулся", b.Hero.Position, false); _heroFallen = awaited;
+        foreach (var mine in b.Actors.Where(a => a is { Team: 0, Alive: true, ConstructionRemaining: <= 0 } && Skirmish.IsMine(a)))
+        {   // the ore is told of before it ends
+            uint left = Foreman.Stock(mine), had = _ore.GetValueOrDefault(mine.Id, left); _ore[mine.Id] = left; string ore = Skirmish.OreName(mine.Record[0x23]);
+            if (left == 0 && had > 0) Add($"Шахта пуста: {ore}", mine.Position, true); else if (left <= OreWarning && had > OreWarning) Add($"Руда кончается ({ore}): осталось {left}", mine.Position, true);
+        }
+        var (unrest, _) = b.PlayerDiscontent; if (unrest >= 5000 && _unrest < 5000) Add(unrest > 10000 ? "Люди готовы к мятежу!" : "Люди недовольны", b.PlayerCastle.Position, true); _unrest = unrest;
         bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
     }
     private byte[] _forged = [];

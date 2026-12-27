@@ -101,6 +101,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         var p = ToLayout(screen);
         if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || HeroRect.HasPoint(p) && HasHero || overlay.WindowOpen && ReturnBox.HasPoint(p)) return true;
         if (p.Y >= 772 && (p.X < 340 || p.X > Wide - 496) || p.Y >= 872) return true;
+        if (Unrest() is not null && UnrestRect.HasPoint(p)) return true;
         return Tabs().Where((_, k) => TabRect(k).HasPoint(p)).Any();
     }
     public override bool _HasPoint(Vector2 point) => overlay.MapActive && Covers(point);
@@ -211,7 +212,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawUnrest(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal();
     }
     private void DrawWood()
     {
@@ -303,7 +304,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             for (int k = 0; k < units.Count; k++)
             {
                 float share = (float)units[k].Health / units[k].MaxHealth; var r = rects[k]; Face(units[k], r); Box(r, Colors.Transparent, r.HasPoint(Mouse) ? Gold : Edge, 2);
-                Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), share, HealthColor(share)); if (overlay.Statistics.KillsOf(units[k]) is > 0 and var n) DrawKills(n, r.Position + new Vector2(r.Size.X - 3, 0), Math.Clamp(r.Size.Y * .3f, 11, 17));
+                Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), share, HealthColor(share)); if (RemakeSettings.On("ranks") && units[k].Team == 0 && !units[k].Worker) DrawRank(RemakeCommands.Rank(units[k]), r.Position + new Vector2(4, 4), Math.Clamp(r.Size.X * .2f, 8, 14));
+                if (RemakeSettings.On("kills") && overlay.Statistics.KillsOf(units[k]) is > 0 and var n) DrawKills(n, r.Position + new Vector2(r.Size.X - 3, 0), Math.Clamp(r.Size.Y * .3f, 11, 17));
             }
             return;
         }
@@ -314,10 +316,34 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (lead.Team == 0 && lead.ConstructionRemaining > 0) { Write($"Строится, ещё {Math.Ceiling(lead.ConstructionRemaining):0} с", at, 21, Ink, true); return; }
         if (lead is { Smithy: true, Team: 0 } && !game.PlacingBuilding) { DrawForge(lead, at, room); return; }
         if (slots.Any(s => s != 0xff)) { DrawQueue(lead, slots, at, room); return; }
-        string line = lead.Team != 0 ? "" : lead.Worker ? lead.JobText : lead.Source.TemplateName == "Шахта" ? $"Руда: {Skirmish.OreName(lead.Record[0x23])}" : !lead.Structure ? $"Опыт {Math.Min(127, (int)lead.Record[0x16])} из 127" : "";
+        string line = lead.Team != 0 ? "" : lead.Worker ? lead.JobText : Skirmish.IsMine(lead) ? $"{Capital(Skirmish.OreName(lead.Record[0x23]))}, осталось {Foreman.Stock(lead).ToString("N0", Numbers)}" : !lead.Structure ? $"Опыт {Math.Min(127, (int)lead.Record[0x16])} из 127" : "";
+        if (lead.Team == 0 && Skirmish.IsMine(lead)) { int hands = Foreman.Hands(game.Battle, lead); Write(hands > 0 ? $"Рабочих: {hands}" : "Рабочих нет", at + new Vector2(0, 60), 19, hands > 0 ? Ink : new Color("ff8f6a"), true); }
         int slain = overlay.Statistics.KillsOf(lead); bool kills = lead.Team == 0 && (!lead.Structure && !lead.Worker || slain > 0); float under = line == "" ? 34 : 60;
+        if (!lead.Structure && !lead.Worker && lead.Team == 0 && RemakeSettings.On("ranks")) DrawRank(RemakeCommands.Rank(lead), new Vector2(at.X + TextWidth(_font, line, 19) + 10, at.Y + 40), 15);
         if (kills) { Write($"Убито: {slain}", at + new Vector2(0, under), 19, slain > 0 ? Gold : Dim, slain > 0); under += 26; }
         Write(name, at, 26, Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); DrawBonuses(lead, at + new Vector2(0, under), room);
+    }
+    /// <summary>One to three chevrons, one under another; the point is their left upper corner.</summary>
+    private void DrawRank(int rank, Vector2 at, float size)
+    {
+        for (int k = 0; k < rank; k++)
+        {
+            var c = ToScreen(at + new Vector2(0, k * size * .42f)); float u = size * Unit; Vector2[] line = [c, c + new Vector2(u * .5f, u * .38f), c + new Vector2(u, 0)];
+            DrawPolyline(line, new Color(0, 0, 0, .85f), Math.Max(3, u * .34f), true); DrawPolyline(line, Gold, Math.Max(1.2f, u * .17f), true);
+        }
+    }
+    /// <summary>The picture of an order of the remake, drawn: there is no button for it in the original.</summary>
+    private void ActPicture(UnitAct act, Rect2 cell, Color light)
+    {
+        var c = ToScreen(cell.GetCenter()); float u = Unit; var gold = Gold * light; var red = new Color("e0503a") * light; var dark = new Color(0, 0, 0, .75f);
+        void Line(Color tone, float wide, params Vector2[] way) { var p = way.Select(v => c + v * u).ToArray(); DrawPolyline(p, dark, (wide + 3) * u, true); DrawPolyline(p, tone, wide * u, true); }
+        void Cross(Vector2 at, float arm) { foreach (var (tone, grow) in new[] { (dark, 2f), (red, 0f) }) { DrawRect(new Rect2(c + (at - new Vector2(arm / 3 + grow, arm + grow)) * u, new Vector2(arm * 2 / 3 + 2 * grow, 2 * arm + 2 * grow) * u), tone); DrawRect(new Rect2(c + (at - new Vector2(arm + grow, arm / 3 + grow)) * u, new Vector2(2 * arm + 2 * grow, arm * 2 / 3 + 2 * grow) * u), tone); } }
+        switch (act)
+        {
+            case UnitAct.Heal: Line(gold, 3, new(4, 16), new(4, 0), new(17, -12), new(30, 0), new(30, 16), new(4, 16)); Cross(new(17, 5), 6); Line(gold, 3, new(-28, 4), new(-6, 4)); Line(gold, 3, new(-13, -4), new(-5, 4), new(-13, 12)); break;
+            case UnitAct.Veterans: for (int k = 0; k < 3; k++) Line(gold, 4, new(-16, -16 + k * 11), new(0, -5 + k * 11), new(16, -16 + k * 11)); break;
+            case UnitAct.Wounded: Cross(Vector2.Zero, 16); break;
+        }
     }
     /// <summary>The number of the killed with a small sword before it; the point is its right upper corner.</summary>
     private void DrawKills(int count, Vector2 at, float size)
@@ -326,6 +352,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         Vector2 tip = c + new Vector2(s * .5f, -s * .5f), end = c + new Vector2(-s * .5f, s * .5f), mid = c + new Vector2(-s * .16f, s * .16f), side = new Vector2(1, 1) * s * .28f;
         foreach (var (wide, tone) in new[] { (Math.Max(3, s * .5f), new Color(0, 0, 0, .85f)), (Math.Max(1.2f, s * .18f), Gold) }) { DrawLine(tip, end, tone, wide, true); DrawLine(mid - side * .8f, mid + side * .8f, tone, wide, true); }
     }
+    private static string Capital(string text) => char.ToUpper(text[0]) + text[1..];
     private void DrawQueue(SkirmishActor producer, byte[] slots, Vector2 at, float room)
     {
         bool placing = game.PlacingBuilding || game.PlacingBridge; int first = Array.FindIndex(slots, s => s != 0xff); var template = game.Battle.TemplateOf(slots[first]);
@@ -355,6 +382,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             else if (command.Smithy) SmithyFace(r, light);
             else if (command.Upgrade is { } upgrade) UpgradePicture(upgrade, r, light, true);
             else if (command.Page >= 0) PagePicture(command.Page, r, light);
+            else if (command.Act != UnitAct.None) ActPicture(command.Act, r, light);
             else if (!command.Repeat) Kind(command.Item!.TemplateIndex, r, light);
             if (command.Tower != TowerKind.Plain) TowerPicture(command.Tower, r, light);
             if (command.Hold)
