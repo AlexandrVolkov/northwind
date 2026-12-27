@@ -52,3 +52,15 @@ class TalkWorldTests(unittest.TestCase):
         for before, after in (("rng=2100", "rng=2099"), ("PASS", "FAIL"), ("6,3", "6,4"), ("True", "False")):
             with self.assertRaises(ValueError):
                 summarize(self.row, log.replace(before, after))
+
+    def assert_sender(self, name, tick, ret, ax, bx, ebp):
+        fixture = Path(__file__).parent / "fixtures" / f"talk-world-{name}.json"
+        row = json.loads(fixture.read_text())["rows"][0]
+        self.assertIn([tick, ret, ax, bx, ebp], row["edd5"])
+        queue = dict(row["diplomacy"])[tick][bx & 255][2]
+        msg = bytes.fromhex(dict(queue)[1])
+        self.assertEqual((msg[0], msg[9]), (ax & 255, ax >> 8))
+        self.assertEqual(int.from_bytes(msg[10:], "little"), ebp)
+
+    def test_march_sender(self):
+        self.assert_sender("march", 94, 0x23773, 5, 4, 0x1B0)
