@@ -183,7 +183,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
     private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, uint? now)
     {
-        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
+        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false; WorldReopened?.Invoke(Battle);
         Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
         Battle.TakeItemState(items);
@@ -326,6 +326,8 @@ public partial class SkirmishMain : Node2D
     /// <summary>A line kept in every save of F5, F8 and the autosaves, and the same line after a load (null: the save has none). Both are null in the port.</summary>
     public Func<string>? KeepExtra { get; set; }
     public Action<string?>? ExtraLoaded { get; set; }
+    /// <summary>The world of a map the leader comes back to, before it catches up with the time that passed elsewhere. Null in the port.</summary>
+    public Action<Skirmish>? WorldReopened { get; set; }
     /// <summary>The line of the last load: the scene may load a save before anybody listens.</summary>
     public string? LoadedExtra { get; private set; }
     /// <summary>False: the file could not be written, and the player is told why.</summary>
@@ -996,7 +998,7 @@ public partial class SkirmishMain : Node2D
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
-                case Key.F5: SaveGame(); break;
+                case Key.F5: if (!RefuseLost()) SaveGame(); break;
                 case Key.F9: LoadGame(); break;
                 case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else SaveBackup(); break;   // 9D72
                 case Key.F3: LoadBackup(); break;   // 9D81

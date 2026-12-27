@@ -134,7 +134,7 @@ public sealed partial class Skirmish
         if (log) LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
         if (producer.Record[0x15] != 0)
-            SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
+            { var back = OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
         producer.Record.AsSpan(0x22, 5).Fill(0xff); producer.Record[0x15] = producer.Record[0x27] = 0;
         producer.Record[0x0f] = 0x24; producer.Record[0x14] &= 0xf8;
         SetBlocked(producer, false); Log("Очередь найма очищена. Люди текущего заказа возвращены; материалы — по исходной формуле прогресса."); return true;
@@ -148,7 +148,7 @@ public sealed partial class Skirmish
         if (CountQueue(producer) == 1) return CancelRecruitment(producer, false);
         if (place == 0)
         {
-            var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
+            var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) { var back = OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
             OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); return true;
         }
         producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; return true;
@@ -184,7 +184,7 @@ public sealed partial class Skirmish
         {
             var payment = OriginalConstructionRules.TryDebitUpfront(Wallet(producer.Team), Price(template));
             if (!payment.Accepted) return;
-            SetWallet(producer.Team, payment.Balances); OriginalProductionRules.StartPaid(record); SetBlocked(producer, false); return;
+            Book(LedgerKind.Army, record[3], Wallet(producer.Team), payment.Balances); SetWallet(producer.Team, payment.Balances); OriginalProductionRules.StartPaid(record); SetBlocked(producer, false); return;
         }
         byte interval = producer.Team == 0 && producer.Source.TemplateName is "Замок" or "Казарма" or "Конюшня" or "Завод" ? _production.Interval(producer.Source.TemplateName, record[0x22]) : EnemyInterval(producer, record[0x22]);
         if (!OriginalProductionRules.Tick(record, interval, ProductionSpeedShift, template.InitialCondition)) return;
@@ -227,7 +227,7 @@ public sealed partial class Skirmish
         Face(recruit, producer.Parameters[0x70]);
         recruit.Record[0x17] |= 0x20;
         if (count) CountProduced(recruit);
-        recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit);
+        recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit); BookOf(LedgerKind.Made, recruit);
         Occupancy.WriteFootprint(recruit.Parameters[3], recruit.Parameters[4], exit.Layer, exit.X, exit.Y, recruit.Id);
         if (producer.Team != 0) return recruit;   // the recruit of the AI stays at the exit: its squad orders move it (A879 does nothing more; the former EnemyRecruitLeaves walk to the home is gone)
         RecruitStepsAway(recruit, producer);
@@ -252,7 +252,7 @@ public sealed partial class Skirmish
         {
             if (_part == null) return;
             var now = new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x1c)), BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x20)), BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x24)));
-            if (now != _wallet) battle.SetWallet(producer.Team, now);
+            if (now != _wallet) { if (!battle.UnpaidOrder(producer)) battle.Book(LedgerKind.Army, producer.Record[3], _wallet, now); battle.SetWallet(producer.Team, now); }
         }
         public byte[] Template(byte army, byte index)
         {
@@ -295,6 +295,8 @@ public sealed partial class Skirmish
         if (probe.Status != BuilderProbe.Blocked) return 1;
         obstacle = ResolveMovementObject(probe.Blocker).Record; return 2;
     }
+    /// <summary>The cheat «Бесплатные бойцы».</summary>
+    private bool UnpaidOrder(SkirmishActor producer) => producer.Team == 0 && Cheat(SkirmishCheats.FreeUnits);
     internal bool ProduceByScript(SkirmishActor producer, byte bl)
     {
         // A head that is not in the table (empty queue, or the legacy castle militia of the adapter) is not a case of the original's interface: TickProduction makes it (adapter).
@@ -304,7 +306,7 @@ public sealed partial class Skirmish
             cancelled.Commit(); return over;
         }
         if (!ScriptQueue(producer)) return false;   // ZF = 0: the state 4 waits while TickProduction leads the queue (its end, AA48 in Complete, leaves the state 4)
-        var purse = Resources; bool free = producer.Team == 0 && Cheat(SkirmishCheats.FreeUnits); if (free) SetResources(new(EndlessGoods, EndlessGoods, EndlessGoods, EndlessPeople));
+        var purse = Resources; bool free = UnpaidOrder(producer); if (free) SetResources(new(EndlessGoods, EndlessGoods, EndlessGoods, EndlessPeople));
         var world = new ProductionWorld(this, producer);
         bool zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
         world.Commit(); if (free) SetResources(purse); return zf;

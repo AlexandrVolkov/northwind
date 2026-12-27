@@ -14,6 +14,8 @@ public sealed class BuildingRegs
 /// <summary>The services of the building scripts of ARMY__01.WRK (recorded stubs in tools/verify_building_scripts.py).</summary>
 public interface IBuildingScriptWorld
 {
+    /// <summary>A load of timber has become wood in the stores (changed already): nothing of the original.</summary>
+    void Sawn(byte owner, uint wood) { }
     /// <summary>A service by its FS slot: 85, 121, 197, 3D, 51, 49, 129, 99, 12D, CD (results in EAX, EBX and ZF) and 19, 1D (the registers stay).</summary>
     void Service(int slot, BuildingRegs g);
     /// <summary>FS:6D: the participant record of the owner (ECX, the pointer is an opaque token) and the template of the building (EDI).</summary>
@@ -287,7 +289,7 @@ public static class OriginalBuildingScripts
             if (r[0x24] != 0 && --r[0x23] == 0)
             {
                 r[0x23] = t[0x79]; r[0x24]--;
-                var (p, _, ptr) = w.Participant6D(); g.Ecx = ptr; BitConverter.GetBytes(Dword(p, 0x1c) + 0xa).CopyTo(p, 0x1c);
+                var (p, _, ptr) = w.Participant6D(); g.Ecx = ptr; BitConverter.GetBytes(Dword(p, 0x1c) + 0xa).CopyTo(p, 0x1c); w.Sawn(r[3], 0xa);
                 if (second) { g.Eax = (g.Eax & 0xffffff00) | r[3]; var e = w.Service1B7(r[3]); BitConverter.GetBytes(Dword(e, 0x1a10) + 0xa).CopyTo(e, 0x1a10); }
             }
             var (zf, obj, flags) = w.Service79();

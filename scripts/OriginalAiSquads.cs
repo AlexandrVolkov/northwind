@@ -1921,6 +1921,8 @@ public sealed class OriginalAiOrders(IAiOrdersWorld world, OriginalAiMilitary mi
 /// fog map [18DA] (bit set = cell not yet seen by the participant), map tile bytes and the mine placement check D363.</summary>
 public interface IAiEconomyWorld : IAiMilitaryWorld
 {
+    /// <summary>The tax is collected and the wages are paid (the purse is changed already): nothing of the original.</summary>
+    void Taxed(byte participant, uint goods, uint gold, uint wages) { }
     byte Random2();
     Span<byte> ParticipantRecord(byte participant);
     /// <summary>[18DA]: bit n set while participant n has not seen the cell.</summary>
@@ -1962,7 +1964,7 @@ public sealed class OriginalAiEconomy(IAiEconomyWorld world, OriginalAiMilitary 
         W32(p, 0x18, U32(p, 0x18) + income); W32(p, 0x1c, U32(p, 0x1c) + income);
         income <<= 2; W32(p, 0x20, U32(p, 0x20) + income);
         world.Send(9, ai[0], ai[0], 0, income);
-        uint upkeep = U32(ai, 0x19ed) << 4;
+        uint upkeep = U32(ai, 0x19ed) << 4; world.Taxed(ai[0], income >> 2, income, Math.Min(upkeep, U32(p, 0x20)));
         if (U32(p, 0x20) < upkeep)
         {
             W32(p, 0x20, 0);

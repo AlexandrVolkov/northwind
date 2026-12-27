@@ -198,6 +198,8 @@ public static class OriginalAiRules
 /// <summary>Participants seen by one AI turn: raw AI blocks (1A35h), participant records (F5h) and the message kernel.</summary>
 public interface IAiTurnWorld : IEnemySearchWorld
 {
+    /// <summary>The tribute has passed (the purses are changed already): nothing of the original.</summary>
+    void Paid(int from, int to, int resource, uint amount) { }
     int Count { get; }
     Span<byte> Block(int participant);
     Span<byte> Participant(int participant);
@@ -281,7 +283,7 @@ public static class OriginalAiTurn
                 if (now >= previous)
                 {
                     uint half = (now - previous) >> 1;
-                    W32(theirs, resource, U32(theirs, resource) + half); W32(mine, resource, U32(mine, resource) - half);
+                    W32(theirs, resource, U32(theirs, resource) + half); W32(mine, resource, U32(mine, resource) - half); world.Paid(me, lord, resource, half);
                 }
                 W32(ai, last, U32(mine, resource));
             }

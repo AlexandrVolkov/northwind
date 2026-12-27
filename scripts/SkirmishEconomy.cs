@@ -45,7 +45,7 @@ public sealed partial class Skirmish
     {
         var payment = OriginalConstructionRules.TryDebitUpfront(Resources, Price(template));
         if (!payment.Accepted) { Log(MissingResources(template)); return false; }
-        SetResources(payment.Balances); return true;
+        Book(LedgerKind.Build, Rules.PlayerSlot, Resources, payment.Balances); SetResources(payment.Balances); return true;
     }
     /// <summary>The wood the player's lumbermills made: the statistics +1A10 of the player's block (FS:1B7 of the lumbermill script).</summary>
     public uint ProducedWood => _aiBlocks.Length > Rules.PlayerSlot && _aiBlocks[Rules.PlayerSlot] is { } block ? BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x1a10)) : 0;
@@ -214,7 +214,7 @@ public sealed partial class Skirmish
                     BinaryPrimitives.ReadUInt32LittleEndian(b.Parameters.AsSpan(0x90)), BinaryPrimitives.ReadUInt32LittleEndian(b.Parameters.AsSpan(0x94)))),
                 new(wallet.First, wallet.Second, wallet.Third), false);
             b.Record[0x19] = m.State.Condition; b.Record[0x16] = m.State.Counter;
-            SetWallet(b.Team, new ResourceQuad(m.Balances.First, m.Balances.Second, m.Balances.Third, wallet.Fourth));
+            var left = new ResourceQuad(m.Balances.First, m.Balances.Second, m.Balances.Third, wallet.Fourth); Book(LedgerKind.Repair, b.Record[3], wallet, left); SetWallet(b.Team, left);
             if (m.ContinueAction) continue;
             b.Repairing = false; b.Record[0x0f] = b.RepairFlags;
             if (b.Team == 0 && !Rules.AutoRepair) Log(b.Record[0x19] >= b.Template.InitialCondition ? $"{b.Source.TemplateName}: ремонт закончен." : $"{b.Source.TemplateName}: ремонт остановлен — не хватает ресурсов.");
@@ -229,7 +229,7 @@ public sealed partial class Skirmish
         // The order «Разрушить» (slot 5: 25D) puts the script into the state 5, whose handler ends in FS:12D = CCC4 (the condition 1); the frame tail C8E0 then turns the drop into a negative condition
         // and the building collapses (the skirmish's collapse, see ObjectUpdated). Setting +14 = 5 stands in for the order handlers of the panel (adapter); the buildings without a script, the gates and those under construction keep the direct removal.
         if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = ScriptOrders(building) ? OriginalBuildingLifecycle.QueueDirectCommand(building.Record[0x14], 5) : (byte)5; building.Demolished = true; return true; }
-        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true); return true;
+        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true, ordered: true); return true;
     }
     public TemplateEntry FactoryTemplate => _templates.Armies["ARMY__02.DAT"].Templates[15];
     public static bool IsFactory(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Source.TemplateName == "Завод" && actor.ConstructionRemaining <= 0;

@@ -17,7 +17,7 @@ from hd_terrain import blades, grass
 Image.MAX_IMAGE_PIXELS = None
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "assets/imported"
-SPECKS = {("ARMY__00.EFF", i) for i in (30, 31, 32)}   # lightning: the darkest colour of the palette stands in the middle of the white
+SPECKS = {("ARMY__03.EFF", 0), *(("ARMY__00.EFF", i) for i in (30, 31, 32))}   # lightning: the darkest colour of the palette stands in the middle of the white
 SCALE, RIM, PAD = 4, 4, 8          # PAD: clear pixels around a frame, so the neighbours do not change it
 
 
