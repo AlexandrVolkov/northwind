@@ -200,6 +200,8 @@ public interface IAiTurnWorld : IEnemySearchWorld
 {
     /// <summary>The tribute has passed (the purses are changed already): nothing of the original.</summary>
     void Paid(int from, int to, int resource, uint amount) { }
+    /// <summary>NOT the original's, never in the port: the participant does not start a war with the target and does not refuse him the tribute now (<see cref="Skirmish.LongPeace"/>).</summary>
+    bool Restrained(byte me, byte target) => false;
     int Count { get; }
     Span<byte> Block(int participant);
     Span<byte> Participant(int participant);
@@ -237,7 +239,7 @@ public static class OriginalAiTurn
             if (U32(other, 0x19f1) <= WeakStrength) continue;
             uint strength = U32(ai, 0x19f1);
             bool vassalFlag = (ai[0x1a27] & 2) != 0;
-            byte t = (byte)target;
+            byte t = (byte)target; if (world.Participant(me)[0xb9 + target] is 1 or 3 or 4 or 5 && world.Restrained(me, t)) continue;
             switch (world.Participant(me)[0xb9 + target])
             {
                 case 1:
@@ -308,7 +310,7 @@ public static class OriginalAiTurn
                 var block = world.Block(other);
                 if ((ai[0x1a27] & 2) != 0) block[0x19fe]++; else block[0x19fd]++;
             }
-            if (other != me) world.Send(0x13, (byte)other, me, 0, ebp);
+            if (other != me && (relation == 2 || !world.Restrained(me, (byte)other))) world.Send(0x13, (byte)other, me, 0, ebp);
         }
     }
 
@@ -384,6 +386,7 @@ public static class OriginalAiPlans
                 default: goto Drop;
             }
         Campaign:   // 23690
+            if (plan[2] <= 1 && Relation() != 2 && world.Restrained(me, target)) goto Cancel;
             if (plan[2] == 0)
             {
                 plan[2]++;
