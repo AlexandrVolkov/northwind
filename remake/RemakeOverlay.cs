@@ -15,7 +15,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Alerts Alerts { get; } = new(game);
     public ReturnPoints Returns { get; } = new(game);
     /// <summary>The time stands and orders are taken (the key Pause).</summary>
-    public bool Halted { get; private set; }
+    public bool Halted { get; set; }
     /// <summary>The window of the saves is open (F8): the three autosaves at most, then the six places of the player. The time stands meanwhile.</summary>
     public List<ReturnPoints.Point>? ReturnList { get; private set; }
     private Image? _look;
@@ -64,13 +64,13 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         int now = _part.Count == 0 ? -1 : kinds.FindIndex(k => units.Any(a => _part.Contains(a.Id) && KindOf(a) == k)), next = now + 1;
         var chosen = next >= kinds.Count ? units : units.Where(a => KindOf(a) == kinds[next]).ToList();
         ControlGroups.SelectUnits(game, [.. chosen.Select(a => a.Id)]); _part = next >= kinds.Count ? [] : [.. chosen.Select(a => a.Id)];
-        Tell(next >= kinds.Count ? "Весь отряд" : $"{chosen[0].Source.TemplateName}: {chosen.Count}, дальше: Tab"); return true;
+        Tell(next >= kinds.Count ? "Весь отряд" : $"{chosen[0].Source.TemplateName}: {chosen.Count}, дальше: {KeySettings.Name("kinds")}"); return true;
     }
     private uint _lastIdle; private int _lastNumber = -1; private ulong _lastPress; private double _diplomacy;
 
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel);
     }
@@ -187,6 +187,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         }
         return true;
     }
+    public Motion Motion { get; private set; } = null!;
     /// <summary>The open page of the window «Настройки»; null: closed. The time stands meanwhile.</summary>
     public int? SettingsPage { get; set; }
     /// <summary>The action that waits for its new key.</summary>
@@ -243,8 +244,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public override void _Process(double delta)
     {
         game.TimeStopped = Halted || WindowOpen; game.Hud.Visible = !WindowOpen || !MapActive;   // the letters of the port are drawn above the panel
-        if (!game.ReadyToPlay) return;
-        QueueRedraw(); if (DisplayServer.GetName() != "headless" || _diplomacy > 0) GiveMouse(); else game.MessageMouse = null;
+        game.GlideScroll = RemakeSettings.Smooth; if (!game.ReadyToPlay) return;
+        Motion.Tick(); QueueRedraw(); if (DisplayServer.GetName() != "headless" || _diplomacy > 0) GiveMouse(); else game.MessageMouse = null;
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
@@ -273,6 +274,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         {
             float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);
             var top = a.Structure ? new Vector2(a.Position.X, game.Battle.Bounds(a).Position.Y - 6) : a.Position - new Vector2(0, 24);
+            top += Motion.Of(a);
             DrawRect(new Rect2(top - new Vector2(width / 2 + 1, 1), new Vector2(width + 2, 5)), new Color(0, 0, 0, .75f));
             DrawRect(new Rect2(top - new Vector2(width / 2, 0), new Vector2(width * share, 3)), RemakePanel.HealthColor(share));
         }

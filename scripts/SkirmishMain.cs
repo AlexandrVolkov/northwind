@@ -637,6 +637,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>Center the map window on a world point.</summary>
     public void FocusWorld(Vector2 point)
     {
+        _glide = Vector2.Zero;
         Camera.Position = point - (MapScreenRect.GetCenter() - GetViewportRect().Size / 2) / Camera.Zoom; ClampCamera();
     }
     /// <summary>The corner of the view in cells (A320: [1906]/[190A]), for the state record.</summary>
@@ -782,7 +783,8 @@ public partial class SkirmishMain : Node2D
             CursorFamily = ((ushort)inventory.Cursor, (ushort)(inventory.Cursor >> 16));
             CursorHotSpot = BinaryPrimitives.ReadUInt16LittleEndian(inventory.Ds.AsSpan(0x1965));
         }
-        if (step.Dx != 0 || step.Dy != 0) { Camera.Position += new Vector2(step.Dx, step.Dy) * 32; ClampCamera(); }
+        if (GlideScroll) Glide(new Vector2(step.Dx, step.Dy) * 32, delta);
+        else if (step.Dx != 0 || step.Dy != 0) { Camera.Position += new Vector2(step.Dx, step.Dy) * 32; ClampCamera(); }
         // Port convenience (requested): WASD scrolls smoothly in addition to the original arrow keys.
         var wasd = Vector2.Zero;
         if (keys && LetterScrolling)
@@ -793,6 +795,15 @@ public partial class SkirmishMain : Node2D
             if (Input.IsPhysicalKeyPressed(Key.S)) wasd.Y++;
         }
         if (wasd != Vector2.Zero) { Camera.Position += wasd.Normalized() * (float)delta * WasdSpeed / Camera.Zoom.X * HudScale; ClampCamera(); }
+    }
+    /// <summary>The steps of 32 px of the scroll are spread over the frames. Off in the port: the original moves the map by whole cells.</summary>
+    public bool GlideScroll { get; set; }
+    private Vector2 _glide;
+    private void Glide(Vector2 step, double delta)
+    {
+        _glide += step; if (_glide == Vector2.Zero) return;
+        var part = _glide.LengthSquared() < .25f ? _glide : _glide * (float)Math.Min(1, delta * 14); var before = Camera.Position + part; Camera.Position = before; ClampCamera(); _glide -= part;
+        if (Camera.Position.X != before.X) _glide.X = 0; if (Camera.Position.Y != before.Y) _glide.Y = 0;   // the edge of the map
     }
     /// <summary>Pointer scrolling at the screen edge (can be turned off for tests).</summary>
     public bool EdgeScrolling { get; set; } = true;
@@ -1117,7 +1128,7 @@ public partial class SkirmishMain : Node2D
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
         {
-            if (actor != null) { DrawActor(actor); continue; }
+            if (actor != null) { Shift(actor); DrawActor(actor); Shift(null); continue; }
             if (print![0] is not (1 or 0x10 or 0x17) || print[1] != 0) { DrawDeathPicture(print); continue; }
             if (OriginalFootsteps.Anchor(print, Battle.Fx.Types) is { } at && _frames.TryGetValue(("ARMY__00.EFF", print![0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
                 DrawTextureRectRegion(_sprites, new Rect2(at.X, at.Y, footFrame.Width, footFrame.Height), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
@@ -1224,6 +1235,7 @@ public partial class SkirmishMain : Node2D
         foreach (var remains in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) != 0 || r[0] == 1 && r[1] is 1 or 2)) DrawDeathPicture(remains);
         foreach (var arrow in Battle.Arrows)
         {
+            Shift(arrow);
             // Effect record: position +7/+0C, 24.8 velocity +18/+1C, height above ground +10 (8.8).
             var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(arrow.AsSpan(0x10)) / 256f);
             var velocity = new Vector2(BinaryPrimitives.ReadInt32LittleEndian(arrow.AsSpan(0x18)), BinaryPrimitives.ReadInt32LittleEndian(arrow.AsSpan(0x1c))).Normalized();
@@ -1231,7 +1243,7 @@ public partial class SkirmishMain : Node2D
         }
         foreach (var stone in Battle.Stones)
         {
-            if (Battle.IsPoolDrawn(stone) || (stone[0] == Skirmish.ArrowType && stone[1] == 0) || stone[0] == Skirmish.RockType || stone[1] == 3) continue;   // the rocks and the remains of the jugs (army 3) are drawn below
+            if (Battle.IsPoolDrawn(stone) || (stone[0] == Skirmish.ArrowType && stone[1] == 0) || stone[0] == Skirmish.RockType || stone[1] == 3) continue; Shift(stone);   // the rocks and the remains of the jugs (army 3) are drawn below
             var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(stone.AsSpan(0x10)) / 256f);
             if (stone[0] is 8 or 0x0a or 0x0b or 0x0c or 0x0d or 0x0e or 0x11 or 0x12 or 0x1d && DrawEffectSprite(stone[0], stone)) { }
             else if (stone[0] is 0x13 or 0x14 or 0x15 && DrawEffectSprite(stone[0], stone)) { }   // the flames: their height 5/15/25 (+ the rise of a building) is FX[+11]
@@ -1248,13 +1260,14 @@ public partial class SkirmishMain : Node2D
         }
         foreach (var fragment in Battle.Fragments)   // the fragment 8DA (ARMY__00 type 9, 32×32, flying planks): the frame of the record, raised by the height +10 (8.8 px)
         {
-            DrawEffectSprite(9, fragment);
+            Shift(fragment); DrawEffectSprite(9, fragment);
         }
         foreach (var rock in Battle.Rocks)   // a rock flies: 16×16 frames of the record (+3), raised by the height +10 (8.8 px)
             if (_frames.TryGetValue(("ARMY__00.EFF", 0x18, BinaryPrimitives.ReadUInt16LittleEndian(rock.AsSpan(3))), out var rockFrame))
             {
-                DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(rock, 16, 16), new Vector2(16, 16)), new Rect2(rockFrame.X, rockFrame.Y, 16, 16));
+                Shift(rock); DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(rock, 16, 16), new Vector2(16, 16)), new Rect2(rockFrame.X, rockFrame.Y, 16, 16));
             }
+        Shift(null);
         foreach (var remains in Battle.Stones.Where(r => r[0] == 7 && r[1] == 3))   // the remains of a broken jug (ARMY__03 effect 7): 32×32, the frame of the record
             if (_frames.TryGetValue(("ARMY__03.EFF", 7, BinaryPrimitives.ReadUInt16LittleEndian(remains.AsSpan(3))), out var remainsFrame))
                 DrawTextureRectRegion(remainsFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(remains, 32, 32), new Vector2(32, 32)), new Rect2(remainsFrame.X, remainsFrame.Y, 32, 32));
@@ -1335,6 +1348,13 @@ public partial class SkirmishMain : Node2D
         => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
     /// <summary>The objects on the layer of the units. One whose health a blow has taken stands until his next turn of the pass, where he lies down (<see cref="Skirmish.StruckDown"/>).</summary>
     internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
+    /// <summary>How far from its place an object or the record of a missile is drawn; null in the port, where everything stands where the last update has put it. The remake shows the way between two updates.</summary>
+    public Func<object, Vector2>? Drift { get; set; }
+    private void Shift(object? thing) { if (Drift != null) DrawSetTransform(thing == null ? Vector2.Zero : Drift(thing)); }
+    /// <summary>The part of the time to the next update of the world that has passed, 0…1.</summary>
+    public float StepShare => (float)Math.Clamp((2 - _objectCountdown + _timerTicks) / 2, 0, 1);
+    /// <summary>The place of a missile on the screen: +7, +0C less the height +10 (8.8).</summary>
+    public static Vector2 FlightPoint(byte[] record) => new(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(0x10)) / 256f);
     private void DrawActor(SkirmishActor actor)
     {
         if (Skirmish.IsHidden(actor)) return;   // the hurt mage has vanished
@@ -1342,7 +1362,8 @@ public partial class SkirmishMain : Node2D
         bool debug = _ui.Visible;
         if (debug && !actor.Structure && !actor.Dying)
         {
-            DrawSetTransform(point, 0, new Vector2(1, .45f)); DrawCircle(Vector2.Zero, 14, new Color(color, .22f));
+            DrawSetTransform(point, 0, new Vector2(1, .45f));   // (the debug view of the port only)
+            DrawCircle(Vector2.Zero, 14, new Color(color, .22f));
             DrawArc(Vector2.Zero, Selection.Contains(actor.Id) ? 19 : 14, 0, Mathf.Tau, 32, color, Selection.Contains(actor.Id) ? 3 : 1);
             DrawSetTransform(Vector2.Zero);
         }

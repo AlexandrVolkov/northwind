@@ -9,6 +9,8 @@ public static class RemakeSettings
     public static readonly int[] Sizes = [80, 90, 100, 110, 120];
     public static int Size { get; private set; } = 100;
     public static bool ColorBlind { get; private set; }
+    /// <summary>The pictures between the updates of the world and the even scroll (<see cref="Motion"/>).</summary>
+    public static bool Smooth { get; private set; } = true;
     /// <summary>False: nothing is written (the checks).</summary>
     public static bool Keep { get; set; } = true;
 
@@ -17,21 +19,21 @@ public static class RemakeSettings
     public static Color Warn => new(ColorBlind ? "f0e442" : "e2b23a");
     public static Color Bad => new(ColorBlind ? "e8640a" : "dd4a30");
 
-    public static void Set(int? size = null, bool? colorBlind = null)
+    public static void Set(int? size = null, bool? colorBlind = null, bool? smooth = null)
     {
-        Size = Sizes.Contains(size ?? Size) ? size ?? Size : 100; ColorBlind = colorBlind ?? ColorBlind; Save();
+        Size = Sizes.Contains(size ?? Size) ? size ?? Size : 100; ColorBlind = colorBlind ?? ColorBlind; Smooth = smooth ?? Smooth; Save();
     }
     public static void Save()
     {
         if (!Keep) return;
-        var file = new ConfigFile(); file.SetValue("look", "size", Size); file.SetValue("look", "color_blind", ColorBlind);
+        var file = new ConfigFile(); file.SetValue("look", "size", Size); file.SetValue("look", "color_blind", ColorBlind); file.SetValue("look", "smooth", Smooth);
         foreach (var act in KeySettings.All) if (KeySettings.Of(act.Id) != act.Usual) file.SetValue("keys", act.Id, KeySettings.Of(act.Id).ToString());
         file.Save(File);
     }
     public static void Load()
     {
         var file = new ConfigFile(); if (file.Load(File) != Error.Ok) return;
-        int size = file.GetValue("look", "size", 100).AsInt32(); Size = Sizes.Contains(size) ? size : 100; ColorBlind = file.GetValue("look", "color_blind", false).AsBool();
+        int size = file.GetValue("look", "size", 100).AsInt32(); Size = Sizes.Contains(size) ? size : 100; ColorBlind = file.GetValue("look", "color_blind", false).AsBool(); Smooth = file.GetValue("look", "smooth", true).AsBool();
         KeySettings.Read(file.HasSection("keys") ? file.GetSectionKeys("keys").ToDictionary(k => k, k => file.GetValue("keys", k).AsString()) : []);
     }
 }
