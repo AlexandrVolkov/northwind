@@ -43,6 +43,7 @@ public sealed partial class Skirmish
     /// <summary>A blow of the participant has landed on the object: with the cheat it is the last one for an enemy and for everybody it has hurt.</summary>
     private void OneBlow(byte owner, SkirmishActor? victim, int health)
     {
+        Wounded(victim, _striker);
         if (!Cheat(SkirmishCheats.OneBlow) || victim is not { Alive: true } || owner != Rules.PlayerSlot || victim.Record[3] == owner) return;
         if (victim.Health < health || Diplomacy.AtWar(owner, victim.Record[3])) victim.Record[0x19] = 0;
     }

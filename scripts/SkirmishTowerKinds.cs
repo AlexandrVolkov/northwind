@@ -36,7 +36,7 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || !PlayerCastle.Alive || !KnowsTower(kind, Rules.PlayerSlot)) return null;
         if (ProbeIndex(13, cell).Status != ConstructionPlacementStatus.Clear) { Log("Для постройки (башня) нужна свободная площадка рядом с замком."); return null; }
         var payment = OriginalConstructionRules.TryDebitUpfront(Resources, TowerPrice(kind)); if (!payment.Accepted) { Log(MissingResources(TowerPrice(kind))); return null; }
-        SetResources(payment.Balances); var tower = PlaceIndex(13, cell); tower.TowerKind = kind; tower.TowerFacing = 4;
+        Book(LedgerKind.Build, Rules.PlayerSlot, Resources, payment.Balances); SetResources(payment.Balances); var tower = PlaceIndex(13, cell); tower.TowerKind = kind; tower.TowerFacing = 4;
         Log($"{TowerName(kind)} строится."); return tower;
     }
     /// <summary>One update of a finished tower of another kind; false: the tower is the original's and shoots as it does.</summary>
@@ -61,11 +61,11 @@ public sealed partial class Skirmish
     {
         var shot = new byte[0x22]; shot[0] = type; shot[2] = tower.Record[3]; shot[5] = layer; uint w = (uint)(Map.Width * 32), h = (uint)(Map.Height * 32);
         BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(0xc), y);
-        var (tx, ty) = OriginalArrowRules.Scatter(tower.Record, targetX, targetY, TowerAccuracy, w, h, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
+        var (tx, ty) = OriginalArrowRules.Scatter(AimOf(tower, TowerAccuracy), targetX, targetY, TowerAccuracy, w, h, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
         bool bolt = type == OriginalCatapultRules.Bolt; BinaryPrimitives.WriteUInt16LittleEndian(shot.AsSpan(3), (ushort)(bolt ? 0x226 : 0xbb));
         OriginalArrowRules.Velocity(shot, tx, ty, (byte)(bolt ? 12 : 9)); if (bolt) OriginalArrowRules.Direction(shot);
         tower.TowerFacing = OriginalTowerFire.Direction((uint)tower.Position.X, (uint)tower.Position.Y, targetX, targetY) & 7;
-        EffectSound(shot, 6); Stones.Add(shot);
+        EffectSound(shot, 6); Shot(shot); Stones.Add(shot);
     }
 
     /// <summary>A scout tower of the people has this point in its sight: the forest hides nothing there from them.</summary>

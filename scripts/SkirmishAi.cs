@@ -224,11 +224,11 @@ public sealed partial class Skirmish
     /// <summary>The chain of the participant as the AI reads it: its records that 98DB has not taken out of the chain yet (a dead unit leaves it at the end of its death, <see cref="DetachFromPool"/>),
     /// without the units of the improved AI's waves (<see cref="SkirmishActor.Detached"/>). The settlement of the absent player is walked by the addresses of the pool, as in the original; the others still in the order of the
     /// port's list, which differs after a birth in a freed place.</summary>
-    internal List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
-        (PlayerLed && participant == Rules.PlayerSlot ? PlayerChain.OrderBy(PoolOrder) : Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached)).Select(a => (a.Record, a.Parameters)).ToList();
+    internal List<(byte[] Record, byte[] Template)> AiChain(byte participant, bool loyal = false) =>
+        (PlayerLed && participant == Rules.PlayerSlot ? PlayerChain.OrderBy(PoolOrder) : Actors.Where(a => a.Record[3] == participant && !a.Detached && !(loyal && a.Turncoat) && a.PoolRecord != PoolDetached)).Select(a => (a.Record, a.Parameters)).ToList();
     /// <summary>The whole chain of the participant in the order of the pool, with the objects the port keeps without an actor (the dens and the generators of the beasts): the garrison 209B0 of the hermits and the beasts draws a random byte for each object it passes and picks its walker by the weights along the chain.</summary>
-    private List<(byte[] Record, byte[] Template)> PoolChain(byte participant) =>
-        [.. Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached).Select(a => (Place: PoolOrder(a), a.Record, Template: a.Parameters))
+    private List<(byte[] Record, byte[] Template)> PoolChain(byte participant, bool loyal = false) =>
+        [.. Actors.Where(a => a.Record[3] == participant && !a.Detached && !(loyal && a.Turncoat) && a.PoolRecord != PoolDetached).Select(a => (Place: PoolOrder(a), a.Record, Template: a.Parameters))
             .Concat(LooseObjects.Where(o => o.Record[3] == participant).Select(o => (o.Place, o.Record, Template: ArmyTemplate(o.Record[0], o.Record[0xe])))).OrderBy(o => o.Place).Select(o => (o.Record, o.Template))];
 
     /// <summary>Participant records from the diplomacy state: +12 war mask, +34 message queue, +B9 relations.</summary>
@@ -435,7 +435,7 @@ public sealed partial class Skirmish
     private void BuildingLaid(SkirmishActor building)
     {
         var tree = TreeOf(building.Record[3]); if (Rules.OldBuildEvents || tree.Length == 0) return;
-        OriginalTechRules.Complete(tree, 1, (byte)building.Source.TemplateIndex);
+        if (!building.Smithy) OriginalTechRules.Complete(tree, 1, (byte)building.Source.TemplateIndex);
         RecountPopulation(); StoreCensus();
         if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree, 2, 0);
     }
@@ -481,7 +481,7 @@ public sealed partial class Skirmish
         // The player's stock is the port's wallet (Resources), not the participant's +18..+24: it is handed over for the payment and taken back, as ProductionWorld does.
         var participant = _participants[slot]; var wallet = Wallet(builder.Team);
         if (builder.Team == 0) { W32(participant, 0x18, wallet.First); W32(participant, 0x1c, wallet.Second); W32(participant, 0x20, wallet.Third); W32(participant, 0x24, wallet.Fourth); }
-        engine.Run(new SkirmishBuilderWorld(this, slot), builder.Record, Convert.FromHexString(template.RawRecordHex), participant);
+        var purse = PurseIn(participant); engine.Run(new SkirmishBuilderWorld(this, slot), builder.Record, Convert.FromHexString(template.RawRecordHex), participant); Book(LedgerKind.Build, slot, purse, PurseIn(participant));
         if (builder.Team == 0)
         {
             var now = new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x1c)),
@@ -499,7 +499,7 @@ public sealed partial class Skirmish
         {
             if (Rules.OldTaxes || Rules.PlayerSlot >= _aiBlocks.Length || _aiBlocks[Rules.PlayerSlot] is not { } block) return default;
             int steps = 0x2000 - (int)((BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(1)) + 0xd) & 0x1fff);
-            return ((steps + 1) / 2, 2 * (int)FreePeople, 8 * (int)FreePeople - 16 * (int)BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19ed)));
+            return ((steps + 1) / 2, TributeNow.Goods, TributeNow.Gold - WagesNow);
         }
     }
     /// <summary>The record of the participant as LE:1 reads it at DS:97A + F5h·owner: the port keeps the player's stores in <see cref="Resources"/> and every inventory in the item world, so
@@ -587,7 +587,7 @@ public sealed partial class Skirmish
         var engine = new OriginalBuilder(_arctangent) { Toggle = _builderToggle };
         var participant = _participants[slot]; var wallet = Wallet(builder.Team);
         if (builder.Team == 0) { W32(participant, 0x18, wallet.First); W32(participant, 0x1c, wallet.Second); W32(participant, 0x20, wallet.Third); W32(participant, 0x24, wallet.Fourth); }
-        engine.RunAt(new SkirmishBuilderWorld(this, slot), builder.Record, template, participant, LeaderBuildTemplate, x, y, packed, packed);
+        var purse = PurseIn(participant); engine.RunAt(new SkirmishBuilderWorld(this, slot), builder.Record, template, participant, LeaderBuildTemplate, x, y, packed, packed); Book(LedgerKind.Build, slot, purse, PurseIn(participant));
         if (builder.Team == 0)
         {
             var now = new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x1c)),
@@ -618,12 +618,12 @@ public sealed partial class Skirmish
     /// <summary>The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for
     /// the timing); registration and tree updates happen when the building is finished.</summary>
     /// <summary>The laboratory's research (CCCB): items of the settlement's tree (A716), the random byte 9E41, completion A6AE.</summary>
-    private sealed class SkirmishLabWorld(Skirmish battle, byte owner) : ILabResearchWorld
+    private sealed class SkirmishLabWorld(Skirmish battle, byte owner, SkirmishActor lab) : ILabResearchWorld
     {
         public IReadOnlyList<(byte Id, uint Cost)> Researchable(byte owner, byte army)
         {
             var tree = battle.TreeOf(owner);
-            return tree.Length == 0 ? [] : OriginalTechRules.Researchable(tree).Select(at => (tree[at + 1], BinaryPrimitives.ReadUInt32LittleEndian(tree.AsSpan(at + 7)))).ToList();
+            return tree.Length == 0 ? [] : OriginalTechRules.Researchable(tree).Select(at => (tree[at + 1], StillToPay(lab, tree[at + 1], BinaryPrimitives.ReadUInt32LittleEndian(tree.AsSpan(at + 7))))).ToList();
         }
         public byte Random() => battle._terrainCatalog.NextRandomByte();
         public void Complete(byte item) { var tree = battle.TreeOf(owner); if (tree.Length > 0) OriginalTechRules.Complete(tree, 0, item); }
@@ -739,8 +739,10 @@ public sealed partial class Skirmish
 
     private sealed class AiSquadWorld(Skirmish battle) : IAiGarrisonWorld, IAiSquadStateWorld, IAiOrdersWorld, IAiEconomyWorld, IAiWorkerWorld
     {
+        public void Taxed(byte participant, uint goods, uint gold, uint wages)
+        { if (participant == battle.Rules.PlayerSlot && battle.TributeWait > 0) battle.TributeWait--; if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
-        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant) : battle.AiChain(participant);
+        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant, true) : battle.AiChain(participant, true);   // the turncoats of the player take no orders of their people
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);
         // Cells outside the map read memory beyond the grid in the original; here they are empty.
         public uint Occupant(int plane, int cell) => cell >= 0 && cell < battle.Map.Width * battle.Map.Height ? _search.Occupant(plane, cell) : 0;
@@ -822,6 +824,11 @@ public sealed partial class Skirmish
 
     private sealed class AiTurnWorld(Skirmish battle) : IAiTurnWorld
     {
+        public void Paid(int from, int to, int resource, uint amount)
+        {
+            if (battle.Booked == null || amount == 0) return; long metal = resource == 0x18 ? amount : 0, wood = resource == 0x1c ? amount : 0, gold = resource == 0x20 ? amount : 0;
+            battle.Booked(new(LedgerKind.Tribute, from, -metal, -wood, -gold)); battle.Booked(new(LedgerKind.Tribute, to, metal, wood, gold));
+        }
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public int Count => battle._participantCount;
         public Span<byte> Block(int participant) => battle._aiBlocks[participant];

@@ -149,7 +149,7 @@ public partial class SkirmishMain : Node2D
         bool sent = gone || Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
-        int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps
+        int map = MapAssets.Current; var items = Battle.ItemState(); var forged = Battle.SmithyState(); var taught = Battle.SkillState(); int tribute = Battle.TributeWait;   // the item table is one for all maps
         var clock = Battle.Clock; bool simulated = _left.TryGetValue((nx, ny), out var parked) && (parked.World == null || clock.Time > parked.World.Clock.Time);   // 3361: time has passed there
         void Arrive()
         {
@@ -157,11 +157,11 @@ public partial class SkirmishMain : Node2D
             bool newClock = Battle.ArrivalClock != null || Battle.ArrivalFile == null;   // false: a save of the version 5, the map he leaves began its time anew
             _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map, image: true)))); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
-            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
+            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, forged, taught, tribute, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items);
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
@@ -179,14 +179,16 @@ public partial class SkirmishMain : Node2D
     private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
     /// <summary>The places whose worlds are kept.</summary>
     public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
+    /// <summary>The world of a place the leader has left; null: it is known only from a loaded save.</summary>
+    public Skirmish? LeftWorldAt((int X, int Y) place) => _left.TryGetValue(place, out var left) ? left.World : null;
     private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
-    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, uint? now)
+    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, byte[] forged, byte[] taught, int tribute, uint? now)
     {
-        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
+        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false; WorldReopened?.Invoke(Battle);
         Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
-        Battle.TakeItemState(items);
+        Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute);
         // 335B..3361: [1CA9] kept over the loading less the one of the map; nothing when it is not above it. A save of the version 5 has no common clock: there the campaign counts the updates, two world steps each.
         uint saved = Battle.Clock.Time, away = now is { } time ? time > saved ? time - saved : 0 : 2 * unchecked(Campaign.Counter - left.Save.Counter);
         int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
@@ -326,6 +328,8 @@ public partial class SkirmishMain : Node2D
     /// <summary>A line kept in every save of F5, F8 and the autosaves, and the same line after a load (null: the save has none). Both are null in the port.</summary>
     public Func<string>? KeepExtra { get; set; }
     public Action<string?>? ExtraLoaded { get; set; }
+    /// <summary>The world of a map the leader comes back to, before it catches up with the time that passed elsewhere. Null in the port.</summary>
+    public Action<Skirmish>? WorldReopened { get; set; }
     /// <summary>The line of the last load: the scene may load a save before anybody listens.</summary>
     public string? LoadedExtra { get; private set; }
     /// <summary>False: the file could not be written, and the player is told why.</summary>
@@ -513,6 +517,13 @@ public partial class SkirmishMain : Node2D
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
         _placingIndex = index; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
     }
+    /// <summary>The smithy (<see cref="SkirmishRules.Smithy"/>) is placed: the building of the laboratory under the index −12, so that no other placing is taken for it.</summary>
+    public bool PlacingSmithy => PlacingFactory && _placingIndex == SmithyIndex;
+    private const int SmithyIndex = -12;
+    public void BeginSmithyPlacement() { if (Battle.KnowsSmithy(Battle.Rules.PlayerSlot)) BeginCastlePlacement(SmithyIndex); }
+    internal void EndPlacingForTest() => PlacingFactory = false;
+    /// <summary>The picture of a smithy in the place of the laboratory's; null in the port, which has none. False: the frame of the laboratory is drawn.</summary>
+    public static Func<SkirmishMain, SkirmishActor, bool>? SmithyLook { get; set; }
     /// <summary>A finished barracks, stable or factory of the player is selected: its list hires the units of its production row.</summary>
     public SkirmishActor? SelectedProducer => Selection.Count == 1 && Battle.Find(Selection.Single()) is { } p && Skirmish.IsPlayerProducer(p) ? p : null;
     /// <summary>A finished factory of the player is selected: its list offers the line buildings (the bridge; fence, gate, tower and the siege engines are not offered yet).</summary>
@@ -525,8 +536,8 @@ public partial class SkirmishMain : Node2D
     /// <summary>The list is on the screen: a chosen building closes it (5C2E: the state is 0Ah, 5CC2), the end of the placing brings it back (5580 → 538D).</summary>
     public bool BuildMenuVisible => BuildMenuOpen && BuildMenuProducer != null && !PlacingBuilding && !PlacingBridge;
     /// <summary>The chosen building may be placed with its middle at the cell: the ground, the fog and the money.</summary>
-    public bool PlacementClear(Vector2I cell) => !Battle.Paused && Explored(cell) && (PlacingLeader || (PlacingFactory && _placingIndex == 13 ? Battle.CanAfford(Battle.TowerPrice(PlacingTower)) : Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate))) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
-    public TemplateEntry? PlacingTemplate => PlacingLeader ? (Battle.Find(_placingLeader) is { } leader ? Battle.PlaceableOf(leader) : null) : PlacingFactory ? Battle.TemplateOf(_placingIndex) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
+    public bool PlacementClear(Vector2I cell) => !Battle.Paused && Explored(cell) && (PlacingLeader || (PlacingSmithy ? Battle.CanAfford(Skirmish.SmithyPrice) : PlacingFactory && _placingIndex == 13 ? Battle.CanAfford(Battle.TowerPrice(PlacingTower)) : Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate))) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(Math.Abs(_placingIndex), cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+    public TemplateEntry? PlacingTemplate => PlacingLeader ? (Battle.Find(_placingLeader) is { } leader ? Battle.PlaceableOf(leader) : null) : PlacingFactory ? Battle.TemplateOf(Math.Abs(_placingIndex)) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
     public void HireWorker()
     {
         if (!Selection.Contains(Battle.PlayerCastle.Id)) return;
@@ -600,6 +611,8 @@ public partial class SkirmishMain : Node2D
         RefreshUi(); Hud.QueueRedraw();
     }
     public void ChangeSpeed() { Speed = Speed == 1 ? 2 : Speed == 2 ? 4 : 1; RefreshUi(); }
+    /// <summary>A speed the button does not have; the port never asks for one.</summary>
+    public void TakeSpeed(float speed) { Speed = speed; RefreshUi(); }
     public void FocusHero() => Focus(Battle.Hero.Position - new Vector2(0, 100));
     public void FocusObjective()
     {
@@ -715,6 +728,10 @@ public partial class SkirmishMain : Node2D
     public int PendingOrder { get; private set; }
     private uint _orderUnit;   // [1969]: the object whose slot armed the pending mode
     public void CancelOrder() => PendingOrder = 0;
+    /// <summary>The next click on the map gives this order (2 move, 3 attack) to the selection, as after a button of the panel.</summary>
+    public void ArmOrder(int order) { if (!Battle.Paused && Battle.Outcome == "" && Selection.Count > 0) PendingOrder = order; }
+    /// <summary>The building in the hand is put away, as with the right button.</summary>
+    public void EndPlacement() { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); }
     /// <summary>Use the decoded DAT mode/group pair, shared by differently drawn worker and soldier buttons.</summary>
     public void OrderSlot(SkirmishActor unit, InterfaceSlot slot)
     {
@@ -904,7 +921,7 @@ public partial class SkirmishMain : Node2D
     private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
     private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
     /// <summary>50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the original has no such button for it: B72D leaves the buttons all have).</summary>
-    private bool OrderTimber(Vector2I cell) => WorkerSquad is not 0 and var squad ? Battle.SquadTimber(squad, cell) : Each(() => Battle.GatherTimber(Selection, cell) > 0);
+    private bool OrderTimber(Vector2I cell) => WorkerSquad is not 0 and var squad && !Battle.Bush(cell) ? Battle.SquadTimber(squad, cell) : Each(() => Battle.GatherTimber(Selection, cell) > 0);
     private bool OrderMine(SkirmishActor mine) => WorkerSquad is not 0 and var squad ? Battle.SquadMine(squad, mine.Id) : Each(() => Battle.WorkMine(Selection, mine.Id));
     /// <summary>ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click gives it «Стоять» (B8A2) before the mine. The button of the panel (53D3) gives the bare order, as the original.</summary>
     private bool StopAndMine(SkirmishActor mine) { if (WorkerSquad != 0) Battle.Stop(Selection); return OrderMine(mine); }
@@ -932,7 +949,7 @@ public partial class SkirmishMain : Node2D
         else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { bool taken = OrderCapture(target); if (taken || (Battle.PlayerObjectClass(target) & 3) != 2) InterfaceSound(OrderSound); if (!taken) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
         else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
         else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
-        else if (target == null && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
+        else if (target == null && Battle.Fellable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else { bool went = OrderMove(cell); if (went || HasButton(1, 1)) InterfaceSound(OrderSound); }   // 4DA1: the click is confirmed whatever comes of the walk; without the button «Идти» 4CA2 gives nothing
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
@@ -996,7 +1013,7 @@ public partial class SkirmishMain : Node2D
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
-                case Key.F5: SaveGame(); break;
+                case Key.F5: if (!RefuseLost()) SaveGame(); break;
                 case Key.F9: LoadGame(); break;
                 case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else SaveBackup(); break;   // 9D72
                 case Key.F3: LoadBackup(); break;   // 9D81
@@ -1046,7 +1063,7 @@ public partial class SkirmishMain : Node2D
                     RefreshUi(); return;
                 }
                 if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
-                var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? _placingIndex == 13 && PlacingTower != TowerKind.Plain ? Battle.BuildTower(PlacingTower, cell) : Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
+                var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingSmithy ? Battle.BuildSmithy(cell) : PlacingFactory ? _placingIndex == 13 && PlacingTower != TowerKind.Plain ? Battle.BuildTower(PlacingTower, cell) : Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and brings its list back after placing (5580 → 538D).
                 if (mill != null) InterfaceSound(SiteSound);   // 5084
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
@@ -1136,10 +1153,10 @@ public partial class SkirmishMain : Node2D
         if (_ui.Visible && !PlacingBuilding && Selection.Any(id => Battle.Find(id)?.Worker == true))
         {
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-            if (Battle.Harvestable(cell))
+            if (Battle.Fellable(cell))
             {
                 DrawRect(new Rect2((Vector2)(cell * 32), Vector2.One * 32), new Color("a0dfa0"), false, 2);
-                DrawString(ThemeDB.FallbackFont, (Vector2)(cell * 32) - new Vector2(0, 4), "Лес · ПКМ — рубить", HorizontalAlignment.Left, -1, 12, new Color("d9e8b5"));
+                DrawString(ThemeDB.FallbackFont, (Vector2)(cell * 32) - new Vector2(0, 4), Battle.Bush(cell) ? "Кусты · ПКМ — расчистить" : "Лес · ПКМ — рубить", HorizontalAlignment.Left, -1, 12, new Color("d9e8b5"));
             }
         }
         if (PlacingBridge)
@@ -1369,7 +1386,8 @@ public partial class SkirmishMain : Node2D
         if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex), out var frame))
             if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out frame) && FrameOfArmy(actor.Source.TemplateFile, frameIndex, out var shared))
                 frame = shared;   // the same sprite frame of another template of the army (the hermits 14..21 share Rufin's frames, ARMY__03.SPR from 4)
-        if (frame != null)
+        if (actor.Smithy && SmithyLook is { } forge && forge(this, actor)) { }
+        else if (frame != null)
         {
             // 1D3A4 (1D4EA..1D52D; OriginalSpriteRenderer, verified): every object stands centred on its record's point, lifted by +0C:
             // left = X − (W >> 1), top = Y − (H >> 1) − OBE[+0C]. The DAT and SPR records have no anchor field (docs/sprite-anchor-audit.md, G5); the gate's lift is +0C too (D5B1/D61D).

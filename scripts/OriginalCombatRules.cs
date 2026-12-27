@@ -105,7 +105,7 @@ public static class OriginalCombatRules
 
     /// <summary>90E9..9210: death dispatch, regeneration, bleeding, rest, flee, wound voice, experience and terrain death.</summary>
     public static VitalsResult Vitals(Span<byte> unit, ReadOnlySpan<byte> template, byte tick, byte mapWidth, byte mapHeight,
-        ReadOnlySpan<uint> cells, ReadOnlySpan<byte> properties, OriginalTerrainCatalog random, IVitalsWorld world, bool terrainDeath = true)
+        ReadOnlySpan<uint> cells, ReadOnlySpan<byte> properties, OriginalTerrainCatalog random, IVitalsWorld world, bool terrainDeath = true, bool bleeds = true)
     {
         if ((sbyte)unit[0x19] <= 0) return VitalsResult.Dead;
         bool mechanical = (U32(template, 0x40) & 0x10) != 0;
@@ -117,7 +117,7 @@ public static class OriginalCombatRules
                 if (heal >= missing) heal = missing;
                 unit[0x19] = (byte)(unit[0x19] + heal);
             }
-            if ((random.NextRandomByte() & 0x1f) == 0 && (sbyte)unit[0x19] <= 2) unit[0x19]--;
+            if ((random.NextRandomByte() & 0x1f) == 0 && (sbyte)unit[0x19] <= 2 && bleeds) unit[0x19]--;
         }
         if ((unit[0x2d] & 15) == 0 && tick == 0)
         {

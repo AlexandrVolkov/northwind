@@ -37,6 +37,16 @@ public sealed partial class Skirmish
         }
     }
 
+    /// <summary>The discontent of the player's people (a mutiny may break out above 10000), and whether it grows because his army is strong and he has no living neighbour he has met.</summary>
+    public (int Discontent, bool Lonely) PlayerDiscontent
+    {
+        get
+        {
+            int p = Rules.PlayerSlot, count = Math.Min(_participantCount, _aiBlocks.Length); if (Rules.OldMutiny || !AiEnabled || _aiStates == null || p < 0 || p >= count || Cheat(SkirmishCheats.NoMutiny)) return default;
+            return ((int)U32(_aiBlocks[p], 0x73), U32(_aiBlocks[p], 0x19f1) >= 0x61a8 && !Enumerable.Range(0, count).Any(q => U32(_aiBlocks[q], 0x19f1) > 0x7cf && _aiBlocks[q][5] == 0 && Diplomacy.Relations[p, q] is 1 or 2 or 4));
+        }
+    }
+    internal void SetPlayerDiscontentForTest(uint value) => W32(_aiBlocks[Rules.PlayerSlot], 0x73, value);
     private ResourceQuad StoresOf(int slot) => slot == Rules.PlayerSlot ? Resources : AiResources(slot);
     /// <summary>117C5: half of the four stores and the units of the chain (+0Eh … +9), as long as half of the strength of the army (+19E9) pays for them (DAT[76]), go to the participant of 116BA; EDD5(0Fh) puts the war between the two.
     /// Buildings (DAT[40] bit 8) and the class 0Fh of DAT[41] (the leader) stay.</summary>
@@ -46,6 +56,7 @@ public sealed partial class Skirmish
         var mine = StoresOf(rebel); var half = new ResourceQuad(mine.First >> 1, mine.Second >> 1, mine.Third >> 1, mine.Fourth >> 1); var theirs = StoresOf(recipient);
         if (rebel == Rules.PlayerSlot) SetResources(half); else SetAiResources(rebel, half);
         SetAiResources(recipient, new ResourceQuad(theirs.First + half.First, theirs.Second + half.Second, theirs.Third + half.Third, theirs.Fourth + half.Fourth));
+        Booked?.Invoke(new(LedgerKind.MutinyBegins, rebel, half.First, half.Second, half.Third, null, recipient));
         uint budget = U32(_aiBlocks[rebel], 0x19e9) >> 1;
         SyncObjectPool();
         var actors = Actors.Where(a => a.Record[3] == rebel && a.PoolRecord >= 0).GroupBy(a => a.PoolRecord).ToDictionary(g => g.Key, g => g.First()); uint start = ObjectPool.Hint(rebel);
@@ -59,7 +70,7 @@ public sealed partial class Skirmish
             if (actor != null) HandOver(actor, recipient);   // a record without an actor (what a hand-over has left behind, for a moment) only costs its price: ADAPTER
         }
         _diplomacyRules.Send(Diplomacy, 0x0f, rebel, recipient, 0, 0); SyncParticipants();
-        Mutinied?.Invoke(rebel, recipient);
+        Booked?.Invoke(new(LedgerKind.MutinyEnds, rebel, 0, 0, 0, null, recipient)); Mutinied?.Invoke(rebel, recipient);
     }
 
     /// <summary>116BA: the first participant from the number 3 on with the strength +19F1 of at most 1999 takes the character <paramref name="character"/>, 1000 of each store, 50 people and the strength 2000, and begins a castle of his army at a

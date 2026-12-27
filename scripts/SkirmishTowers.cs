@@ -19,13 +19,17 @@ public sealed partial class Skirmish
         public void Effect(byte type, byte layer, byte army, uint x, uint y, byte[] record, uint targetX, uint targetY)
         {
             if (x >= battle.Map.Width * 32 || y >= battle.Map.Height * 32) return;   // 9727 rejects points outside the map
+            battle._striker = tower.Id; Launch(type, layer, x, y, targetX, targetY); battle._striker = 0;
+        }
+        private void Launch(byte type, byte layer, uint x, uint y, uint targetX, uint targetY)
+        {
             if (tower.TowerKind != TowerKind.Plain) { battle.TowerShot(tower, (byte)(type & 0x7f), layer, x, y, targetX, targetY); return; }
             if ((type & 0x7f) != 2) return;   // only the arrow is ported
             var arrow = new byte[0x22]; arrow[0] = 2; arrow[1] = 0; arrow[5] = layer;
             BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), y);
             battle.EffectSound(arrow, OriginalArrowRules.Create(arrow, tower.Record, targetX, targetY, (uint)(battle.Map.Width * 32), (uint)(battle.Map.Height * 32),
                 battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte));
-            battle.Stones.Add(arrow);
+            battle.Shot(arrow); battle.Stones.Add(arrow);
         }
     }
 }

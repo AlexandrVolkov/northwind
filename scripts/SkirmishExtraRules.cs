@@ -58,14 +58,14 @@ public sealed partial class Skirmish
     {
         var list = ids.ToArray(); LogOrder("Hold", list); if (Paused || Outcome != "") return false;
         var units = list.Select(Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false } && TakesOrders(a)).ToList();
-        foreach (var a in units) { a.Target = 0; a.Goal = null; a.ResumeGoal = null; a.LastJob = null; WriteOrder(a, 0x40); a.Holding = true; }
+        foreach (var a in units) { a.Target = 0; a.Goal = null; a.ResumeGoal = null; a.LastJob = null; a.Withdraws = null; WriteOrder(a, 0x40); a.Holding = true; }
         return units.Count > 0;
     }
     /// <summary>Any other order lets them go.</summary>
     private void EndHold(string op, IEnumerable<uint>? ids, int[] ints)
     {
-        if (op is "SquadMove" or "SquadAttack" or "SquadTimber" or "SquadMine" or "SquadCapture") { foreach (var a in SquadMembers((byte)ints[0])) a.Holding = false; }
-        else if (op is "Move" or "Attack" or "Stop" or "OrderCapture" or "OrderLeaderBuild" or "OrderDig" && ids != null) foreach (uint id in ids) if (Find(id) is { } a) a.Holding = false;
+        if (op is "SquadMove" or "SquadAttack" or "SquadTimber" or "SquadMine" or "SquadCapture") { foreach (var a in SquadMembers((byte)ints[0])) { a.Holding = false; a.Withdraws = null; } }
+        else if (op is "Move" or "Attack" or "Stop" or "OrderCapture" or "OrderLeaderBuild" or "OrderDig" && ids != null) foreach (uint id in ids) if (Find(id) is { } a) { a.Holding = false; a.Withdraws = null; }
     }
     /// <summary>After the unit's own decision: the walk to an enemy is not begun, and the enemy out of reach is forgotten, so that the next update looks for one in reach. A step aside for its own people stays.</summary>
     private static void KeepPlace(SkirmishActor actor)
@@ -87,7 +87,7 @@ public sealed partial class Skirmish
     /// <summary>The same «Ремонт» as by the button, started for every damaged building of the player while his stores hold ten steps of it.</summary>
     private void StartAutoRepairs()
     {
-        if (!Rules.AutoRepair || (_globalTick & 7) != 0) return;
+        if (!Rules.AutoRepair || (_globalTick & 7) != 0 || PlayerLed && Absence == AbsenceOrder.SpendNothing) return;
         foreach (var b in Actors)
         {
             if (b.Team != 0 || !b.Structure || b.NoAutoRepair || b.Repairing || !b.Alive || b.Ruined || b.ConstructionRemaining > 0 || (sbyte)b.Record[0x19] >= b.Template.InitialCondition) continue;

@@ -27,6 +27,7 @@ public sealed partial class Skirmish
 
     private void StrongSettlement(int slot)
     {
+        if (Level > 0 && slot != Rules.PlayerSlot) { ForgeAi(slot); LearnAi(slot); }
         if (Level == 0 || slot == Rules.PlayerSlot || _participants[slot][0] != 2 || _aiBlocks[slot] is not { } ai) return;
         if (Rules.TowerKinds && Level >= 3) foreach (var t in Actors) if (t.Index02 == TowerIndex && t.Record[3] == slot && t is { Alive: true, TowerThought: false, ConstructionRemaining: > 0 }) CrownTower(t, slot);
         TidyOrders(ai, slot);   // after every turn: an order of the planner is carried out in the turn that makes it, and the barracks takes the money in the next update
@@ -136,6 +137,6 @@ public sealed partial class Skirmish
         if (!KnowsTower(kind, slot)) kind = KnowsTower(TowerKind.Catapult, slot) ? TowerKind.Catapult : TowerKind.Scout;
         ResourceQuad plain = TowerPrice(TowerKind.Plain), price = TowerPrice(kind), have = AiResources(slot);
         long First = (long)have.First + plain.First - price.First, Second = (long)have.Second + plain.Second - price.Second, Third = (long)have.Third + plain.Third - price.Third; if (First < 0 || Second < 0 || Third < 0) return;
-        SetAiResources(slot, have with { First = (uint)First, Second = (uint)Second, Third = (uint)Third }); tower.TowerKind = kind; tower.TowerFacing = 4;
+        var rest = have with { First = (uint)First, Second = (uint)Second, Third = (uint)Third }; Book(LedgerKind.Build, slot, have, rest); SetAiResources(slot, rest); tower.TowerKind = kind; tower.TowerFacing = 4;
     }
 }
