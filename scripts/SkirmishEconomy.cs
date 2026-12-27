@@ -83,6 +83,8 @@ public sealed partial class Skirmish
         var cell = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
         return (actor.VisibleTo & (byte)(1 << player)) == 0 || InForestCell(cell) && !Scouted(cell, player);
     }
+    /// <summary>The trees stand over the man, even when a scout tower shows him: he is known to be there and is still not drawn on top of them. Without the scout towers (the port) nothing more than <see cref="HiddenFrom"/>.</summary>
+    public bool UnderTrees(SkirmishActor actor) => (actor.Record[0x0d] & 3) != 2 && actor is { Structure: false, Scenery: false } && InForestCell(new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5)));
     public bool InForest(SkirmishActor actor) => !actor.Structure && InForestCell(actor.Cell);   // terrain class 1 (LE:1 6859: a foreign object there is not pickable)
     public bool Harvestable(Vector2I cell) => Inside(cell) && OriginalForestryRules.IsTimber(
         OriginalForestryRules.Property(_properties, Map.Cells[cell.Y * Map.Width + cell.X]));
