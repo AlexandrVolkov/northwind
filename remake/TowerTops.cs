@@ -20,12 +20,13 @@ public static class TowerTops
     {
         if (tower.Frame is < Whole or > Worn) return;
         // The drum of a machine stands on the deck; the pivot of a cell is at (32, 44).
-        void Put(int row, int column, Vector2 at) => game.DrawTextureRectRegion(Sheet, new Rect2(tower.Position + at - new Vector2(32, 44), new Vector2(Cell, Cell)), Region(row, column));
+        var fine = HdPictures.TowerTops;
+        void Put(int row, int column, Vector2 at) => game.DrawTextureRectRegion(fine ?? Sheet, new Rect2(tower.Position + at - new Vector2(32, 44), new Vector2(Cell, Cell)), fine == null ? Region(row, column) : new Rect2(Region(row, column).Position * 4, Region(row, column).Size * 4));
         if (tower.TowerKind != TowerKind.Scout)
         {
             int loading = tower.Record[0x24], full = 60;   // +24 counts from 0 after a shot
             Put(Row(tower.TowerKind) + tower.TowerFacing, loading >= full ? 0 : loading < 3 ? 1 : loading < 9 ? 2 : 3 + (loading - 9) * 7 / (full - 9), new(-2, -23)); return;
         }
-        game.DrawTexture(Scout, tower.Position + new Vector2(-2, -38) - new Vector2(32, 44));   // on the roof
+        game.DrawTextureRect(HdPictures.TowerScout ?? Scout, new Rect2(tower.Position + new Vector2(-2, -38) - new Vector2(32, 44), new Vector2(Cell, Cell)), false);   // on the roof
     }
 }

@@ -1108,20 +1108,20 @@ public partial class SkirmishMain : Node2D
         for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)
         {
             int tile = (int)(Battle.Map.Cells[y * Battle.Map.Width + x] & 65535);
-            DrawTextureRectRegion(_terrain, new Rect2(x * 32, y * 32, 32, 32), new Rect2(tile % 32 * 32, tile / 32 * 32, 32, 32));
+            if (Pictures?.Tile(this, tile, new Vector2(x * 32, y * 32)) != true) DrawTextureRectRegion(_terrain, new Rect2(x * 32, y * 32, 32, 32), new Rect2(tile % 32 * 32, tile / 32 * 32, 32, 32));
         }
         foreach (var record in Battle.Sparks)
             if (_frames.TryGetValue(("ARMY__00.EFF", record[0], BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(3))), out var spark))
-                DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(record, spark.Width, spark.Height), new Vector2(spark.Width, spark.Height)), new Rect2(spark.X, spark.Y, spark.Width, spark.Height));
+                DrawFrame(spark, OriginalEffectAnchor(record, spark.Width, spark.Height));
         if (Battle.PoolEffects(2, 0x1a, 7) is { Count: > 0 } clouds)   // the dust of a dropped cargo (ARMY__02 type 1Ah, 62x62) and the dust at the sides of a finished gate (type 7, 7x70, frame 663h) in the effect pool
             foreach (var cloud in clouds)
                 if (_frames.TryGetValue(("ARMY__02.EFF", cloud[0], BinaryPrimitives.ReadUInt16LittleEndian(cloud.AsSpan(3))), out var dustFrame))
-                    DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(cloud, dustFrame.Width, dustFrame.Height), new Vector2(dustFrame.Width, dustFrame.Height)), new Rect2(dustFrame.X, dustFrame.Y, dustFrame.Width, dustFrame.Height));
+                    DrawFrame(dustFrame, OriginalEffectAnchor(cloud, dustFrame.Width, dustFrame.Height));
         foreach (var pit in Battle.Pits)
         {
             var spot = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(8)));
             if (_frames.TryGetValue(("ARMY__03.DAT", 12, BinaryPrimitives.ReadUInt16LittleEndian(pit.AsSpan(1))), out var pitFrame))
-                DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]), new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
+                DrawFrame(pitFrame, spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]));
         }
         foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7 || Skirmish.IsWorkerPit(a))) DrawActor(actor);   // the bridges and the pits (plane 0) lie under everything that walks
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
@@ -1136,7 +1136,7 @@ public partial class SkirmishMain : Node2D
             if (actor != null) { Shift(actor); DrawActor(actor); Shift(null); continue; }
             if (print![0] is not (1 or 0x10 or 0x17) || print[1] != 0) { DrawDeathPicture(print); continue; }
             if (OriginalFootsteps.Anchor(print, Battle.Fx.Types) is { } at && _frames.TryGetValue(("ARMY__00.EFF", print![0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
-                DrawTextureRectRegion(_sprites, new Rect2(at.X, at.Y, footFrame.Width, footFrame.Height), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
+                DrawFrame(footFrame, new Vector2(at.X, at.Y));
         }
         // 1D53F: after the sorted list, the effects whose type has the mode bit 4 are drawn over it (C55: the flags of finished buildings and their sparks, ARMY__02 types 1Ch/1Dh and ARMY__01 types 1Dh/1Eh, mode 6).
         foreach (var flag in (Battle.PoolEffects(2, 0x1c, 0x1d) ?? []).Concat(Battle.PoolEffects(1, 0x1d, 0x1e) ?? [])) DrawFlag(flag);
@@ -1217,12 +1217,8 @@ public partial class SkirmishMain : Node2D
             float progress = 1f - falling / (float)Skirmish.CollapseTicks;
             ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
             if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
-            var ruinSize = new Vector2(ruin.Width, ruin.Height);
             var ruinAt = at - new Vector2(ruin.Width >> 1, ruin.Height >> 1);   // the building it replaces is drawn by 1D3A4 (OriginalAnchor), so is its fall
-            var tint = Colors.White;
-            if (ruin.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(owner), out var ruinSheet))
-                DrawTextureRectRegion(ruinSheet, new Rect2(ruinAt, ruinSize), new Rect2(ruin.TeamSlot % 64 * 64, ruin.TeamSlot / 64 * 64, ruin.Width, ruin.Height), tint);
-            else DrawTextureRectRegion(_sprites, new Rect2(ruinAt, ruinSize), new Rect2(ruin.X, ruin.Y, ruin.Width, ruin.Height), tint);
+            DrawFrame(ruin, ruinAt, owner);
         }
         foreach (var ruin in Battle.PoolRuins)
         {
@@ -1232,10 +1228,7 @@ public partial class SkirmishMain : Node2D
             if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
             string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
             if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
-            var size = new Vector2(frame.Width, frame.Height); var place = OriginalEffectAnchor(ruin, frame.Width, frame.Height);
-            if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(ruin[2]), out var sheet))
-                DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
-            else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
+            DrawFrame(frame, OriginalEffectAnchor(ruin, frame.Width, frame.Height), ruin[2]);
         }
         foreach (var remains in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) != 0 || r[0] == 1 && r[1] is 1 or 2)) DrawDeathPicture(remains);
         foreach (var arrow in Battle.Arrows)
@@ -1270,22 +1263,19 @@ public partial class SkirmishMain : Node2D
         foreach (var rock in Battle.Rocks)   // a rock flies: 16×16 frames of the record (+3), raised by the height +10 (8.8 px)
             if (_frames.TryGetValue(("ARMY__00.EFF", 0x18, BinaryPrimitives.ReadUInt16LittleEndian(rock.AsSpan(3))), out var rockFrame))
             {
-                Shift(rock); DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(rock, 16, 16), new Vector2(16, 16)), new Rect2(rockFrame.X, rockFrame.Y, 16, 16));
+                Shift(rock); DrawFrame(rockFrame, OriginalEffectAnchor(rock, 16, 16));
             }
         Shift(null);
         foreach (var remains in Battle.Stones.Where(r => r[0] == 7 && r[1] == 3))   // the remains of a broken jug (ARMY__03 effect 7): 32×32, the frame of the record
             if (_frames.TryGetValue(("ARMY__03.EFF", 7, BinaryPrimitives.ReadUInt16LittleEndian(remains.AsSpan(3))), out var remainsFrame))
-                DrawTextureRectRegion(remainsFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(remains, 32, 32), new Vector2(32, 32)), new Rect2(remainsFrame.X, remainsFrame.Y, 32, 32));
+                DrawFrame(remainsFrame, OriginalEffectAnchor(remains, 32, 32));
         foreach (var dragonFx in Battle.PoolEffects(3, 0x10, 0x11, 0x12, 0x13) ?? [])   // the dragon's fire, fall, fragments and animation (ARMY__03 effects 10h..13h): the frame of the record at 1D3A4's anchor
             if (_frames.TryGetValue(("ARMY__03.EFF", dragonFx[0], BinaryPrimitives.ReadUInt16LittleEndian(dragonFx.AsSpan(3))), out var dragonFrame))
-            {
-                var size = new Vector2(dragonFrame.Width, dragonFrame.Height);
-                DrawTextureRectRegion(dragonFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(dragonFx, dragonFrame.Width, dragonFrame.Height), size), new Rect2(dragonFrame.X, dragonFrame.Y, dragonFrame.Width, dragonFrame.Height));
-            }
+                DrawFrame(dragonFrame, OriginalEffectAnchor(dragonFx, dragonFrame.Width, dragonFrame.Height));
         foreach (var lightning in Battle.PoolEffects(0, 0x1e, 0x1f, 0x20) ?? []) DrawEffectSprite(lightning[0], lightning);   // the red, green and yellow lightning of the inventory (13A3, 13F9, 143D): 72×72, four frames
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
-                DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(flash, 72, 72), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
+                DrawFrame(flashFrame, OriginalEffectAnchor(flash, 72, 72));
         if (_ui.Visible)   // the line of a blow is a mark of the port for the debug panel F1: the original shows the sparks, chips and blood of its pool (9727) and nothing else
         foreach (var effect in Battle.Effects)
         {
@@ -1300,6 +1290,21 @@ public partial class SkirmishMain : Node2D
             { var next = new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16); DrawLine(point, next, new Color(.4f, 1, .7f, .45f), 1); point = next; }
         }
     }
+    /// <summary>Another set of pictures for the same frames and tiles; null in the port. A method returns false for a picture it does not have, and the original one is drawn.</summary>
+    public interface IPictures
+    {
+        bool Frame(CanvasItem on, BattleFrame frame, Vector2 at, int colours);
+        bool Tile(CanvasItem on, int tile, Vector2 at);
+    }
+    public IPictures? Pictures { get; set; }
+    /// <summary>A frame of the atlas with its corner at <paramref name="at"/>, in the colours of the owner (−1: as in the sprite).</summary>
+    private void DrawFrame(BattleFrame f, Vector2 at, int owner = -1)
+    {
+        int colours = owner >= 0 && f.TeamSlot >= 0 ? Battle.ColorTable((byte)owner) : -1; var place = new Rect2(at, new Vector2(f.Width, f.Height));
+        if (Pictures?.Frame(this, f, at, colours) == true) return;
+        if (colours >= 0 && _teamSheets.TryGetValue(colours, out var sheet)) DrawTextureRectRegion(sheet, place, new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height));
+        else DrawTextureRectRegion(f.Page == 1 ? _spritesHorde : _sprites, place, new Rect2(f.X, f.Y, f.Width, f.Height));
+    }
     /// <summary>A flag of a finished building or its spark (C55), as 1D53F draws an effect of mode 6: the frame +3 of ARMY__01/02.EFF (49×49 and 32×32 by the type table of the DAT)
     /// at x − width / 2, y − height / 2 − the lift +11h; the mode bit 2 recolours it by the owner +2 (1E153 with the table 97B + F5h · owner, COLOR_NN.TAB like the units).
     /// The original draws it in the layer +5 &amp; 3 of the record; the skirmish has one layer of objects. 1D53F does not look at the fog: the fog is drawn over it.</summary>
@@ -1307,11 +1312,7 @@ public partial class SkirmishMain : Node2D
     {
         string file = flag[1] == 1 ? "ARMY__01.EFF" : "ARMY__02.EFF";
         if (!_frames.TryGetValue((file, flag[0], BinaryPrimitives.ReadUInt16LittleEndian(flag.AsSpan(3))), out var f)) return;
-        var size = new Vector2(f.Width, f.Height);
-        var at = OriginalEffectAnchor(flag, f.Width, f.Height);
-        var texture = f.Page == 1 ? _spritesHorde : _sprites; var region = new Rect2(f.X, f.Y, f.Width, f.Height);
-        if (f.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(flag[2]), out var sheet)) { texture = sheet; region = new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height); }
-        DrawTextureRectRegion(texture, new Rect2(at, size), region);
+        DrawFrame(f, OriginalEffectAnchor(flag, f.Width, f.Height), flag[2]);
     }
     /// <summary>An ARMY__00 effect (arrow, stone, explosions, smoke, flames) from its original frame at 1D3A4's anchor; false when the frame is not in the atlas.</summary>
     /// <summary>The stand-in circle of the catapult's smoke (type 0Ah) whose frame is not in the atlas; null for every other effect: the footprints (types 1, 10h, 17h) lie in the same pool,
@@ -1323,15 +1324,12 @@ public partial class SkirmishMain : Node2D
     {
         string file = Battle.ArmyFileName(effect[1]); int number = BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3));
         if (!FrameOfArmy(file.Replace(".DAT", ".EFF"), number, out var f) && !FrameOfArmy(file, number, out f)) return;
-        var place = OriginalEffectAnchor(effect, f.Width, f.Height); var size = new Vector2(f.Width, f.Height);
-        if (f.TeamSlot >= 0 && effect[2] != 0xff && _teamSheets.TryGetValue(Battle.ColorTable(effect[2]), out var sheet))
-            DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height));
-        else DrawTextureRectRegion(f.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(f.X, f.Y, f.Width, f.Height));
+        DrawFrame(f, OriginalEffectAnchor(effect, f.Width, f.Height), effect[2] == 0xff ? -1 : effect[2]);
     }
     private bool DrawEffectSprite(byte type, ReadOnlySpan<byte> effect)
     {
         if (!_frames.TryGetValue(("ARMY__00.EFF", type, BinaryPrimitives.ReadUInt16LittleEndian(effect[3..])), out var f)) return false;
-        DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(effect, f.Width, f.Height), new Vector2(f.Width, f.Height)), new Rect2(f.X, f.Y, f.Width, f.Height));
+        DrawFrame(f, OriginalEffectAnchor(effect, f.Width, f.Height));
         return true;
     }
     /// <summary>The top-left corner of an effect of the pool as 1D3A4 draws it (1D403..1D428) and 1D53F the effects of mode bit 4 (1D59C..1D5C6):
@@ -1390,15 +1388,10 @@ public partial class SkirmishMain : Node2D
                 frame = shared;   // the same sprite frame of another template of the army (the hermits 14..21 share Rufin's frames, ARMY__03.SPR from 4)
         if (frame != null)
         {
-            var size = new Vector2(frame.Width, frame.Height);
             // 1D3A4 (1D4EA..1D52D; OriginalSpriteRenderer, verified): every object stands centred on its record's point, lifted by +0C:
             // left = X − (W >> 1), top = Y − (H >> 1) − OBE[+0C]. The DAT and SPR records have no anchor field (docs/sprite-anchor-audit.md, G5); the gate's lift is +0C too (D5B1/D61D).
-            var place = new Rect2(OriginalAnchor(actor, frame.Width, frame.Height), size);
             // The owner's colour (COLOR_NN.TAB of the owner's slot) only changes the sprite indices 240..255.
-            if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(actor.Record[3]), out var sheet))
-                DrawTextureRectRegion(sheet, place, new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
-            else
-                DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, place, new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
+            DrawFrame(frame, OriginalAnchor(actor, frame.Width, frame.Height), actor.Record[3]);
         }
         else if (!actor.Dying) DrawCircle(point - Vector2.Down * 12, 9, color);
         if (actor.TowerKind != TowerKind.Plain) TowerLook?.Draw(this, actor);

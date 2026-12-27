@@ -70,7 +70,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; Journal = new Chronicle(game); Alerts.Heard = Journal.Note; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel);
     }
@@ -183,6 +183,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             case "slower": StepSpeed(-1); break;
             case "map": game.ToggleCampaignMap(); break;
             case "journal": ToggleJournal(); break;
+            case "graphics": RemakeSettings.Set(hd: !RemakeSettings.Hd); Tell(RemakeSettings.Hd ? "Графика в высоком разрешении" : "Графика 1999 года"); break;
             case "saves": ToggleReturns(); break;
             case "settings": ToggleSettings(); break;
         }
@@ -281,7 +282,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
-        DrawChains(); DrawSite();
+        DrawReach(); DrawChains(); DrawSite();
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
@@ -309,6 +310,21 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
                 DrawString(ThemeDB.FallbackFont, to + new Vector2(-8, 4), number++.ToString(), HorizontalAlignment.Center, 16, 11, Colors.White); from = to;
             }
         }
+    }
+    /// <summary>The reach of the chosen shooters, and of a tower while its place is sought.</summary>
+    public List<Rect2I> Reaches()
+    {
+        if (!RemakeSettings.Reach) return [];
+        if (game.PlacingBuilding && game.PlacingTemplate is { TemplateIndex: 13 } tower && game.PlacingFactory)
+        {
+            var cell = CellOf(GetGlobalMousePosition()); if (Panel.Covers(GetViewport().GetMousePosition())) return [];
+            var raw = Convert.FromHexString(tower.RawRecordHex); return [game.PlacingTower == TowerKind.Scout ? Reach.Sight(cell) : Reach.Area(cell, raw, raw[0x72])];
+        }
+        return [.. game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a.Team == 0).Select(Reach.Of).OfType<Rect2I>()];
+    }
+    private void DrawReach()
+    {
+        foreach (var (from, to) in Reach.Border(Reaches())) { DrawLine((Vector2)from * 32, (Vector2)to * 32, new Color(0, 0, 0, .3f), 3); DrawLine((Vector2)from * 32, (Vector2)to * 32, new Color("ffd36b", .6f), 1.5f); }
     }
     /// <summary>The ground under a building that is being placed: the cells it may and may not stand on, the reach of the castle and what is missing.</summary>
     private void DrawSite()

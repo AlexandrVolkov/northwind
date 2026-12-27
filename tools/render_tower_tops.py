@@ -5,6 +5,7 @@ Usage: python3 tools/render_tower_tops.py   (writes remake/art/tower_tops.png an
 
 The sheet has cells of 64x64: rows 0-7 the catapult looking N, NE, E ... NW, rows 8-15 the ballista; ten cells in a row: 0 loaded, 1-9 from the shot to loaded again.
 The pivot stands at (32, 44) of a cell.
+The same in high resolution goes to assets/remake/hd.
 tower_scout.png is the lookout on the roof of the scout's tower, one cell."""
 import math
 from pathlib import Path
@@ -57,8 +58,9 @@ class Model:
         out = Model(); out.faces = [(p @ m.T, c) for p, c in self.faces]; return out
 
 
-def render(model, keep=None):
-    n = CELL * SCALE; depth = np.full((n, n), np.inf); rgb = np.zeros((n, n, 3))
+def render(model, keep=None, fine=1):
+    """fine: points of the picture for one pixel of the original; the finer one keeps the half-covered edges."""
+    size = CELL * fine; block = SCALE if fine == 1 else 3; scale = fine * block; n = size * block; depth = np.full((n, n), np.inf); rgb = np.zeros((n, n, 3))
     for points, color in model.faces:
         if keep is not None and not keep(points.mean(axis=0)):
             continue
@@ -71,7 +73,7 @@ def render(model, keep=None):
         if normal @ view < 0:
             normal = -normal
         shade = .34 + .86 * max(0, normal @ LIGHT)
-        sx = (points[:, 0] + PIVOT[0]) * SCALE; sy = (PIVOT[1] - points[:, 1] * math.sin(TILT) - points[:, 2] * math.cos(TILT)) * SCALE; dz = points[:, 1] * math.cos(TILT) - points[:, 2] * math.sin(TILT)
+        sx = (points[:, 0] + PIVOT[0]) * scale; sy = (PIVOT[1] - points[:, 1] * math.sin(TILT) - points[:, 2] * math.cos(TILT)) * scale; dz = points[:, 1] * math.cos(TILT) - points[:, 2] * math.sin(TILT)
         for tri in ((0, 1, 2), (0, 2, 3)):
             x, y, z = sx[list(tri)], sy[list(tri)], dz[list(tri)]; area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0])
             if abs(area) < 1e-6:
@@ -83,9 +85,9 @@ def render(model, keep=None):
             w1 = ((gx - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (gy - y[0])) / area; w2 = ((x[1] - x[0]) * (gy - y[0]) - (gx - x[0]) * (y[1] - y[0])) / area
             d = z[0] + w1 * (z[1] - z[0]) + w2 * (z[2] - z[0]); inside = (w1 >= -1e-6) & (w2 >= -1e-6) & (w1 + w2 <= 1 + 1e-6) & (d < depth[y0:y1, x0:x1] - 1e-6)
             depth[y0:y1, x0:x1][inside] = d[inside]; rgb[y0:y1, x0:x1][inside] = np.array(color) * shade
-    cover = np.isfinite(depth); blocks = cover.reshape(CELL, SCALE, CELL, SCALE); part = blocks.mean(axis=(1, 3))
-    total = (rgb * cover[..., None]).reshape(CELL, SCALE, CELL, SCALE, 3).sum(axis=(1, 3)); color = total / np.maximum(blocks.sum(axis=(1, 3)), 1)[..., None]
-    return color, part >= .4
+    cover = np.isfinite(depth); blocks = cover.reshape(size, block, size, block); part = blocks.mean(axis=(1, 3))
+    total = (rgb * cover[..., None]).reshape(size, block, size, block, 3).sum(axis=(1, 3)); color = total / np.maximum(blocks.sum(axis=(1, 3)), 1)[..., None]
+    return color, part >= .4 if fine == 1 else part
 
 
 def catapult(arm, loaded):
@@ -136,6 +138,16 @@ def palette():
     colours, counts = np.unique(used, axis=0, return_counts=True); return colours[counts > 200].astype(float)
 
 
+def main_fine(arms, strings, fine=4):
+    """The same models for the graphics in high resolution: assets/remake/hd/tower_tops.webp and tower_scout.webp."""
+    n = CELL * fine; grain = np.random.default_rng(7).normal(0, 1, (n, n))
+    for _ in range(3): grain = (grain + np.roll(grain, 1, 1) + np.roll(grain, -1, 1)) / 3   # a grain along the picture, not dots
+    grain = 1 + .05 * (grain / grain.std())[..., None]; out = ROOT / "assets/remake/hd"; out.mkdir(parents=True, exist_ok=True)
+    def picture(model): color, part = render(model, None, fine); return np.dstack([np.clip(color * grain, 0, 255), part * 255]).astype(np.uint8)
+    sheet = np.vstack([np.hstack([picture((catapult(*arms[k]) if row < 8 else ballista(*strings[k])).turned(row % 8)) for k in range(10)]) for row in range(16)])
+    Image.fromarray(sheet).save(out / "tower_tops.webp", quality=92, method=6); Image.fromarray(picture(nest())).save(out / "tower_scout.webp", quality=92, method=6)
+
+
 def main():
     colours = palette(); sheet = np.zeros((17 * CELL, 10 * CELL, 4), np.uint8); noise = np.random.default_rng(7).normal(1, .07, (CELL, CELL, 1))
     def put(row, column, picture):
@@ -151,7 +163,7 @@ def main():
     put(16, 0, render(nest(), lambda p: p[1] > 0 or p[2] < 1.5)); put(16, 1, render(nest(), lambda p: p[1] <= 0 and p[2] >= 1.5))
     cells = [Image.fromarray(sheet[16 * CELL:17 * CELL, k * CELL:(k + 1) * CELL].copy()) for k in (0, 1)]; whole = Image.new("RGBA", (CELL, CELL)); [whole.alpha_composite(c) for c in cells]; whole.save(ROOT / "remake/art/tower_scout.png", optimize=True)
     sheet = sheet[:16 * CELL]
-    Image.fromarray(sheet).save(ROOT / "remake/art/tower_tops.png", optimize=True)
+    Image.fromarray(sheet).save(ROOT / "remake/art/tower_tops.png", optimize=True); main_fine(arms, strings)
 
 
 if __name__ == "__main__":

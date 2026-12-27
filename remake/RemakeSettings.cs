@@ -11,6 +11,10 @@ public static class RemakeSettings
     public static bool ColorBlind { get; private set; }
     /// <summary>The pictures between the updates of the world and the even scroll (<see cref="Motion"/>).</summary>
     public static bool Smooth { get; private set; } = true;
+    /// <summary>The enlarged pictures (<see cref="HdPictures"/>); false: the pixels of 1999.</summary>
+    public static bool Hd { get; private set; } = true;
+    /// <summary>The border of the reach of the chosen shooters and towers.</summary>
+    public static bool Reach { get; private set; } = true;
     /// <summary>False: nothing is written (the checks).</summary>
     public static bool Keep { get; set; } = true;
 
@@ -19,21 +23,21 @@ public static class RemakeSettings
     public static Color Warn => new(ColorBlind ? "f0e442" : "e2b23a");
     public static Color Bad => new(ColorBlind ? "e8640a" : "dd4a30");
 
-    public static void Set(int? size = null, bool? colorBlind = null, bool? smooth = null)
+    public static void Set(int? size = null, bool? colorBlind = null, bool? smooth = null, bool? hd = null, bool? reach = null)
     {
-        Size = Sizes.Contains(size ?? Size) ? size ?? Size : 100; ColorBlind = colorBlind ?? ColorBlind; Smooth = smooth ?? Smooth; Save();
+        Size = Sizes.Contains(size ?? Size) ? size ?? Size : 100; ColorBlind = colorBlind ?? ColorBlind; Smooth = smooth ?? Smooth; Hd = hd ?? Hd; Reach = reach ?? Reach; Save();
     }
     public static void Save()
     {
         if (!Keep) return;
-        var file = new ConfigFile(); file.SetValue("look", "size", Size); file.SetValue("look", "color_blind", ColorBlind); file.SetValue("look", "smooth", Smooth);
+        var file = new ConfigFile(); file.SetValue("look", "size", Size); file.SetValue("look", "color_blind", ColorBlind); file.SetValue("look", "smooth", Smooth); file.SetValue("look", "hd", Hd); file.SetValue("look", "reach", Reach);
         foreach (var act in KeySettings.All) if (KeySettings.Of(act.Id) != act.Usual) file.SetValue("keys", act.Id, KeySettings.Of(act.Id).ToString());
         file.Save(File);
     }
     public static void Load()
     {
         var file = new ConfigFile(); if (file.Load(File) != Error.Ok) return;
-        int size = file.GetValue("look", "size", 100).AsInt32(); Size = Sizes.Contains(size) ? size : 100; ColorBlind = file.GetValue("look", "color_blind", false).AsBool(); Smooth = file.GetValue("look", "smooth", true).AsBool();
+        int size = file.GetValue("look", "size", 100).AsInt32(); Size = Sizes.Contains(size) ? size : 100; ColorBlind = file.GetValue("look", "color_blind", false).AsBool(); Smooth = file.GetValue("look", "smooth", true).AsBool(); Hd = file.GetValue("look", "hd", true).AsBool(); Reach = file.GetValue("look", "reach", true).AsBool();
         KeySettings.Read(file.HasSection("keys") ? file.GetSectionKeys("keys").ToDictionary(k => k, k => file.GetValue("keys", k).AsString()) : []);
     }
 }
@@ -46,7 +50,7 @@ public static class KeySettings
     public static readonly Act[] All =
     [
         new("hero", "Главный герой", Key.F1), new("army", "Всё войско", Key.F2), new("worker", "Рабочий без дела", Key.F3), new("castle", "К замку", Key.Backspace), new("event", "К последнему событию", Key.Space),
-        new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
+        new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("graphics", "Графика: новая / 1999", Key.F12), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
         new("M", "Идти", Key.M, 0), new("S", "Стоять", Key.S, 1), new("H", "Держать позицию", Key.H, 2), new("P", "Патруль", Key.P, 3), new("A", "Атаковать", Key.A, 4), new("C", "Захватить", Key.C, 5),
         new("G", "Рубить лес", Key.G, 5), new("V", "Работать в шахте", Key.V, 6), new("K", "Отнести груз", Key.C, 7), new("B", "Построить", Key.B, 10), new("I", "Вещи", Key.I, 11),
     ];
