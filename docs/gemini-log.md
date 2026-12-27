@@ -1606,3 +1606,18 @@
 - `J04` (высокая — настройки экрана вместо журнала): `RemakeOverlay._Process:332` накладывает `CheatSettings.Chosen` и `RemakeSettings.Absence` поверх загруженного журнала; `DisplaySettings.OriginalAi` влияет на `ImprovedAi`/`AiLevel`; `ViewCorner` и `SearchTimeLimitMs` приходят от экрана/CPU.
 - `J05`–`J07`: `LogOrder` вызывает `EndHold`/`EndErrands` до проверок `Paused`/валидности цели (причём `EndHold` не знает `SquadIdle`/`GatherTimber`/`WorkMine`/`CarryLoad`); 8 приказов не проверяют `Paused`; `TakeFreeRegions` в живой игре идёт до 5 шагов `FirstArrival`, а при `SkirmishSave.Restore` — после.
 Проверки: `python3 tools/order_journal_audit.py --check` OK, `python3 -W default -m unittest tests/test_order_journal.py -v` (5/5 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок по 347 документам).
+
+## G166: Кого бьют сами: подкупленные, союзники, свои — 2026-12-27
+Коммиты: см. git log (`G166:`)
+Сделано: создан инструмент `tools/target_choice_audit.py` (`--write` / `--check`, без хрупких хешей), сгенерирован отчёт `docs/target-choice.md` и добавлен тест `tests/test_target_choice.py` (5 тестов, включая 3 поломки в `TemporaryDirectory`). Игровой код не менялся.
+Доказательства: проверены все **14** мест автовыбора цели в `scripts/` и `remake/` (28 опорных точек кода) по всем 7 случаям (подкупленный, союзник, мир, свой раненый, предводитель, здание с огнём `Ruined`, невидимый в лесу). Найдено **9** мест с пропущенными проверками (`C01`–`C09`):
+- `C01` (`scripts/SkirmishSkills.cs:StepVolley`): залп проверяет только `Alive` и дальность — добивает врага, ушедшего в лес, подкупленного, заключившего мир или перешедшего к игроку.
+- `C02` (`scripts/SkirmishSkills.cs:Grapeshot` `Crowd`): защищает только `a.Record[3] == actor.Record[3]` в радиусе 1 — не бережёт союзников, мирных, оборотней и своих на краю разлёта `4×4`/`5×5` (ранги 2–3), и через `Foe` видит невидимых в лесу.
+- `C03` (`scripts/SkirmishSkills.cs:PiercingBolt`/`PierceOn`): через `Foe` видит невидимых в лесу, пробивает горящие здания (`!Standing`), забывает `!Overlooked` в счётчике `met.Count(AtWar)` и задевает `Blast`-ом всех в клетке цели.
+- `C04` (`scripts/SkirmishSkills.cs:StepArsonist`/`FireStops`): ИИ-поджигатель через `Foe` видит 3 невидимых бойцов в лесу; `FireStops` останавливает только врагов, поэтому свои и союзники сами шагают в свой огонь (сам урон `StepFlame` по площади ошибкой не считается).
+- `C05` (`remake/AttackMove.cs:IsFoe` + патруль + `CarefulHero`): ветка `|| f.Target != 0 && Find(Target).Team == 0` может заставить отряд дважды ударить мирного/союзника со старым `Target` и автоматически объявить войну; также не отфильтрован `HiddenDragon`.
+- `C06` (`scripts/SkirmishImprovedAi.cs:48`): волны улучшенного/сильного ИИ не проверяют `Standing` (бьют горящие руины) и `HiddenFrom`/`IsHidden` (идут на невидимых в лесу и исчезнувших магов), а фильтр `ARMY__02.DAT` игнорирует Орду и отшельников.
+- `C07` (`scripts/SkirmishTowerKinds.cs:TowerShot`): башни с катапультой/баллистой бьют камнем `3×3` / болтом с разбросом поверх своих, героя, союзников и оборотней.
+- `C08` (`scripts/SkirmishBribe.cs:Overlooked`): учитывает только `Rules.PlayerSlot`, поэтому союзники игрока бьют его оборотня, а сам оборотень по `HostileMask` прежнего народа бьёт союзников и мирных соседей игрока.
+- `C09` (`remake/OrderChain.cs:Give` и `scripts/SkirmishBribe.cs:StepTurncoats`): отложенная атака `Shift` и ведение оборотня не проверяют `HiddenFrom` при уходе цели в лес.
+Проверки: `python3 tools/target_choice_audit.py --check` OK, `python3 -W default -m unittest tests/test_target_choice.py -v` (5/5 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок по 348 документам).
