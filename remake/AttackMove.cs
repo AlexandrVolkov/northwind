@@ -52,6 +52,9 @@ public sealed class AttackMove(SkirmishMain game)
         Forget(); var b = game.Battle; if (_marches.Count == 0) { _read = b.Journal.Count; return; }
         ReadOrders(b); if (b.Paused || b.Outcome != "" || b.UpdatesRun < _next) return; _next = b.UpdatesRun + Period;
         var foes = b.Actors.Where(f => IsFoe(b, f)).ToList(); var strikes = new Dictionary<uint, List<uint>>();
+        // What one volley of the shooters already takes from each enemy: the others look for somebody else.
+        var volley = new Dictionary<uint, int>(); void Aim(SkirmishActor by, SkirmishActor at) { if (Shoots(by)) volley[at.Id] = volley.GetValueOrDefault(at.Id) + Fighter.Wound(by, at); }
+        foreach (var (id, march) in _marches) if (march.Foe != 0 && b.Find(id) is { Alive: true } by && foes.Find(f => f.Id == march.Foe) is { } at) Aim(by, at);
         foreach (var (id, march) in _marches.ToList())
         {
             if (b.Find(id) is not { Alive: true } unit) { _marches.Remove(id); continue; }
@@ -59,13 +62,14 @@ public sealed class AttackMove(SkirmishMain game)
             if (unit.Cell != march.Cell || old != null && old.Health != march.FoeHealth) { march.Cell = unit.Cell; march.FoeHealth = old?.Health ?? 0; march.Since = now; }
             bool stuck = now - march.Since > Patience;
             if (old != null && (stuck || Far(unit.Cell, march.From) > Leash)) { march.GivenUp[old.Id] = now + 2 * Patience; old = null; march.Since = now; stuck = false; }
-            var foe = Nearest(unit, foes, march, now);
+            var foe = Nearest(unit, foes, march, now, volley);
             // A building waits while somebody dangerous is near.
             if (old != null && (foe == null || Weight(foe) >= Weight(old))) foe = old;
             if (foe != null)
             {
                 if (foe.Id == march.Foe && unit.Target == foe.Id) continue;
                 if (march.Foe == 0) march.From = unit.Cell;
+                if (Shoots(unit) && old != null && old.Id != foe.Id) volley[old.Id] -= Fighter.Wound(unit, old); if (foe.Id != march.Foe) Aim(unit, foe);
                 march.Foe = foe.Id; march.FoeHealth = foe.Health; march.Since = now;
                 if (!strikes.TryGetValue(foe.Id, out var list)) strikes[foe.Id] = list = []; list.Add(id); continue;
             }
@@ -77,12 +81,13 @@ public sealed class AttackMove(SkirmishMain game)
         _read = b.Journal.Count;
     }
     /// <summary>An enemy the player sees: at war with him, or a beast that hunts his people.</summary>
-    private bool IsFoe(Skirmish b, SkirmishActor f) => f.Team != 0 && f.Standing && !Skirmish.IsHidden(f) && b.Attackable(f) && game.Explored(f.Cell) && !b.HiddenFrom(f, b.Rules.PlayerSlot)
+    public bool IsFoe(Skirmish b, SkirmishActor f) => f.Team != 0 && f.Standing && !Skirmish.IsHidden(f) && b.Attackable(f) && game.Explored(f.Cell) && !b.HiddenFrom(f, b.Rules.PlayerSlot)
         && (b.Diplomacy.AtWar(b.Rules.PlayerSlot, f.Record[3]) || f.Target != 0 && b.Find(f.Target) is { Team: 0 });
     /// <summary>Who strikes back comes first, then the workers, then the buildings.</summary>
     private static int Weight(SkirmishActor f) => f.Rules.Damage > 0 ? 0 : f.Structure ? 2 : 1;
+    private static bool Shoots(SkirmishActor a) => Fighter.Range(a) > 1;
     private static int Far(Vector2I a, Vector2I b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
-    private static SkirmishActor? Nearest(SkirmishActor unit, List<SkirmishActor> foes, March march, long now) => foes
+    private static SkirmishActor? Nearest(SkirmishActor unit, List<SkirmishActor> foes, March march, long now, Dictionary<uint, int> volley) => foes
         .Where(f => Far(unit.Cell, f.Cell) <= Sight && !(march.GivenUp.TryGetValue(f.Id, out long until) && until > now))
-        .OrderBy(Weight).ThenBy(f => unit.Position.DistanceSquaredTo(f.Position)).ThenBy(f => f.Id).FirstOrDefault();
+        .OrderBy(Weight).ThenBy(f => Shoots(unit) && volley.TryGetValue(f.Id, out int wound) && wound >= Fighter.Life(f)).ThenBy(f => unit.Position.DistanceSquaredTo(f.Position)).ThenBy(f => f.Id).FirstOrDefault();
 }
