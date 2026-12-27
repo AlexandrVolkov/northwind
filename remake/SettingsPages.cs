@@ -17,6 +17,8 @@ public partial class RemakePanel
     public Rect2 ReachRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 366), new Vector2(218, 38));
     public Rect2 CheatRect(int row) => new(ReturnBox.Position + new Vector2(24, 78 + row * 44), new Vector2(440, 38));
 
+    /// <summary>The page «Помощь»: two columns.</summary>
+    public Rect2 HelpRect(int row) => new(ReturnBox.Position + new Vector2(24 + row / 9 * 374, 66 + row % 9 * 44), new Vector2(362, 38));
     private static IEnumerable<(string Text, bool On, Action Do)> HelpRows() => RemakeSettings.Helps.Select(h => (h.Text, RemakeSettings.On(h.Id), (Action)(() => RemakeSettings.Turn(h.Id, !RemakeSettings.On(h.Id)))));
     private void PressSettings(Vector2 p, int page)
     {
@@ -32,7 +34,7 @@ public partial class RemakePanel
             for (int k = 0; k < RemakeSettings.Sizes.Length; k++) if (SizeRect(k).HasPoint(p)) { RemakeSettings.Set(size: RemakeSettings.Sizes[k]); return; }
             for (int k = 0; k < 2; k++) if (ColorRect(k).HasPoint(p)) { RemakeSettings.Set(colorBlind: k == 1); return; } else if (SmoothRect(k).HasPoint(p)) { RemakeSettings.Set(smooth: k == 0); return; } else if (GraphicsRect(k).HasPoint(p)) { RemakeSettings.Set(hd: k == 0); return; } else if (ReachRect(k).HasPoint(p)) { RemakeSettings.Set(reach: k == 0); return; }
         }
-        else { int line = 0; foreach (var (_, _, act) in page == 2 ? HelpRows() : CheatSettings.Rows()) if (CheatRect(line++).HasPoint(p)) { act(); return; } }
+        else { int line = 0; foreach (var (_, _, act) in page == 2 ? HelpRows() : CheatSettings.Rows()) if ((page == 2 ? HelpRect(line++) : CheatRect(line++)).HasPoint(p)) { act(); return; } }
     }
     private void DrawBox()
     {
@@ -72,9 +74,9 @@ public partial class RemakePanel
         {
             int line = 0; foreach (var (text, on, _) in page == 2 ? HelpRows() : CheatSettings.Rows())
             {
-                var r = CheatRect(line++); Box(r, Well, r.HasPoint(Mouse) ? Gold : Edge); var mark = new Rect2(r.Position + new Vector2(10, 9), new Vector2(20, 20)); Box(mark, Dark, Bronze, 2);
+                var r = page == 2 ? HelpRect(line++) : CheatRect(line++); Box(r, Well, r.HasPoint(Mouse) ? Gold : Edge); var mark = new Rect2(r.Position + new Vector2(10, 9), new Vector2(20, 20)); Box(mark, Dark, Bronze, 2);
                 if (on) DrawPolyline([ToScreen(mark.Position + new Vector2(3, 10)), ToScreen(mark.Position + new Vector2(8, 16)), ToScreen(mark.Position + new Vector2(18, 3))], Gold, 3 * Unit, true);
-                Write(text, r.Position + new Vector2(42, 6), 20, Ink);
+                Write(text, r.Position + new Vector2(42, 6), Fit(_font, text, 20, r.Size.X - 50), Ink);
             }
         }
     }

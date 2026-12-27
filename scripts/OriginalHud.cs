@@ -177,7 +177,7 @@ public partial class OriginalHud : Node2D
     public Rect2 LabRowRect(int k) => new(262 + Shift, 105 + 22 * k, 198, 20);
     public Skirmish.ResearchRow? LabRowAt(Vector2 logical)
     {
-        if (Game?.Battle == null || Game.SelectedLab == null || Game.LabDialog != null || MenuOpen) return null;
+        if (Game?.Battle == null || Game.SelectedLab == null || Game.LabDialog != null || MenuOpen || PanelHidden) return null;
         var rows = Game.LabRows();
         for (int k = 0; k < rows.Count; k++) if (LabRowRect(k + 1).HasPoint(logical)) return rows[k];
         return null;
@@ -280,7 +280,7 @@ public partial class OriginalHud : Node2D
         if (Game.ManuscriptOpen) DrawManuscript();   // its parts come after the rows of the inventory in the queue
         else DrawInventory();
         if (Game.LabDialog != null || Game.ManuscriptOpen) return;
-        if (Game.SelectedLab is { } lab && !MenuOpen) { DrawLabList(lab); return; }
+        if (Game.SelectedLab is { } lab && !MenuOpen && !PanelHidden) { DrawLabList(lab); return; }
         if (PanelHidden || MenuOpen || Game.BuildPanel is not { } panel) return;
         foreach (var row in panel.Rows)
         {

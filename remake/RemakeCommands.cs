@@ -2,9 +2,9 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
-public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None);
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None, byte? Research = null);
 /// <summary>What the remake itself does with the selected units.</summary>
-public enum UnitAct { None, Heal, Veterans, Wounded, Trek }
+public enum UnitAct { None, Heal, Veterans, Wounded, Trek, Together }
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
 public sealed partial class RemakeCommands(SkirmishMain game, Producers producers)
@@ -37,6 +37,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         {
             int hurt = own.Count(Hurt); if (game.Battle.PlayerCastle is { Alive: true }) Extra(8, "R", hurt > 0 ? $"Отвести раненых к замку: {hurt}" : "Отвести раненых: их нет", UnitAct.Heal, hurt > 0);
             if (game.Battle.CampaignPlace != null && game.Battle.Hero is { Alive: true }) Extra(14, "U", "В поход", UnitAct.Trek, true);
+            if (game.Battle.Rules.PaceTogether && Soldiers() is { Count: > 1 } squad) { bool pace = InStep(squad); Extra(7, "L", pace ? "Идут вместе, шагом самого медленного" : "Идти вместе", UnitAct.Together, true, pace); }
             if (own.Count > 1) { int old = own.Count(Veteran); Extra(12, "E", $"Выбрать опытных: {old}", UnitAct.Veterans, old > 0); Extra(13, "W", $"Выбрать раненых: {hurt}", UnitAct.Wounded, hurt > 0); }
         }
         if (Single is { Alive: true, ConstructionRemaining: <= 0 } producer && CanList(producer))
@@ -50,7 +51,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
                         card.Add(new(cell, Grid[cell++].ToString(), Skirmish.TowerName(kind), null, new(game.Battle.TowerTemplate, 13, () => game.BeginTowerPlacement(kind)), game.Battle.CanAfford(game.Battle.TowerPrice(kind)),
                             game.PlacingTemplate?.TemplateIndex == 13 && game.PlacingTower == kind, false, kind));
         }
-        AddSmithy(card);
+        AddSmithy(card); AddResearch(card);
         if (Single is { } maker && RallyPoints.Produces(maker) && card.TrueForAll(c => c.Cell != 9) && (producers.Repeats(maker.Id) || maker.Record.AsSpan(0x22, 5).ToArray().Any(t => t != 0xff)))
             card.Add(new(9, "G", producers.Repeats(maker.Id) ? "Повтор заказов включён" : "Повторять заказы", null, null, true, producers.Repeats(maker.Id), Repeat: true));
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
@@ -60,6 +61,8 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     }
     private List<SkirmishActor> Soldiers() => game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList();
     private List<SkirmishActor> Own() => game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false }).ToList();
+    /// <summary>All of them march as one squad.</summary>
+    private static bool InStep(List<SkirmishActor> men) => men[0].Together != 0 && men.TrueForAll(a => a.Together == men[0].Together);
     /// <summary>Less than half of the health.</summary>
     public static bool Hurt(SkirmishActor a) => a.Health * 2 < a.MaxHealth;
     /// <summary>The marks of the experience: 0 to 3 (the original heals a man by the same quarters of the 127).</summary>
@@ -69,6 +72,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     private bool Do(UnitAct act)
     {
         if (act == UnitAct.Trek) { OpenTrek?.Invoke(); return true; }
+        if (act == UnitAct.Together) { var men = Soldiers(); if (!game.Battle.WalkTogether(men.Select(a => a.Id), !InStep(men))) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         var own = Own(); var some = act == UnitAct.Veterans ? own.Where(Veteran).ToList() : own.Where(Hurt).ToList(); if (some.Count == 0) return false;
         if (act is UnitAct.Veterans or UnitAct.Wounded) { ControlGroups.SelectUnits(game, [.. some.Select(a => a.Id)]); return true; }
         var castle = game.Battle.PlayerCastle; if (castle is not { Alive: true }) return false;
@@ -100,6 +104,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         if (command.Act != UnitAct.None) return Do(command.Act);
         if (command.Repeat) return producers.ToggleRepeat();
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); PatrolArmed = command.Patrol; return true; }
+        if (command.Research is { } topic) { if (Single is not { } lab || game.Battle.ResearchRows().FirstOrDefault(r => r.Id == topic) is not { } row || !game.Battle.StartResearch(lab, row)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Page >= 0) { _page = command.Page; return true; }
         if (command.Upgrade is { } upgrade) { if (Single is not { } forge || !game.Battle.Forge(forge, upgrade)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;
