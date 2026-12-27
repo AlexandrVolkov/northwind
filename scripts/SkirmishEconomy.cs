@@ -354,7 +354,7 @@ public sealed partial class Skirmish
     /// <summary>The end of a construction: the player's message; in the journals older than the version 27 also the events of the tech tree, which AFDB writes when the building is laid (<see cref="BuildingLaid"/>); false for an enemy building.</summary>
     private bool FinishConstruction(SkirmishActor building)
     {
-        if (building.Team == 0) { Log(building.Title + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
+        if (building.Team == 0) { Log(building.Title + " " + Gender(building.Title, ("готов", "готова", "готовы")) + "."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
         if (Rules.OldBuildEvents) EnemyBuildingFinished(building); return false;
     }
 

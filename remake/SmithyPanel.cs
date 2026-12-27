@@ -56,7 +56,7 @@ public partial class RemakePanel
         {
             foreach (var (icon, value) in new[] { (1, price.First), (2, price.Second), (0, price.Third) })
                 if (value > 0) { DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(x, y + 2, 34, 19)), new Rect2(icon * 128, 0, 117, 64)); Write(value.ToString(), new(x + 38, y - 1), 19, Ink, true); x += 82; }
-            Write($"{seconds / game.Battle.WorkSpeed(Selected()[0]):0} с", new(r.End.X - 16, y - 1), 19, Ink, true, true); y += 30;
+            Write((game.Battle.Cheats & SkirmishCheats.FastUnits) != 0 ? "сразу" : $"{seconds / game.Battle.WorkSpeed(Selected()[0]):0} с", new(r.End.X - 16, y - 1), 19, Ink, true, true); y += 30;
         }
         if (command.Why != "") Write(command.Why, new(r.Position.X + 16, y), 17, done ? new Color("a9dc7a") : command.Armed ? Gold : new Color("ff8f6a"));
     }

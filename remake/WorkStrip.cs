@@ -23,7 +23,7 @@ public partial class RemakePanel
             else if (RallyPoints.Produces(a))
             {
                 var row = a.Record.AsSpan(0x22, 5).ToArray().Where(t => t != 0xff).ToArray(); if (row.Length == 0) { list.Add(new(a, "без дела", 0, 0, true, false)); continue; }
-                var made = b.TemplateOf(row[0]); bool stuck = a.Record[0x15] == 0 && !b.CanAfford(made); list.Add(new(a, stuck ? $"{made.Name}: {b.MissingResources(made)}" : $"готовится {made.Name}", a.Record[0x15] == 0 ? 0 : Math.Min(1, (float)a.Record[0x27] / Math.Max(1, (int)made.InitialCondition)), b.Orders(a).Count, false, stuck));
+                var made = b.TemplateOf(row[0]); bool stuck = a.Record[0x15] == 0 && b.MissingForUnit(made) != ""; list.Add(new(a, stuck ? $"{made.Name}: {b.MissingResources(made)}" : $"готовится {made.Name}", a.Record[0x15] == 0 ? 0 : Math.Min(1, (float)a.Record[0x27] / Math.Max(1, (int)made.InitialCondition)), b.Orders(a).Count, false, stuck));
             }
             else if (Skirmish.IsPlayerLab(a))
             {

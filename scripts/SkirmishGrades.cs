@@ -233,7 +233,7 @@ public sealed partial class Skirmish
     /// <summary>What a stopped side line gives back: the share of the original's «Отмена» (AA65).</summary>
     private void RefundLine(SkirmishActor p, int k)
     {
-        var line = Line(p, k); var template = _templates.Armies[p.Source.TemplateFile].Templates[line[0x22]]; var have = Wallet(p.Team); var back = OriginalProductionRules.Refund(have, Price(template), line[0x27], template.InitialCondition);
+        var line = Line(p, k); var template = _templates.Armies[p.Source.TemplateFile].Templates[line[0x22]]; var have = Wallet(p.Team); var back = OriginalProductionRules.Refund(have, PaidPrice(p, template), line[0x27], template.InitialCondition);
         Book(LedgerKind.Army, p.Record[3], have, back); SetWallet(p.Team, back); line.Clear(); line[0x22] = 0xff;
     }
     /// <summary>The whole queue is emptied; or, with <paramref name="keep"/>, only the work stops and the units of the side lines wait first.</summary>

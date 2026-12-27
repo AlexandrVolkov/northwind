@@ -72,6 +72,7 @@ public partial class RemakePanel
     {
         var kind = button.Kind; var ranks = button.Men.Select(Skirmish.SkillRank).Distinct().Order().ToList(); int best = ranks[^1]; string rank = ranks.Count == 1 ? $"ступень {best}" : $"ступени {ranks[0]}–{best}";
         var lines = new List<(string, Color)> { (game.Battle.SkillText(kind, best), Dim) };
+        if (ranks.Count > 1) { lines[0] = ($"Ступень {best}: {game.Battle.SkillText(kind, best)}", Dim); lines.Add(($"Ступень {ranks[0]}: {game.Battle.SkillText(kind, ranks[0])}", Dim)); }
         if (game.Battle.SkillPause(kind, best) is > 0 and var pause) lines.Add(($"Перезарядка {pause:0} с", Dim));
         if (best < 3) lines.Add(($"Ступень {best + 1}: {(best == 1 ? Skirmish.SecondRank : Skirmish.ThirdRank)} опыта у {(Skirmish.IsGift(kind) ? "предводителя" : "бойца")}", Dim));
         if (button.Choice) { lines.Add(("Щелчок: выбрать. Умение одно на весь поход", Gold)); HintBox(Skirmish.SkillName(kind), "", lines); return; }
@@ -88,7 +89,7 @@ public partial class RemakePanel
         float width = Math.Max(360, Math.Max(TextWidth(_bold, title, 21) + 90, lines.Max(l => TextWidth(_font, l.Text, 18)) + 32)), height = 42 + 25 * lines.Count + (gold > 0 ? 30 : 0);
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2); Write(title, r.Position + new Vector2(16, 7), 21, Ink, true); if (key != "") Write($"[{key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true); float y = r.Position.Y + 36;
         foreach (var (text, color) in lines) { Write(text, new(r.Position.X + 16, y), 18, color); y += 25; }
-        if (gold == 0) return; DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(r.Position.X + 16, y + 4, 34, 19)), new Rect2(0, 0, 117, 64)); Write(gold.ToString(), new(r.Position.X + 54, y + 1), 19, Ink, true); Write($"{Skirmish.LessonSeconds / game.Battle.MillSpeed(game.Battle.Rules.PlayerSlot):0} с", new(r.End.X - 16, y + 1), 19, Ink, true, true);
+        if (gold == 0) return; DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(r.Position.X + 16, y + 4, 34, 19)), new Rect2(0, 0, 117, 64)); Write(gold.ToString(), new(r.Position.X + 54, y + 1), 19, Ink, true); Write((game.Battle.Cheats & SkirmishCheats.FastUnits) != 0 ? "сразу" : $"{Skirmish.LessonSeconds / game.Battle.MillSpeed(game.Battle.Rules.PlayerSlot):0} с", new(r.End.X - 16, y + 1), 19, Ink, true, true);
     }
     private void LessonPicture(RemakeCommand command, SkillKind kind, Rect2 r, Color light)
     {

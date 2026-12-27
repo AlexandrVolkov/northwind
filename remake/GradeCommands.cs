@@ -92,9 +92,9 @@ public partial class RemakePanel
     private void DrawOrders(SkirmishActor producer, Vector2 at, float room)
     {
         var b = game.Battle; var orders = b.Orders(producer); int limit = Math.Max(b.QueueLimit(producer), orders.Count); var template = b.TemplateOf(orders[0].Template); int busy = orders.Count(o => o.Share >= 0);
-        string head = busy > 1 ? $"Готовятся сразу: {busy}" : busy == 1 ? $"Готовится: {b.TemplateOf(orders.First(o => o.Share >= 0).Template).Name}" : $"В очереди: {template.Name}", missing = busy > 0 ? "" : b.MissingResources(template); float share = busy > 0 ? orders.Max(o => o.Share) : 0;
+        string head = busy > 1 ? $"Готовятся сразу: {busy}" : busy == 1 ? $"Готовится: {b.TemplateOf(orders.First(o => o.Share >= 0).Template).Name}" : $"В очереди: {template.Name}", missing = busy > 0 ? "" : b.MissingForUnit(template); float share = busy > 0 ? orders.Max(o => o.Share) : 0;
         Write(head, at, Fit(_bold, head, 21, room - 130), Ink, true); Write(limit > 5 ? $"{orders.Count} из {limit}   {share * 100:0} %" : $"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
-        if (missing != "" && !b.CanAfford(template)) Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
+        if (missing != "") Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
         for (int k = 0; k < limit; k++)
         {
             var r = OrderRect(k, limit); bool has = k < orders.Count, over = has && r.HasPoint(Mouse); if (has) Kind(orders[k].Template, r); else DrawRect(S(r), new Color(CellBack, .5f));

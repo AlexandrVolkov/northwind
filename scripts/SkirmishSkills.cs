@@ -66,7 +66,7 @@ public sealed partial class Skirmish
         >= SkillKind.Inspire => GiftText(kind, rank),
         SkillKind.Shields => $"{ShieldSeconds(rank)} с бьёт {(Rules.Balance > 0 ? "на четверть" : "вдвое")} слабее, половина ударов и стрел ему не вредит", SkillKind.Volley => $"{2 + rank} {(rank == 3 ? "стрел" : "стрелы")} подряд по одной цели",
         SkillKind.Ambush => $"Первый выстрел из леса сильнее в {AmbushHalves(rank) / 2f:0.#} раза", SkillKind.HeavyBlow => $"Удар сильнее в {HeavyHalves(rank) / 2f:0.#} раза, броня не спасает", SkillKind.Charge => $"После разбега в {RunCells(rank)} {(rank == 3 ? "клетки" : "клеток")} первый удар втрое сильнее",
-        SkillKind.BurningGround => $"Место горит {4 + 2 * rank} с и не пускает врага, жжёт и своих", SkillKind.Grapeshot => $"Россыпь {2 + rank}×{2 + rank} клеток: по людям, не по зданиям", SkillKind.PiercingBolt => rank == 3 ? "Пробивает 4 цели на одной линии" : $"Пробивает {1 + rank} цели на одной линии",
+        SkillKind.BurningGround => $"Место горит {4 + 2 * rank} с и не пускает врага, жжёт и своих", SkillKind.Grapeshot => $"Россыпь {2 + rank}×{2 + rank} клеток: по людям; зданиям почти не вредит", SkillKind.PiercingBolt => rank == 3 ? "Пробивает 4 цели на одной линии" : $"Пробивает {1 + rank} цели на одной линии",
         SkillKind.FieldRepair => $"Чинит катапульту или баллисту: {MendSeconds(rank):0.##} с, {MendMetal} металла и {MendWood} дерева за единицу", _ => $"При здоровье 50 % и ниже {RageSeconds:0} с бьёт чаще в {1.25 + .25 * rank:0.##} раза",
     };
     /// <summary>The gold for the lesson.</summary>

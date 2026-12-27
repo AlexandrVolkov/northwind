@@ -193,6 +193,14 @@ public sealed partial class Skirmish
         if (_terrainCatalog.NextRandomByte() * 100 >= (net > 0 ? AttackStep * net : -(victim.Structure ? WallsStep : ArmourStep) * net) * 256) return;
         victim.Health = net > 0 ? before - 2 * lost : before;
     }
+    /// <summary>How much of a blow counts on the average between these two (<see cref="ForgedBlow"/>): 1 without the smithy or with equal levels.</summary>
+    public double ForgeShare(SkirmishActor by, SkirmishActor victim)
+    {
+        if (!Rules.Smithy || _smithy == null) return 1;
+        int attack = by.Structure || BranchOf(by) is not { } arm ? 0 : UpgradeLevel(by.Record[3], (UpgradeKind)arm);
+        int armour = victim.Structure ? UpgradeLevel(victim.Record[3], UpgradeKind.Walls) : BranchOf(victim) is { } branch ? UpgradeLevel(victim.Record[3], (UpgradeKind)((int)UpgradeKind.ArchersArmour + (int)branch)) : 0;
+        int net = attack - armour; return net >= 0 ? 1 + AttackStep * net / 100.0 : Math.Max(0.01, 1 + (victim.Structure ? WallsStep : ArmourStep) * net / 100.0);
+    }
     /// <summary>The shooter for the scatter of 9A1B: with «Точная наводка» the machine aims like one of a much greater experience.</summary>
     private byte[] AimOf(SkirmishActor shooter, byte accuracy)
     {
