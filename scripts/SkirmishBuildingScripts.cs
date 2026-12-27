@@ -271,8 +271,11 @@ public sealed partial class Skirmish
             // The player's stores live in the skirmish (Resources), not in his participant record: CCCB pays from a copy of +20 = gold that is written back.
             var player = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(player.AsSpan(0x20), battle.Gold);
             bool busy = r[0x15] != 0; string? text = battle.Researching(building)?.Text;
+            // NOT the original (Skirmish.QuickLab): CCCB finishes the research at once when the purse is short of a payment (the subtraction wraps round). Here it pays by the rate the purse can bear, down to nothing, and the last payment takes no more than what is left.
+            byte rate = r[0x23]; uint left = busy ? battle.Researching(building)!.Value.Remaining : uint.MaxValue; if (battle.QuickLab && LabPayment(building) > battle.Gold) r[0x23] = (byte)(battle.Gold / (10u * r[0x22]));
             if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner, building), r, player, battle._aiBlocks[owner] ?? [], battle.ResearchTick(building))) battle.ClearBehindLab(building);
-            var rest = battle.Resources with { Third = BinaryPrimitives.ReadUInt32LittleEndian(player.AsSpan(0x20)) }; battle.Book(LedgerKind.Research, owner, battle.Resources, rest); battle.SetResources(rest);
+            uint gold = BinaryPrimitives.ReadUInt32LittleEndian(player.AsSpan(0x20)); if (battle.QuickLab) { r[0x23] = rate; if (battle.Gold - gold > left) gold = battle.Gold - left; }
+            var rest = battle.Resources with { Third = gold }; battle.Book(LedgerKind.Research, owner, battle.Resources, rest); battle.SetResources(rest);
             if (!busy && r[0x15] != 0) battle.Log($"Лаборатория начала исследование: {battle.Researching(building)?.Text}.");
             if (busy && r[0x15] == 0) battle.Log($"Исследование закончено: {text}.");
         }

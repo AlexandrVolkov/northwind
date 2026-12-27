@@ -401,6 +401,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             case UnitAct.Together: for (int k = -1; k <= 1; k++) { Line(gold, 4, new(-14, k * 12), new(8, k * 12)); Line(gold, 3, new(4, k * 12 - 5), new(11, k * 12), new(4, k * 12 + 5)); } Line(red, 4, new(20, -20), new(20, 20)); break;
             case UnitAct.Retreat: Line(new Color("8fc7ff") * light, 5, new(20, 14), new(20, -6), new(8, -14), new(-18, -14)); Line(new Color("8fc7ff") * light, 5, new(-8, -24), new(-20, -14), new(-8, -4)); Line(red, 3, new(-18, 8), new(4, 20)); Line(red, 3, new(4, 8), new(-18, 20)); break;
             case UnitAct.Form: for (int k = -2; k <= 2; k++) { Dot(new(k * 10, -8), 4, gold); if (Math.Abs(k) < 2) Dot(new(k * 10, 5), 4, new Color("8fc7ff") * light); } Dot(new(0, 18), 4, Colors.White * light); Line(red, 3, new(-22, -20), new(22, -20)); break;
+            case UnitAct.LabPace: for (int k = 0; k < 2; k++) Line(gold, 5, new(-16 + k * 16, -14), new(0 + k * 16, 0), new(-16 + k * 16, 14)); break;
+            case UnitAct.LabMore or UnitAct.LabLess: Dot(new(-8, -9), 7, gold); Line(gold, 6, new(-20, 16), new(-16, 5), new(0, 5), new(4, 16)); Line(Colors.White * light, 4, new(10, 0), new(26, 0)); if (act == UnitAct.LabMore) Line(Colors.White * light, 4, new(18, -8), new(18, 8)); break;
             case UnitAct.Wounded: Cross(Vector2.Zero, 16); break;
             case UnitAct.Trek: Line(new Color("a8793f") * light, 3, new(-12, 18), new(-12, -20)); DrawColoredPolygon([c + new Vector2(-10, -20) * u, c + new Vector2(16, -12) * u, c + new Vector2(-10, -3) * u], red); Line(gold, 3, new(-4, 12), new(22, 12)); Line(gold, 3, new(14, 4), new(22, 12), new(14, 20)); break;
         }

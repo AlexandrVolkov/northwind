@@ -106,6 +106,9 @@ public sealed partial class Skirmish
                     case "Demolish": For(b => Demolish(b)); break;
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;
                     case "Research": For(b => StartResearch(b, ResearchRows().First(r => r.Id == e.Ints[0]))); break;
+                    case "QuickLab": TakeQuickLab(); break;
+                    case "LabPace": For(b => SetLabPace(b, e.Ints[0] != 0)); break;
+                    case "LabStaff": For(b => StaffLab(b, e.Ints[0])); break;
                     case "Visit": break;   // the order of the port until 24.12: the "Move" it gave stands after it in the journal
                     case "WorkMine": WorkMine(e.Ids, (uint)e.Ints[0]); break;
                     case "Answer": AnswerDialog(new DialogLine(e.Ints[0], (byte)e.Ints[1], "", [], 0), (byte)e.Ints[2]); break;

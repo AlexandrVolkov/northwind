@@ -62,10 +62,40 @@ public sealed partial class Skirmish
     public bool StartResearch(SkirmishActor lab, ResearchRow row)
     {
         LogOrder("Research", [lab.Id], row.Id);
-        if (Paused || Outcome != "" || !IsPlayerLab(lab) || lab.Record[0x15] != 0 && (!Rules.ChooseResearch || lab.Record[0x28] == row.Id)) return false;
+        if (Paused || Outcome != "" || !IsPlayerLab(lab) || lab.Record[0x15] != 0 && (!Rules.ChooseResearch || lab.Record[0x28] == row.Id && !(QuickLab && lab.Record[0x23] < FullLabRate))) return false;
+        if (QuickLab) lab.Record[0x23] = FullLabRate; if (lab.Record[0x15] != 0 && lab.Record[0x28] == row.Id) return true;   // the click on the running one only speeds it up
         if (lab.Record[0x15] != 0) (lab.ResearchLeft ??= new uint[256])[lab.Record[0x28]] = BinaryPrimitives.ReadUInt32LittleEndian(lab.Record.AsSpan(0x24));   // put aside
         lab.Record[0x28] = row.Id; BinaryPrimitives.WriteUInt32LittleEndian(lab.Record.AsSpan(0x24), StillToPay(lab, row.Id, row.Cost)); lab.Record[0x15] = 1;
         Log($"Исследование начато: {row.Text}.");
         return true;
+    }
+
+    /// <summary>The ends of the sliders of the screen «Вход»: the rate +23 and the staff +22 (docs/tech.md).</summary>
+    public const byte FullLabRate = 10, MostLabStaff = 14;
+    /// <summary>NOT in the original, never on in the port (docs/remake.md, a complaint of the user, 27.12): a research the player chooses goes on at the full rate of the slider of the original, short gold only slows it down,
+    /// and his orders set the rate and the staff. An order of the journal and no rule of the battle, so that a mission begun before it gets it too.</summary>
+    [field: ImageDefault] public bool QuickLab { get; private set; }
+    public void TakeQuickLab() { if (QuickLab) return; LogOrder("QuickLab", null); QuickLab = true; }
+    private bool LabHears(SkirmishActor lab) => QuickLab && !Paused && Outcome == "" && IsPlayerLab(lab);
+    /// <summary>The slider of the rate as one order (<see cref="QuickLab"/>): the full rate, or the lowest one, which saves gold.</summary>
+    public bool SetLabPace(SkirmishActor lab, bool full)
+    {
+        LogOrder("LabPace", [lab.Id], full ? 1 : 0); if (!LabHears(lab)) return false;
+        lab.Record[0x23] = full ? FullLabRate : (byte)1; return true;
+    }
+    /// <summary>The slider of the staff as an order: free people go to the laboratory and come back; one always stays.</summary>
+    public bool StaffLab(SkirmishActor lab, int change)
+    {
+        LogOrder("LabStaff", [lab.Id], change); if (!LabHears(lab)) return false;
+        int had = lab.Record[0x22], now = Math.Min(Math.Clamp(had + change, 1, MostLabStaff), had + (int)Math.Min(FreePeople, MostLabStaff)); if (now == had) return false;
+        lab.Record[0x22] = (byte)now; SetResources(Resources with { Fourth = (uint)(FreePeople + had - now) }); return true;
+    }
+    /// <summary>The gold a laboratory takes at one payment: 10 · the rate · the staff in the arithmetic of CCCB.</summary>
+    public static uint LabPayment(SkirmishActor lab) => (ushort)((byte)(10 * lab.Record[0x23]) * lab.Record[0x22]);
+    /// <summary>How long the laboratory needs for so much gold at its rate, with its staff and its levels; null when it takes nothing.</summary>
+    public double? LabSeconds(SkirmishActor lab, uint left)
+    {
+        uint pay = LabPayment(lab); if (pay == 0) return null; double speed = Rules.Grades ? (int)(4 * WorkSpeed(lab)) / 4.0 : 1;
+        return Math.Ceiling((double)left / pay) * 256 / speed / Rules.TicksPerSecond;
     }
 }
