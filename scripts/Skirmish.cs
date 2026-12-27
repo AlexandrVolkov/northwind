@@ -22,6 +22,8 @@ public sealed class SkirmishRules
     public bool AutoRepair { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishTowerKinds.cs</c>): towers with a catapult, a ballista or a scout on the top.</summary>
     public bool TowerKinds { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishWounded.cs</c>): the dying men of the player run to his nearest castle and recover there, not to a random cell until they fall.</summary>
+    public bool WoundedHome { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
     public bool Smithy { get; set; }
     /// <summary>Not the original, 0 in the port (<c>SkirmishStrongAi.cs</c>): how strong the settlements of the AI are, 1 on the first map of the leader and one more on every next one, 10 at the most.</summary>
@@ -1988,8 +1990,9 @@ public sealed partial class Skirmish : IDisposable
     private void TickVitals(SkirmishActor actor)
     {
         byte before = actor.Record[0x2d];
-        (_vitalsWorld ??= new(this)).Current = actor;
-        OriginalCombatRules.Vitals(actor.Record, actor.Parameters, _globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld);
+        (_vitalsWorld ??= new(this)).Current = actor; var refuge = RefugeOf(actor);
+        OriginalCombatRules.Vitals(actor.Record, actor.Parameters, _globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld, bleeds: refuge == null);
+        if (refuge != null) RunHome(actor, refuge);
         // 8E0E: a unit with +19 of 2 and less draws a new random cell in every update, and 939A of the same update reads that cell from +22/+23. The mirror follows it before the walk (docs/siege.md).
         if (!Rules.OldSiege)
         {

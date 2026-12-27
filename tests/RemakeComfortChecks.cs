@@ -11,7 +11,7 @@ public partial class TestRunner
     {
         bool drawn = DisplayServer.GetName() != "headless";
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
-        bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false; await Frames(2); var director = RemakeDirector.Install(GetTree()); var game = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(game);
+        bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false; await Frames(2); var director = RemakeDirector.Install(GetTree()); var game = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); string campaign = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"northwind-{Guid.NewGuid():N}.sav"); game.CampaignSavePath = campaign; int map = MapAssets.Current; AddChild(game);
         await Frames(3); var overlay = game.GetChildren().OfType<RemakeOverlay>().Single(); game.SetProcess(false); overlay.SetProcess(false);
         Skirmish b = null!;
         async System.Threading.Tasks.Task Fresh() { game.Restart(); b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; b.Rules.TestMode = false; b.SetResources(new(9000, 9000, 9000, 60)); overlay._Process(.01); await Frames(1); foreach (var beast in b.Actors.Where(a => a is { Team: not 0, Structure: false } && (a.Cell - b.PlayerCastle.Cell).Length() < 40)) beast.Health = 0; }
@@ -19,9 +19,9 @@ public partial class TestRunner
         async System.Threading.Tasks.Task Shot(string name) { if (!drawn) return; overlay._Process(0); await RemakeShot(name); }
         try
         {
-            await WorkChecks(); await SquadChecks(); await UnrestChecks();
+            await WorkChecks(); await SquadChecks(); await UnrestChecks(); await WoundedChecks(); await AbsenceChecks(); await TrekChecks();
         }
-        finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Keep = kept; game.QueueFree(); director.QueueFree(); await Frames(2); }
+        finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
 
         // 38, 39: the workers and the mine.
         async System.Threading.Tasks.Task WorkChecks()
@@ -43,6 +43,40 @@ public partial class TestRunner
             Check(card.PressKey("E", false) && game.Selection.SetEquals(men.Where((_, k) => k >= 2).Select(a => a.Id)), $"E chooses the experienced ({game.Selection.Count})"); ControlGroups.SelectUnits(game, all); Check(card.PressKey("W", false) && game.Selection.SetEquals([men[1].Id, men[5].Id]), "W chooses the wounded");
             ControlGroups.SelectUnits(game, all); Check(card.PressKey("R", false) && men.Count(a => a.Goal != null) == 2, $"R sends the wounded alone ({men.Count(a => a.Goal != null)})"); Run(25); Check(new[] { men[1], men[5] }.All(a => a.Alive && (a.Cell - home).Length() < 7), $"They come to the castle ({men[1].Cell}, {men[5].Cell}, {home})");
             foreach (var a in men) a.Health = a.MaxHealth; Check(card.Card().Single(c => c.Act == UnitAct.Heal) is { Enabled: false }, "Without wounded the button rests");
+        }
+        // 47: the dying run home and live.
+        async System.Threading.Tasks.Task WoundedChecks()
+        {
+            await Fresh(); var home = b.PlayerCastle.Cell; SkirmishActor[] Dying() => [.. Enumerable.Range(0, 6).Select(k => b.SpawnForTest(k % 2, home + new Vector2I(-8 + k % 3 * 2, 12 + k / 3), 0)).Select(a => { a.Health = 1 + a.Index02 % 2; return a; })];
+            var men = Dying(); Run(60); Check(men.All(a => a.Alive && (a.Cell - home).Length() < 9 && a.Health > 2), $"The dying come home and mend ({string.Join(", ", men.Select(a => $"{a.Cell} {a.Health}"))}, {home})");
+            b.Rules.WoundedHome = false; men = Dying(); Run(60); Check(men.Count(a => !a.Alive) >= 5, $"Without the rule they fall as in the original ({men.Count(a => !a.Alive)})"); b.Rules.WoundedHome = true;
+        }
+        // 51: what the settlement does while its leader is away.
+        async System.Threading.Tasks.Task AbsenceChecks()
+        {
+            async System.Threading.Tasks.Task<(uint Spent, int Built)> Away(AbsenceOrder order)
+            {
+                await Fresh(); RemakeSettings.Leave(order); Run(1); Check(b.Absence == order && b.Journal.Any(e => e.Op == "Absence") == (order != AbsenceOrder.AsOriginal), $"The order {order} is in the journal");
+                b.PlayerCastle.Health -= 60; for (int k = 0; k < 4; k++) b.SpawnForTest(10, b.PlayerCastle.Cell + new Vector2I(3 + k, 6), 0); var before = b.Resources; int stood = b.Actors.Count(a => a is { Team: 0, Structure: true });
+                b.BeginAbsence((byte)b.Rules.PlayerSlot, 1); Check(b.PlayerLed, "The settlement is led by itself"); for (int k = 0; k < 1024; k++) b.Advance(1.001 / b.Rules.TicksPerSecond); b.EndAbsence(); var after = b.Resources;
+                return ((before.First - Math.Min(before.First, after.First)) + (before.Second - Math.Min(before.Second, after.Second)) + (before.Third - Math.Min(before.Third, after.Third)), b.Actors.Count(a => a is { Team: 0, Structure: true }) - stood);
+            }
+            var usual = await Away(AbsenceOrder.AsOriginal); var defend = await Away(AbsenceOrder.DefendOnly); var nothing = await Away(AbsenceOrder.SpendNothing); GD.Print($"absence: {usual}, {defend}, {nothing}");
+            Check(usual.Spent > 0 && nothing is { Spent: 0, Built: 0 }, $"Told to spend nothing the settlement keeps its stores ({usual}, {defend}, {nothing})"); RemakeSettings.Leave(AbsenceOrder.AsOriginal);
+        }
+        // 50: the squad over the edge, the leader last.
+        async System.Threading.Tasks.Task TrekChecks()
+        {
+            await Fresh(); var home = b.PlayerCastle.Cell; int from = MapAssets.Current; Check(b.CampaignPlace != null && b.CampaignFile != null, "The map lies in the campaign");
+            var many = Enumerable.Range(0, 100).Select(k => b.SpawnForTest(0, home + new Vector2I(-12 + k % 20, 12 + k / 20), 0)).ToList(); int fits = b.RoomFor(many, 0, 0), sent = 0; var dos = new FileSaveDos(b.CampaignFile!); foreach (var a in many) if (b.SendAheadForTest(a, 0, 0, 100, 100, dos)) sent++; else break; dos.Close(); Check(fits == sent && fits is > 50 and < 100 && b.RoomFor(b.Actors.Where(a => a is { Team: 0, Structure: false }), 0, 0) == 0, $"The window knows how many fit ({fits}, {sent})");
+            await Fresh(); foreach (var foe in b.Actors.Where(a => a is { Team: not 0, Structure: false, Scenery: false })) foe.Health = 0;
+            var men = Enumerable.Range(0, 6).Select(k => b.SpawnForTest(k % 2, b.Hero.Cell + new Vector2I(1 + k % 3, 1 + k / 3), 0)).ToArray(); ControlGroups.SelectUnits(game, [b.Hero.Id, .. men.Select(a => a.Id)]); var card = overlay.Panel.Commands; Check(card.PressKey("U", false) && overlay.TrekOpen, "U opens the window"); var trek = overlay.Trek;
+            Check(trek.Men.Count == 6 && trek.Fits == 6 && trek.Side is { Edge.Count: > 0 }, $"Six go ({string.Join(", ", trek.Ways.Select(w => $"{w.Direction}: {w.Map}, {w.Edge.Count}"))})"); await Shot("remake-trek"); overlay.Panel.Press(overlay.Panel.SideRect(3).GetCenter(), MouseButton.Left); Check(trek.Chosen == 4, "South: the towers of the enemy stand on the way to the east"); overlay.Panel.Press(overlay.Panel.GoRect.GetCenter(), MouseButton.Left); Check(!overlay.TrekOpen && trek.Running, "«Выступить»");
+            int to = trek.Side!.Map; bool ahead = false; int kept = -1; var first = b;
+            for (int k = 0; k < 400 * b.Rules.TicksPerSecond && game.Battle == first; k++)
+            { b.Advance(1.001 / b.Rules.TicksPerSecond); ahead |= men.All(a => a.Removed) && b.Hero is { Alive: true, Removed: false }; overlay._Process(.055); if (k == 100) { var state = trek.Keep(); trek.Restore(state); kept = trek.Left; } if (!game.CheckBorderCrossing() && !first.Hero.Alive) break; }
+            Check(kept == 6 && ahead && MapAssets.Current == to && to != from, $"The men first, then the leader ({kept}, {ahead}, {from} to {MapAssets.Current}, {string.Join(", ", men.Select(a => $"{a.Cell} {a.Removed}"))}, {first.Hero.Cell})");
+            Check(game.Battle.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Hero: false, Worker: false }) >= 6, $"All six are with him ({game.Battle.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Hero: false, Worker: false })})");
         }
         // 41: the discontent.
         async System.Threading.Tasks.Task UnrestChecks()

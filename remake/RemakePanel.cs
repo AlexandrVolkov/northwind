@@ -135,6 +135,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         if (!overlay.MapActive) return;
         if (overlay.JournalPage is { } sheet && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressJournal(p, sheet); return; }
+        if (overlay.TrekOpen && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressTrek(p); return; }
         if (overlay.SettingsPage is { } page && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressSettings(p, page); return; }
         if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button != MouseButton.Left) return; int row = Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1); if (row >= 0 && returns[row].Own && SaveRect(row).HasPoint(p)) overlay.SaveInto(row); else overlay.Return(row); return; }
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
@@ -212,7 +213,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawUnrest(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawUnrest(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek();
     }
     private void DrawWood()
     {
@@ -343,6 +344,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             case UnitAct.Heal: Line(gold, 3, new(4, 16), new(4, 0), new(17, -12), new(30, 0), new(30, 16), new(4, 16)); Cross(new(17, 5), 6); Line(gold, 3, new(-28, 4), new(-6, 4)); Line(gold, 3, new(-13, -4), new(-5, 4), new(-13, 12)); break;
             case UnitAct.Veterans: for (int k = 0; k < 3; k++) Line(gold, 4, new(-16, -16 + k * 11), new(0, -5 + k * 11), new(16, -16 + k * 11)); break;
             case UnitAct.Wounded: Cross(Vector2.Zero, 16); break;
+            case UnitAct.Trek: Line(new Color("a8793f") * light, 3, new(-12, 18), new(-12, -20)); DrawColoredPolygon([c + new Vector2(-10, -20) * u, c + new Vector2(16, -12) * u, c + new Vector2(-10, -3) * u], red); Line(gold, 3, new(-4, 12), new(22, 12)); Line(gold, 3, new(14, 4), new(22, 12), new(14, 20)); break;
         }
     }
     /// <summary>The number of the killed with a small sword before it; the point is its right upper corner.</summary>
