@@ -85,6 +85,19 @@ public partial class TestRunner
         var overlay = game.GetChildren().OfType<RemakeOverlay>().Single(); await AlertChecks(game, overlay); await RuleChecks(game, overlay);
         director.QueueFree(); game.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); if (drawn) RenderingServer.RenderLoopEnabled = true;
     }
+    /// <summary>The mode <c>remake-look</c>: every map in high resolution, for the eye (LOOK_MAP=2,10; LOOK_AT=x,y in cells; build/remake-map-N.png).</summary>
+    private async System.Threading.Tasks.Task RemakeLook()
+    {
+        string Env(string name) => System.Environment.GetEnvironmentVariable(name) ?? ""; if (DisplayServer.GetName() != "headless") RenderingServer.RenderLoopEnabled = false; int before = MapAssets.Current;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); var director = RemakeDirector.Install(GetTree());
+        foreach (int map in (Env("LOOK_MAP") is { Length: > 0 } maps ? maps : "2,3,4,5,6,7,8,9,10").Split(',').Select(int.Parse))
+        {
+            MapAssets.Current = map; var game = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(game); for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game.Battle.SetCheats(SkirmishCheats.OpenMap); game.ShowFog = false; if (Env("LOOK_AT") is { Length: > 0 } at) { var c = at.Split(',').Select(int.Parse).ToArray(); game.FocusWorld(new(c[0] * 32, c[1] * 32)); } else game.FocusWorld((game.Battle.Actors.FirstOrDefault(a => a.Team != 0 && a.Structure && a.Index02 == 2) ?? game.Battle.Actors.First(a => a.Team != 0 && a.Alive)).Position);
+            await RemakeShot($"remake-map-{map}"); game.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        MapAssets.Current = before; director.QueueFree();
+    }
     /// <summary>A picture of the window. Nothing is drawn between the pictures (<c>RenderLoopEnabled</c>): the software renderer of the cloud is slow.</summary>
     private async System.Threading.Tasks.Task RemakeShot(string name)
     {
