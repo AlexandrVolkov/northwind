@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -176,6 +176,17 @@ public partial class TestRunner
             overlay.Panel.Press(overlay.Panel.GatesRect.GetCenter(), MouseButton.Left); Check(overlay.Gates.All().All(g => g.GateMode == 1), "The button opens all"); overlay.TurnGates(true); b.SpawnForTest(10, home + new Vector2I(4, 7), 0); RemakeSettings.Turn("gates", true); overlay.RingAlarm(); Check(overlay.Alarm.On && overlay.Gates.AllShut, "The alarm shuts them"); overlay.RingAlarm(); Check(overlay.Gates.All().All(g => g.GateMode == 2), "and its end brings back what was"); RemakeSettings.Turn("gates", false);
             // 70
             overlay.Panel.KeysShown = true; await Shot("remake-keys"); overlay.Panel.KeysShown = false; overlay.SettingsPage = 0; await Shot("remake-binds"); overlay.SettingsPage = null;
+        }
+        // The next tribute beside the stores and the one out of turn.
+        async System.Threading.Tasks.Task TributeChecks()
+        {
+            await Fresh(); for (int k = 0; k < 3; k++) b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(3 + k, 6), 0); b.SetResources(new(500, 600, 700, 60)); Run(16); var (goods, gold) = b.TributeNow; Check(b.WagesNow >= 48 && b.NextTax.Gold == gold - b.WagesNow && goods == 2 * b.FreePeople, $"The forecast has two parts ({goods}, {gold}, {b.WagesNow})");
+            overlay.Panel.Pointer = overlay.Panel.GoodsRect.GetCenter(); await Shot("remake-tribute-next"); overlay.Panel.Pointer = overlay.Panel.TributeRect.GetCenter(); await Shot("remake-tribute"); overlay.Panel.Pointer = null;
+            var had = b.Resources; int term = b.NextTax.Updates; (goods, gold) = b.TributeNow; overlay.Panel.Press(overlay.Panel.TributeRect.GetCenter(), MouseButton.Left); Check(b.Gold == had.Third + gold && b.Metal == had.First + goods && b.Wood == had.Second + goods && b.NextTax.Updates == term && b.TributeWait == 10, $"The button takes it, the term stays ({had} to {b.Resources})");
+            had = b.Resources; Check(!overlay.Panel.TakeTribute() && b.Resources.Third == had.Third && overlay.Notice.Contains("ещё 10 сборов"), $"Only once ({overlay.Notice})"); await Shot("remake-tribute-wait");
+            while (b.NextTax.Updates > 2) b.Advance(Math.Min(200, b.NextTax.Updates - 2) / b.Rules.TicksPerSecond); b.Advance(4 / b.Rules.TicksPerSecond); Check(b.TributeWait == 9, $"A usual collection counts ({b.TributeWait})");
+            b.TakeTributeWait(1); while (b.NextTax.Updates > 2) b.Advance(Math.Min(200, b.NextTax.Updates - 2) / b.Rules.TicksPerSecond); b.Advance(4 / b.Rules.TicksPerSecond); Check(b.TributeWait == 0 && (b.Outcome != "" || b.CanCollectTribute), $"Then it may be taken again ({b.TributeWait}, {b.Outcome})");
+            await Fresh(); Run(1); Check(b.CollectTribute(), "Before a save"); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "tribute")); Check(again.TributeWait == 10, $"A save keeps the term ({again.TributeWait})"); again.Dispose();
         }
         // 53: the player chooses the research.
         async System.Threading.Tasks.Task LabChecks()

@@ -499,7 +499,7 @@ public sealed partial class Skirmish
         {
             if (Rules.OldTaxes || Rules.PlayerSlot >= _aiBlocks.Length || _aiBlocks[Rules.PlayerSlot] is not { } block) return default;
             int steps = 0x2000 - (int)((BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(1)) + 0xd) & 0x1fff);
-            return ((steps + 1) / 2, 2 * (int)FreePeople, 8 * (int)FreePeople - 16 * (int)BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19ed)));
+            return ((steps + 1) / 2, TributeNow.Goods, TributeNow.Gold - WagesNow);
         }
     }
     /// <summary>The record of the participant as LE:1 reads it at DS:97A + F5h·owner: the port keeps the player's stores in <see cref="Resources"/> and every inventory in the item world, so
@@ -740,7 +740,7 @@ public sealed partial class Skirmish
     private sealed class AiSquadWorld(Skirmish battle) : IAiGarrisonWorld, IAiSquadStateWorld, IAiOrdersWorld, IAiEconomyWorld, IAiWorkerWorld
     {
         public void Taxed(byte participant, uint goods, uint gold, uint wages)
-        { if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
+        { if (participant == battle.Rules.PlayerSlot && battle.TributeWait > 0) battle.TributeWait--; if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant, true) : battle.AiChain(participant, true);   // the turncoats of the player take no orders of their people
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);
