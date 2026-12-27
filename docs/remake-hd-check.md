@@ -1,6 +1,6 @@
 # Проверка увеличенных картинок ремейка (G158)
 
-Проверены все **128** спрайтовых листов (`29` с `-team.webp`), земля **12** карт (`terrain_01.webp, terrain_02.webp, terrain_03.webp, terrain_04.webp, terrain_05.webp, terrain_06.webp, terrain_07.webp, terrain_08.webp, terrain_09.webp, terrain_10.webp, terrain_21.webp, terrain_22.webp`) и верхушки башен (`tower_tops.webp`, `tower_scout.webp`) против кадров оригинала по описи `data/remake_frames.csv`.
+Проверены все **129** спрайтовых листов (`29` с `-team.webp`), земля **12** карт (`terrain_01.webp, terrain_02.webp, terrain_03.webp, terrain_04.webp, terrain_05.webp, terrain_06.webp, terrain_07.webp, terrain_08.webp, terrain_09.webp, terrain_10.webp, terrain_21.webp, terrain_22.webp`) и верхушки башен (`tower_tops.webp`, `tower_scout.webp`) против кадров оригинала по описи `data/remake_frames.csv`.
 
 - Внутренняя согласованность `.json`/`.webp` (масштаб 4×, границы листов, отсутствие перекрытий на листе): **0 ошибок**; при сверке с декодированным оригиналом выявлено **252 расхождений прямоугольника/привязки** (см. раздел ниже — все относятся к Дракону и его эффектам `>128×128`).
 - Покрытие уникальных кадров оригинала (с учётом дублей по `pixel_sha256`): **7061 / 7908** (89.3 %), нет картинки для **845** непустых уникальных кадров (плюс **2** полностью прозрачных кадров оригинала, которые `hd_sprites.py` законно пропускает). Земля всех карт (`MAPSEG01..10, 22`) покрыта полностью.

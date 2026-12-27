@@ -13,7 +13,7 @@
     "seam_excess_max": 6.5
   },
   "summary": {
-    "hd_sprite_sheets": 128,
+    "hd_sprite_sheets": 129,
     "hd_team_sheets": 29,
     "hd_terrain_maps": [
       1,
@@ -30,7 +30,7 @@
       22
     ],
     "hd_sprite_frame_entries": 7540,
-    "hd_extra_not_in_csv": 1,
+    "hd_extra_not_in_csv": 27,
     "csv_total_rows": 14060,
     "csv_unique_frames": 7908,
     "covered_unique_frames": 7061,
@@ -47,8 +47,8 @@
   },
   "source_sha256": {
     "data/remake_frames.csv": "3ae4feb97df2001d79d7e7c340e1d864ac6be0ced489b4484f7e8a89e56b8858",
-    "hd_files_count": 299,
-    "hd_manifest_sha256": "d655394f459f6d1de466daaab1cf653151af745879771ddec2ae78d5fff2a3bb"
+    "hd_files_count": 301,
+    "hd_manifest_sha256": "0b49420fc9ef5ffd11ea6836d8f113d3047b302be14f83d4e8dc23d7077715a3"
   },
   "geometry_issues": [
     {
@@ -1316,6 +1316,240 @@
     {
       "sheet": "ARMY__02_DAT_12",
       "resource": "ARMY__02.SPR",
+      "frame_index": 1690,
+      "x": 137,
+      "y": 626,
+      "w": 98,
+      "h": 64
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1665,
+      "x": 8,
+      "y": 626,
+      "w": 113,
+      "h": 64
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1666,
+      "x": 8,
+      "y": 8,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1667,
+      "x": 149,
+      "y": 8,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1668,
+      "x": 290,
+      "y": 8,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1669,
+      "x": 431,
+      "y": 8,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1670,
+      "x": 8,
+      "y": 111,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1671,
+      "x": 149,
+      "y": 111,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1672,
+      "x": 290,
+      "y": 111,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1673,
+      "x": 431,
+      "y": 111,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1674,
+      "x": 8,
+      "y": 214,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1675,
+      "x": 149,
+      "y": 214,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1676,
+      "x": 290,
+      "y": 214,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1677,
+      "x": 431,
+      "y": 214,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1678,
+      "x": 8,
+      "y": 317,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1679,
+      "x": 149,
+      "y": 317,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1680,
+      "x": 290,
+      "y": 317,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1681,
+      "x": 431,
+      "y": 317,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1682,
+      "x": 8,
+      "y": 420,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1683,
+      "x": 149,
+      "y": 420,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1684,
+      "x": 290,
+      "y": 420,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1685,
+      "x": 431,
+      "y": 420,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1686,
+      "x": 8,
+      "y": 523,
+      "w": 125,
+      "h": 87
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1687,
+      "x": 149,
+      "y": 523,
+      "w": 125,
+      "h": 85
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1688,
+      "x": 290,
+      "y": 523,
+      "w": 125,
+      "h": 84
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
+      "frame_index": 1689,
+      "x": 431,
+      "y": 523,
+      "w": 108,
+      "h": 84
+    },
+    {
+      "sheet": "SMITHY__02_DAT_12",
+      "resource": "SMITHY__.SPR",
       "frame_index": 1690,
       "x": 137,
       "y": 626,
