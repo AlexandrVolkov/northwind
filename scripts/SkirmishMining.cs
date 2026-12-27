@@ -67,7 +67,6 @@ public sealed partial class Skirmish
     /// <summary>The statistics dword of a participant: the player's in <see cref="ProducedGold"/> (+1A08) / <see cref="ProducedMetal"/> (+1A0C), the others' in the AI block.</summary>
     internal void AddStatistics(int owner, int offset, uint value)
     {
-        Booked?.Invoke(new(LedgerKind.Found, owner, offset == 0x1a0c ? value : 0, 0, offset == 0x1a08 ? value : 0));   // only what lies in chests and jugs comes here
         if (owner == Rules.PlayerSlot) { if (offset == 0x1a08) ProducedGold += value; else if (offset == 0x1a0c) ProducedMetal += value; return; }
         if (owner >= 0 && owner < _aiBlocks.Length && _aiBlocks[owner] is { } block)
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(offset), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(offset)) + value);
