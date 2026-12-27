@@ -412,7 +412,7 @@ public sealed partial class Skirmish
                 case WoundOnlyHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;
                 case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
                 {
-                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3]));
+                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3], actor));
                     g.Eax = found.Enemies; g.Ebx = found.Others; g.Edi = found.Target; g.Zf = found.Target == 0; return;
                 }
                 case 0x43b0:   // the footprint of the unit at its place: EAX = its reference, 0 = removed
@@ -664,7 +664,7 @@ public sealed partial class Skirmish
             /// <summary>D895 (FS:17B): AL != 0 takes the radius of a unit that moves (DAT[72]); results: EDI the best target, EAX the count of enemies, EBX of the others (ZF = no target).</summary>
             public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode)
             {
-                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]), list => _collected = list);
+                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor), list => _collected = list);
                 return (found.Target != 0, found.Enemies, found.Others, found.Target);
             }
             private List<uint>? _collected;

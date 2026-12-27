@@ -65,6 +65,7 @@ public partial class TestRunner
         }
         var plain = Duel(false); var closed = Duel(true); GD.Print($"Shields: dealt and taken {plain} without, {closed} with"); Check(closed.Dealt < plain.Dealt * .7 && closed.Dealt > plain.Dealt * .3 && closed.Taken < plain.Taken * .72 && closed.Taken > plain.Taken * .25, "Half of the harm either way");
 
+        Fresh(true, 0, SkillKind.Shields); var loyal = Man(0, 3, 0, 1); var bribed = Man(0, 6, 0, 1); bribed.Turncoat = true; loyal.Health = bribed.Health = 4; loyal.Target = bribed.Target = b.Hero.Id; Run(1); Check(loyal.SkillLeft > 0 && bribed.SkillLeft == 0, "A bribed man lies low");
         // 84, the volley.
         foreach (var (exp, count, pause) in new[] { (0, 3, 20), (40, 4, 17), (80, 5, 15) })
         {

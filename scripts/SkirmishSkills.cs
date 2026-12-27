@@ -199,6 +199,7 @@ public sealed partial class Skirmish
         {
             var a = Actors[i]; if (!a.Alive || a.Structure || SkillsOf(a) is not { Length: > 0 } kinds) continue;
             if (a.SkillWait > 0) a.SkillWait = Math.Max(0, a.SkillWait - dt);
+            if (a.Turncoat) { a.SkillLeft = 0; a.VolleyLeft = 0; continue; }   // a bribed man lies low
             int rank = SkillRank(a), owner = a.Record[3]; bool half = a.Health * 2 <= a.MaxHealth;
             foreach (var kind in kinds)
             {
@@ -235,10 +236,10 @@ public sealed partial class Skirmish
     /// <summary>The skill is used for this blow or shot: ordered, or left to the man himself when <paramref name="worth"/> says so.</summary>
     private bool Spend(SkirmishActor actor, SkillKind kind, Func<bool> worth)
     {
-        if (!SkillReady(actor, kind) || !(actor.SkillAsked || !actor.SkillByOrder && worth())) return false;
+        if (actor.Turncoat || !SkillReady(actor, kind) || !(actor.SkillAsked || !actor.SkillByOrder && worth())) return false;
         actor.SkillAsked = false; actor.SkillWait = SkillPause(kind, SkillRank(actor)); return true;
     }
-    private bool Foe(int owner, SkirmishActor? foe) => foe is { Alive: true, Scenery: false } && Diplomacy.AtWar(owner, foe.Record[3]);
+    private bool Foe(int owner, SkirmishActor? foe) => foe is { Alive: true, Scenery: false } && Diplomacy.AtWar(owner, foe.Record[3]) && !Overlooked((byte)owner, null, foe);   // the bribed are left alone
     private List<SkirmishActor> MenNear(Vector2I cell, int reach) => Actors.Where(a => a is { Alive: true, Structure: false, Scenery: false } && Far(a.Cell, cell) <= reach).ToList();
 
     // ---- the blows ----

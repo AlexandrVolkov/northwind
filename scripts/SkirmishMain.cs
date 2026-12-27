@@ -726,6 +726,8 @@ public partial class SkirmishMain : Node2D
     public int PendingOrder { get; private set; }
     private uint _orderUnit;   // [1969]: the object whose slot armed the pending mode
     public void CancelOrder() => PendingOrder = 0;
+    /// <summary>The next click on the map gives this order (2 move, 3 attack) to the selection, as after a button of the panel.</summary>
+    public void ArmOrder(int order) { if (!Battle.Paused && Battle.Outcome == "" && Selection.Count > 0) PendingOrder = order; }
     /// <summary>The building in the hand is put away, as with the right button.</summary>
     public void EndPlacement() { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); }
     /// <summary>Use the decoded DAT mode/group pair, shared by differently drawn worker and soldier buttons.</summary>
