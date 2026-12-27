@@ -125,49 +125,49 @@
       "file": "scripts/SkirmishMain.cs",
       "symbol": "SelectCastle",
       "ok": true,
-      "line": 398
+      "line": 406
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "ShowHero",
       "ok": true,
-      "line": 623
+      "line": 631
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "BuildPanelPass",
       "ok": true,
-      "line": 429
+      "line": 437
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "ApplyPanelOrder",
       "ok": true,
-      "line": 785
+      "line": 793
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "IssueOrder",
       "ok": true,
-      "line": 785
+      "line": 793
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "SelectOne",
       "ok": true,
-      "line": 398
+      "line": 406
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "PlacingBridge",
       "ok": true,
-      "line": 1058
+      "line": 1067
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "PlacingLeader",
       "ok": true,
-      "line": 1070
+      "line": 1079
     },
     {
       "file": "scripts/SkirmishMainSquads.cs",
@@ -191,7 +191,7 @@
       "file": "scripts/SkirmishInventory.cs",
       "symbol": "InventoryPass",
       "ok": true,
-      "line": 41
+      "line": 57
     },
     {
       "file": "scripts/SkirmishMessageWindow.cs",
@@ -227,7 +227,7 @@
       "file": "scripts/OriginalMenus.cs",
       "symbol": "SignAuthors",
       "ok": true,
-      "line": 353
+      "line": 359
     },
     {
       "file": "scripts/OriginalMenuMusic.cs",
@@ -239,13 +239,13 @@
       "file": "scripts/SkirmishAi.cs",
       "symbol": "WorkSound",
       "ok": true,
-      "line": 809
+      "line": 811
     },
     {
       "file": "remake/RemakeCommands.cs",
       "symbol": "Hold",
       "ok": true,
-      "line": 87
+      "line": 102
     },
     {
       "file": "remake/RemakeOverlay.cs",
@@ -467,9 +467,9 @@
       "orig_addr": "1C7F8, 1C90D, 1C937, 1C94C, 1C9F7, 1CA44 (`1CC32`)",
       "orig_sound": "MENU.FX 1 (`BX=0101h`)",
       "orig_cond": "перелистывание и переключение вкладок `[DDC6]` = 0..3 на экране «От авторов»",
-      "port_symbol": "`OriginalMenus.Click` (`scripts/OriginalMenus.cs:344–345`: экран не перенесён)",
-      "port_sound": "в порте нет (экран «От авторов» ещё не перенесён)",
-      "status": "в порте нет"
+      "port_symbol": "`OriginalMenus.StepCredits` (`scripts/OriginalMenusCredits.cs`), `OriginalCreditsScreen.Clicks`",
+      "port_sound": "MENU.FX 1 (`PlayClick()`)",
+      "status": "совпадает"
     },
     {
       "action": "Реплики отрядов ИИ на карте (`A4C2` → `1416B` с `WORK.FX`)",
@@ -946,7 +946,7 @@
     "unicorn_cases_executed": 47,
     "port_symbols_verified": 23,
     "port_symbols_total": 23,
-    "missing_in_port_actions": 1,
+    "missing_in_port_actions": 0,
     "partial_in_port_actions": 0,
     "port_only_entries": 5
   }

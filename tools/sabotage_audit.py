@@ -29,6 +29,7 @@ OTHER_CHECKS = {
     "hermit_things": "Unicorn: 2 валидные поломки (загрузка копирует одну вещь вместо 20, поиск 11BE0 ничего не находит); 14 сцен по 300 шагов; [test_hermit_things](../tests/test_hermit_things.py)",
     "world_sounds": "Unicorn: 3 валидные поломки (клетка звука эффекта A48F и объекта A42A со сдвигом 4, время отхода 1F733 на каждом шаге); карты 1–10 по 15000 обновлений; [test_world_sounds](../tests/test_world_sounds.py)",
     "ai_maps": "Unicorn: 2 валидные поломки (туман не открывается в конце шага 72B3 и на первом ходу 81D9); карты 1–10 по 15000 обновлений; [test_ai_maps](../tests/test_ai_maps.py)",
+    "credits_play": "Unicorn: 3 валидные поломки (шаг кнопки 1C67F, задержка стрелки 1C7E9, шаг ролика 1CAA7); 60 случайных прогонов экрана «От авторов»; [test_credits_play](../tests/test_credits_play.py)",
     "player_maps": "Unicorn: 2 валидные поломки (ссылка на павшую цель остаётся 436E, здоровье 912E не убывает); карты 1–10 с войском игрока, до 9000 обновлений; [test_player_maps](../tests/test_player_maps.py)",
     "siege": "Unicorn: 2 валидные поломки (порог бегства 916C, запись CD6A за лабораторией убрана); 12 сцен до 3000 шагов карт 2, 7 и 9; [test_siege](../tests/test_siege.py)",
     "voice_phase": "Unicorn: 3 валидные поломки A444 (расстояние, часы, проверка BL), 300 обновлений карты 1; [test_voice_phase](../tests/test_voice_phase.py)",

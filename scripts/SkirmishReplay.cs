@@ -115,6 +115,7 @@ public sealed partial class Skirmish
                     case "QuickLab": TakeQuickLab(); break;
                     case "OpenDoors": TakeOpenDoors(); break;
                     case "WarySites": TakeWarySites(); break;
+                    case "LabScreen": For(b => TakeLabScreen(b, (byte)e.Ints[0], (byte)e.Ints[1])); break;
                     case "LabPace": For(b => SetLabPace(b, e.Ints[0] != 0)); break;
                     case "LabStaff": For(b => StaffLab(b, e.Ints[0])); break;
                     case "Visit": break;   // the order of the port until 24.12: the "Move" it gave stands after it in the journal
@@ -241,6 +242,7 @@ public static class SkirmishSave
         {   // the leader came from another map: the arrival reads the same file of the campaign before the first update, as in SkirmishMain.CheckBorderCrossing
             string path = Skirmish.TempFile(); battle.CampaignFile = path;
             System.IO.File.WriteAllBytes(path, arrival);
+            if (data.Journal.TakeWhile(e => e.Op != "Ticks").FirstOrDefault(e => e.Op == "FreeRegions") is { } regions) battle.SetFreeRegions([.. regions.Ints.Select(v => (byte)v)]);   // the game counts them before the steps of the arrival
             var dos = new FileSaveDos(path); battle.FirstArrival((byte)data.ArrivalX, (byte)data.ArrivalY, dos, data.Clock); dos.Close();
             battle.ArrivalFile = arrival; battle.ArrivalPlace = ((byte)data.ArrivalX, (byte)data.ArrivalY);
         }

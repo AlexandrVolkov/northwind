@@ -47,9 +47,14 @@ def convert(game, output):
         filename = f'{sprite:03d}.png'; image.save(output / filename)
         entries.append(dict(sprite=sprite, file=filename, width=size[0], height=size[1],
                             rgba_sha256=hashlib.sha256(image.tobytes()).hexdigest()))
+    # 18E65: [1946]..[1948] = 133h..141h, the arrow of this screen, 32x32 (the frame changes every 4 ticks, 3DB5)
+    cursor = Image.new('RGBA', (32 * 15, 32))
+    for k in range(15): cursor.paste(spr_image(records[307 + k], 32, 32, palette).convert('RGBA'), (32 * k, 0))
+    cursor.save(output / 'cursor.png')
     result = dict(format_version=1, source_sha256={name: hashlib.sha256(data).hexdigest() for name, data in source.items()},
                   palette='FROM_AUT.PAL', background=dict(file='background.png', screen=9, width=width, height=height,
                   rgb_sha256=hashlib.sha256(background.convert('RGB').tobytes()).hexdigest()),
+                  cursor=dict(file='cursor.png', first_sprite=307, frames=15, size=[32, 32], rgba_sha256=hashlib.sha256(cursor.tobytes()).hexdigest()),
                   widgets=widgets, sprites=entries, rules=dict(first_sprite=297, pages=10, position=[224, 90], size=[320, 180]),
                   pending_screens=[dict(screen=8, purpose='Ваш ход', palette_candidate='COLOR1.PAL', evidence='19BF6; palette not switched locally', screenshot_verified=False),
                                    dict(screen=13, purpose='Victory scroll', palette_candidate='VICTORY.PAL', evidence='1CE9A/1CF11/1CF2A', screenshot_verified=False)])

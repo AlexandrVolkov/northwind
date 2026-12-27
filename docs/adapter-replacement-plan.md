@@ -6,10 +6,10 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **15**)
+- Записей адаптеров/заглушек/исключений: **119** (из них `исключение пользователя`: **15**)
   - статус `ported` по привязанной пометке: **85**
   - статус `partial` / `partial + ported`: **14**
-  - без прямой пометки: **19**
+  - без прямой пометки: **20**
   - с существующей фикстурой/тестом `tests/`: **99**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
@@ -22,6 +22,7 @@
 | `scripts/CampaignWindowFont.cs` | `Draw` | временный адаптер | `LE:1 0x6C66`, `LE:1 0x1D02` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | адаптер растрового шрифта окна кампании в Godot | сохранить как UI-мост Godot либо сверить ширины глифов с `scroll.fnt` |
 | `scripts/OriginalAiSquads.cs` | `IAiMilitaryWorld` | временный адаптер | `LE:1 0x20DD0` | ported | да: `ai-military.json` | интерфейсный контракт `IAiMilitaryWorld` (нереализованные методы в заглушках миров) | подключить блок отрядов игрока `+9DF` (G39) через `IAiMilitaryWorld` |
 | `scripts/OriginalHud.cs` | `DrawBar` | исключение пользователя | `LE:1 0x63CB`, `LE:1 0xB72D` | partial | да: `status-bars.json`, `unit-actions.json` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
+| `scripts/OriginalMenusCredits.cs` | `NoDemo` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/OriginalUnitActions.cs` | `FC74C` | временный адаптер | `LE:1 0xC680`, `LE:1 0xAC23` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | отдельный метод `FC74C` с адаптерной заглушкой ненужной подслужбы | доснять/проверить оставшиеся `partial`-ветви `C74C` по `docs/partial-after21.md` |
 | `scripts/OriginalWorldStep.cs` | `OriginalWorldStep` | временный адаптер | `LE:1 0x307F` | ported | да: `block-load.json`, `BlockPortChecks.cs` | мост внешнего цикла шага мира (заглушки подсистем вне схватки) | подключить очистку `EEBB` (G45) и расширить профили шага мира (C115) |
 | `scripts/Skirmish.cs` | `RivalSlot` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
