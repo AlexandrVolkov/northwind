@@ -65,7 +65,7 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
-        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay); await SettingsChecks(game, overlay);
+        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay); await SettingsChecks(game, overlay); await MotionChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -277,6 +277,27 @@ public partial class TestRunner
         var another = Foe(1); Run(6, () => false); var close = b.SpawnForTest(10, place + Vector2I.Right, 1); close.Record[3] = (byte)b.Rules.EnemySlot; int health = close.Health; Run(600, () => close.Health < health || !close.Alive); Check(close.Health < health && keeper.Cell == place, $"and strikes who stands beside him ({health} → {close.Health}, {keeper.Cell})");
         var data = SkirmishSave.Capture(b, "check", 1, image: true); var again = SkirmishMain.RestoreSkirmish(data); Check(again.Find(keeper.Id)!.Holding && !again.Find(rover.Id)!.Holding, "The save remembers it"); again.Dispose();
         b.Move([keeper.Id], corner + new Vector2I(4, 4)); Check(!keeper.Holding, "The next order lets him go"); Run(300, () => keeper.Cell != place); Check(keeper.Cell != place, "and he walks");
+    }
+    /// <summary>The pictures between the updates of the world, the even scroll.</summary>
+    private async System.Threading.Tasks.Task MotionChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        game.Restart(); await Frames(1); var b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; game.SetProcess(false); overlay.SetProcess(false); bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false;
+        try
+        {
+            var man = b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(0, 5), 0); b.Move([man.Id], man.Cell + new Vector2I(6, 3)); var seen = new List<Vector2>(); var real = new List<Vector2>(); double frame = 1 / 60.0; long start = b.UpdatesRun;
+            for (int k = 0; k < 150; k++) { game._Process(frame); overlay._Process(frame); var at = man.Position; real.Add(at); seen.Add(at + overlay.Motion.Of(man)); }
+            var steps = Enumerable.Range(1, seen.Count - 1).Select(k => seen[k].DistanceTo(seen[k - 1])).ToList(); int Moves(List<Vector2> way) => Enumerable.Range(1, way.Count - 1).Count(k => way[k] != way[k - 1]);
+            Check(b.UpdatesRun - start is > 40 and < 50 && Moves(real) is > 25 and < 50, $"The rules go at their own pace ({b.UpdatesRun - start} updates, {Moves(real)} steps)");
+            Check(Moves(seen) > Moves(real) * 2 && steps.Max() < 2, $"The picture moves in almost every frame and evenly ({Moves(seen)} of {seen.Count}, at most {steps.Max():0.00})");
+            Check(Enumerable.Range(4, seen.Count - 4).All(k => Enumerable.Range(k - 4, 5).Any(j => real[j].DistanceTo(seen[k]) < 3)), "and never leaves the way of the unit");
+            overlay.Halted = true; var halted = Enumerable.Range(0, 6).Select(_ => { game._Process(frame); overlay._Process(frame); return overlay.Motion.Of(man); }).Skip(1).ToList(); Check(halted.Distinct().Count() == 1, "On the pause nothing trembles"); overlay.Halted = false;
+            RemakeSettings.Set(smooth: false); Check(overlay.Motion.Of(man) == Vector2.Zero, "The switch brings the steps back"); RemakeSettings.Set(smooth: true);
+            overlay.Motion.Tick(); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(4), (uint)man.Position.X + 320); b.Advance(1 / b.Rules.TicksPerSecond); overlay.Motion.Tick(); Check(overlay.Motion.Of(man).Length() < 4, "A leap is not drawn as a run");
+            game.FocusWorld(new Vector2(1500, 1500)); Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Right, Keycode = Key.Right, Pressed = true }); await Frames(1); var ways = new List<float>(); for (int k = 0; k < 60; k++) { game._Process(frame); ways.Add(game.Camera.Position.X); }
+            Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Right, Keycode = Key.Right }); await Frames(1); var jumps = Enumerable.Range(11, 49).Select(k => ways[k] - ways[k - 1]).ToList(); Check(jumps.Min() > 0 && jumps.Max() < 32 && ways[^1] - ways[0] > 200, $"The map glides under the arrow keys ({jumps.Min():0.0}…{jumps.Max():0.0} px, {ways[^1] - ways[0]:0})");
+        }
+        finally { RemakeSettings.Set(smooth: true); RemakeSettings.Keep = kept; game.SetProcess(true); overlay.SetProcess(true); }
     }
     /// <summary>The window «Настройки»: own keys, the size of the panel, the colours; the ground under a building that is placed.</summary>
     private async System.Threading.Tasks.Task SettingsChecks(SkirmishMain game, RemakeOverlay overlay)
