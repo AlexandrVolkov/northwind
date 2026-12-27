@@ -58,7 +58,7 @@ public sealed partial class Skirmish
         var farm = NewEconomyActor(9, cell, false);
         farm.ConstructionDuration = farm.ConstructionRemaining = farm.Template.InitialCondition * Math.Max(1, (int)farm.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(farm.Record); Actors.Add(farm);
-        Occupancy.WriteFootprint(farm.Parameters[3], farm.Parameters[4], farm.Record[0x0d], (uint)farm.Position.X, (uint)farm.Position.Y, farm.Id);
+        Occupancy.WriteFootprint(farm.Parameters[3], farm.Parameters[4], farm.Record[0x0d], (uint)farm.Position.X, (uint)farm.Position.Y, farm.Id); BuildingLaid(farm);
         Log("Ферма строится. Следите за поддержкой поселения и свободными людьми."); return farm;
     }
 }

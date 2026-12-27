@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **117** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **85**
+- Записей адаптеров/заглушек/исключений: **116** (из них `исключение пользователя`: **15**)
+  - статус `ported` по привязанной пометке: **83**
   - статус `partial` / `partial + ported`: **14**
-  - без прямой пометки: **18**
-  - с существующей фикстурой/тестом `tests/`: **99**
+  - без прямой пометки: **19**
+  - с существующей фикстурой/тестом `tests/`: **97**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -60,10 +60,8 @@
 | `scripts/SkirmishAi.cs` | `SkirmishLabWorld` | временный адаптер | `LE:1 0xAD5F`, `LE:1 0xA758` | ported | да: `construction.json`, `building-lifecycle.json` | мосты к `SkirmishActor`, пулу объектов и группам игрока `[1C87]`/`[1C89]` | подключить реальные базы `DAT` (G41/G42) и отряды игрока (G39) |
 | `scripts/SkirmishAi.cs` | `EnemyConstruct` | временный адаптер | `LE:1 0xA758`, `LE:1 0xA758` | ported | да: `building-lifecycle.json`, `verify_pool_allocator.py` | мосты к `SkirmishActor`, пулу объектов и группам игрока `[1C87]`/`[1C89]` | подключить реальные базы `DAT` (G41/G42) и отряды игрока (G39) |
 | `scripts/SkirmishAi.cs` | `EnemyConstruct` | временный адаптер | `LE:1 0xA4C2`, `LE:1 0x1E7EA` | ported | да: `SkirmishRivalChecks.cs`, `SkirmishAiChecks.cs` | мосты к `SkirmishActor`, пулу объектов и группам игрока `[1C87]`/`[1C89]` | подключить реальные базы `DAT` (G41/G42) и отряды игрока (G39) |
-| `scripts/SkirmishAi.cs` | `Improved` | временный адаптер | `LE:1 0xA4C2`, `LE:1 0x1E7EA` | ported | да: `SkirmishRivalChecks.cs`, `SkirmishAiChecks.cs` | мосты к `SkirmishActor`, пулу объектов и группам игрока `[1C87]`/`[1C89]` | подключить реальные базы `DAT` (G41/G42) и отряды игрока (G39) |
 | `scripts/SkirmishBirds.cs` | `Skirmish` | временный адаптер | `ARMY__03.WRK 0x6BA`, `ARMY__03.WRK 0x29F1` | ported | да: `obj-raven.json`, `verify_object_scripts.py` | ворон `ARMY__03:8` идёт мимо `OriginalObjectScripts.Raven` (G40) | вызвать `OriginalObjectScripts.Raven(world, record, 0/1)` в `AddBird`/`OriginalBrainUpdate` |
 | `scripts/SkirmishBirds.cs` | `StepAdapterBird` | временный адаптер | `LE:1 0x12B29` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | ворон `ARMY__03:8` идёт мимо `OriginalObjectScripts.Raven` (G40) | вызвать `OriginalObjectScripts.Raven(world, record, 0/1)` в `AddBird`/`OriginalBrainUpdate` |
-| `scripts/SkirmishBorder.cs` | `LeaderExit` | временный адаптер | `LE:1 0x103EC`, `LE:1 0x1D02` | ported | да: `block-beacon.json`, `BlockPortChecks.cs` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishBorder.cs` | `TypeTree` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishBridge.cs` | `BridgeEnd` | временный адаптер | `LE:1 0x69FE`, `LE:1 0x69FE` | ported | да: `builder.json`, `verify_builder.py` | мост постройки/проходимости | сверить крайние точки моста `BridgeEnd` с `AFDB`/`AF07` |
 | `scripts/SkirmishBuildingScripts.cs` | `Skirmish` | временный адаптер | `LE:1 0xC80D`, `LE:1 0xC8C9` | ported | да: `building-kernel.json`, `building-lifecycle.json` | в `ConstructionScriptKind` закрыт `k=28` (тюрьма), нет `case 0x45` (G40) | открыть `k=28` и добавить `case 0x45` в `ScriptWorld.Service` |
@@ -73,6 +71,7 @@
 | `scripts/SkirmishCampaignMap.cs` | `WindowOverMap` | временный адаптер | `LE:1 0x9D87` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishCampaignMap.cs` | `RecordMission` | временный адаптер | `LE:1 0x10CA0`, `LE:1 0x9C57` | ported | да: `campaign-regions.json`, `verify_campaign_regions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishCaptives.cs` | `ReviveBewitched` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishCheckpoints.cs` | `ReturnFromDeath` | исключение пользователя | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishContainers.cs` | `PlacementFree` | временный адаптер | `LE:1 0xA758`, `LE:1 0xA758` | ported | да: `building-lifecycle.json`, `verify_pool_allocator.py` | эффекты камней/посохов/свитков `11F5B..122D6` не подключены | подключить `Fx1105`/`OriginalArmy00Effects` (`0x1A/0x1E..0x20`, G48 пакет A) |
 | `scripts/SkirmishEconomy.cs` | `ProbeEconomyBuilding` | исключение пользователя | `ARMY__02.WRK 0x5D6`, `LE:1 0xA8BB` | partial + ported | да: `mine-deposits.json`, `verify_wrk_worker.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishEconomy.cs` | `Demolish` | временный адаптер | `ARMY__02.WRK 0x5D6`, `LE:1 0xA8BB` | partial + ported | да: `mine-deposits.json`, `verify_wrk_worker.py` | пометка `partial` (ветка разрушения ворот `E53..E62` и `BuildIndex(14)` (G40)) | инициализировать ворота через `OriginalBuildingScripts.Run(ah=0, k=15)` и тикать `Collapsing` |

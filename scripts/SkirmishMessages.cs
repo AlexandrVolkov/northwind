@@ -33,7 +33,8 @@ public sealed partial class Skirmish
     private void CheckLeader()
     {
         // ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A building may fall to the empty participant 0 there (CC0C).
-        if (LeaderAway || Outcome != "" || _leaderTaken == null && (Hero == SkirmishActor.Nobody || Hero.Alive)) return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
+        if (LeaderAway || LeaderSent != null || NoDefeat || Outcome != "" || _leaderTaken == null && (Hero == SkirmishActor.Nobody || Hero.Alive)) return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
+        if (AwaitHero()) return;
         if (!_leaderGone)
         {
             _leaderGone = true; ViewRequest = _leaderTaken ?? Hero.Cell; byte me = (byte)Rules.PlayerSlot;
@@ -87,6 +88,7 @@ public sealed partial class Skirmish
             var raw = Convert.FromHexString(slot.RawRecordHex); if (raw.Length < 0x72) continue;
             var part = _participants[slot.SlotIndex];
             raw.AsSpan(0x25, 20).CopyTo(part.AsSpan(0xa4)); part[0xb8] = raw[0x39]; raw.AsSpan(0x5e, 20).CopyTo(part.AsSpan(0xe1));
+            if (!Rules.OldHermitThings) raw.AsSpan(0x4a, InventorySlots).CopyTo(ItemWorld.Inventory(slot.SlotIndex));   // 2F4E..2F5C: the items, +CD of the participant
         }
     }
     /// <summary>ADAPTER: the purse of the player lies in the port outside his record: +18 metal, +1C wood, +20 gold, +24 free people go into it before the turn of the

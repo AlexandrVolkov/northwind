@@ -64,7 +64,7 @@ public sealed partial class Skirmish
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit(attack, kind, planes, cellX, cellY, width, height, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+                r => battle.StruckRecord(r, struck));
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
         public byte Towards { get; private set; } = 4;
@@ -94,15 +94,17 @@ public sealed partial class Skirmish
     /// a health of 0 or less goes to 95D3, the death, as for any unit.</summary>
     private void MageVitals(SkirmishActor mage)
     {
+        _mageTurn = mage.Alive ? mage : null;
         if (mage.Alive) { TickVitals(mage); return; }
         if (StruckDown(mage)) Bury(mage);
         if (mage.Dying) LieDown(mage);
     }
+    [ImageDefault] private SkirmishActor? _mageTurn;   // only inside one turn: who came alive to his vitals
     /// <summary>FS:E1 (8227) with the table of the script and the continuation after it. 8227 counts the updates of the dead too, and the continuation runs for them: that is where a dead hermit drops his items (FS:197).</summary>
     private void MageUnitStep(SkirmishActor mage)
     {
         var r = mage.Record;
-        if (mage.Alive) OriginalBrainUpdate(mage); else r[0x2e]++;
+        if (mage.Alive || !Rules.OldPlayerMaps && _mageTurn == mage) OriginalBrainUpdate(mage); else r[0x2e]++;   // whose last point of health went in 90E9 of this turn still makes its motion
         if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // 28B: his life has run out, +19 = 0; he dies on his next turn. The hidden phantom 32 (2BA7) ends with FS:E1
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
@@ -187,7 +189,7 @@ public sealed partial class Skirmish
     {
         if (x >= Map.Width * 32 || y >= Map.Height * 32) return null;
         var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
-        var phantom = NewEconomyActor(template, cell, false, true, 4, "ARMY__03.DAT");
+        var phantom = NewEconomyActor(template, cell, false, true, 4, "ARMY__03.DAT", Rules.OldAiMaps ? null : owner);   // A758: into the chain of the owner
         var r = phantom.Record; r[3] = owner; r[0x0d] = layer;
         BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(8), y);
         _phantomWorld ??= new PhantomWorld(this);

@@ -9,7 +9,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private const string Art = "res://remake/art/";
     private const int Times = 4;
     private static readonly Color Ink = new("f2e2c4"), Dim = new("c9a877"), Edge = new("6b4120"), Bronze = new("a8702f"), Shine = new("eabf6e"), Dark = new("1b0b04"), Gold = new("ffd36b"), Well = new("0d0502b8"), CellBack = new("1a0b05");
-    public RemakeCommands Commands { get; } = new(game);
+    public RemakeCommands Commands { get; } = new(game, overlay.Producers);
     /// <summary>Screen points per point of the layout; the width of the screen in the layout.</summary>
     public float Unit { get; private set; } = 1;
     public float Wide { get; private set; } = 1920;
@@ -35,11 +35,20 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public Rect2 MiniRect => new(28, 802, 264, 264);
     public Rect2 IdleRect => new(8, 706, 66, 56);
     public Rect2 HeroRect => new(8, 640, 66, 60);
-    public Rect2 ReturnRect(int row) => new(Wide / 2 - 260, 380 + row * 62, 520, 54);
-    private Rect2 ReturnBox => new(Wide / 2 - 284, 316, 568, 76 + 62 * (overlay.ReturnList?.Count ?? 0));
+    /// <summary>The cards of the window of the saves: the autosaves in the first line, the places of the player in the next two.</summary>
+    public Rect2 ReturnRect(int row)
+    {
+        int autos = overlay.ReturnList?.Count(p => !p.Own) ?? 0, line = row < autos ? 0 : 1 + (row - autos) / 3, column = row < autos ? row : (row - autos) % 3; float x = ReturnBox.Position.X + 24 + column * 250;
+        return new(x, ReturnBox.Position.Y + (line == 0 ? 66 : 90) + line * 154, 236, 148);
+    }
+    /// <summary>«Сохранить» at the foot of a card of the player.</summary>
+    public Rect2 SaveRect(int row) { var r = ReturnRect(row); return new(r.End.X - 118, r.Position.Y + 6, 112, 28); }
+    private Rect2 ReturnBox => new(Wide / 2 - 392, 202, 784, 558);   // below 200: the lower part of the layout moves with a narrow window
     private bool HasHero => game.Battle is { HasPlayer: true, Hero.Alive: true };
-    public Rect2 MenuRect => new(0, 0, 372, 46);
-    public Rect2 GoodsRect => new(Wide - 710, 0, 710, 50);
+    public Rect2 MenuRect => new(0, 0, 706, 46);
+    /// <summary>The buttons ×1, ×2, ×4 in the upper plank.</summary>
+    public Rect2 SpeedRect(int k) => new(558 + 47 * k, 9, 43, 28);
+    public Rect2 GoodsRect => new(Wide - 692, 0, 692, 50);
     public Rect2 InfoRect => new(404, 900, Wide - 1158, 164);
     public Rect2 WhoRect => new(Wide - 736, 900, 210, 164);
     public Rect2 CardRect => new(Wide - 464, 828, 442, 232);
@@ -69,7 +78,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
 
     private void Arrange()
     {
-        var size = GetViewportRect().Size; float unit = size.Y / 1080, wide = Math.Max(1400, size.X / unit);
+        var size = GetViewportRect().Size; float unit = size.Y / 1080 * RemakeSettings.Size / 100, wide = Math.Max(1400, size.X / unit);
         unit = size.X / wide;   // a narrow window keeps the panel whole
         game.MapArea = new Rect2(0, 0, size.X, size.Y - 208 * unit); game.MapSlack = new Vector2(50, 100) * unit;
         if (_outline.Length > 0 && unit == Unit && wide == Wide) return;
@@ -90,7 +99,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public bool Covers(Vector2 screen)
     {
         var p = ToLayout(screen);
-        if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || HeroRect.HasPoint(p) && HasHero || overlay.ReturnList != null && ReturnBox.HasPoint(p)) return true;
+        if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || HeroRect.HasPoint(p) && HasHero || overlay.WindowOpen && ReturnBox.HasPoint(p)) return true;
         if (p.Y >= 772 && (p.X < 340 || p.X > Wide - 496) || p.Y >= 872) return true;
         return Tabs().Where((_, k) => TabRect(k).HasPoint(p)).Any();
     }
@@ -101,7 +110,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     // ---- the mouse ----
     public override void _GuiInput(InputEvent e)
     {
-        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } b)
+        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel && overlay.JournalPage != null) { overlay.JournalScroll = Math.Max(0, overlay.JournalScroll + (wheel.ButtonIndex == MouseButton.WheelDown ? 1 : -1)); AcceptEvent(); }
+        else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } b)
         {
             if (b.Pressed) Press(ToLayout(b.Position), b.ButtonIndex, b.ShiftPressed, b.CtrlPressed); else _mapDrag = false;
             AcceptEvent();
@@ -116,17 +126,20 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         var at = ((p - MiniRect.Position) / MiniRect.Size).Clamp(Vector2.Zero, Vector2.One * .999f);
         var world = at * new Vector2(game.Battle.Map.Width, game.Battle.Map.Height) * 32;
-        if (!_mapDrag && overlay.OrderAt(world, button, true)) return;
+        if (!_mapDrag && overlay.OrderAt(world, button, true, Input.IsKeyPressed(Key.Shift))) return;
         game.ClickMinimap(world, button == MouseButton.Right);
     }
     /// <summary>A press at a point of the layout.</summary>
     public void Press(Vector2 p, MouseButton button, bool shift = false, bool ctrl = false)
     {
         if (!overlay.MapActive) return;
-        if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) overlay.Return(Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1)); return; }
+        if (overlay.JournalPage is { } sheet && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressJournal(p, sheet); return; }
+        if (overlay.SettingsPage is { } page && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressSettings(p, page); return; }
+        if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button != MouseButton.Left) return; int row = Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1); if (row >= 0 && returns[row].Own && SaveRect(row).HasPoint(p)) overlay.SaveInto(row); else overlay.Return(row); return; }
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
         if (button != MouseButton.Left) return;
-        if (MenuRect.HasPoint(p)) { if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 262) overlay.OpenDiplomacy(); else game.ToggleCampaignMap(); return; }
+        for (int k = 0; k < RemakeOverlay.Speeds.Length; k++) if (SpeedRect(k).HasPoint(p)) { overlay.SetSpeed(RemakeOverlay.Speeds[k]); return; }
+        if (MenuRect.HasPoint(p)) { if (p.X >= 552) return; if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 242) overlay.OpenDiplomacy(); else if (p.X < 342) overlay.ToggleJournal(); else if (p.X < 426) game.ToggleCampaignMap(); else overlay.ToggleSettings(); return; }
         if (HeroRect.HasPoint(p) && HasHero) { overlay.SelectHero(); return; }
         if (IdleRect.HasPoint(p)) { overlay.NextIdleWorker(); return; }
         if (Commands.Card().FirstOrDefault(c => CellRect(c.Cell).HasPoint(p)) is { } command) { Commands.Press(command, shift); return; }
@@ -139,7 +152,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             else if (ctrl) ControlGroups.SelectUnits(game, [.. units.Where(a => a.Source.TemplateName == units[hit].Source.TemplateName).Select(a => a.Id)]);
             else game.SelectOne(units[hit].Id);
         }
-        else if (units is [var one] && QueueRect(0).HasPoint(p)) game.Battle.ClearWaitingQueue(one);
+        else if (units is [var one] && !game.PlacingBuilding && !game.PlacingBridge && RallyPoints.Produces(one) && Enumerable.Range(0, 5).FirstOrDefault(k => QueueRect(k).HasPoint(p), -1) is >= 0 and var place) overlay.Producers.Cancel(one, place);
         else if (units is [var shown] && !Narrow && PortraitRect.HasPoint(p)) game.FocusWorld(shown.Position);
     }
 
@@ -169,7 +182,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         var r = S(layout); DrawRect(r, new Color("120703")); r = r.Grow(-Math.Max(.7f, Unit)); DrawRect(new Rect2(r.Position, r.Size * new Vector2(Mathf.Clamp(share, 0, 1), 1)), color);
     }
-    public static Color HealthColor(float share) => new(share > .6f ? "79cf46" : share > .33f ? "e2b23a" : "dd4a30");
+    public static Color HealthColor(float share) => share > .6f ? RemakeSettings.Good : share > .33f ? RemakeSettings.Warn : RemakeSettings.Bad;
     /// <summary>A region cut to the shape of the place, without the frame the original has around its portraits.</summary>
     private void Cut(string name, Rect2 cell, Rect2 layout, float inner, Color? light = null)
     {
@@ -184,12 +197,19 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (game.Hud.Leader(unit) is { } leader) Cut("hero_portraits", _heroes.Region(leader.Sprite - _heroes.FirstSprite), layout, .92f, light);
         else if (game.Hud.Template(unit) is { } t) Cut($"army0{t.Army}_portraits", _armies[t.Army].Portraits.Region(t.Portrait), layout, .86f, light);
     }
+    /// <summary>The top of a tower over its portrait.</summary>
+    private void TowerPicture(TowerKind kind, Rect2 layout, Color light)
+    {
+        var size = layout.Size.Y * new Vector2(1, 1); var at = S(new Rect2(layout.GetCenter() - size / 2, size)); DrawRect(S(layout), new Color(0, 0, 0, .35f));
+        if (kind != TowerKind.Scout) DrawTextureRectRegion(TowerTops.Sheet, at, new Rect2(TowerTops.Region(TowerTops.Row(kind) + 1, 0).Position + new Vector2(9, 1), new Vector2(46, 46)), light);
+        else DrawTextureRectRegion(TowerTops.Scout, at, new Rect2(11, 29, 44, 44), light);
+    }
     private void Kind(int template, Rect2 layout, Color? light = null) => Cut("army02_portraits", _armies[2].Portraits.Region(_armies[2].Templates[template].Portrait), layout, .86f, light);
 
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawReturns();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal();
     }
     private void DrawWood()
     {
@@ -216,10 +236,14 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     }
     private void DrawTop()
     {
-        Plank(MenuRect); float x = 20;
-        foreach (var (text, key) in new[] { ("Меню", "F10"), ("Дипломатия", ""), ("Карта", "Tab") })
-        { Write(text, new(x, 9), 21, Ink, true); x += TextWidth(_bold, text, 21) + 6; Write(key, new(x, 9), 21, Dim); x += key == "" ? 14 : TextWidth(_font, key, 21) + 16; }
-        Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 24;
+        Plank(MenuRect); float x;
+        foreach (var (text, key, from, to) in new[] { ("Меню", "F10", 20, 118), ("Дипломатия", "", 122, 242), ("Журнал", KeySettings.Name("journal"), 248, 340), ("Карта", KeySettings.Name("map"), 346, 424), ("Настройки", KeySettings.Name("settings"), 430, 552) })
+        {
+            Write(text, new(from, 9), 21, Ink, true); float at = from + TextWidth(_bold, text, 21) + 6; if (at + TextWidth(_font, key, 21) <= to + 4) Write(key, new(at, 9), 21, Dim);   // a long name of a key has no room here
+        }
+        for (int k = 0; k < RemakeOverlay.Speeds.Length; k++)
+        { var r = SpeedRect(k); bool on = Mathf.IsEqualApprox((float)game.Speed, RemakeOverlay.Speeds[k]); Box(r, on ? new Color("5a3416") : Well, on || r.HasPoint(Mouse) ? Gold : Edge, 1.5f); Write($"×{RemakeOverlay.Speeds[k]}", new(r.GetCenter().X - TextWidth(_bold, $"×{RemakeOverlay.Speeds[k]}", 18) / 2, r.Position.Y + 1), 18, on ? Gold : Dim, true); }
+        Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 16;
         var (updates, _, gold) = b.NextTax; int left = (int)(updates / b.Rules.TicksPerSecond);
         if (updates > 0) { string when = $"Казна {left / 60}:{left % 60:00}"; Write(when, new(x, 12), 19, Dim); Write((gold > 0 ? "+" : "") + gold, new(x + 186, 9), 22, b.Gold + gold < 0 ? new Color("ff6a4a") : gold < 0 ? new Color("ffc07a") : new Color("a9dc7a"), true, true); }
         x += 210;
@@ -231,31 +255,36 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawMap()
     {
         var r = S(MiniRect); DrawRect(r.Grow(4 * Unit), Bronze); DrawRect(r.Grow(2 * Unit), Dark); DrawTextureRect(game.SmallMap(), r, false);
-        var world = new Vector2(game.Battle.Map.Width, game.Battle.Map.Height) * 32; var view = game.VisibleWorld();
+        var world = new Vector2(game.Battle.Map.Width, game.Battle.Map.Height) * 32; DrawDots(r, world); var view = game.VisibleWorld();
         var seen = new Rect2(r.Position + view.Position / world * r.Size, view.Size / world * r.Size).Intersection(r); DrawRect(seen, Colors.White, false, Math.Max(1, 2 * Unit));
         ulong now = Time.GetTicksMsec(); float line = 722;
         if (overlay.Notice is { Length: > 0 } notice) { Write(notice, new(92, line), 21, Ink, true, false, true); line -= 30; }
         foreach (var alert in overlay.Alerts.Fresh.Reverse())
         {
-            float t = (now - alert.Time) % 1000 / 1000f; var color = new Color(alert.Bad ? "ff6a4a" : "a9dc7a");
+            float t = (now - alert.Time) % 1000 / 1000f; var color = alert.Bad ? RemakeSettings.Bad.Lightened(.15f) : RemakeSettings.Good.Lightened(.2f);
             DrawArc((r.Position + alert.At / world * r.Size).Clamp(r.Position, r.End), (4 + 14 * t) * Unit, 0, Mathf.Tau, 24, new Color(color, 1 - t), Math.Max(1, 2 * Unit), true);
             if (overlay.MapActive) { Write(alert.Text, new(92, line), 21, color, true, false, true); line -= 30; }
+        }
+        if (!HasHero && game.Battle.HeroReturnsIn > 0)
+        {
+            Face(game.Battle.Hero, HeroRect, new Color(.35f, .35f, .4f)); Box(HeroRect, Colors.Transparent, Bronze, 2);
+            Write($"{Math.Ceiling(game.Battle.HeroReturnsIn):0}", HeroRect.Position + new Vector2(46, 14), 26, Ink, true, true, true);
         }
         if (HasHero)
         {
             var hero = game.Battle.Hero; float share = (float)hero.Health / hero.MaxHealth; bool danger = overlay.Alerts.HeroInDanger, flash = danger && now / 350 % 2 == 0;
             Face(hero, HeroRect, flash ? new Color(1.4f, .7f, .6f) : null); Box(HeroRect, Colors.Transparent, flash ? new Color("ff4a30") : game.Selection.Contains(hero.Id) ? Gold : Bronze, danger ? 3 : 2);
-            Bar(new Rect2(HeroRect.Position.X + 3, HeroRect.End.Y - 9, HeroRect.Size.X - 6, 6), share, HealthColor(share)); Write("F1", HeroRect.Position + new Vector2(4, 0), 15, Gold, true, false, true);
+            Bar(new Rect2(HeroRect.Position.X + 3, HeroRect.End.Y - 9, HeroRect.Size.X - 6, 6), share, HealthColor(share)); Write(KeySettings.Name("hero"), HeroRect.Position + new Vector2(4, 0), 15, Gold, true, false, true);
         }
         var idle = overlay.IdleWorkers(); if (idle.Count == 0) return;
-        Face(idle[0], IdleRect); Box(IdleRect, Colors.Transparent, Bronze, 2); Write("F3", IdleRect.Position + new Vector2(4, 0), 15, Gold, true, false, true); Write(idle.Count.ToString(), IdleRect.End - new Vector2(5, 25), 20, Gold, true, true, true);
+        Face(idle[0], IdleRect); Box(IdleRect, Colors.Transparent, Bronze, 2); Write(KeySettings.Name("worker"), IdleRect.Position + new Vector2(4, 0), 15, Gold, true, false, true); Write(idle.Count.ToString(), IdleRect.End - new Vector2(5, 25), 20, Gold, true, true, true);
     }
     private void DrawGroups()
     {
         var tabs = Tabs();
         for (int k = 0; k < tabs.Count; k++)
         {
-            var members = overlay.Groups.Members(game.Battle, tabs[k]); var r = TabRect(k); bool on = members.Count == game.Selection.Count && members.All(a => game.Selection.Contains(a.Id));
+            var members = overlay.Groups.Members(game.Battle, tabs[k]); var r = TabRect(k); bool on = members.Count > 0 && members.Select(a => a.Id).ToHashSet().SetEquals(members[0].Structure ? overlay.Producers.Team().Select(a => a.Id) : game.Selection);
             Box(r, new Color("2c1408"), on ? Gold : Bronze, on ? 2.5f : 1.5f); Write(tabs[k].ToString(), r.Position + new Vector2(8, 7), 16, Dim, true);
             Face(members[0], new Rect2(r.Position + new Vector2(22, 5), new Vector2(32, 24))); Write(members.Count.ToString(), new(r.End.X - 8, r.Position.Y + 5), 19, Ink, true, true);
         }
@@ -263,9 +292,9 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawSelected()
     {
         Box(InfoRect, Well, Edge); Box(WhoRect, Well, Edge); var units = Selected(); if (units.Count == 0) return;
-        var lead = units[0]; string name = game.Hud.Leader(lead)?.Name ?? lead.Source.TemplateName; var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
+        var lead = units[0]; string name = game.Hud.Leader(lead)?.Name ?? (lead.TowerKind != TowerKind.Plain ? Skirmish.TowerName(lead.TowerKind) : lead.Source.TemplateName); var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
         Face(lead, face); Box(face, Colors.Transparent, Edge); Write(name, WhoRect.Position + new Vector2(12, 112), Fit(_bold, name, 21, 186), Ink, true);
-        Write(units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : lead.Structure ? "постройка" : lead.Worker ? "рабочий" : "воин", WhoRect.Position + new Vector2(12, 136), 17, Dim);
+        Write(units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : overlay.Producers.Team() is { Count: > 1 } team ? $"выбрано таких: {team.Count}" : lead.Structure ? "постройка" : lead.Worker ? "рабочий" : "воин", WhoRect.Position + new Vector2(12, 136), 17, Dim);
         if (units.Count > 1)
         {
             var rects = UnitRects(units.Count);
@@ -293,11 +322,14 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); if (placing) return;
         Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
         if (missing != "" && !game.Battle.CanAfford(template)) Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
-        for (int k = 0; k < 5; k++) { var r = QueueRect(k); if (slots[k] != 0xff) Kind(slots[k], r); else DrawRect(S(r), new Color(CellBack, .5f)); Box(r, Colors.Transparent, slots[k] != 0xff ? Bronze : Edge); }
+        for (int k = 0; k < 5; k++) { var r = QueueRect(k); if (slots[k] != 0xff) Kind(slots[k], r); else DrawRect(S(r), new Color(CellBack, .5f)); bool over = slots[k] != 0xff && r.HasPoint(Mouse); Box(r, Colors.Transparent, over ? Gold : slots[k] != 0xff ? Bronze : Edge); if (over) Write("×", new(r.End.X - 5, r.Position.Y - 4), 24, new Color("ff8f6a"), true, true, true); }
     }
     /// <summary>Tests: a point of the layout in place of the real pointer.</summary>
     public Vector2? Pointer { get; set; }
     private Vector2 Mouse => Pointer ?? ToLayout(GetViewport().GetMousePosition());
+    /// <summary>The picture of the button «Ремонт» of the original.</summary>
+    private int RepairButton => _repairButton ??= _armies[2].Templates.SelectMany(t => t.Slots).First(s => s.Label == "Ремонт" && s.Button != null).Button!.Value;
+    private int? _repairButton;
     private void DrawCard()
     {
         Box(CardRect, new Color("0d050299"), Edge); var card = game.Battle.Outcome == "" ? Commands.Card() : []; bool live = overlay.MapActive; RemakeCommand? hover = null;
@@ -307,7 +339,30 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             bool over = live && r.HasPoint(Mouse); if (over) hover = command; bool pressed = over && Input.IsMouseButtonPressed(MouseButton.Left); var light = !command.Enabled || !live ? new Color(.38f, .38f, .38f) : pressed ? new Color(.75f, .75f, .75f) : over ? new Color(1.18f, 1.18f, 1.18f) : Colors.White;
             DrawRect(S(r), CellBack);
             if (command.Slot is { } slot) Cut($"army0{slot.Army}_buttons", _armies[slot.Army].Buttons.Region(slot.Button!.Value), r, .96f, light);
-            else Kind(command.Item!.TemplateIndex, r, light);
+            else if (command.Mending) Cut($"army02_buttons", _armies[2].Buttons.Region(RepairButton), r, .96f, command.Armed ? light : light.Darkened(.5f));
+            else if (!command.Repeat) Kind(command.Item!.TemplateIndex, r, light);
+            if (command.Tower != TowerKind.Plain) TowerPicture(command.Tower, r, light);
+            if (command.Hold)
+            {   // a stake in the ground
+                var c = ToScreen(r.GetCenter()); float u = Unit; var tint = new Color("ffd36b") * light;
+                foreach (var (size, tone) in new[] { (6.5f, new Color(0, 0, 0, .75f)), (3.5f, tint) }) { DrawLine(c + new Vector2(-20, 17) * u, c + new Vector2(20, 17) * u, tone, size * u, true); DrawLine(c + new Vector2(0, -16) * u, c + new Vector2(0, 8) * u, tone, size * u, true); }
+                DrawColoredPolygon([c + new Vector2(0, 15) * u, c + new Vector2(-8, 4) * u, c + new Vector2(8, 4) * u], tint);
+            }
+            if (command.Patrol)
+            {   // there and back
+                var c = ToScreen(r.GetCenter()); float u = Unit; var tint = new Color("ffd36b") * light;
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var from = c + new Vector2(-20 * side, 9 * side) * u; var to = c + new Vector2(16 * side, 9 * side) * u; DrawLine(from, to, new Color(0, 0, 0, .75f), 7 * u, true); DrawLine(from, to, tint, 3.5f * u, true);
+                    DrawColoredPolygon([to + new Vector2(9 * side, 0) * u, to + new Vector2(-3 * side, -8) * u, to + new Vector2(-3 * side, 8) * u], tint);
+                }
+            }
+            if (command.Mending || command.Repeat)
+            {   // the round arrow: by itself
+                var c = ToScreen(r.GetCenter()); float size = 21 * Unit; var tint = command.Armed ? new Color("8fe05a") : new Color("8a7a66"); var tip = c + Vector2.Right.Rotated(5.2f) * size;
+                DrawArc(c, size, .3f, 5.2f, 32, new Color(0, 0, 0, .7f), 6 * Unit, true); DrawArc(c, size, .3f, 5.2f, 32, tint, 3 * Unit, true);
+                var along = Vector2.Right.Rotated(5.2f + Mathf.Pi / 2); var across = Vector2.Right.Rotated(5.2f); DrawColoredPolygon([tip + along * 9 * Unit, tip + across * 7 * Unit, tip - across * 7 * Unit], tint);
+            }
             Box(r, Colors.Transparent, command.Armed || over ? Gold : Edge, command.Armed ? 3 : 1.5f);
             Write(command.Key, r.Position + new Vector2(5, 0), 16, new Color("ffe2a0"), true, false, true);
         }
@@ -316,17 +371,32 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawReturns()
     {
         if (overlay.ReturnList is not { } list || !overlay.MapActive) return;
-        var box = S(ReturnBox); DrawTextureRectRegion(Picture("wood"), box, new Rect2(Vector2.Zero, ReturnBox.Size), new Color(.7f, .7f, .7f)); DrawRect(box, Dark, false, 9 * Unit); DrawRect(box, Bronze, false, 4 * Unit);
-        Write("Вернуться к автосохранению", ReturnBox.Position + new Vector2(24, 18), 25, Ink, true); Write("F8", new(ReturnBox.End.X - 24, ReturnBox.Position.Y + 20), 21, Dim, false, true);
+        DrawBox();
+        Write("Сохранения", ReturnBox.Position + new Vector2(24, 8), 26, Ink, true); Write(KeySettings.Name("saves"), new(ReturnBox.End.X - 24, ReturnBox.Position.Y + 12), 21, Dim, false, true); int autos = list.Count(p => !p.Own);
+        Write(autos > 0 ? "Автосохранения, каждые 5 минут" : "Автосохранений пока нет: первое через 5 минут игры", ReturnBox.Position + new Vector2(24, 42), 18, Dim); Write("Ваши места: щелчок загружает", ReturnBox.Position + new Vector2(24, 219), 19, Dim);
         for (int k = 0; k < list.Count; k++)
         {
-            var r = ReturnRect(k); int minutes = (int)list[k].Age.TotalMinutes; Box(r, Well, r.HasPoint(Mouse) ? Gold : Edge, 2);
-            Write(list[k].Title, r.Position + new Vector2(16, 13), Fit(_bold, list[k].Title, 21, 320), Ink, true); Write(minutes < 1 ? "только что" : minutes < 120 ? $"{minutes} мин назад" : $"{minutes / 60} ч назад", new(r.End.X - 16, r.Position.Y + 14), 19, Dim, false, true);
+            var r = ReturnRect(k); var point = list[k]; bool save = point.Own && SaveRect(k).HasPoint(Mouse), over = r.HasPoint(Mouse) && !save; Box(r, Well, over ? Gold : Edge, 2);
+            var face = new Rect2(r.Position + new Vector2(4, 4), new Vector2(228, 98)); if (point.Picture != null) DrawTextureRectRegion(point.Picture, S(face), new Rect2(0, 21, 320, 138), over ? Colors.White : new Color(.85f, .85f, .85f)); else DrawRect(S(face), new Color(CellBack, .6f));
+            if (point.Empty) { Write("Свободно", new(face.GetCenter().X - TextWidth(_bold, "Свободно", 21) / 2, face.GetCenter().Y - 4), 21, Dim, true); Write("щелчок сохраняет игру", r.Position + new Vector2(10, 112), 18, Dim); }
+            else
+            {
+                int minutes = (int)point.Age.TotalMinutes; string ago = minutes < 1 ? "только что" : minutes < 120 ? $"{minutes} мин назад" : minutes < 2880 ? $"{minutes / 60} ч назад" : $"{minutes / 1440} дн. назад";
+                Write(point.Title, r.Position + new Vector2(10, 101), Fit(_bold, point.Title, 19, 216), Ink, true); Write(ago, r.Position + new Vector2(10, 123), 17, Dim);
+            }
+            if (!point.Own || point.Empty) continue;
+            var button = SaveRect(k); bool sure = overlay.Replacing == k; string word = sure ? "Заменить?" : "Сохранить"; Box(button, new Color("2c1408e0"), save || sure ? Gold : Bronze, 1.5f); Write(word, new(button.GetCenter().X - TextWidth(_bold, word, 17) / 2, button.Position.Y + 2), 17, sure ? new Color("ff8f6a") : Ink, true);
         }
+    }
+    /// <summary>The time stands: said over the map.</summary>
+    private void DrawHalt()
+    {
+        if (!overlay.Halted || !overlay.MapActive || overlay.WindowOpen) return; const string text = "Пауза. Приказы можно отдавать";
+        float width = TextWidth(_bold, text, 24) + 48; var r = new Rect2(Wide / 2 - width / 2, 62, width, 44); Box(r, new Color("160a05e0"), Bronze, 2); Write(text, r.Position + new Vector2(24, 6), 24, Gold, true);
     }
     private void DrawHint(RemakeCommand command)
     {
-        var price = command.Item is { } item ? Skirmish.Price(item.Template) : default; string missing = command.Item is { } wanted && !game.Battle.CanAfford(wanted.Template) ? game.Battle.MissingResources(wanted.Template) : "";
+        var price = command.Item is not { } item ? default : command.Tower != TowerKind.Plain ? game.Battle.TowerPrice(command.Tower) : Skirmish.Price(item.Template); string missing = command.Item != null ? game.Battle.MissingResources(price) : "";
         bool priced = command.Item != null; float height = 40 + (priced ? 32 : 0) + (missing != "" ? 26 : 0), width = Math.Max(priced ? 352 : 300, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, missing, 17) + 32));
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2);
         Write(command.Label, r.Position + new Vector2(16, 7), 21, Ink, true); if (command.Key != "") Write($"[{command.Key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true);

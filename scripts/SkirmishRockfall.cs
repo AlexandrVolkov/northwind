@@ -37,7 +37,8 @@ public sealed partial class Skirmish
 
     private void AddTrap(byte[] record, ObjectRecord source, bool shown)
     {
-        _rockfalls.Add(record); Script(record, ObjectPool.OffsetOf(source), ScriptKind.Rockfall, shown);
+        int place = ObjectPool.OffsetOf(source); _rockfalls.Add(record); Script(record, place, ScriptKind.Rockfall, shown);
+        if (!shown && place >= 0 && !Rules.OldHermitThings) _pitRecords[place] = record;   // FS:14F finds the trap by its place in the chain of the owner: the hermit opens his way through it
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
@@ -95,7 +96,7 @@ public sealed partial class Skirmish
         public byte Random2() => battle._terrainCatalog.NextSecondaryByte();
         public (uint Count, uint Hostile, byte[]? Object) Area(uint center, uint size)
         {
-            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record] };
+            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record], SelfReference = battle.Rules.OldDragonFire ? 0 : battle.ActorOfRecord(record)?.Id ?? 0 };
             var g = new ActionRegs { Ecx = center, Edx = size, Esi = PitActionWorld.SelfPointer };
             BinaryPrimitives.WriteUInt32LittleEndian(world.Ds.AsSpan(0x1c49), PitActionWorld.SelfTemplatePointer);
             world.SetMap();
@@ -136,7 +137,10 @@ public sealed partial class Skirmish
         /// <summary>FS:A5 = D6E6: one flight step; true when the rock has landed.</summary>
         public bool ServiceA5() => !OriginalCatapultRules.Fly(Rock!, WidthPx, HeightPx);
         /// <summary>FS:A9 = D740 with the strength AL and the kind AH: the blow on the object 982B finds at the rock; AL is the terrain class under it.</summary>
-        public byte ServiceA9(ushort ax)
+        public byte ServiceA9(ushort ax) => BlowA9(ax).TerrainClass;
+        /// <summary>D779: the fire of the dragon ends on whom it strikes (docs/last-map.md); the journals before the version 36 looked at the ground there.</summary>
+        public bool StruckA9(ushort ax) => BlowA9(ax) is var found && (battle.Rules.OldDragonFire ? found.TerrainClass != 0 : found.Reference != 0);
+        private StruckObject BlowA9(ushort ax)
         {
             var rock = Rock!; uint x = U32(rock, 7), y = U32(rock, 0xc);
             int plane = battle.Occupancy.Width * battle.Occupancy.Height;
@@ -147,7 +151,7 @@ public sealed partial class Skirmish
                 OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8));
                 if (!victim.Alive) battle.Kill(victim);
             }
-            return found.TerrainClass;
+            return found;
         }
         /// <summary>FS:AD = D77A: a random point around the rock (AL · 16 px, the two random streams), flight towards it with the speed BL.</summary>
         public void ServiceAD(byte al, byte bl)
@@ -194,10 +198,17 @@ public sealed partial class Skirmish
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit((byte)eax, (byte)(eax >> 8), bl, (byte)cx, (byte)(cx >> 8), (byte)edx, (byte)(edx >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+                r => battle.StruckRecord(r, struck));
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
-        public void Redraw() { }   // FS:1D: the redraw of the object (the port draws every frame)
+        /// <summary>FS:1D = 81D9: the fog opens (<see cref="RevealRecord"/>) and the cells of the footprint in the plane +0D get the reference. The port has them there from the start in the object's own plane; the stone wall writes them in the next one as well (ARMY__03.WRK 429..442), where
+        /// the units walk, on its first turn. The journals before the version 30 let the units through the wall until it sank and rose.</summary>
+        public void Redraw()
+        {
+            if (Rock != null) return; battle.RevealRecord(record); if (battle.Rules.OldAiMaps || _trap != 5) return; var template = battle._rockfallTemplates[record];
+            battle.Occupancy.WriteFootprint(template[3], template[4], record[0x0d], U32(record, 4), U32(record, 8), Reference(record));
+        }
+        private readonly int _trap = battle._trapKinds.GetValueOrDefault(record);
         /// <summary>FS:15 = 98CC: the object leaves (the chest with the birds after its health ran out): its actor of the decorations goes, as a broken jug's (SkirmishContainers).</summary>
         public void Remove(byte[] r)
         {
@@ -250,7 +261,7 @@ public sealed partial class Skirmish
             _found11 = found.Reference; return (found.Reference == 0, found.TerrainClass);
         }
         /// <summary>FS:1A3 = 11D2E: [1EC6] = AL (the exit passes 3: the main loop then writes the record 66h and leaves, docs/campaign-loop.md).</summary>
-        public void LevelExit(byte mode) { battle.LoopState = mode; if (mode == 3 && battle.Outcome == "") battle.Outcome = "Победа — выход достигнут"; }
+        public void LevelExit(byte mode) { battle.LoopState = mode; if (mode == 3 && battle.Outcome == "" && !battle.NoDefeat) battle.Outcome = "Победа — выход достигнут"; }
         public void Appearance(byte army) => No<int>();
         public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>(); public uint QuestField(byte[] r) => No<uint>();
         public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>();
@@ -260,7 +271,7 @@ public sealed partial class Skirmish
         /// <summary>FS:1BF = 11D34 (<see cref="OriginalUnitActions.F11D34"/>): the nearest object round the object in the square EDX (the template's planes +74, the health above the template's +46, the bit of the owner in +20); ZF = none.</summary>
         public bool Service1BF(uint edx)
         {
-            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record] }; world.SetMap();
+            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record], SelfReference = battle.Rules.OldDragonFire ? 0 : battle.ActorOfRecord(record)?.Id ?? 0 }; world.SetMap();
             var g = new ActionRegs { Edx = edx, Esi = PitActionWorld.SelfPointer };
             OriginalUnitActions.F11D34(world, g, record);
             return g.Zf;

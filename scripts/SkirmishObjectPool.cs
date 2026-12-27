@@ -115,6 +115,12 @@ public sealed class SkirmishObjectPool
     }
     /// <summary>The record of an object that is gone (the actor was removed, or the record of the scenario that the skirmish does not play) has no health: C439 skips it as the original skips a dead object (+19h = 0). Debt: the original frees the record (the death of the object, D1BA); the port keeps it in the chain.</summary>
     public void Bury(int offset) => _m.Pool[offset + 0x19] = 0;
+    /// <summary>CD64..CD6A: the dword at the offset is cleared when it is not above zero; false when it stays.</summary>
+    public bool ClearIfSpent(int offset)
+    {
+        if (offset + 4 > _m.Pool.Length || BitConverter.ToInt32(_m.Pool, offset) > 0) return false;
+        Array.Clear(_m.Pool, offset, 4); return true;
+    }
     /// <summary>The offsets of the records in the chain of the owner, in the order of the chain (the step is +10h of the record).</summary>
     public IEnumerable<int> Chain(int owner)
     {

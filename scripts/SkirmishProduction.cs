@@ -88,9 +88,11 @@ public sealed partial class Skirmish
     public bool StopProduction(SkirmishActor producer)
     {
         LogOrder("Halt", [producer.Id]);
-        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || (producer.Record[0x14] & 7) != 4) return false;
+        if (Paused || Outcome != "" || !producer.Alive || !(ScriptProducer(producer) && (producer.Record[0x14] & 7) == 4 || producer.Team == 0 && Mending(producer))) return false;
         producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 0); return true;
     }
+    /// <summary>The script mends the building: the state 1 with +0F = 1 (while it is raised +0F is 0). «Отмена» ends it (C80D).</summary>
+    public bool Mending(SkirmishActor building) => building.Structure && ScriptOrders(building) && (building.Record[0x14] & 7) == 1 && building.Record[0x0f] == 1;
     /// <summary>A producer led by its WRK script: the player's (<see cref="ScriptProducer"/>) or an AI's (<see cref="AiScriptProducer"/>).</summary>
     internal bool ScriptLed(SkirmishActor actor) => ScriptProducer(actor) || AiScriptProducer(actor);
     /// <summary>The template is a line of the producer's WRK table (the legacy QueueMilitia puts the militia, which the castle's table lacks, into the castle's queue: the adapter TickProduction makes it).
@@ -127,15 +129,29 @@ public sealed partial class Skirmish
     public bool CancelRecruitment() => CancelRecruitment(PlayerCastle);
     public bool CancelBarracksRecruitment() => PlayerBarracks is { } b && CancelRecruitment(b);
     public bool CancelBarracksRecruitment(SkirmishActor barracks) => IsBarracks(barracks) && CancelRecruitment(barracks);
-    internal bool CancelRecruitment(SkirmishActor producer)
+    internal bool CancelRecruitment(SkirmishActor producer, bool log = true)
     {
-        LogOrder("Cancel", [producer.Id]);
+        if (log) LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
         if (producer.Record[0x15] != 0)
             SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
         producer.Record.AsSpan(0x22, 5).Fill(0xff); producer.Record[0x15] = producer.Record[0x27] = 0;
         producer.Record[0x0f] = 0x24; producer.Record[0x14] &= 0xf8;
         SetBlocked(producer, false); Log("Очередь найма очищена. Люди текущего заказа возвращены; материалы — по исходной формуле прогресса."); return true;
+    }
+    /// <summary>NOT the original's (the remake alone gives this order): takes one order out of the queue and leaves the others, where «Отмена» of the original gives back the first and 6562 empties the whole queue.
+    /// The order in work is paid back like there (AA65), and the building goes on with the next one.</summary>
+    public bool CancelOrderAt(SkirmishActor producer, int place)
+    {
+        LogOrder("CancelOne", [producer.Id], place);
+        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || place is < 0 or > 4 || producer.Record[0x22 + place] == 0xff) return false;
+        if (CountQueue(producer) == 1) return CancelRecruitment(producer, false);
+        if (place == 0)
+        {
+            var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
+            OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); return true;
+        }
+        producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; return true;
     }
     private void SetBlocked(SkirmishActor producer, bool blocked)
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
@@ -207,7 +223,7 @@ public sealed partial class Skirmish
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
         }
         recruit.Source.RawX = exit.X; recruit.Source.RawY = exit.Y; recruit.Source.RawLayer = exit.Layer;
-        if (worker) OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte());
+        if (worker) { OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte()); if (recruit.Record[0] == 1 && !Rules.OldAiMaps) recruit.Record[0x0f] = 0x1f; }   // ARMY__01.WRK A92
         Face(recruit, producer.Parameters[0x70]);
         recruit.Record[0x17] |= 0x20;
         if (count) CountProduced(recruit);
@@ -282,9 +298,15 @@ public sealed partial class Skirmish
     internal bool ProduceByScript(SkirmishActor producer, byte bl)
     {
         // A head that is not in the table (empty queue, or the legacy castle militia of the adapter) is not a case of the original's interface: TickProduction makes it (adapter).
+        if (!Rules.OldPlayerMaps && (bl & 0x40) != 0 && AiScriptProducer(producer) && !InTable(producer, producer.Record[0x22]))   // the settlement has put an order to build (+22 = a bridge) over the order of a unit: the scan A882 runs past the table, the action is cancelled (docs/player-maps.md)
+        {
+            var cancelled = new ProductionWorld(this, producer); bool over = OriginalProductionStep.Step(cancelled, producer.Record, [0, 0, 0, 0, 0, 0, 0, producer.Record[0x22]], bl);
+            cancelled.Commit(); return over;
+        }
         if (!ScriptQueue(producer)) return false;   // ZF = 0: the state 4 waits while TickProduction leads the queue (its end, AA48 in Complete, leaves the state 4)
+        var purse = Resources; bool free = producer.Team == 0 && Cheat(SkirmishCheats.FreeUnits); if (free) SetResources(new(EndlessGoods, EndlessGoods, EndlessGoods, EndlessPeople));
         var world = new ProductionWorld(this, producer);
         bool zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
-        world.Commit(); return zf;
+        world.Commit(); if (free) SetResources(purse); return zf;
     }
 }

@@ -37,7 +37,11 @@ public partial class TestRunner
             Check(loaded && w.Source.TemplateIndex == 16 && w.Record[0x0e] == 0x10 && w.Record[0x0f] == 0x13 && (w.Record[0x14] & 7) == 4 && battle.IsBrainLed(w),
                 $"The felling worker loads the timber: AH = 7 of A77 makes the carrier ARMY__01 16 (+0E = {w.Record[0x0e]:X}h, +0F = {w.Record[0x0f]:X}h, the state {w.Record[0x14] & 7})");
             bool requested = false;
-            for (int t = 0; t < 300; t++) { battle.Advance(1 / 18.2); if (t > 20 && (w.Record[0x14] & 7) != 0) requested = true; }
+            for (int t = 0; t < 300; t++)
+            {
+                foreach (var built in battle.Actors.Where(a => a.Alive && a.Record[3] == 4 && a.Record[0] == mill.Record[0] && a.Record[0x0e] == mill.Record[0x0e]).ToList()) battle.HandOver(built, 7);   // the horde lays another one meanwhile
+                battle.Advance(1 / 18.2); if (t > 20 && (w.Record[0x14] & 7) != 0) requested = true;
+            }
             Check(w.Record[0x31] == 3 && w.Source.TemplateIndex == 16 && (w.Record[0x14] & 7) == 0 && !requested,
                 $"Without a receiver 8659 ends and the carrier stays loaded in the state 0: BD1 asks for no state 4 (+31 = {w.Record[0x31]}, the state {w.Record[0x14] & 7}, asked again {requested})");
             byte keep = w.Record[0x14]; battle.EffectRequests.Clear();

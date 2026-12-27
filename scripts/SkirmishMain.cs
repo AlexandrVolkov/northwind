@@ -38,6 +38,8 @@ public partial class SkirmishMain : Node2D
     public HashSet<uint> Selection { get; } = [];
     public Camera2D Camera { get; } = new();
     public float Speed { get; private set; } = 1;
+    /// <summary>The clock stands, everything else works: orders are taken. Never set by the port, whose pause (<see cref="Skirmish.Paused"/>) takes none.</summary>
+    public bool TimeStopped { get; set; }
     private Texture2D _terrain = null!, _sprites = null!, _spritesHorde = null!;
     private readonly Dictionary<(string, int, int), BattleFrame> _frames = [];
     private readonly Dictionary<int, Texture2D> _teamSheets = [];
@@ -93,6 +95,7 @@ public partial class SkirmishMain : Node2D
             Restart(); _ready = true;
             if (GameSession.LoadPath is { } load) LoadGame(load);
             else if (GameSession.NewGame && GameSession.TestMode) { if (GameSession.StartMap == MapAssets.Current || !TravelTo(GameSession.StartMap)) AutoSave(); }
+            else if (GameSession.NewGame) Checkpoint();
             GameSession.NewGame = false; GameSession.LoadPath = null;
         }
         catch (Exception error) { GD.PushError(error.ToString()); _status.Text = "Не удалось загрузить схватку.\nСкачайте проект целиком."; }
@@ -105,7 +108,7 @@ public partial class SkirmishMain : Node2D
     {
         var episode = CampaignEpisode.Load(); var (x, y) = episode.HeroPlace(hero);
         ForgetLeft(); PlayerSlot = hero; Campaign.PlaceX = (byte)x; Campaign.PlaceY = (byte)y; MapAssets.Current = episode.MapAt(x, y);
-        foreach (var file in new[] { CampaignPath, AutoSavePath }) if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
+        foreach (var file in Enumerable.Range(0, CheckpointCount).Select(CheckpointPath).Append(CampaignPath).Append(BackupPath)) if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
     }
     /// <summary>The textures that belong to the map (docs/campaign-plan.md): the terrain tiles, their colours and the minimap.</summary>
     private void LoadMapTextures()
@@ -128,6 +131,7 @@ public partial class SkirmishMain : Node2D
     }
     public bool CheckBorderCrossing()
     {
+        if (Battle.TakeLeaderSent() is var (tx, ty) && CurrentPlace() is { } left) return Travel(CampaignEpisode.Load().MapAt(tx, ty), tx, ty, 0, 0, (left.X, left.Y), true);
         if (!Battle.HasPlayer || !Battle.Hero.Alive || Battle.Outcome != "") return false;
         var episode = CampaignEpisode.Load(); var here = CurrentPlace(); if (here == null) return false;
         var at = Battle.Hero.Position; float width = Battle.Map.Width * 32, height = Battle.Map.Height * 32;
@@ -139,10 +143,10 @@ public partial class SkirmishMain : Node2D
         return Travel(next, nx, ny, arrival.X, arrival.Y, (here.Value.X, here.Value.Y));
     }
     /// <summary>The leader leaves this map for the place (nx, ny) of the map <paramref name="next"/> at (px, py) (103EC with the record 0x22, then the next mission receives him, 10802).</summary>
-    private bool Travel(int next, int nx, int ny, uint px, uint py, (int X, int Y) here)
+    private bool Travel(int next, int nx, int ny, uint px, uint py, (int X, int Y) here, bool gone = false)
     {
         var dos = new FileSaveDos(CampaignSavePath);
-        bool sent = Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
+        bool sent = gone || Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
         int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps
@@ -160,7 +164,7 @@ public partial class SkirmishMain : Node2D
             var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
-            if (Battle.Rules.TestMode) AutoSave();
+            if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
         }
         // The loop of [1EC6] = 1 (3180..): 3C61 darkens the screen before the next mission is loaded (3321). Only as the game's scene: a nested skirmish (the tests) loads at once.
         CrossingMessages = simulated ? [0x4b, 0x4d] : [0x4b];
@@ -190,7 +194,7 @@ public partial class SkirmishMain : Node2D
         BeginBattle();
         Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
         if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {MapAssets.Current}: предводитель вернулся.");
-        if (Battle.Rules.TestMode) AutoSave();
+        if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
     }
     internal static Skirmish RestoreSkirmish(SkirmishSave.Data data) => SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
         GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
@@ -248,13 +252,18 @@ public partial class SkirmishMain : Node2D
         MapAssets.Current = maps[(maps.IndexOf(MapAssets.Current) + 1) % maps.Count];
         LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
-    public override void _ExitTree() { StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
+    public override void _ExitTree() { _playing--; StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
+    /// <summary>What a game built on the port adds to the rules of a new map (docs/remake.md); null in the port.</summary>
+    public static Action<SkirmishRules>? ExtraRules { get; set; }
+    /// <summary>How many maps the leader has left behind when the rules of a new one are made.</summary>
+    public static int MapsBehind { get; private set; }
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
         _leaderRecorded = false;
         var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
         var rules = CampaignRules(scenario, PlayerSlot);
+        MapsBehind = _left.Count; ExtraRules?.Invoke(rules);
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
@@ -293,8 +302,8 @@ public partial class SkirmishMain : Node2D
     /// <summary>The line of the test mode over the map: the time to the next autosave, the keys and the last messages of the game (the port's log, otherwise seen only in the F1 panel).</summary>
     private void RefreshTestLine()
     {
-        _testLabel.Visible = Battle.Rules.TestMode;
-        if (!Battle.Rules.TestMode) return;
+        _testLabel.Visible = Battle.Rules.TestMode || NoticeText != "" && !Hud.PanelHidden;   // who hides the panel shows the line in his own place
+        if (!Battle.Rules.TestMode) { _testLabel.Text = NoticeText; return; }
         int left = Math.Max(0, (int)(AutoSaveSeconds - (Battle.Elapsed - _lastAutoSave)));
         string head = Battle.Outcome.StartsWith("Поражение") || (Battle.HasPlayer && !Battle.Hero.Alive) ? "ПРЕДВОДИТЕЛЬ ПОГИБ — F8: загрузить автосохранение, F9: сохранение (F5)"
             : $"ТЕСТ · карта {MapAssets.Current} · автосохранение через {left / 60}:{left % 60:00} · F5 сохранить · F9 загрузить · F8 автосохранение · F2 следующая карта";
@@ -313,8 +322,14 @@ public partial class SkirmishMain : Node2D
         return Travel(map, there.Value.X, there.Value.Y, TestEntry.X, TestEntry.Y, (from.X, from.Y));
     }
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_NN.sav.</summary>
-    public void SaveGame() => SaveGame(SavePath, "Игра");
-    public void SaveGame(string path, string kind)
+    public void SaveGame() { if (SaveGame(SavePath, "Игра")) Notice("Игра сохранена. F9: загрузить."); }
+    /// <summary>A line kept in every save of F5, F8 and the autosaves, and the same line after a load (null: the save has none). Both are null in the port.</summary>
+    public Func<string>? KeepExtra { get; set; }
+    public Action<string?>? ExtraLoaded { get; set; }
+    /// <summary>The line of the last load: the scene may load a save before anybody listens.</summary>
+    public string? LoadedExtra { get; private set; }
+    /// <summary>False: the file could not be written, and the player is told why.</summary>
+    public bool SaveGame(string path, string kind)
     {
         try
         {
@@ -322,19 +337,19 @@ public partial class SkirmishMain : Node2D
             string campaignFile = ProjectSettings.GlobalizePath(CampaignSavePath);
             var table = new FileSaveDos(CampaignSavePath); Campaign.Write(table); table.Close();   // FEC6 writes the table of the regions and the time as they are now, not as they were at the arrival
             var data = SkirmishSave.Capture(Battle, $"{GameSession.HeroName} к.{MapAssets.Current} {(int)Battle.Elapsed / 60}:{(int)Battle.Elapsed % 60:00}{(kind == "Игра" ? "" : " авто")}", image: true) with
-                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)] };
-            SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена.");
+                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)], Extra = KeepExtra?.Invoke() };
+            SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена."); return true;
         }
-        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); Notice($"Сохранить не удалось: {e.Message}", 10); return false; }
     }
     /// <summary>F9: the load of the save: the same rules, the orders and the updates of the journal run again.</summary>
-    public void LoadGame() => LoadGame(SavePath);
+    public void LoadGame() { if (LoadGame(SavePath)) Notice("Игра загружена."); }
     /// <summary>The load of a save of any map: the map of the save and the file of the campaign it kept are put back, then the arrival (if the leader came from another map) and the journal run again.</summary>
     public bool LoadGame(string path)
     {
         SkirmishSave.Data data;
         try { data = SkirmishSave.Read(path); }
-        catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException) { Battle.Log($"Загрузить не удалось: {e.Message}"); return false; }
+        catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException) { Battle.Log($"Загрузить не удалось: {e.Message}"); Notice(System.IO.File.Exists(path) ? $"Загрузить не удалось: {e.Message}" : "Такого сохранения ещё нет."); return false; }
         if (!MapAssets.Exists(data.MapNumber)) { Battle.Log($"Сохранение с карты {data.MapNumber}: её файлов нет в проекте."); return false; }
         if (data.Campaign != null)
         {
@@ -351,7 +366,7 @@ public partial class SkirmishMain : Node2D
         {   // the record 0x11 does not agree with the image: the journal is the source of truth
             loaded.Dispose(); loaded = RestoreSkirmish(data with { Image = null }); differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
         }
-        Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
+        Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); LoadedExtra = data.Extra; ExtraLoaded?.Invoke(data.Extra); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
         if (!Battle.LoadedFromImage) Battle.Log("Образ мира в сохранении не подошёл этой версии игры: партия повторена по журналу.");
         Battle.Log(differ == null ? "Запись состояния 0x11 в файле не найдена или не сошлись размеры." : differ.Length == 0 ? "Состояние 0x11 сошлось с сохранённым побайтно." : $"Состояние 0x11 расходится в областях: {string.Join(", ", differ)}.");
         return true;
@@ -509,6 +524,8 @@ public partial class SkirmishMain : Node2D
     public BuildItem[] BuildItems() => BuildMenuProducer is { } p ? TableItems(p) : [];
     /// <summary>The list is on the screen: a chosen building closes it (5C2E: the state is 0Ah, 5CC2), the end of the placing brings it back (5580 → 538D).</summary>
     public bool BuildMenuVisible => BuildMenuOpen && BuildMenuProducer != null && !PlacingBuilding && !PlacingBridge;
+    /// <summary>The chosen building may be placed with its middle at the cell: the ground, the fog and the money.</summary>
+    public bool PlacementClear(Vector2I cell) => !Battle.Paused && Explored(cell) && (PlacingLeader || (PlacingFactory && _placingIndex == 13 ? Battle.CanAfford(Battle.TowerPrice(PlacingTower)) : Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate))) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
     public TemplateEntry? PlacingTemplate => PlacingLeader ? (Battle.Find(_placingLeader) is { } leader ? Battle.PlaceableOf(leader) : null) : PlacingFactory ? Battle.TemplateOf(_placingIndex) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
     public void HireWorker()
     {
@@ -545,10 +562,14 @@ public partial class SkirmishMain : Node2D
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
         _placingIndex = 15; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = false; RefreshUi();
     }
-    public void BeginTowerPlacement()
+    /// <summary>The pictures of the towers of another kind (<see cref="SkirmishRules.TowerKinds"/>): the frame of the building and what is drawn over it. Null in the port, which has no such towers.</summary>
+    public static (Func<SkirmishActor, int> Frame, Action<SkirmishMain, SkirmishActor> Draw)? TowerLook { get; set; }
+    /// <summary>The kind of the tower that is being placed (<see cref="PlacingFactory"/> with the template 13).</summary>
+    public TowerKind PlacingTower { get; private set; }
+    public void BeginTowerPlacement(TowerKind kind = TowerKind.Plain)
     {
         if (Battle.Paused || Battle.Outcome != "" || SelectedFactory == null) return;
-        _placingIndex = 13; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
+        PlacingTower = kind; _placingIndex = 13; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
     }
     public void BeginCastlePlacementFactory(int index)
     {
@@ -622,6 +643,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>Center the map window on a world point.</summary>
     public void FocusWorld(Vector2 point)
     {
+        _glide = Vector2.Zero;
         Camera.Position = point - (MapScreenRect.GetCenter() - GetViewportRect().Size / 2) / Camera.Zoom; ClampCamera();
     }
     /// <summary>The corner of the view in cells (A320: [1906]/[190A]), for the state record.</summary>
@@ -684,7 +706,7 @@ public partial class SkirmishMain : Node2D
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
             _paletteFades.Pass(_clock[0x19e4]);   // 9C33: C06E
             LabDialogPass(); SquadPass(); GroupPanelPass(); BuildPanelPass(); InventoryPass(); MessagePass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
-            if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
+            if (_clock[0x1c4e] != 0 && !TimeStopped && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
         return updates;
     }
@@ -712,7 +734,7 @@ public partial class SkirmishMain : Node2D
             case (11, _) when unit.Hero: OpenInventory(); break;   // «Выбор» of the leader (ARMY__02 template 20): 61C7 dispatches the mode 0Bh to 5593   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
             case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): if (Battle.StartProduction(unit)) BuildMenuOpen = false; break;   // slot 4: 622F → 4938 closes the list, 623D the next action 4, the script produces (FS:49)
-            case (0, _) when slot.Label == "Отмена" && Skirmish.ScriptProducer(unit): Battle.StopProduction(unit); break;   // slot 0: the next action 0, A879 gives the price back (AA65) and keeps the queue
+            case (0, _) when slot.Label == "Отмена" && unit.Structure: Battle.StopProduction(unit); break;   // slot 0: the next action 0, A879 gives the price back (AA65) and keeps the queue
             case var _ when slot.Label is "Открыть" or "Закрыть" or "Автомат" && unit.Source.TemplateName == "Ворота": Battle.SetGateMode(unit, slot.Label == "Открыть" ? 1 : slot.Label == "Закрыть" ? 0 : 2); break;
             case var _ when slot.Label == "Разрушить" && unit.Structure: Battle.Demolish(unit); break;
             default: Battle.Log($"Приказ «{slot.Label}» ещё не перенесён."); break;
@@ -767,7 +789,8 @@ public partial class SkirmishMain : Node2D
             CursorFamily = ((ushort)inventory.Cursor, (ushort)(inventory.Cursor >> 16));
             CursorHotSpot = BinaryPrimitives.ReadUInt16LittleEndian(inventory.Ds.AsSpan(0x1965));
         }
-        if (step.Dx != 0 || step.Dy != 0) { Camera.Position += new Vector2(step.Dx, step.Dy) * 32; ClampCamera(); }
+        if (GlideScroll) Glide(new Vector2(step.Dx, step.Dy) * 32, delta);
+        else if (step.Dx != 0 || step.Dy != 0) { Camera.Position += new Vector2(step.Dx, step.Dy) * 32; ClampCamera(); }
         // Port convenience (requested): WASD scrolls smoothly in addition to the original arrow keys.
         var wasd = Vector2.Zero;
         if (keys && LetterScrolling)
@@ -779,10 +802,19 @@ public partial class SkirmishMain : Node2D
         }
         if (wasd != Vector2.Zero) { Camera.Position += wasd.Normalized() * (float)delta * WasdSpeed / Camera.Zoom.X * HudScale; ClampCamera(); }
     }
+    /// <summary>The steps of 32 px of the scroll are spread over the frames. Off in the port: the original moves the map by whole cells.</summary>
+    public bool GlideScroll { get; set; }
+    private Vector2 _glide;
+    private void Glide(Vector2 step, double delta)
+    {
+        _glide += step; if (_glide == Vector2.Zero) return;
+        var part = _glide.LengthSquared() < .25f ? _glide : _glide * (float)Math.Min(1, delta * 14); var before = Camera.Position + part; Camera.Position = before; ClampCamera(); _glide -= part;
+        if (Camera.Position.X != before.X) _glide.X = 0; if (Camera.Position.Y != before.Y) _glide.Y = 0;   // the edge of the map
+    }
     /// <summary>Pointer scrolling at the screen edge (can be turned off for tests).</summary>
     public bool EdgeScrolling { get; set; } = true;
     /// <summary>The exit to the menu (states 2, 3, FFh): 3C61 first darkens the screen (also before the next map, state 1).</summary>
-    public void ExitMission() => FadeOut(() => GetTree().ChangeSceneToFile("res://scenes/menus.tscn"));
+    public void ExitMission() { Checkpoint(); FadeOut(() => GetTree().ChangeSceneToFile("res://scenes/menus.tscn")); }   // 32E0: FEC6 on the way out
 
     private CanvasLayer? _fadeLayer; private ColorRect? _fade; private double _fadeTime; private System.Action? _afterFade;
     /// <summary>The refresh of the 640×480 mode that 3C61 waits for (port 3DAh bit 3, once per step); 60 Hz assumed.</summary>
@@ -859,19 +891,21 @@ public partial class SkirmishMain : Node2D
     private void ProcessBody(double delta)
     {
         if (!_ready) return;
+        _noticeLeft = Math.Max(0, _noticeLeft - delta);
         Layout();
         if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
-        if (Battle.Paused) { RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
+        if (Battle.Paused) { RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
-        ApplyLostLeaders(); ApplyViewRequest();
+        ApplyLostLeaders(); SendHeroHome(); ApplyViewRequest();
         Campaign.Count((int)(Battle.UpdatesRun - before));
         if (Battle.LoopState != 3) { if (Campaign.State == 3) Campaign.State = 0; }   // a campaign «won» by the regions in an older build goes on
         else if (Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
-        if (Battle.MessageTime >> 12 != time >> 12) RecordMission();   // 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
+        if (Battle.MessageTime >> 12 != time >> 12) { RecordMission(); Checkpoint(); }   // 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
         {
             // The test mode keeps the leader in the campaign file and stays on the map: the autosave (F8) or a save (F9) goes on from there.
             if (Battle.Rules.TestMode) { _leaderRecorded = true; Battle.Log("Предводитель погиб: F8 — загрузить автосохранение, F9 — сохранение."); }
+            else if (ReturnFromDeath()) return;
             else { CampaignLeaderLost(); LeaveForDefeat(); }
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
@@ -980,11 +1014,11 @@ public partial class SkirmishMain : Node2D
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
-                case Key.R: if (!Battle.Rules.TestMode) Restart(); break;   // in the campaign test a restart would lose the leader who arrived on this map
                 case Key.F5: SaveGame(); break;
                 case Key.F9: LoadGame(); break;
-                case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else NextMap(); break;
-                case Key.F8: if (Battle.Rules.TestMode) LoadGame(AutoSavePath); break;
+                case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else SaveBackup(); break;   // 9D72
+                case Key.F3: LoadBackup(); break;   // 9D81
+                case Key.F8: if (LoadGame(AutoSavePath)) Notice("Автосохранение загружено."); break;
                 case Key.Tab or Key.M: if (!WindowOverMap) ToggleCampaignMap(); break;   // 9D4A: Tab; M is the key of the port
                 case Key.X: Battle.Stop(Selection); break;
                 case Key.Escape:
@@ -995,7 +1029,7 @@ public partial class SkirmishMain : Node2D
                     else if (BuildMenuVisible) BuildMenuOpen = false;   // 53A8: the key 1 (Esc)
                     else Selection.Clear();
                     break;
-                case Key.F10: GetTree().ChangeSceneToFile("res://scenes/main.tscn"); break;
+                case Key.F10: if (Battle.Rules.TestMode) GetTree().ChangeSceneToFile("res://scenes/main.tscn"); else SaveBySlotKey(); break;
                 case Key.F1: _ui.Visible = !_ui.Visible; break;
                 case Key.F4: ShowFog = !ShowFog; _smallMapUpdate = -1; RedrawWorld(); Hud.QueueRedraw(); break;
             }
@@ -1030,7 +1064,7 @@ public partial class SkirmishMain : Node2D
                     RefreshUi(); return;
                 }
                 if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
-                var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
+                var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? _placingIndex == 13 && PlacingTower != TowerKind.Plain ? Battle.BuildTower(PlacingTower, cell) : Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and brings its list back after placing (5580 → 538D).
                 if (mill != null) InterfaceSound(SiteSound);   // 5084
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
@@ -1075,20 +1109,20 @@ public partial class SkirmishMain : Node2D
         for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)
         {
             int tile = (int)(Battle.Map.Cells[y * Battle.Map.Width + x] & 65535);
-            DrawTextureRectRegion(_terrain, new Rect2(x * 32, y * 32, 32, 32), new Rect2(tile % 32 * 32, tile / 32 * 32, 32, 32));
+            if (Pictures?.Tile(this, tile, new Vector2(x * 32, y * 32)) != true) DrawTextureRectRegion(_terrain, new Rect2(x * 32, y * 32, 32, 32), new Rect2(tile % 32 * 32, tile / 32 * 32, 32, 32));
         }
         foreach (var record in Battle.Sparks)
             if (_frames.TryGetValue(("ARMY__00.EFF", record[0], BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(3))), out var spark))
-                DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(record, spark.Width, spark.Height), new Vector2(spark.Width, spark.Height)), new Rect2(spark.X, spark.Y, spark.Width, spark.Height));
+                DrawFrame(spark, OriginalEffectAnchor(record, spark.Width, spark.Height));
         if (Battle.PoolEffects(2, 0x1a, 7) is { Count: > 0 } clouds)   // the dust of a dropped cargo (ARMY__02 type 1Ah, 62x62) and the dust at the sides of a finished gate (type 7, 7x70, frame 663h) in the effect pool
             foreach (var cloud in clouds)
                 if (_frames.TryGetValue(("ARMY__02.EFF", cloud[0], BinaryPrimitives.ReadUInt16LittleEndian(cloud.AsSpan(3))), out var dustFrame))
-                    DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(cloud, dustFrame.Width, dustFrame.Height), new Vector2(dustFrame.Width, dustFrame.Height)), new Rect2(dustFrame.X, dustFrame.Y, dustFrame.Width, dustFrame.Height));
+                    DrawFrame(dustFrame, OriginalEffectAnchor(cloud, dustFrame.Width, dustFrame.Height));
         foreach (var pit in Battle.Pits)
         {
             var spot = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(8)));
             if (_frames.TryGetValue(("ARMY__03.DAT", 12, BinaryPrimitives.ReadUInt16LittleEndian(pit.AsSpan(1))), out var pitFrame))
-                DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]), new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
+                DrawFrame(pitFrame, spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]));
         }
         foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7 || Skirmish.IsWorkerPit(a))) DrawActor(actor);   // the bridges and the pits (plane 0) lie under everything that walks
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
@@ -1100,10 +1134,10 @@ public partial class SkirmishMain : Node2D
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
         {
-            if (actor != null) { DrawActor(actor); continue; }
+            if (actor != null) { Shift(actor); DrawActor(actor); Shift(null); continue; }
             if (print![0] is not (1 or 0x10 or 0x17) || print[1] != 0) { DrawDeathPicture(print); continue; }
             if (OriginalFootsteps.Anchor(print, Battle.Fx.Types) is { } at && _frames.TryGetValue(("ARMY__00.EFF", print![0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
-                DrawTextureRectRegion(_sprites, new Rect2(at.X, at.Y, footFrame.Width, footFrame.Height), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
+                DrawFrame(footFrame, new Vector2(at.X, at.Y));
         }
         // 1D53F: after the sorted list, the effects whose type has the mode bit 4 are drawn over it (C55: the flags of finished buildings and their sparks, ARMY__02 types 1Ch/1Dh and ARMY__01 types 1Dh/1Eh, mode 6).
         foreach (var flag in (Battle.PoolEffects(2, 0x1c, 0x1d) ?? []).Concat(Battle.PoolEffects(1, 0x1d, 0x1e) ?? [])) DrawFlag(flag);
@@ -1145,7 +1179,7 @@ public partial class SkirmishMain : Node2D
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
             var parameters = (PlacingTemplate ?? Battle.MillTemplate).Construction;
             var rect = new Rect2((Vector2)((cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2)) * 32), new Vector2(parameters.FootprintWidth * 32, parameters.FootprintHeight * 32));
-            bool clear = !Battle.Paused && Explored(cell) && (PlacingLeader || Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate)) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+            bool clear = PlacementClear(cell);
             if (_ui.Visible) { var color = clear ? new Color("8de5b8") : new Color("ef8272"); DrawRect(rect, new Color(color, .2f)); DrawRect(rect, color, false, 2); }
             else
             {
@@ -1184,12 +1218,8 @@ public partial class SkirmishMain : Node2D
             float progress = 1f - falling / (float)Skirmish.CollapseTicks;
             ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
             if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
-            var ruinSize = new Vector2(ruin.Width, ruin.Height);
             var ruinAt = at - new Vector2(ruin.Width >> 1, ruin.Height >> 1);   // the building it replaces is drawn by 1D3A4 (OriginalAnchor), so is its fall
-            var tint = Colors.White;
-            if (ruin.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(owner), out var ruinSheet))
-                DrawTextureRectRegion(ruinSheet, new Rect2(ruinAt, ruinSize), new Rect2(ruin.TeamSlot % 64 * 64, ruin.TeamSlot / 64 * 64, ruin.Width, ruin.Height), tint);
-            else DrawTextureRectRegion(_sprites, new Rect2(ruinAt, ruinSize), new Rect2(ruin.X, ruin.Y, ruin.Width, ruin.Height), tint);
+            DrawFrame(ruin, ruinAt, owner);
         }
         foreach (var ruin in Battle.PoolRuins)
         {
@@ -1199,22 +1229,20 @@ public partial class SkirmishMain : Node2D
             if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
             string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
             if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
-            var size = new Vector2(frame.Width, frame.Height); var place = OriginalEffectAnchor(ruin, frame.Width, frame.Height);
-            if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(ruin[2]), out var sheet))
-                DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
-            else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
+            DrawFrame(frame, OriginalEffectAnchor(ruin, frame.Width, frame.Height), ruin[2]);
         }
         foreach (var remains in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) != 0 || r[0] == 1 && r[1] is 1 or 2)) DrawDeathPicture(remains);
         foreach (var arrow in Battle.Arrows)
         {
+            Shift(arrow);
             // Effect record: position +7/+0C, 24.8 velocity +18/+1C, height above ground +10 (8.8).
             var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(arrow.AsSpan(0x10)) / 256f);
             var velocity = new Vector2(BinaryPrimitives.ReadInt32LittleEndian(arrow.AsSpan(0x18)), BinaryPrimitives.ReadInt32LittleEndian(arrow.AsSpan(0x1c))).Normalized();
             if (!DrawEffectSprite(2, arrow)) DrawLine(at - velocity * 9 - new Vector2(0, 16), at - new Vector2(0, 16), new Color("e8dcc0"), 2);
         }
-        foreach (var stone in Battle.Stones)
+        foreach (var stone in Battle.Stones.Concat(Battle.Dust))
         {
-            if (Battle.IsPoolDrawn(stone) || (stone[0] == Skirmish.ArrowType && stone[1] == 0) || stone[0] == Skirmish.RockType || stone[1] == 3) continue;   // the rocks and the remains of the jugs (army 3) are drawn below
+            if (Battle.IsPoolDrawn(stone) || (stone[0] == Skirmish.ArrowType && stone[1] == 0) || stone[0] == Skirmish.RockType || stone[1] == 3) continue; Shift(stone);   // the rocks and the remains of the jugs (army 3) are drawn below
             var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(stone.AsSpan(0x10)) / 256f);
             if (stone[0] is 8 or 0x0a or 0x0b or 0x0c or 0x0d or 0x0e or 0x11 or 0x12 or 0x1d && DrawEffectSprite(stone[0], stone)) { }
             else if (stone[0] is 0x13 or 0x14 or 0x15 && DrawEffectSprite(stone[0], stone)) { }   // the flames: their height 5/15/25 (+ the rise of a building) is FX[+11]
@@ -1231,26 +1259,24 @@ public partial class SkirmishMain : Node2D
         }
         foreach (var fragment in Battle.Fragments)   // the fragment 8DA (ARMY__00 type 9, 32×32, flying planks): the frame of the record, raised by the height +10 (8.8 px)
         {
-            DrawEffectSprite(9, fragment);
+            Shift(fragment); DrawEffectSprite(9, fragment);
         }
         foreach (var rock in Battle.Rocks)   // a rock flies: 16×16 frames of the record (+3), raised by the height +10 (8.8 px)
             if (_frames.TryGetValue(("ARMY__00.EFF", 0x18, BinaryPrimitives.ReadUInt16LittleEndian(rock.AsSpan(3))), out var rockFrame))
             {
-                DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(rock, 16, 16), new Vector2(16, 16)), new Rect2(rockFrame.X, rockFrame.Y, 16, 16));
+                Shift(rock); DrawFrame(rockFrame, OriginalEffectAnchor(rock, 16, 16));
             }
+        Shift(null);
         foreach (var remains in Battle.Stones.Where(r => r[0] == 7 && r[1] == 3))   // the remains of a broken jug (ARMY__03 effect 7): 32×32, the frame of the record
             if (_frames.TryGetValue(("ARMY__03.EFF", 7, BinaryPrimitives.ReadUInt16LittleEndian(remains.AsSpan(3))), out var remainsFrame))
-                DrawTextureRectRegion(remainsFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(remains, 32, 32), new Vector2(32, 32)), new Rect2(remainsFrame.X, remainsFrame.Y, 32, 32));
+                DrawFrame(remainsFrame, OriginalEffectAnchor(remains, 32, 32));
         foreach (var dragonFx in Battle.PoolEffects(3, 0x10, 0x11, 0x12, 0x13) ?? [])   // the dragon's fire, fall, fragments and animation (ARMY__03 effects 10h..13h): the frame of the record at 1D3A4's anchor
             if (_frames.TryGetValue(("ARMY__03.EFF", dragonFx[0], BinaryPrimitives.ReadUInt16LittleEndian(dragonFx.AsSpan(3))), out var dragonFrame))
-            {
-                var size = new Vector2(dragonFrame.Width, dragonFrame.Height);
-                DrawTextureRectRegion(dragonFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(dragonFx, dragonFrame.Width, dragonFrame.Height), size), new Rect2(dragonFrame.X, dragonFrame.Y, dragonFrame.Width, dragonFrame.Height));
-            }
+                DrawFrame(dragonFrame, OriginalEffectAnchor(dragonFx, dragonFrame.Width, dragonFrame.Height));
         foreach (var lightning in Battle.PoolEffects(0, 0x1e, 0x1f, 0x20) ?? []) DrawEffectSprite(lightning[0], lightning);   // the red, green and yellow lightning of the inventory (13A3, 13F9, 143D): 72×72, four frames
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
-                DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(flash, 72, 72), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
+                DrawFrame(flashFrame, OriginalEffectAnchor(flash, 72, 72));
         if (_ui.Visible)   // the line of a blow is a mark of the port for the debug panel F1: the original shows the sparks, chips and blood of its pool (9727) and nothing else
         foreach (var effect in Battle.Effects)
         {
@@ -1265,6 +1291,21 @@ public partial class SkirmishMain : Node2D
             { var next = new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16); DrawLine(point, next, new Color(.4f, 1, .7f, .45f), 1); point = next; }
         }
     }
+    /// <summary>Another set of pictures for the same frames and tiles; null in the port. A method returns false for a picture it does not have, and the original one is drawn.</summary>
+    public interface IPictures
+    {
+        bool Frame(CanvasItem on, BattleFrame frame, Vector2 at, int colours);
+        bool Tile(CanvasItem on, int tile, Vector2 at);
+    }
+    public IPictures? Pictures { get; set; }
+    /// <summary>A frame of the atlas with its corner at <paramref name="at"/>, in the colours of the owner (−1: as in the sprite).</summary>
+    private void DrawFrame(BattleFrame f, Vector2 at, int owner = -1)
+    {
+        int colours = owner >= 0 && f.TeamSlot >= 0 ? Battle.ColorTable((byte)owner) : -1; var place = new Rect2(at, new Vector2(f.Width, f.Height));
+        if (Pictures?.Frame(this, f, at, colours) == true) return;
+        if (colours >= 0 && _teamSheets.TryGetValue(colours, out var sheet)) DrawTextureRectRegion(sheet, place, new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height));
+        else DrawTextureRectRegion(f.Page == 1 ? _spritesHorde : _sprites, place, new Rect2(f.X, f.Y, f.Width, f.Height));
+    }
     /// <summary>A flag of a finished building or its spark (C55), as 1D53F draws an effect of mode 6: the frame +3 of ARMY__01/02.EFF (49×49 and 32×32 by the type table of the DAT)
     /// at x − width / 2, y − height / 2 − the lift +11h; the mode bit 2 recolours it by the owner +2 (1E153 with the table 97B + F5h · owner, COLOR_NN.TAB like the units).
     /// The original draws it in the layer +5 &amp; 3 of the record; the skirmish has one layer of objects. 1D53F does not look at the fog: the fog is drawn over it.</summary>
@@ -1272,11 +1313,7 @@ public partial class SkirmishMain : Node2D
     {
         string file = flag[1] == 1 ? "ARMY__01.EFF" : "ARMY__02.EFF";
         if (!_frames.TryGetValue((file, flag[0], BinaryPrimitives.ReadUInt16LittleEndian(flag.AsSpan(3))), out var f)) return;
-        var size = new Vector2(f.Width, f.Height);
-        var at = OriginalEffectAnchor(flag, f.Width, f.Height);
-        var texture = f.Page == 1 ? _spritesHorde : _sprites; var region = new Rect2(f.X, f.Y, f.Width, f.Height);
-        if (f.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(flag[2]), out var sheet)) { texture = sheet; region = new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height); }
-        DrawTextureRectRegion(texture, new Rect2(at, size), region);
+        DrawFrame(f, OriginalEffectAnchor(flag, f.Width, f.Height), flag[2]);
     }
     /// <summary>An ARMY__00 effect (arrow, stone, explosions, smoke, flames) from its original frame at 1D3A4's anchor; false when the frame is not in the atlas.</summary>
     /// <summary>The stand-in circle of the catapult's smoke (type 0Ah) whose frame is not in the atlas; null for every other effect: the footprints (types 1, 10h, 17h) lie in the same pool,
@@ -1288,15 +1325,12 @@ public partial class SkirmishMain : Node2D
     {
         string file = Battle.ArmyFileName(effect[1]); int number = BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3));
         if (!FrameOfArmy(file.Replace(".DAT", ".EFF"), number, out var f) && !FrameOfArmy(file, number, out f)) return;
-        var place = OriginalEffectAnchor(effect, f.Width, f.Height); var size = new Vector2(f.Width, f.Height);
-        if (f.TeamSlot >= 0 && effect[2] != 0xff && _teamSheets.TryGetValue(Battle.ColorTable(effect[2]), out var sheet))
-            DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height));
-        else DrawTextureRectRegion(f.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(f.X, f.Y, f.Width, f.Height));
+        DrawFrame(f, OriginalEffectAnchor(effect, f.Width, f.Height), effect[2] == 0xff ? -1 : effect[2]);
     }
     private bool DrawEffectSprite(byte type, ReadOnlySpan<byte> effect)
     {
         if (!_frames.TryGetValue(("ARMY__00.EFF", type, BinaryPrimitives.ReadUInt16LittleEndian(effect[3..])), out var f)) return false;
-        DrawTextureRectRegion(_sprites, new Rect2(OriginalEffectAnchor(effect, f.Width, f.Height), new Vector2(f.Width, f.Height)), new Rect2(f.X, f.Y, f.Width, f.Height));
+        DrawFrame(f, OriginalEffectAnchor(effect, f.Width, f.Height));
         return true;
     }
     /// <summary>The top-left corner of an effect of the pool as 1D3A4 draws it (1D403..1D428) and 1D53F the effects of mode bit 4 (1D59C..1D5C6):
@@ -1318,6 +1352,13 @@ public partial class SkirmishMain : Node2D
         => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
     /// <summary>The objects on the layer of the units. One whose health a blow has taken stands until his next turn of the pass, where he lies down (<see cref="Skirmish.StruckDown"/>).</summary>
     internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
+    /// <summary>How far from its place an object or the record of a missile is drawn; null in the port, where everything stands where the last update has put it. The remake shows the way between two updates.</summary>
+    public Func<object, Vector2>? Drift { get; set; }
+    private void Shift(object? thing) { if (Drift != null) DrawSetTransform(thing == null ? Vector2.Zero : Drift(thing)); }
+    /// <summary>The part of the time to the next update of the world that has passed, 0…1.</summary>
+    public float StepShare => (float)Math.Clamp((2 - _objectCountdown + _timerTicks) / 2, 0, 1);
+    /// <summary>The place of a missile on the screen: +7, +0C less the height +10 (8.8).</summary>
+    public static Vector2 FlightPoint(byte[] record) => new(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(0x10)) / 256f);
     private void DrawActor(SkirmishActor actor)
     {
         if (Skirmish.IsHidden(actor)) return;   // the hurt mage has vanished
@@ -1325,7 +1366,8 @@ public partial class SkirmishMain : Node2D
         bool debug = _ui.Visible;
         if (debug && !actor.Structure && !actor.Dying)
         {
-            DrawSetTransform(point, 0, new Vector2(1, .45f)); DrawCircle(Vector2.Zero, 14, new Color(color, .22f));
+            DrawSetTransform(point, 0, new Vector2(1, .45f));   // (the debug view of the port only)
+            DrawCircle(Vector2.Zero, 14, new Color(color, .22f));
             DrawArc(Vector2.Zero, Selection.Contains(actor.Id) ? 19 : 14, 0, Mathf.Tau, 32, color, Selection.Contains(actor.Id) ? 3 : 1);
             DrawSetTransform(Vector2.Zero);
         }
@@ -1341,23 +1383,19 @@ public partial class SkirmishMain : Node2D
             }
             return;
         }
-        int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : actor.Frame;
+        int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : actor.TowerKind != TowerKind.Plain && TowerLook is { } look ? look.Frame(actor) : actor.Frame;
         if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex), out var frame))
             if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out frame) && FrameOfArmy(actor.Source.TemplateFile, frameIndex, out var shared))
                 frame = shared;   // the same sprite frame of another template of the army (the hermits 14..21 share Rufin's frames, ARMY__03.SPR from 4)
         if (frame != null)
         {
-            var size = new Vector2(frame.Width, frame.Height);
             // 1D3A4 (1D4EA..1D52D; OriginalSpriteRenderer, verified): every object stands centred on its record's point, lifted by +0C:
             // left = X − (W >> 1), top = Y − (H >> 1) − OBE[+0C]. The DAT and SPR records have no anchor field (docs/sprite-anchor-audit.md, G5); the gate's lift is +0C too (D5B1/D61D).
-            var place = new Rect2(OriginalAnchor(actor, frame.Width, frame.Height), size);
             // The owner's colour (COLOR_NN.TAB of the owner's slot) only changes the sprite indices 240..255.
-            if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(actor.Record[3]), out var sheet))
-                DrawTextureRectRegion(sheet, place, new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
-            else
-                DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, place, new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
+            DrawFrame(frame, OriginalAnchor(actor, frame.Width, frame.Height), actor.Record[3]);
         }
         else if (!actor.Dying) DrawCircle(point - Vector2.Down * 12, 9, color);
+        if (actor.TowerKind != TowerKind.Plain) TowerLook?.Draw(this, actor);
         if (actor.Dying) return; // death frames only, no ring or health bar
         if (Selection.Contains(actor.Id)) DrawCorners(actor.Structure ? Battle.Bounds(actor) : new Rect2(point - Vector2.One * 16, Vector2.One * 32));
         if (!debug) return;   // labels, rings and bars below belong to the debug view (F1), the original has none
@@ -1430,7 +1468,7 @@ public partial class SkirmishMain : Node2D
         Button("НАЧАТЬ ЗАНОВО  [R]", Restart);
         Text("ЛКМ / рамка — выделить\nПКМ — идти / атаковать / рубить\nShift — добавить · Home — замок\nWASD, стрелки, СКМ — камера", 12);
         _events = Text("", 12);
-        Button("ЛАБОРАТОРИЯ  [F10]", () => GetTree().ChangeSceneToFile("res://scenes/main.tscn"));
+        Button("ЛАБОРАТОРИЯ  [F10]", () => { Checkpoint(); GetTree().ChangeSceneToFile("res://scenes/main.tscn"); });
         Text("Ранняя версия: бой и ИИ временные. Кампания ещё в работе.", 11);
     }
     private Rect2 MiniRect()
@@ -1445,7 +1483,7 @@ public partial class SkirmishMain : Node2D
     private void RefreshUi()
     {
         if (Battle == null) return;
-        _status.Text = Battle.Outcome != "" ? Battle.Outcome + "\nR — повторить" : Battle.Paused ? "ПАУЗА · Esc — продолжить" :
+        _status.Text = Battle.Outcome != "" ? Battle.Outcome + "\nF9 — загрузить" : Battle.Paused ? "ПАУЗА · Esc — продолжить" :
             Battle.HasObjective && !Battle.Objective.Standing ? $"Замок разрушен\nОсталось защитников: {Battle.Actors.Count(a => a.Team == 1 && !a.Structure && a.Alive)} · T — найти" :
             $"Время {TimeSpan.FromSeconds(Battle.Elapsed):mm\\:ss} · ×{Speed}";
         var units = Selection.Select(Battle.Find).OfType<SkirmishActor>().ToArray();

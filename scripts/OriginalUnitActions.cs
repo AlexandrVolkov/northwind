@@ -53,6 +53,8 @@ public interface IUnitActionWorld
     /// <summary>The dword on the top of the stack at the next call (8953: A758 reads the direction of the new unit from it).</summary>
     uint Pushed { get => 0; set { } }
     byte[] Template { get; }
+    /// <summary>A journal older than the version 26: 8E56, 8A9F and 8ABF read the unit's own template for that of its target (<see cref="SkirmishRules.OldBeaten"/>).</summary>
+    bool OwnForTarget => false;
     /// <summary>The statistics records of the participants ([6BA] + 1A35h * owner).</summary>
     byte[] Stats { get; }
     uint PoolBase { get; }
@@ -118,13 +120,16 @@ public static class OriginalUnitActions
         Put(r, 0x1c, g.Eax);
     }
 
+    /// <summary>EDX after 68BD: the template of the TARGET (its DAT[46] says when it is beaten, its DAT[76] what it is worth), not that of the unit (docs/quest-chests.md).</summary>
+    private static byte[] TargetTemplate(IUnitActionWorld w, ActionRegs g) => w.OwnForTarget ? w.Template : w.ObjectAt(g.Edx);
+
     /// <summary>8E56: marks the unit as engaged (+15 bit 10h) when its target is alive (health above DAT[46]).</summary>
     public static void F8E56(IUnitActionWorld w, ActionRegs g, byte[] r)
     {
         r[0x15] &= 0x0f; g.Edi = U32(r, 0x1c); g.Test(g.Edi, g.Edi, 32);
         if (g.Zf) return;
         g.Edi += w.PoolBase; w.Call(0x68bd, g);
-        var o = w.ObjectAt(g.Edi); g.Al = o[0x19]; g.Cmp(g.Al, w.Template[0x46], 8);
+        var o = w.ObjectAt(g.Edi); g.Al = o[0x19]; g.Cmp(g.Al, TargetTemplate(w, g)[0x46], 8);
         if (g.Jle) return;
         g.Al = (byte)(r[0x16] >> 5);
         r[0x15] |= 0x10; g.Logic(r[0x15], 8);
@@ -615,7 +620,7 @@ public static class OriginalUnitActions
     {
         g.Edi = U32(r, 0x1c); g.Test(g.Edi, g.Edi, 32);
         if (g.Zf) return;
-        g.Edi += w.PoolBase; w.Call(0x68bd, g); g.Al = w.ObjectAt(g.Edi)[0x19]; g.Cmp(g.Al, w.Template[0x46], 8);
+        g.Edi += w.PoolBase; w.Call(0x68bd, g); var t = TargetTemplate(w, g); g.Al = w.ObjectAt(g.Edi)[0x19]; g.Cmp(g.Al, t[0x46], 8);
         if (g.Jg) return;
         g.Eax = 0; g.Logic(0, 32); Put(r, 0x1c, 0);
     }
@@ -625,12 +630,12 @@ public static class OriginalUnitActions
     {
         g.Edi = U32(r, 0x1c); g.Test(g.Edi, g.Edi, 32);
         if (g.Zf) return;
-        g.Edi += w.PoolBase; w.Call(0x68bd, g); g.Al = w.ObjectAt(g.Edi)[0x19]; g.Cmp(g.Al, w.Template[0x46], 8);
+        g.Edi += w.PoolBase; w.Call(0x68bd, g); var t = TargetTemplate(w, g); g.Al = w.ObjectAt(g.Edi)[0x19]; g.Cmp(g.Al, t[0x46], 8);
         if (g.Jg) return;
         g.Cmp(r[0x16], 0x40, 8);
         if (!g.Jae)
         {
-            g.Al = (byte)(w.Template[0x76] >> 2); r[0x16] = (byte)(r[0x16] + g.Al); g.Logic(r[0x16], 8);
+            g.Al = (byte)(t[0x76] >> 2); r[0x16] = (byte)(r[0x16] + g.Al); g.Logic(r[0x16], 8);
             if (g.Sf) r[0x16] = 0x7f;
         }
         g.Eax = 0; g.Logic(0, 32); Put(r, 0x1c, 0);

@@ -116,6 +116,7 @@ class PlayerGuideTest(unittest.TestCase):
         expected_keys = {
             "`F1`": "Key.F1",
             "`F2`": "Key.F2",
+            "`F3`": "Key.F3",
             "`F4`": "Key.F4",
             "`F5`": "Key.F5",
             "`F8`": "Key.F8",
@@ -129,7 +130,6 @@ class PlayerGuideTest(unittest.TestCase):
             "`T`": "Key.T",
             "`F`": "Key.F",
             "`C`": "Key.C",
-            "`R`": "Key.R",
             "`M`": "Key.M",
             "`X`": "Key.X",
             "`Esc`": "Key.Escape",

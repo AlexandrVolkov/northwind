@@ -90,7 +90,7 @@ public sealed partial class Skirmish
     /// <summary>One update of such a worker: ARMY__02.WRK 948..954 / A37..A43, ARMY__01.WRK B93..BA4 / C60..C71 (a carrier without cargo becomes the empty worker), then 8227.</summary>
     private void RecordWorkerStep(SkirmishActor actor)
     {
-        EmptyCarrier(actor);
+        if (Rules.OldAiMaps) EmptyCarrier(actor);
         OriginalBrainUpdate(actor);
         actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
         {
@@ -190,10 +190,12 @@ public sealed partial class Skirmish
         Face(crew, direction);
         crew.Source.RawX = x; crew.Source.RawY = y; crew.Source.RawLayer = layer;
         crew.Route.Attach(_routes, crew.Record); Actors.Add(crew);
-        Occupancy.WriteFootprint(crew.Parameters[3], crew.Parameters[4], layer, x, y, crew.Id);
+        if (Rules.OldPlayerMaps) Occupancy.WriteFootprint(crew.Parameters[3], crew.Parameters[4], layer, x, y, crew.Id);   // 8917 does not call 43E5: until his own turn, where he dies, an arrow flies past him
         return crew;
     }
 
+    /// <summary>FS:13E = 89F1 of a leader without health: his script (ARMY__02.WRK 1144..1150) asks for the place of a castle all the same, and the death has cleared +2E, so 22E46 takes a random byte in the turn of the death.</summary>
+    private void FallenLeader(SkirmishActor actor) { if (!Rules.OldPlayerMaps && BrainHandlers(actor) == LeaderHandlers) new SkirmishActionWorld(this, actor, actor.Record).Leader89F1(); }
     private void OriginalBrainUpdate(SkirmishActor actor)
     {
         var table = _returnTable; _returnTable = null;
@@ -214,7 +216,7 @@ public sealed partial class Skirmish
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
         if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the axe (effect type 6) strikes what stands at its point: +1C may still hold the sawmill of the last load
         else if (impact is { } hit && (target != null || !Rules.OldLostShot)) ResolveImpact(actor, target, hit);   // 945C..948B: the shot and the blow go to the point +28/+2A of 93AD; nobody asks whether the target still lives
-        if (!actor.Alive) { actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
+        if (!actor.Alive) { FallenLeader(actor); actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
@@ -223,6 +225,7 @@ public sealed partial class Skirmish
         if (SiegeScript(actor) && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
         try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, table ?? BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
+        KeepPlace(actor);
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c); actor.MirroredTarget = targetId;
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
         // The walk of an AI worker ended (8273: AH = 1 after a failed 73F5, or arrival): no request, no step, state not 1 -> the goal is gone (the original has no goal of its own; here it mirrors +22/+23).
@@ -563,7 +566,7 @@ public sealed partial class Skirmish
             uint reference = BitConverter.ToUInt32(record, 0x1c);
             if (reference == 0) { g.Ebx = (g.Ebx & 0xffffff00) | 3; g.Al = 0xff; g.Zf = false; return; }
             var target = battle.ResolveMovementObject(reference); var cell = new Vector2I((int)(BitConverter.ToUInt32(target.Record, 4) >> 5), (int)(BitConverter.ToUInt32(target.Record, 8) >> 5));
-            byte terrain = (byte)(battle.TerrainByte(cell) & 7);
+            byte terrain = (byte)(battle.TerrainByte(cell) & 7); if (terrain == 1 && battle.Scouted(cell, record[3])) terrain = 0;
             byte code = OriginalCombatRules.Reach(record, actor.Parameters, target.Record, target.Template, terrain);
             g.Ebx = (g.Ebx & 0xffffff00) | code; g.Zf = code == 0; if (code != 0) g.Al = 0xff;
         }
@@ -597,9 +600,9 @@ public sealed partial class Skirmish
             public uint RandomA() => world.Battle._terrainCatalog.NextRandomByte();
             public void Redraw() { }
             /// <summary>EBX goes on into the tail (82C3 keeps BL in [1C9F] and asks its bit 40h at the end: set, the state +14/+15 is moved on). It is no longer the bit of the step 8227: the mask 7FFh of FS:129
-            /// (BL = FFh), after the search the others of D895 (DA3B), after FS:71 = 68BD the row of the army 6CAh + 56h · army.</summary>
+            /// (BL = FFh; 100h when the voice sounds, A437: a new order then waits for the next update, docs/ai-maps.md), after the search the others of D895 (DA3B), after FS:71 = 68BD the row of the army 6CAh + 56h · army.</summary>
             private void Leaves(uint ebx) { if (!world.Battle.Rules.OldBeastState) g.Ebx = ebx; }
-            public void Wounded(uint effect, uint mask) { world.Battle.FaunaVoice(world.Actor, effect, mask); Leaves(mask); }   // A444 (FS:129)
+            public void Wounded(uint effect, uint mask) { bool heard = world.Battle.FaunaVoice(world.Actor, effect, mask); Leaves(heard && !world.Battle.Rules.OldAiMaps ? 0x100 : mask); }   // A444 (FS:129)
             public void Vitals() { }                           // 90E9 runs before the brain in UpdateUnit (TickVitals)
             public void UnitStep() => throw new ActionNotDriven("fauna UnitStep");
             public void Tail(int kind)
@@ -669,7 +672,7 @@ public sealed partial class Skirmish
         }
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
-        public byte[] ObjectAt(uint pointer) => pointer == 0 && Capture ? PoolStart : Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        public byte[] ObjectAt(uint pointer) => pointer == 0 && Capture ? PoolStart : Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= OldRecordIds and < OldRecordIds + 0x1000000 ? battle.ResolveMovementRecord(pointer) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
         /// <summary>The bytes at the very start of the pool: the building whose +1C the tail of 42BB has cleared (4360..436E: the soldier inside has died) still counts, and CC0C / CBE3 add the pool's base to the 0. The first record stands
         /// one byte behind the base (docs/original-occupancy.md), so +3 there is its byte +2 and +19h its byte +18h.</summary>
         private byte[] PoolStart
@@ -685,6 +688,7 @@ public sealed partial class Skirmish
         private byte[]? _start;
         private byte[] ChainRecord(uint pointer) { int offset = (int)(pointer - ChainBase); return battle.ObjectPool.Record(offset, (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.ObjectPool.Record(offset, 0x14)[0x10..])).ToArray(); }
         public byte[] Template => actor.Parameters;
+        public bool OwnForTarget => battle.Rules.OldBeaten;
         /// <summary>CB77 may hand the building over (D1BA), count the capture in the statistics [6BA] and file the request 9 (1EAED): only the world of FS:BD drives these.</summary>
         public bool Capture { get; init; }
         /// <summary>8917 of a siege machine: the world drives its 9064 and A758 (the crew that gets out, <see cref="Created"/>).</summary>

@@ -1,7 +1,7 @@
 using Godot;
 namespace Northwind.Remake;
 
-/// <summary>The rally points of the producers: a new unit goes to the point by an order of the port, a new worker straight to the forest or into the mine. The points live as long as the mission is open.</summary>
+/// <summary>The rally points of the producers: a new unit goes to the point by an order of the port, a new worker straight to the forest or into the mine. The save keeps the points.</summary>
 public sealed class RallyPoints(SkirmishMain game)
 {
     private readonly Dictionary<uint, Vector2I> _points = [];
@@ -18,6 +18,9 @@ public sealed class RallyPoints(SkirmishMain game)
         if (game.Battle.Bounds(producer).HasPoint((Vector2)cell * 32 + Vector2.One * 16)) _points.Remove(producer.Id); else _points[producer.Id] = cell;
         return true;
     }
+    public List<RemakeState.Point> Keep() { Forget(); return [.. _points.Select(p => new RemakeState.Point(p.Key, p.Value.X, p.Value.Y))]; }
+    public void Restore(List<RemakeState.Point> kept) { Forget(); foreach (var p in kept) _points[p.Id] = new(p.X, p.Y); }
+    public void Clear(uint producer) => _points.Remove(producer);
     private void Forget()
     {
         if (_battle == game.Battle) return;

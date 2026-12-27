@@ -26,7 +26,7 @@ public sealed partial class SkirmishMain
     {
         var cell = CellAt(point); if (!Explored(cell) || Battle.At(point) is not { } found) return null;
         if ((System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(found.Parameters.AsSpan(0x40)) & 0x8000) != 0) return null;   // 6845: the items on the ground, the generators, the stone walls: a click there is one on the bare cell (a unit standing on an item comes before it in At, as the upper planes do in 67F5..6819)
-        return found.Record[3] != Battle.Rules.PlayerSlot && (Battle.Inside(cell) && (Battle.TerrainByte(cell) & 7) == 1 || (found.VisibleTo & (1 << (Battle.Rules.PlayerSlot & 7))) == 0) ? null : found;
+        return found.Record[3] != Battle.Rules.PlayerSlot && (Battle.Inside(cell) && (Battle.TerrainByte(cell) & 7) == 1 && !Battle.Scouted(cell, Battle.Rules.PlayerSlot) || (found.VisibleTo & (1 << (Battle.Rules.PlayerSlot & 7))) == 0) ? null : found;
     }
     /// <summary>5B04..5B38, the first widget of the panel 4E, which 5716 opens for every single selected object: the selected object of somebody else that has gone into the dark is not selected any more (672F).</summary>
     private void DropHiddenSelection()

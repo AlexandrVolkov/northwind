@@ -264,11 +264,11 @@ public sealed partial class Skirmish
         {
             var r = building.Record; byte owner = r[3];
             if (r.Length < 0x29 || owner >= battle._participants.Length || battle._participants[owner] is not { } participant) { No<int>("FS:81 without the participant or the research fields"); return; }
-            if (building.Team != 0) { OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick); return; }
+            if (building.Team != 0) { if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building); return; }
             // The player's stores live in the skirmish (Resources), not in his participant record: CCCB pays from a copy of +20 = gold that is written back.
             var player = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(player.AsSpan(0x20), battle.Gold);
             bool busy = r[0x15] != 0; string? text = battle.Researching(building)?.Text;
-            OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, player, battle._aiBlocks[owner] ?? [], battle._globalTick);
+            if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, player, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building);
             battle.SetResources(new ResourceQuad(battle.Metal, battle.Wood, BinaryPrimitives.ReadUInt32LittleEndian(player.AsSpan(0x20)), battle.FreePeople));
             if (!busy && r[0x15] != 0) battle.Log($"Лаборатория начала исследование: {battle.Researching(building)?.Text}.");
             if (busy && r[0x15] == 0) battle.Log($"Исследование закончено: {text}.");

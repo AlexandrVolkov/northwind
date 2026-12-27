@@ -370,6 +370,11 @@
         "snippet": "else { b.Diplomacy.Relations[me, mage] = b.Diplomacy.Relations[mage, me] = 1; b.Inventory[0] = 0x14; }"
       },
       {
+        "file": "tests/HermitThingsChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "battle.Diplomacy.Relations[slot, owner] = battle.Diplomacy.Relations[owner, slot] = 1;"
+      },
+      {
         "file": "tests/OriginalAiChecks.cs",
         "kind": "mock_contact_true",
         "snippet": "public bool Contact(byte owner) => true;"
@@ -385,9 +390,19 @@
         "snippet": "b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;"
       },
       {
+        "file": "tests/RemakeCheatChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "w.Diplomacy.Hostile[p] |= 1u << e; w.Diplomacy.Hostile[e] |= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return "
+      },
+      {
         "file": "tests/RemakeChecks.cs",
         "kind": "manual_relations_1",
         "snippet": "byte me = (byte)b.Rules.PlayerSlot, foe = (byte)b.Rules.EnemySlot; b.Diplomacy.Relations[me, foe] = b.Diplomacy.Relations[foe, me] = 1;"
+      },
+      {
+        "file": "tests/RemakeTowerChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "w.Diplomacy.Hostile[p] |= 1u << e; w.Diplomacy.Hostile[e] |= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return "
       },
       {
         "file": "tests/ShotTest.cs",

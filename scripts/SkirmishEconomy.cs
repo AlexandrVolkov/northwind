@@ -18,7 +18,8 @@ public sealed partial class Skirmish
     public TemplateEntry WorkerTemplate => _templates.Armies["ARMY__02.DAT"].Templates[10];
     public TemplateEntry MilitiaTemplate => _templates.Armies["ARMY__02.DAT"].Templates[0];
     public static ResourceQuad Price(TemplateEntry template) => OriginalResourceRules.ReadPrice(Convert.FromHexString(template.RawRecordHex));
-    public bool CanAfford(TemplateEntry template) => OriginalConstructionRules.TryDebitUpfront(Resources, Price(template)).Accepted;
+    public bool CanAfford(TemplateEntry template) => CanAfford(Price(template));
+    public bool CanAfford(ResourceQuad price) => OriginalConstructionRules.TryDebitUpfront(Resources, price).Accepted;
     public static string PriceText(TemplateEntry template)
     {
         var price = Price(template); var parts = new List<string>();
@@ -28,9 +29,10 @@ public sealed partial class Skirmish
         if (price.Fourth != 0) parts.Add($"{price.Fourth} чел.");
         return string.Join("\n", parts.Chunk(2).Select(pair => string.Join(" · ", pair)));
     }
-    public string MissingResources(TemplateEntry template)
+    public string MissingResources(TemplateEntry template) => MissingResources(Price(template));
+    public string MissingResources(ResourceQuad price)
     {
-        var price = Price(template); var missing = new List<string>();
+        var missing = new List<string>();
         if (Metal < price.First) missing.Add($"металла: {price.First - Metal}");
         if (Wood < price.Second) missing.Add($"дерева: {price.Second - Wood}");
         if (Gold < price.Third) missing.Add($"золота: {price.Third - Gold}");
@@ -75,8 +77,12 @@ public sealed partial class Skirmish
     /// <summary>The cell has the terrain class 1 (D12C): an object there is not drawn (<see cref="HiddenFrom"/>).</summary>
     public bool InForestCell(Vector2I cell) => Inside(cell) && (_properties[(int)(Map.Cells[cell.Y * Map.Width + cell.X] & 0xffff) * 8] & 7) == 1;
     /// <summary>1D4BD..1D4D4: whether the drawing leaves the object out for a player: not in the air layer, and on a tile of the class 1 or without his bit in +20.</summary>
-    public bool HiddenFrom(SkirmishActor actor, int player) => (actor.Record[0x0d] & 3) != 2
-        && (InForestCell(new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5))) || (actor.VisibleTo & (byte)(1 << player)) == 0);
+    public bool HiddenFrom(SkirmishActor actor, int player)
+    {
+        if ((actor.Record[0x0d] & 3) == 2) return false;
+        var cell = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
+        return (actor.VisibleTo & (byte)(1 << player)) == 0 || InForestCell(cell) && !Scouted(cell, player);
+    }
     public bool InForest(SkirmishActor actor) => !actor.Structure && InForestCell(actor.Cell);   // terrain class 1 (LE:1 6859: a foreign object there is not pickable)
     public bool Harvestable(Vector2I cell) => Inside(cell) && OriginalForestryRules.IsTimber(
         OriginalForestryRules.Property(_properties, Map.Cells[cell.Y * Map.Width + cell.X]));
@@ -138,10 +144,19 @@ public sealed partial class Skirmish
             OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, target[4]), (uint)(Map.Width * 32), (uint)(Map.Height * 32));
     }
     public ConstructionPlacement ProbeMill(Vector2I cell) => ProbeEconomyBuilding(cell, MillTemplate);
+    /// <summary>The building stands only within the reach of the castle (<c>Rules.Economy.BuildRadius</c>).</summary>
+    public bool NearCastleOnly(TemplateEntry template) => template.Name is not ("Лесопилка" or "Шахта");
+    /// <summary>One cell of the check of the ground of <see cref="OriginalConstructionRules.ProbePlacement"/>: nothing stands on it and its terrain suits the building.</summary>
+    public bool BuildCellFree(TemplateEntry template, Vector2I cell)
+    {
+        if (!Inside(cell)) return false;
+        int count = Map.Width * Map.Height, at = cell.Y * Map.Width + cell.X; for (int plane = 0; plane < 3; plane++) if (Occupancy.Cells[plane * count + at] != 0) return false;
+        return template.Construction.TerrainMask[_properties[(int)(Map.Cells[at] & 0xffff) * 8] & 7] != 0;
+    }
     private ConstructionPlacement ProbeEconomyBuilding(Vector2I cell, TemplateEntry template)
     {
         // Sawmills and mines may be raised anywhere on the map (user, 22.11); the other buildings keep the radius around the castle.
-        bool anywhere = template.Name is "Лесопилка" or "Шахта";
+        bool anywhere = !NearCastleOnly(template);
         if (!Inside(cell) || !PlayerCastle.Alive || (!anywhere && (new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16)).DistanceTo(PlayerCastle.Position) > Rules.Economy.BuildRadius))
             return new(ConstructionPlacementStatus.Rejected);
         var parameters = template.Construction;
@@ -159,9 +174,11 @@ public sealed partial class Skirmish
         var mill = NewEconomyActor(4, cell, false);
         mill.ConstructionDuration = mill.ConstructionRemaining = mill.Template.InitialCondition * Math.Max(1, (int)mill.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(mill.Record); mill.Record[0x23] = 100; mill.Record[0x24] = 0;
-        Actors.Add(mill); Occupancy.WriteFootprint(mill.Parameters[3], mill.Parameters[4], 1, (uint)mill.Position.X, (uint)mill.Position.Y, mill.Id);
+        Actors.Add(mill); Occupancy.WriteFootprint(mill.Parameters[3], mill.Parameters[4], 1, (uint)mill.Position.X, (uint)mill.Position.Y, mill.Id); BuildingLaid(mill);
         Log("Лесопилка строится. Рабочий сможет сдавать сюда древесину после завершения."); return mill;
     }
+    /// <summary>The buttons of the panel of a finished building lead its script. The repair by itself (<see cref="SkirmishRules.AutoRepair"/>, the remake) keeps the one beside the work.</summary>
+    private bool ScriptOrders(SkirmishActor building) => !Rules.OldPanelOrders && !Rules.AutoRepair && building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15;
     /// <summary>The «Ремонт» button (command slot 1, state 48h → 1 with WorkFlags = 1, docs/building-command-lifecycle.md): the building's condition rises by one
     /// every DAT[57] updates and each step pays DAT[8C, 90, 94] from the player's stores (the maintenance step C80D); it stops when the stores run dry or the condition
     /// reaches DAT[45].</summary>
@@ -170,6 +187,11 @@ public sealed partial class Skirmish
         LogOrder("Repair", [building.Id], byAi ? 1 : 0);
         if (Paused || Outcome != "" || (building.Team != 0 && !byAi) || !building.Structure || !building.Alive || building.Ruined || building.ConstructionRemaining > 0 || building.Repairing) return false;
         if ((sbyte)building.Record[0x19] >= building.Template.InitialCondition) { if (!byAi) Log($"{building.Source.TemplateName}: ремонт не нужен."); return false; }
+        if (ScriptOrders(building) && !byAi)
+        {
+            // 61C7 → 623D: the next action 1; the script ends what it does (A879 gives the price of the unit in work back), then mends with the +0F = 1: nothing else goes on meanwhile and the panel holds only «Отмена».
+            building.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(building.Record[0x14], 1); Log($"{building.Source.TemplateName}: идёт ремонт."); return true;
+        }
         building.Repairing = true; building.RepairFlags = building.Record[0x0f]; building.Record[0x16] = 0;
         if (!byAi) Log($"{building.Source.TemplateName}: идёт ремонт.");
         return true;
@@ -182,6 +204,7 @@ public sealed partial class Skirmish
             foreach (var b in Actors)
                 if (b.Team != 0 && b.Alive && b.Structure && !b.Repairing && b.ConstructionRemaining <= 0 && !b.Ruined && (sbyte)b.Record[0x19] < b.Template.InitialCondition && b.Record[0x19] > 0)
                     StartRepair(b, byAi: true);
+        StartAutoRepairs();
         foreach (var b in Actors.Where(a => a.Repairing).ToArray())
         {
             if (!b.Alive || b.Ruined || b.ConstructionRemaining > 0) { b.Repairing = false; b.Record[0x0f] = b.RepairFlags; continue; }
@@ -194,18 +217,18 @@ public sealed partial class Skirmish
             SetWallet(b.Team, new ResourceQuad(m.Balances.First, m.Balances.Second, m.Balances.Third, wallet.Fourth));
             if (m.ContinueAction) continue;
             b.Repairing = false; b.Record[0x0f] = b.RepairFlags;
-            if (b.Team == 0) Log(b.Record[0x19] >= b.Template.InitialCondition ? $"{b.Source.TemplateName}: ремонт закончен." : $"{b.Source.TemplateName}: ремонт остановлен — не хватает ресурсов.");
+            if (b.Team == 0 && !Rules.AutoRepair) Log(b.Record[0x19] >= b.Template.InitialCondition ? $"{b.Source.TemplateName}: ремонт закончен." : $"{b.Source.TemplateName}: ремонт остановлен — не хватает ресурсов.");
         }
     }
     /// <summary>The «Разрушить» button: the player pulls his own building down.</summary>
     public bool Demolish(SkirmishActor building)
     {
         LogOrder("Demolish", [building.Id]);
-        if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle) return false;
+        if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle && !ScriptOrders(building)) return false;   // the castle of the original has the button too (+0F = 24h, WRK 25D)
         building.Repairing = false;
         // The order «Разрушить» (slot 5: 25D) puts the script into the state 5, whose handler ends in FS:12D = CCC4 (the condition 1); the frame tail C8E0 then turns the drop into a negative condition
         // and the building collapses (the skirmish's collapse, see ObjectUpdated). Setting +14 = 5 stands in for the order handlers of the panel (adapter); the buildings without a script, the gates and those under construction keep the direct removal.
-        if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = 5; building.Demolished = true; return true; }
+        if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = ScriptOrders(building) ? OriginalBuildingLifecycle.QueueDirectCommand(building.Record[0x14], 5) : (byte)5; building.Demolished = true; return true; }
         building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true); return true;
     }
     public TemplateEntry FactoryTemplate => _templates.Armies["ARMY__02.DAT"].Templates[15];
@@ -223,15 +246,20 @@ public sealed partial class Skirmish
         var template = TemplateOf(index); string name = template.Name.ToLowerInvariant();
         if (ProbeIndex(index, cell).Status != ConstructionPlacementStatus.Clear) { Log($"Для постройки ({name}) нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(template)) return null;
+        var factory = PlaceIndex(index, cell);
+        Log(index == 15 ? "Завод строится. Мосты и башни строят через него." : index == 14 ? "Ворота строятся." : "Башня строится."); return factory;
+    }
+    private SkirmishActor PlaceIndex(int index, Vector2I cell)
+    {
         var factory = NewEconomyActor(index, cell, false);
         factory.ConstructionDuration = factory.ConstructionRemaining = factory.Template.InitialCondition * Math.Max(1, (int)factory.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(factory.Record);
-        if (factory.Record.Length >= 0x28) { factory.Record.AsSpan(0x22, 5).Fill(0xff); factory.Record[0x27] = 0xff; }   // producers' queue (the tower's record is shorter)
+        if (factory.Record.Length >= 0x28 && (index != 12 || Rules.OldBuildEvents)) { factory.Record.AsSpan(0x22, 5).Fill(0xff); factory.Record[0x27] = 0xff; }   // producers' queue (the tower's record is shorter)
         factory.Record[0x20] = 0xff;
         if (index == 12) { factory.Record[0x22] = factory.Record[0x23] = 1; factory.Record[0x15] = 0; }   // the laboratory's AH=0
         Actors.Add(factory);
-        Occupancy.WriteFootprint(factory.Parameters[3], factory.Parameters[4], factory.Record[0x0d], (uint)factory.Position.X, (uint)factory.Position.Y, factory.Id);
-        Log(index == 15 ? "Завод строится. Мосты и башни строят через него." : index == 14 ? "Ворота строятся." : "Башня строится."); return factory;
+        Occupancy.WriteFootprint(factory.Parameters[3], factory.Parameters[4], factory.Record[0x0d], (uint)factory.Position.X, (uint)factory.Position.Y, factory.Id); BuildingLaid(factory);
+        return factory;
     }
     public ConstructionPlacement ProbeBarracks(Vector2I cell) => ProbeEconomyBuilding(cell, BarracksTemplate);
     public SkirmishActor? BuildBarracks(Vector2I cell)
@@ -246,7 +274,7 @@ public sealed partial class Skirmish
         barracks.Record.AsSpan(0x22, 5).Fill(0xff);
         barracks.Record[0x20] = 0xff; barracks.Record[0x27] = 0xff;
         Actors.Add(barracks);
-        Occupancy.WriteFootprint(barracks.Parameters[3], barracks.Parameters[4], barracks.Record[0x0d], (uint)barracks.Position.X, (uint)barracks.Position.Y, barracks.Id);
+        Occupancy.WriteFootprint(barracks.Parameters[3], barracks.Parameters[4], barracks.Record[0x0d], (uint)barracks.Position.X, (uint)barracks.Position.Y, barracks.Id); BuildingLaid(barracks);
         Log("Казарма строится. Ополченцев можно заказать после завершения."); return barracks;
     }
     public MineDeposit MineDepositAt(Vector2I cell)
@@ -270,7 +298,7 @@ public sealed partial class Skirmish
         mine.ConstructionDuration = mine.ConstructionRemaining = mine.Template.InitialCondition * Math.Max(1, (int)mine.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(mine.Record);
         Actors.Add(mine);
-        Occupancy.WriteFootprint(mine.Parameters[3], mine.Parameters[4], mine.Record[0x0d], (uint)mine.Position.X, (uint)mine.Position.Y, mine.Id);
+        Occupancy.WriteFootprint(mine.Parameters[3], mine.Parameters[4], mine.Record[0x0d], (uint)mine.Position.X, (uint)mine.Position.Y, mine.Id); BuildingLaid(mine);
         Log($"Шахта строится. Рудных клеток вокруг: {deposit.Count}; руда: {OreName(deposit.Type)}."); return mine;
     }
     /// <summary>50F4 for one worker («Рубить лес», the slot 3 of the empty worker 7F5): the cell into +32/+33, +14 = (+14 &amp; 7) | 58h; the rest is 8227 and 84AA. The cell itself is not tested: without timber in it
@@ -323,11 +351,11 @@ public sealed partial class Skirmish
         if (building.Alive) building.Record[0x1a] = building.Record[0x19];
         else if ((sbyte)building.Record[0x19] < 0 && !building.Removed) building.Collapsing = true;
     }
-    /// <summary>The end of a construction: the player's message and the events of the tech tree (AFDB's end: farm support 28h..32h is event (0, 2), as for the AI), the AI's bookkeeping; false for an enemy building.</summary>
+    /// <summary>The end of a construction: the player's message; in the journals older than the version 27 also the events of the tech tree, which AFDB writes when the building is laid (<see cref="BuildingLaid"/>); false for an enemy building.</summary>
     private bool FinishConstruction(SkirmishActor building)
     {
-        if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
-        EnemyBuildingFinished(building); return false;
+        if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
+        if (Rules.OldBuildEvents) EnemyBuildingFinished(building); return false;
     }
 
     /// <summary>ADAPTER: the construction of the buildings no WRK script leads (C80D, C8C9 without the script).</summary>

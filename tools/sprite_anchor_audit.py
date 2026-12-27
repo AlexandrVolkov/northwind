@@ -239,7 +239,7 @@ def parse_skirmish_anchors(
     arrow_fb_shift = -int(m_arrow_fb.group(1)) if m_arrow_fb else None
 
     # 9. Stones & Flames
-    stone_blk = _extract_loop_slice(draw_body, r"foreach\s*\(var stone in Battle\.Stones\)")
+    stone_blk = _extract_loop_slice(draw_body, r"foreach\s*\(var stone in Battle\.Stones(?:\.Concat\(Battle\.Dust\))?\)")
     stone_2arg = bool(re.search(r"DrawEffectSprite\(\s*stone\[0\]\s*,\s*stone\s*\)", stone_blk))
     m_stone_shift = re.search(r"DrawEffectSprite\(\s*stone\[0\]\s*,\s*stone\s*,\s*at\s*-\s*new Vector2\(0,\s*(\d+)\)", stone_blk)
     stone_y_shift = -int(m_stone_shift.group(1)) if m_stone_shift else 0

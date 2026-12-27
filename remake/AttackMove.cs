@@ -17,29 +17,36 @@ public sealed class AttackMove(SkirmishMain game)
     private Skirmish? _battle; private int _read; private long _next;
     public bool Marches(uint id) => _marches.ContainsKey(id);
 
+    public List<RemakeState.March> Keep() { Forget(); return [.. _marches.Select(m => new RemakeState.March(m.Key, m.Value.Goal.X, m.Value.Goal.Y, m.Value.From.X, m.Value.From.Y))]; }
+    public void Restore(List<RemakeState.March> kept)
+    { Forget(); foreach (var m in kept) if (game.Battle.Find(m.Id) is { } a) _marches[m.Id] = new() { Goal = new(m.X, m.Y), From = new(m.FromX, m.FromY), Cell = a.Cell, Since = game.Battle.UpdatesRun }; }
     /// <summary>The order for the units; false when none of them can walk there.</summary>
     public bool Order(IEnumerable<uint> ids, Vector2I cell)
     {
         Forget(); var b = game.Battle; if (b.Paused || b.Outcome != "") return false;
         var units = ids.Select(b.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false }).ToList(); if (units.Count == 0) return false;
-        // The old order of a squad would call its members back.
-        foreach (byte squad in units.Where(a => a.Record.Length > 0x1b).Select(a => a.Record[0x1b]).Where(s => s != 0).Distinct().ToList()) b.SquadIdle(squad);
+        LeaveSquads(b, units);
         if (b.Move(units.Select(a => a.Id), cell) == 0) { _read = b.Journal.Count; return false; }
         foreach (var a in units) if (a.Goal is { } goal) _marches[a.Id] = new() { Goal = goal, Cell = a.Cell, From = a.Cell, Since = b.UpdatesRun }; else _marches.Remove(a.Id);
         _read = b.Journal.Count; _next = b.UpdatesRun; return true;
     }
+    /// <summary>The old order of a squad would call its members back.</summary>
+    public static void LeaveSquads(Skirmish b, IEnumerable<SkirmishActor> units)
+    { foreach (byte squad in units.Where(a => a.Record.Length > 0x1b).Select(a => a.Record[0x1b]).Where(s => s != 0).Distinct().ToList()) b.SquadIdle(squad); }
     private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; _marches.Clear(); _read = _battle.Journal.Count; _next = 0; }
 
     /// <summary>Any other order of the player ends the march: the journal has every one of them.</summary>
     private void ReadOrders(Skirmish b)
     {
-        for (; _read < b.Journal.Count; _read++)
-        {
-            var e = b.Journal[_read];
-            if (e.Op is "Move" or "Attack" or "Stop" or "GatherTimber" or "WorkMine" or "CarryLoad" or "OrderCapture" or "OrderLeaderBuild" or "OrderDig") foreach (uint id in e.Ids) _marches.Remove(id);
-            else if (e.Op is "SquadMove" or "SquadAttack" or "SquadTimber" or "SquadMine" or "SquadCapture") foreach (var a in b.SquadMembers((byte)e.Ints[0])) _marches.Remove(a.Id);
-        }
+        for (; _read < b.Journal.Count; _read++) foreach (uint id in Ordered(b, b.Journal[_read])) _marches.Remove(id);
     }
+    /// <summary>The units an entry of the journal gives something new to do.</summary>
+    public static IEnumerable<uint> Ordered(Skirmish b, ReplayEvent e) => e.Op switch
+    {
+        "Move" or "Attack" or "Stop" or "GatherTimber" or "WorkMine" or "CarryLoad" or "OrderCapture" or "OrderLeaderBuild" or "OrderDig" or "Hold" => e.Ids,
+        "SquadMove" or "SquadAttack" or "SquadTimber" or "SquadMine" or "SquadCapture" => b.SquadMembers((byte)e.Ints[0]).Select(a => a.Id),
+        _ => [],
+    };
     public void Tick()
     {
         Forget(); var b = game.Battle; if (_marches.Count == 0) { _read = b.Journal.Count; return; }

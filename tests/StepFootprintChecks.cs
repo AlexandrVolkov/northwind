@@ -16,7 +16,7 @@ public partial class TestRunner
         foreach (var scene in file.GetProperty("cases").EnumerateArray())
         {
             string name = scene.GetProperty("name").GetString()!; bool war = scene.TryGetProperty("war", out var w) && w.GetBoolean();
-            using var battle = CreateSkirmish(); var grid = battle.Occupancy; battle.OriginalBrain = true; battle.ImprovedAi = battle.ProvisionalGuidance = false;   // the guidance of the improved mode (SearchPath) is not a part of 73F5
+            using var battle = CreateSkirmish(); var grid = battle.Occupancy; battle.OriginalBrain = true; battle.ImprovedAi = battle.ProvisionalGuidance = false; battle.PlainPaths = true;   // the guidance of the improved mode (SearchPath) is not a part of 73F5
 
             var properties = Convert.FromHexString(battle.Map.SegmentPropertiesHex); uint plain = (uint)Enumerable.Range(0, properties.Length / 8).First(k => properties[8 * k] == 0);
             Array.Fill(battle.Map.Cells, plain); grid.LoadCells(new uint[grid.Cells.Length]);

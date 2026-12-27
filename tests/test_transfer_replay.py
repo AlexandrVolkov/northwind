@@ -24,8 +24,10 @@ class TransferReplayTests(unittest.TestCase):
                 self.assertEqual(s["place"], r["place"])
                 raw = bytes.fromhex(s["raw"])
                 self.assertEqual(len(raw), int.from_bytes(raw[16:20], "little"))
-            full = r["arrivals"]
-            self.assertEqual(full if len(full) <= 8 else full[:4] + full[-2:], case["arrived_sample"])
+            # Who comes and in which order is that of G144; the cells are not: its maps have made no step before 10802.
+            full, keys = r["arrivals"], ("tpl", "hp_19", "exp_16", "extra_31")
+            full = full if len(full) <= 8 else full[:4] + full[-2:]
+            self.assertEqual([[a.get(k) for k in keys] for a in full], [[a.get(k) for k in keys] for a in case["arrived_sample"]])
 
     @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "requires original game")
     def test_unicorn(self):
