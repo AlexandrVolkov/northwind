@@ -170,7 +170,7 @@ public static class SkirmishSave
     /// Version 28: the siege goes as in the original, docs/siege.md (<see cref="SkirmishRules.OldSiege"/> is off).
     /// Version 29: the hermits hold the items of the scenario and find their rockfall (<see cref="SkirmishRules.OldHermitThings"/> is off).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
-        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null);
+        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null, string? Extra = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
     public sealed record LeftMap(int X, int Y, uint Counter, byte[] Saved);
 
@@ -252,6 +252,7 @@ public static class SkirmishSave
         w.Write(data.LateFootprints); w.Write(data.HealKept?.Count ?? -1); foreach (var kept in data.HealKept ?? []) w.Write(kept);   // version 7
         w.Write(data.PocketArrivals);   // version 8
         WriteBytes(w, data.Image);   // version 9
+        if (data.Extra != null) w.Write(data.Extra);   // the very last: what another game on these rules keeps beside the world (SkirmishMain.KeepExtra); the port writes none and does not read it
         return stream.ToArray();
     }
     private static void WriteBytes(System.IO.BinaryWriter w, byte[]? bytes) { w.Write(bytes?.Length ?? -1); if (bytes != null) w.Write(bytes); }
@@ -285,7 +286,7 @@ public static class SkirmishSave
         bool late = version < 7 || r.ReadBoolean(); List<long>? healKept = null;
         if (version >= 7 && r.ReadInt32() is var count and >= 0) { healKept = []; for (; count > 0; count--) healKept.Add(r.ReadInt64()); }
         bool pockets = version < 8 || r.ReadBoolean(); var image = version >= 9 ? ReadBytes(r) : null;
-        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old, clock, late, healKept, pockets, image);
+        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old, clock, late, healKept, pockets, image, stream.Position < stream.Length ? r.ReadString() : null);
     }
 
     /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>

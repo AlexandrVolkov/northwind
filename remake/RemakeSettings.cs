@@ -46,7 +46,7 @@ public static class KeySettings
     public static readonly Act[] All =
     [
         new("hero", "Главный герой", Key.F1), new("army", "Всё войско", Key.F2), new("worker", "Рабочий без дела", Key.F3), new("castle", "К замку", Key.Backspace), new("event", "К последнему событию", Key.Space),
-        new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
+        new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
         new("M", "Идти", Key.M, 0), new("S", "Стоять", Key.S, 1), new("H", "Держать позицию", Key.H, 2), new("P", "Патруль", Key.P, 3), new("A", "Атаковать", Key.A, 4), new("C", "Захватить", Key.C, 5),
         new("G", "Рубить лес", Key.G, 5), new("V", "Работать в шахте", Key.V, 6), new("K", "Отнести груз", Key.C, 7), new("B", "Построить", Key.B, 10), new("I", "Вещи", Key.I, 11),
     ];

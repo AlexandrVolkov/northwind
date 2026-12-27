@@ -45,10 +45,10 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public Rect2 SaveRect(int row) { var r = ReturnRect(row); return new(r.End.X - 118, r.Position.Y + 6, 112, 28); }
     private Rect2 ReturnBox => new(Wide / 2 - 392, 202, 784, 558);   // below 200: the lower part of the layout moves with a narrow window
     private bool HasHero => game.Battle is { HasPlayer: true, Hero.Alive: true };
-    public Rect2 MenuRect => new(0, 0, 640, 46);
+    public Rect2 MenuRect => new(0, 0, 706, 46);
     /// <summary>The buttons ×1, ×2, ×4 in the upper plank.</summary>
-    public Rect2 SpeedRect(int k) => new(488 + 47 * k, 9, 43, 28);
-    public Rect2 GoodsRect => new(Wide - 710, 0, 710, 50);
+    public Rect2 SpeedRect(int k) => new(558 + 47 * k, 9, 43, 28);
+    public Rect2 GoodsRect => new(Wide - 692, 0, 692, 50);
     public Rect2 InfoRect => new(404, 900, Wide - 1158, 164);
     public Rect2 WhoRect => new(Wide - 736, 900, 210, 164);
     public Rect2 CardRect => new(Wide - 464, 828, 442, 232);
@@ -110,7 +110,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     // ---- the mouse ----
     public override void _GuiInput(InputEvent e)
     {
-        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } b)
+        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel && overlay.JournalPage != null) { overlay.JournalScroll = Math.Max(0, overlay.JournalScroll + (wheel.ButtonIndex == MouseButton.WheelDown ? 1 : -1)); AcceptEvent(); }
+        else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } b)
         {
             if (b.Pressed) Press(ToLayout(b.Position), b.ButtonIndex, b.ShiftPressed, b.CtrlPressed); else _mapDrag = false;
             AcceptEvent();
@@ -132,12 +133,13 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public void Press(Vector2 p, MouseButton button, bool shift = false, bool ctrl = false)
     {
         if (!overlay.MapActive) return;
+        if (overlay.JournalPage is { } sheet && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressJournal(p, sheet); return; }
         if (overlay.SettingsPage is { } page && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressSettings(p, page); return; }
         if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button != MouseButton.Left) return; int row = Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1); if (row >= 0 && returns[row].Own && SaveRect(row).HasPoint(p)) overlay.SaveInto(row); else overlay.Return(row); return; }
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
         if (button != MouseButton.Left) return;
         for (int k = 0; k < RemakeOverlay.Speeds.Length; k++) if (SpeedRect(k).HasPoint(p)) { overlay.SetSpeed(RemakeOverlay.Speeds[k]); return; }
-        if (MenuRect.HasPoint(p)) { if (p.X >= 480) return; if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 250) overlay.OpenDiplomacy(); else if (p.X < 344) game.ToggleCampaignMap(); else overlay.ToggleSettings(); return; }
+        if (MenuRect.HasPoint(p)) { if (p.X >= 552) return; if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 242) overlay.OpenDiplomacy(); else if (p.X < 342) overlay.ToggleJournal(); else if (p.X < 426) game.ToggleCampaignMap(); else overlay.ToggleSettings(); return; }
         if (HeroRect.HasPoint(p) && HasHero) { overlay.SelectHero(); return; }
         if (IdleRect.HasPoint(p)) { overlay.NextIdleWorker(); return; }
         if (Commands.Card().FirstOrDefault(c => CellRect(c.Cell).HasPoint(p)) is { } command) { Commands.Press(command, shift); return; }
@@ -207,7 +209,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawHalt(); DrawReturns(); DrawSettings();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal();
     }
     private void DrawWood()
     {
@@ -235,13 +237,13 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawTop()
     {
         Plank(MenuRect); float x;
-        foreach (var (text, key, from, to) in new[] { ("Меню", "F10", 20, 118), ("Дипломатия", "", 124, 250), ("Карта", KeySettings.Name("map"), 258, 344), ("Настройки", KeySettings.Name("settings"), 350, 480) })
+        foreach (var (text, key, from, to) in new[] { ("Меню", "F10", 20, 118), ("Дипломатия", "", 122, 242), ("Журнал", KeySettings.Name("journal"), 248, 340), ("Карта", KeySettings.Name("map"), 346, 424), ("Настройки", KeySettings.Name("settings"), 430, 552) })
         {
             Write(text, new(from, 9), 21, Ink, true); float at = from + TextWidth(_bold, text, 21) + 6; if (at + TextWidth(_font, key, 21) <= to + 4) Write(key, new(at, 9), 21, Dim);   // a long name of a key has no room here
         }
         for (int k = 0; k < RemakeOverlay.Speeds.Length; k++)
         { var r = SpeedRect(k); bool on = Mathf.IsEqualApprox((float)game.Speed, RemakeOverlay.Speeds[k]); Box(r, on ? new Color("5a3416") : Well, on || r.HasPoint(Mouse) ? Gold : Edge, 1.5f); Write($"×{RemakeOverlay.Speeds[k]}", new(r.GetCenter().X - TextWidth(_bold, $"×{RemakeOverlay.Speeds[k]}", 18) / 2, r.Position.Y + 1), 18, on ? Gold : Dim, true); }
-        Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 24;
+        Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 16;
         var (updates, _, gold) = b.NextTax; int left = (int)(updates / b.Rules.TicksPerSecond);
         if (updates > 0) { string when = $"Казна {left / 60}:{left % 60:00}"; Write(when, new(x, 12), 19, Dim); Write((gold > 0 ? "+" : "") + gold, new(x + 186, 9), 22, b.Gold + gold < 0 ? new Color("ff6a4a") : gold < 0 ? new Color("ffc07a") : new Color("a9dc7a"), true, true); }
         x += 210;

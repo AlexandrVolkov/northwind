@@ -14,6 +14,8 @@ public sealed class ControlGroups
         if (_world != battle) { foreach (var units in _units) units.Clear(); Array.Clear(_squads); _world = battle; }
         return _units[number - 1].Select(battle.Find).OfType<SkirmishActor>().Where(a => a.Alive && a.Team == 0).ToList();
     }
+    public List<uint[]> Keep(Skirmish battle) => [.. Enumerable.Range(1, Count).Select(n => Members(battle, n).Select(a => a.Id).ToArray())];
+    public void Restore(Skirmish battle, List<uint[]> kept) { Members(battle, 1); for (int k = 0; k < Math.Min(Count, kept.Count); k++) _units[k].UnionWith(kept[k]); }
     /// <summary>Ctrl+number: the selected own units, or one own building, become the group.</summary>
     public bool Assign(SkirmishMain game, int number, IReadOnlyCollection<uint>? works = null)
     {

@@ -5,11 +5,11 @@ namespace Northwind.Remake;
 public partial class RemakePanel
 {
     private static readonly string[] Pages = ["Клавиши", "Вид", "Читы"];
-    private const int FirstOrder = 12;
+    private const int FirstOrder = 13;
     public Rect2 PageRect(int page) => new(ReturnBox.Position + new Vector2(24 + page * 132, 12), new Vector2(124, 36));
     /// <summary>The two ready sets of the keys.</summary>
     public Rect2 SetRect(int k) => new(ReturnBox.Position + new Vector2(24 + k * 250, 62), new Vector2(236, 34));
-    public Rect2 BindRect(int row) => new(ReturnBox.Position + new Vector2(row < FirstOrder ? 24 : 400, 112 + (row < FirstOrder ? row : row - FirstOrder) * 35), new Vector2(360, 31));
+    public Rect2 BindRect(int row) => new(ReturnBox.Position + new Vector2(row < FirstOrder ? 24 : 400, 112 + (row < FirstOrder ? row : row - FirstOrder) * 33), new Vector2(360, 30));
     public Rect2 SizeRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 92, 78), new Vector2(84, 38));
     public Rect2 ColorRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 142), new Vector2(218, 38));
     public Rect2 SmoothRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 246), new Vector2(218, 38));
@@ -51,7 +51,7 @@ public partial class RemakePanel
             for (int k = 0; k < KeySettings.All.Length; k++)
             {
                 var r = BindRect(k); var act = KeySettings.All[k]; bool waits = overlay.Binding == act.Id; Box(r, Well, waits || r.HasPoint(Mouse) ? Gold : Edge, waits ? 2.5f : 1.5f);
-                Write(act.Text, r.Position + new Vector2(12, 4), 19, Ink); Write(waits ? "нажмите клавишу" : KeySettings.Name(act.Id), new(r.End.X - 12, r.Position.Y + 4), 19, waits ? new Color("ffc07a") : Gold, true, true);
+                Write(act.Text, r.Position + new Vector2(12, 3), 19, Ink); Write(waits ? "нажмите клавишу" : KeySettings.Name(act.Id), new(r.End.X - 12, r.Position.Y + 3), 19, waits ? new Color("ffc07a") : Gold, true, true);
             }
         }
         else if (page == 1)
