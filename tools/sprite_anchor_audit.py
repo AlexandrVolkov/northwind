@@ -165,7 +165,7 @@ def parse_skirmish_anchors(
     orig_anchor_body = _extract_method_body(skirmish_main_src, r"public static Vector2 OriginalAnchor\([^)]*\)")
     orig_fx_body = _extract_method_body(skirmish_main_src, r"public static Vector2 OriginalEffectAnchor\([^)]*\)")
     draw_actor_body = _extract_method_body(skirmish_main_src, r"private void DrawActor\([^)]*\)")
-    draw_body = _extract_method_body(skirmish_main_src, r"private void DrawBody\(\)")
+    draw_body = _extract_method_body(skirmish_main_src, r"private void DrawBody\(\)") + "\n" + _extract_method_body(skirmish_main_src, r"private void DrawRuins\(\)")
     draw_flag_body = _extract_method_body(skirmish_main_src, r"private void DrawFlag\([^)]*\)")
     draw_fx_sprite_body = _extract_method_body(skirmish_main_src, r"private bool DrawEffectSprite\([^)]*\)")
     foot_anchor_body = _extract_method_body(footsteps_src, r"public static \(int X, int Y\)\? Anchor\([^)]*\)") if footsteps_src else ""

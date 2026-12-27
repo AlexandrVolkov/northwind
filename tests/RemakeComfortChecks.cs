@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -225,6 +225,21 @@ public partial class TestRunner
             b.Inventory[0] = 0; Send(key); Pass(0, aside); Check(overlay.Panel.ItemHelp() is { Name: "Вещей у предводителя нет" }, "Nothing to show is said"); await Shot("remake-things-none"); Send(key); Pass(0, aside); Check(overlay.MapActive, "and closed"); game.InventoryScreen = null; if (!drawn) GetTree().Root.Size = size;
         }
         // 60: who stands behind a house or in the forest.
+        async System.Threading.Tasks.Task RuinChecks()
+        {   // The ruins lie under the men: a man in front of, in and behind the ruins of every kind is seen whole.
+            await Fresh(); Check(game.RuinsUnder, "The ruins lie on the ground"); var home = b.PlayerCastle.Cell; var houses = new List<SkirmishActor>();
+            foreach (int kind in new[] { 13, 3, 4, 6, 12, 9 })
+            {
+                var spots = (from y in Enumerable.Range(-18, 37) from x in Enumerable.Range(-18, 37) let c = home + new Vector2I(x, y) where b.ProbeIndex(kind, c).Status == ConstructionPlacementStatus.Clear && c.DistanceTo(home) > 6 orderby c.DistanceSquaredTo(home) select c).ToList();
+                if (spots.Count == 0) continue; var house = b.BuildIndex(kind, spots[0]); if (house == null) continue; b.SetResources(new(9000, 9000, 9000, 60)); Run(200, () => house.ConstructionRemaining <= 0); houses.Add(house);
+            }
+            Check(houses.Count >= 4, $"Buildings of many kinds ({houses.Count})"); foreach (var house in houses) b.Demolish(house); Run(8); Check(b.PoolRuins.Count >= houses.Count && b.Ruins.Count == 0, $"Their ruins lie there ({b.PoolRuins.Count} of {houses.Count})");
+            int n = 0; foreach (var house in houses)
+            {
+                foreach (int dy in new[] { -1, 0, 1 }) b.SpawnForTest(0, house.Cell + new Vector2I(dy, dy), 0);
+                game.FocusWorld(house.Position); await Frames(2); await Shot($"remake-ruins-{n++}");
+            }
+        }
         async System.Threading.Tasks.Task ShadeChecks()
         {
             await Fresh(); var castle = b.PlayerCastle; var hiding = new List<string>(); SkirmishActor open = b.SpawnForTest(0, castle.Cell + new Vector2I(3, 6), 0); SkirmishActor? man = null; Run(.2);

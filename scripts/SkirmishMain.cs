@@ -1136,6 +1136,7 @@ public partial class SkirmishMain : Node2D
                 DrawFrame(pitFrame, spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]));
         }
         foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7 || Skirmish.IsWorkerPit(a))) DrawActor(actor);   // the bridges and the pits (plane 0) lie under everything that walks
+        if (RuinsUnder) DrawRuins();
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
@@ -1217,31 +1218,7 @@ public partial class SkirmishMain : Node2D
                 DrawString(ThemeDB.FallbackFont, pointOfEntry + new Vector2(-24, -10), "Приём груза", HorizontalAlignment.Left, -1, 12, new Color("e7cd82"));
             }
         }
-        foreach (var (template, finalFrame, at, owner, left) in Battle.Ruins)
-        {
-            // A building that dies goes through the rest of its destruction frames (the block [4A+4B-1, 2·4A+4B-1] of its shape that a damaged building
-            // shows by its condition, C88C), the port's collapse asked for by the user; the ruin that stays is the pool's (below).
-            var (a4, b4, baseFrame, line) = Battle.Templates02(template);
-            int stride = 2 * a4 + b4, shape = line && stride > 0 ? Math.Max(0, (finalFrame - baseFrame) / stride) : 0;
-            int blockStart = baseFrame + shape * stride + a4 + b4 - 1, blockEnd = baseFrame + shape * stride + 2 * a4 + b4 - 1;
-            int from = finalFrame >= blockStart && finalFrame <= blockEnd ? finalFrame : blockStart;
-            int falling = left;   // collapse ticks still to go
-            float progress = 1f - falling / (float)Skirmish.CollapseTicks;
-            ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
-            if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
-            var ruinAt = at - new Vector2(ruin.Width >> 1, ruin.Height >> 1);   // the building it replaces is drawn by 1D3A4 (OriginalAnchor), so is its fall
-            DrawFrame(ruin, ruinAt, owner);
-        }
-        foreach (var ruin in Battle.PoolRuins)
-        {
-            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h; ARMY__01 117B..11C0: types 16h..1Ah) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame
-            // numbers are those of the sprite of its army (+1), so any template of that army that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
-            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(0xc)));
-            if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
-            string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
-            if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
-            DrawFrame(frame, OriginalEffectAnchor(ruin, frame.Width, frame.Height), ruin[2]);
-        }
+        if (!RuinsUnder) DrawRuins();
         foreach (var remains in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) != 0 || r[0] == 1 && r[1] is 1 or 2)) DrawDeathPicture(remains);
         foreach (var arrow in Battle.Arrows)
         {
@@ -1357,6 +1334,36 @@ public partial class SkirmishMain : Node2D
         if (!_framesByNumber.TryGetValue(file, out var byNumber))
             _framesByNumber[file] = byNumber = _frames.Where(f => f.Key.Item1 == file).GroupBy(f => f.Key.Item3).ToDictionary(g => g.Key, g => g.First().Value);
         return byNumber.TryGetValue(number, out frame!);
+    }
+    /// <summary>The ruins have the mode 6: 1D53F draws them over the sorted list, whoever stands there. For a game that wants the men in front of them (docs/remake.md) they lie on the ground under everybody. Off in the port.</summary>
+    public bool RuinsUnder { get; set; }
+    private void DrawRuins()
+    {
+        foreach (var (template, finalFrame, at, owner, left) in Battle.Ruins)
+        {
+            // A building that dies goes through the rest of its destruction frames (the block [4A+4B-1, 2·4A+4B-1] of its shape that a damaged building
+            // shows by its condition, C88C), the port's collapse asked for by the user; the ruin that stays is the pool's (below).
+            var (a4, b4, baseFrame, line) = Battle.Templates02(template);
+            int stride = 2 * a4 + b4, shape = line && stride > 0 ? Math.Max(0, (finalFrame - baseFrame) / stride) : 0;
+            int blockStart = baseFrame + shape * stride + a4 + b4 - 1, blockEnd = baseFrame + shape * stride + 2 * a4 + b4 - 1;
+            int from = finalFrame >= blockStart && finalFrame <= blockEnd ? finalFrame : blockStart;
+            int falling = left;   // collapse ticks still to go
+            float progress = 1f - falling / (float)Skirmish.CollapseTicks;
+            ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
+            if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
+            var ruinAt = at - new Vector2(ruin.Width >> 1, ruin.Height >> 1);   // the building it replaces is drawn by 1D3A4 (OriginalAnchor), so is its fall
+            DrawFrame(ruin, ruinAt, owner);
+        }
+        foreach (var ruin in Battle.PoolRuins)
+        {
+            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h; ARMY__01 117B..11C0: types 16h..1Ah) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame
+            // numbers are those of the sprite of its army (+1), so any template of that army that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
+            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(0xc)));
+            if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
+            string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
+            if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
+            DrawFrame(frame, OriginalEffectAnchor(ruin, frame.Width, frame.Height), ruin[2]);
+        }
     }
     /// <summary>The top-left corner of an object's frame as 1D3A4 computes it (1D505..1D528): (X − (W >> 1), Y − OBE[+0C] − (H >> 1)).</summary>
     public static Vector2 OriginalAnchor(SkirmishActor actor, int width, int height)
