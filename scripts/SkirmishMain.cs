@@ -616,6 +616,12 @@ public partial class SkirmishMain : Node2D
     /// <summary>A speed the button does not have; the port never asks for one.</summary>
     public void TakeSpeed(float speed) { Speed = speed; RefreshUi(); }
     public void FocusHero() => Focus(Battle.Hero.Position - new Vector2(0, 100));
+    /// <summary>49F5..4A27, the space bar of the original (F and End here, the space pauses): the leader is selected with the sound 4 and shown; nothing more if he is the one selected already.</summary>
+    public void ShowHero()
+    {
+        FocusHero(); if (!Battle.Hero.Alive || SelectedSquad == 0 && Selection.Count == 1 && Selection.Contains(Battle.Hero.Id)) return;
+        SelectOne(Battle.Hero.Id); InterfaceSound(SelectSound);
+    }
     public void FocusObjective()
     {
         var target = Battle.Objective.Standing ? Battle.Objective : Battle.Actors.FirstOrDefault(a => a.Team == 1 && a.Alive && !a.Structure);
@@ -774,7 +780,8 @@ public partial class SkirmishMain : Node2D
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
-        // 4DA1, 4EF4, 5128, 5315, 543E: the confirmed click, for the strike before the question about the war 4F04. ADAPTER: a place the port refuses keeps the tool armed and silent (the original takes any place for «Идти» and the forest).
+        // 4DA1, 4EF4, 5128, 5315, 543E: the confirmed click, for the strike before the question about the war 4F04. 4D50 and 50F4 take any place of the map and end the tool (4938), whatever comes of the walk.
+        accepted |= PendingOrder is 2 or 4 && Battle.Inside(cell) || PendingOrder == 6 && target != null && Battle.PlayerObjectClass(target) is var cl && (cl & 0x10) != 0 && (cl & 3) != 2;
         if (accepted || PendingOrder == 3 && target != null && Battle.Attackable(target)) InterfaceSound(OrderSound);
         if (accepted) { PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
     }
@@ -1010,8 +1017,7 @@ public partial class SkirmishMain : Node2D
                 case Key.Enter or Key.End or Key.Home or Key.F or Key.T or Key.C when ManuscriptOpen: break;   // 49EC: the keys of the map (39h, 1Ch) are read only while L3[0] = 0
                 case Key.Space: TogglePause(); break;
                 case Key.Enter: { var view = VisibleWorld(); SelectBox(view.Position, view.End - Vector2.One); break; }   // 4A2C: Enter boxes the whole view
-                case Key.F: FocusHero(); break;
-                case Key.End: FocusHero(); break;
+                case Key.F or Key.End: ShowHero(); break;
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
@@ -1459,7 +1465,7 @@ public partial class SkirmishMain : Node2D
             if (!_ready || e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } b) return;
             var rect = MiniRect(); if (rect.HasPoint(b.Position)) ClickMinimap((b.Position - rect.Position) / rect.Size * new Vector2(Battle.Map.Width, Battle.Map.Height) * 32, b.ButtonIndex == MouseButton.Right);
         };
-        Row("ПРЕДВОДИТЕЛЬ [End]", FocusHero, "ЦЕЛЬ [T]", FocusObjective);
+        Row("ПРЕДВОДИТЕЛЬ [End]", ShowHero, "ЦЕЛЬ [T]", FocusObjective);
         _status = Text("Загрузка…", 16); _selection = Text("", 13);
         _economy = Text("", 13);
         (_hire, _hireMilitia) = Row("", HireWorker, "", HireMilitia);

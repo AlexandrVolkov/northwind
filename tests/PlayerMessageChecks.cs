@@ -148,9 +148,9 @@ public partial class TestRunner
             Check(b.Resources == before && b.Actors.Count(a => a.Alive && a.Record[3] == me) == own, "A capitulation before a people with buildings only waits for the answer");
             byte bare = 1;   // a people of the scenario without an object ([+CB] = 0) and not out of the game; the mages are (+5 = 1) and never take a capitulation
             b.SendMessage(0, 6, me); Check(b.Resources == before, "nor does it pass to a mage");
-            b.SendMessage(0, bare, me);
-            Check(b.Resources == new ResourceQuad(0, 0, 0, 0) && b.AiResources(bare).Third >= before.Third && b.Actors.Count(a => a.Alive && a.Record[3] == me) < own && b.Diplomacy.Relations[me, 0] == 0,
-                $"before one without a territory ([+CB] = 0) everything passes at once ({own} → {b.Actors.Count(a => a.Alive && a.Record[3] == me)} objects, gold {b.AiResources(bare).Third})");
+            var his = b.AiResources(bare); b.SendMessage(0, bare, me);
+            Check(b.Resources == new ResourceQuad(0, 0, 0, 0) && b.AiResources(bare) == his && b.Actors.Count(a => a.Alive && a.Record[3] == me) < own && b.Diplomacy.Relations[me, 0] == 0,
+                $"before one without a territory ([+CB] = 0) the objects pass at once and the purse is lost (F181: {his} → {b.AiResources(bare)}; {own} → {b.Actors.Count(a => a.Alive && a.Record[3] == me)} objects, gold {b.AiResources(bare).Third})");
             Check(b.Hero.Alive && b.Actors.All(a => !a.Alive || a.Record[3] != me || a == b.Hero), "only the leader stays (class 0Fh of his template: DAT +40 = 200F00h)");
         }
     }
