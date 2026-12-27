@@ -1003,7 +1003,7 @@ public partial class SkirmishMain : Node2D
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
-                case Key.F5: SaveGame(); break;
+                case Key.F5: if (!RefuseLost()) SaveGame(); break;
                 case Key.F9: LoadGame(); break;
                 case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else SaveBackup(); break;   // 9D72
                 case Key.F3: LoadBackup(); break;   // 9D81

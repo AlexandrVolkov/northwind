@@ -370,8 +370,8 @@
       },
       "original_summary": "`C7AB` (`.sav → .bak`), затем `DS:2B8` меняется на `.bak`, `FEC6` пишет `0x11` + `0x99` в `game_00 .bak`, имя возвращается в `.sav`; сам `.sav` не меняется",
       "port_symbol": "SkirmishMain.SaveBackup",
-      "port_summary": "Пишет `bak_NN.sav` (`SaveGame(BackupPath, \"Точка возврата\")`), `auto_NN.sav` не трогает, выводит строку уведомления (примечание: не проверяет `Hero.Alive` / `WorthKeeping`)",
-      "verdict": "Совпадает (мелкое отличие: `SaveBackup` не проверяет `WorthKeeping`)"
+      "port_summary": "Пишет `bak_NN.sav` (`SaveGame(BackupPath, \"Точка возврата\")`), `auto_NN.sav` не трогает, выводит строку уведомления (при погибшем предводителе и законченной партии отказывает: `RefuseLost`)",
+      "verdict": "Совпадает (законченную партию порт не пишет, исправлено 27.12)"
     },
     {
       "id": "C10_f3_load_backup_ok",

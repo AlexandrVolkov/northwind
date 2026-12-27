@@ -33,9 +33,16 @@ public partial class SkirmishMain
     {
         for (int k = CheckpointCount - 1; k > 0; k--) if (File.Exists(CheckpointPath(k - 1))) File.Move(CheckpointPath(k - 1), CheckpointPath(k), true);
     }
+    /// <summary>The leader is dead or the game is decided: F2 and F5 do not write it over a good save. The original ends the mission in the frame of the death, so its keys never meet such a game.</summary>
+    private bool RefuseLost()
+    {
+        if (Battle.Rules.TestMode || Battle.Outcome == "" && (!Battle.HasPlayer || Battle.Hero.Alive)) return false;
+        Notice("Партия окончена, сохранить её нельзя."); return true;
+    }
     /// <summary>F2 (10005): the save in the file .bak.</summary>
     public void SaveBackup()
     {
+        if (RefuseLost()) return;
         if (SaveGame(BackupPath, "Точка возврата")) Notice("Точка возврата сохранена. F3: вернуться к ней.");
     }
     /// <summary>F3 (10032): the copy becomes the file of the slot (C7AB leaves the copy in its place) and is loaded.</summary>
