@@ -221,6 +221,14 @@ public partial class TestRunner
             GD.Print("SHADES ", string.Join("; ", hiding)); Check(man != null, "Somebody can hide behind a house");
             var tree = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(c => b.InForestCell(c) && b.CanStand(open, c) && b.CanStand(open, c + Vector2I.Right)).OrderBy(c => c.DistanceSquaredTo(castle.Cell + new Vector2I(0, 5))).First(); SkirmishActor inside = b.SpawnForTest(0, tree, 0), foe = b.SpawnForTest(0, tree + Vector2I.Right, 3); Run(.2);
             game.FocusWorld(inside.Position); await Frames(2); var hidden = overlay.Shades.Hidden(); await Shot("remake-shades-forest"); Check(hidden.Contains(inside) && !hidden.Contains(open) && !hidden.Contains(foe), $"In the forest: the own one only ({string.Join(", ", hidden.Select(a => $"{a.Title} {a.Team} {a.Cell}"))}; {tree}, {foe.Cell}, {foe.Alive})");
+            // The scout tower shows both, and the trees still stand over them; the pointer is there in every window.
+            var scout = b.SpawnForTest(13, castle.Cell + new Vector2I(3, 8), 0); scout.TowerKind = TowerKind.Scout; b.SetGradeForTest(scout, 3); Run(.1);
+            GD.Print($"SCOUT {scout.Cell} {tree} {b.Scouted(foe.Cell, b.Rules.PlayerSlot)}"); if (b.Scouted(foe.Cell, b.Rules.PlayerSlot) && b.Scouted(inside.Cell, b.Rules.PlayerSlot)) { hidden = overlay.Shades.Hidden(); Check(!b.HiddenFrom(foe, b.Rules.PlayerSlot) && b.UnderTrees(foe) && b.UnderTrees(inside) && hidden.Contains(foe) && hidden.Contains(inside), "Shown by the scout they are outlines, not whole figures over the trees"); } else Check(false, "The scout tower has the wood in its sight");
+            game.FocusWorld(inside.Position); await Frames(2); await Shot("remake-scouted-forest");
+            Check(overlay.Pointer.Shown && !overlay.Pointer.Plain && game.Hud.PointerElsewhere, "The pointer over the battle");
+            void Pointed(string window) => Check(overlay.WindowOpen && overlay.Pointer.Shown && overlay.Pointer.Plain, $"The pointer is seen in the window {window}");
+            for (int page = 0; page < 5; page++) { overlay.SettingsPage = page; await Frames(2); Pointed($"of the settings {page}"); } await Shot("remake-pointer"); overlay.SettingsPage = null;
+            overlay.ToggleJournal(); await Frames(2); Pointed("of the journal"); overlay.ToggleJournal(); await Frames(2);
             RemakeSettings.Turn("shades", false); Check(overlay.Shades.Hidden().Count == 0, "It can be switched off"); RemakeSettings.Turn("shades", true);
         }
         // 66: the land of the hermits.

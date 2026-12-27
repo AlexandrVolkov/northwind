@@ -37,6 +37,7 @@ public partial class Shades(SkirmishMain game, RemakeOverlay overlay) : Node2D
         foreach (var a in near.Where(a => a is { Structure: false, Scenery: false, Alive: true } && view.HasPoint(a.Position)))
         {
             bool hidden = b.HiddenFrom(a, me); if (a.Team == 0 ? hidden : hidden || !game.Explored(a.Cell)) { if (a.Team == 0) list.Add(a); continue; }
+            if (b.UnderTrees(a)) { list.Add(a); continue; }   // a scout tower shows him, the trees still cover him
             var middle = a.Position - new Vector2(0, a.Record[0x0c]);
             if (walls.Any(w => w.Actor.Position.Y > a.Position.Y && Body.Count(p => Solid(w.Picture!.Value.Frame, w.Picture.Value.At, middle + p)) >= Covered)) list.Add(a);
         }

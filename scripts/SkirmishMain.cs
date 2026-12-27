@@ -1382,10 +1382,11 @@ public partial class SkirmishMain : Node2D
             DrawSetTransform(Vector2.Zero);
         }
         // 1D4BD..1D4E8: under the air layer an object on a tile of the class 1 (the forest), or without the bit of the player in +20, is not drawn; the player's own living one leaves the mark 1DD88 there.
-        if (Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot))
+        bool unseen = Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot);
+        if (unseen || Battle.UnderTrees(actor))
         {
             if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));   // 1D455: the mark of the selection comes before the test
-            if (actor.Record[3] == Battle.Rules.PlayerSlot && (sbyte)actor.Record[0x19] > 0)
+            if ((actor.Record[3] == Battle.Rules.PlayerSlot || !unseen) && (sbyte)actor.Record[0x19] > 0)
             {   // the contour 1C22 around the point of the object; the colour goes by its health
                 int health = actor.Record[0x19], full = actor.Parameters[0x45]; int c = health > full / 2 ? 0xb0 : health > full / 4 ? 0x31 : 0xfe;
                 var colour = PaletteColour(c); var t = point + Vector2.One * .5f;

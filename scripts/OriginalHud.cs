@@ -131,9 +131,15 @@ public partial class OriginalHud : Node2D
             DrawRect(new Rect2(at, 158, 24), new Color(0, 0, 0, .85f));
             _font.Draw(this, at + new Vector2(8, 4), "ПАУЗА (Esc)");
         }
-        if (!DisplaySettings.WindowOpen && _cursor != null && _cursorTexture != null && GetViewport().GetVisibleRect().HasPoint(GetViewport().GetMousePosition()))
-            DrawTextureRectRegion(_cursorTexture, new Rect2(GetLocalMousePosition() - Vector2.One * (Game?.CursorHotSpot ?? 0), new Vector2(32, 32)),
-                _cursor.Region((int)CursorFrame - _cursor.FirstSprite));
+        if (!PointerElsewhere && !DisplaySettings.WindowOpen && GetViewport().GetVisibleRect().HasPoint(GetViewport().GetMousePosition())) DrawPointer(this, GetLocalMousePosition());
+    }
+    /// <summary>For a game with windows of its own (docs/remake.md): the pointer is drawn by it, over everything. Off in the port.</summary>
+    public bool PointerElsewhere { get; set; }
+    public void DrawPointer(CanvasItem on, Vector2 at, bool arrow = false)
+    {
+        if (_cursor == null || _cursorTexture == null) return;
+        on.DrawTextureRectRegion(_cursorTexture, new Rect2(at - Vector2.One * (arrow ? 0 : Game?.CursorHotSpot ?? 0), new Vector2(32, 32)),
+            _cursor.Region((arrow ? OriginalScrollRules.Arrow.First : (int)CursorFrame) - _cursor.FirstSprite));
     }
 
     /// <summary>Frame SCREENS.SCR #0: its left part 0..463, the right part 464..639 at the right edge, and for wider screens the
