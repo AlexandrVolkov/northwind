@@ -340,7 +340,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     private void Mark(Vector2 at, Color color, bool timber = false)
     {
         _mark = (at, color, .6);
-        if (color != Strike) { _sign = timber ? (OriginalOrderCursor.Timber, .9) : (OriginalOrderCursor.Move, .7);   // two blows of the axe return; }
+        if (color != Strike) { _sign = timber ? (OriginalOrderCursor.Timber, .9) : (OriginalOrderCursor.Move, .7); return; }
         var target = game.Pick(at); _sign = (OriginalOrderCursor.For(2, target == null ? null : game.Battle.PlayerObjectClass(target)), .7);
     }
     /// <summary>The cursor of the order just given, the same as the tools of the panel have: the arrows of a walk, the skull of a strike.</summary>
