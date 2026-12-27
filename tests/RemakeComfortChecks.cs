@@ -241,6 +241,19 @@ public partial class TestRunner
             GD.Print($"SCOUT {scout.Cell} {tree} {b.Scouted(foe.Cell, b.Rules.PlayerSlot)}"); if (b.Scouted(foe.Cell, b.Rules.PlayerSlot) && b.Scouted(inside.Cell, b.Rules.PlayerSlot)) { hidden = overlay.Shades.Hidden(); Check(!b.HiddenFrom(foe, b.Rules.PlayerSlot) && b.UnderTrees(foe) && b.UnderTrees(inside) && hidden.Contains(foe) && hidden.Contains(inside), "Shown by the scout they are outlines, not whole figures over the trees"); } else Check(false, "The scout tower has the wood in its sight");
             game.FocusWorld(inside.Position); await Frames(2); await Shot("remake-scouted-forest");
             Check(overlay.Pointer.Shown && !overlay.Pointer.Plain && game.Hud.PointerElsewhere, "The pointer over the battle");
+            async System.Threading.Tasks.Task Cursor((ushort First, ushort Last) family)
+            {
+                await Frames(2); if (!drawn) return; Input.WarpMouse(game.GetCanvasTransform() * (open.Position + new Vector2(60, 60))); await Frames(2); game.ScrollMap(.001); game.Hud._Process(.1);
+                Check(game.CursorFamily == family && game.Hud.CursorFrame >= family.First && game.Hud.CursorFrame <= family.Last, $"The pointer itself has the sign ({game.CursorFamily}, {game.Hud.CursorFrame}, wanted {family})");
+            }
+            // The right button: the cursor and the ring of the tools of the panel, the arrows for a walk and the skull over a foe.
+            game.Selection.Clear(); game.Selection.Add(open.Id); game.FocusWorld(open.Position); await Frames(2); var field = open.Position + new Vector2(0, 40); overlay._Process(.9);
+            Check(overlay.SignAt(field) == null, "The plain arrow over the ground"); game.IssueOrder(field); Check(overlay.SignAt(field) == OriginalOrderCursor.Move, "The right button on the ground: the arrows of a walk"); await Cursor(OriginalOrderCursor.Move); await Shot("remake-right-walk");
+            overlay._Process(.9); Check(overlay.SignAt(field) == null, "and the arrow again");
+            var prey = (from y in Enumerable.Range(-4, 9) from x in Enumerable.Range(-4, 9) let c = open.Cell + new Vector2I(x, y) where !b.InForestCell(c) && b.CanStand(open, c) && c.DistanceTo(open.Cell) > 2 orderby c.DistanceSquaredTo(open.Cell) select b.SpawnForTest(0, c, 1)).First();
+            Check(overlay.SignAt(prey.Position) == null, "A peaceful neighbour is no prey"); game.IssueOrder(prey.Position); game.IssueOrder(prey.Position); overlay._Process(.9); Check(b.AtWar(open, prey), "Two clicks begin the war");
+            Check(b.Attackable(prey) && overlay.SignAt(prey.Position) is { } skull && skull == OriginalOrderCursor.For(2, b.PlayerObjectClass(prey)) && skull != OriginalOrderCursor.Target, $"The skull over a foe ({overlay.RightClick(prey)}, {overlay.SignAt(prey.Position)})");
+            game.IssueOrder(prey.Position); Check(overlay.SignAt(field) == OriginalOrderCursor.For(2, b.PlayerObjectClass(prey)), "and after the strike"); await Cursor(OriginalOrderCursor.For(2, b.PlayerObjectClass(prey))); await Shot("remake-right-strike"); b.StrikeForTest(prey); game.Selection.Clear();
             void Pointed(string window) => Check(overlay.WindowOpen && overlay.Pointer.Shown && overlay.Pointer.Plain, $"The pointer is seen in the window {window}");
             for (int page = 0; page < 5; page++) { overlay.SettingsPage = page; await Frames(2); Pointed($"of the settings {page}"); } await Shot("remake-pointer"); overlay.SettingsPage = null;
             overlay.ToggleJournal(); await Frames(2); Pointed("of the journal"); overlay.ToggleJournal(); await Frames(2);
