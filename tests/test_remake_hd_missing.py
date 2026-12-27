@@ -106,17 +106,19 @@ class TestRemakeHdMissing(unittest.TestCase):
             bird_after = [g for g in after["playable"] if g["key"] == "bird_hover"][0]
             self.assertGreater(bird_after["missing_rows"], 100)
 
-    def test_sabotage_2_adding_tent_damage_frames_clears_tent_gap(self) -> None:
+    def test_sabotage_2_removing_tent_damage_frames_reopens_tent_gap(self) -> None:
+        base = audit.build_audit(ROOT)
+        self.assertFalse(any(g["key"] == "horde_tent_damage" for g in base["playable"]))
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             _stage_copy(tmp)
             tent_json = tmp / "assets/remake/hd/ARMY__01_DAT_18.json"
             d = json.loads(tent_json.read_text(encoding="utf-8"))
             for f in range(2303, 2311):
-                d["frames"][str(f)] = [0, 0, 128, 127, 0, 0]
+                d["frames"].pop(str(f), None)
             tent_json.write_text(json.dumps(d), encoding="utf-8")
             after = audit.build_audit(tmp)
-            self.assertFalse(any(g["key"] == "horde_tent_damage" for g in after["playable"]))
+            self.assertTrue(any(g["key"] == "horde_tent_damage" for g in after["playable"]))
 
     def test_sabotage_3_unknown_missing_owner_is_caught(self) -> None:
         with tempfile.TemporaryDirectory() as td:

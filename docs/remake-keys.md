@@ -4,7 +4,7 @@
 
 ## Сводка
 
-- **Действий в `KeySettings.All`:** **37** (19 глобальных + 18 приказов карточке юнитов).
+- **Действий в `KeySettings.All`:** **38** (20 глобальных + 18 приказов карточке юнитов).
 - **Совпадений клавиш вне `Apart` (`ByNames` / `ByGrid`):** **0 / 0**.
 - **Совпадений через `Apart` (ломают смешанный отряд воины + рабочие):** **1** в `ByNames` (`C`) и **3** в `ByGrid` (`A`, `D`, `S`).
 - **Глобальных клавиш по умолчанию, забытых в `KeySettings.Free`:** `graphics` (`F12`).
@@ -39,35 +39,35 @@
 ## Список ошибок (`K01`–`K10`)
 
 ### K01. Клавиша `C` занята одновременно командами «Захватить» и «Отнести груз» (Высокая — двойная клавиша в `ByNames`)
-- **Место в коде:** `remake/RemakeSettings.cs:64` (`remake/RemakeSettings.cs`) и `remake/RemakeCommands.cs:130` (`remake/RemakeCommands.cs`).
+- **Место в коде:** `remake/RemakeSettings.cs:72` (`remake/RemakeSettings.cs`) и `remake/RemakeCommands.cs:136` (`remake/RemakeCommands.cs`).
 - **Как проявляется:** В `KeySettings.All` и `"C"` («Захватить», яч. `5`), и `"K"` («Отнести груз», яч. `7`) имеют `Usual = Key.C`. При выборе смешанного отряда (воин + рабочий с грузом) обе кнопки стоят на карточке с буквой `C`, но `PressKey` берёт первую совпавшую — вторая кнопка с буквой `C` не срабатывает.
 
 ### K02. В наборе «Сеткой QWERT» пары `A` (яч. 5), `S` (яч. 6) и `D` (яч. 7) конфликтуют в смешанном отряде (Высокая — 3 двойные клавиши и перекрытие ячеек в `ByGrid`)
-- **Место в коде:** `remake/RemakeSettings.cs:64`, `remake/RemakeSettings.cs:92` (`remake/RemakeSettings.cs`) и `remake/RemakeCommands.cs:30` (`remake/RemakeCommands.cs`).
+- **Место в коде:** `remake/RemakeSettings.cs:72`, `remake/RemakeSettings.cs:100` (`remake/RemakeSettings.cs`) и `remake/RemakeCommands.cs:33` (`remake/RemakeCommands.cs`).
 - **Как проявляется:** В `ByGrid` у смешанного отряда: (1) «Захватить» и «Рубить лес» делят ячейку `5` и букву `A` (обе добавляются в `card` и рисуются друг на друге, работает только первая); (2) «Работать в шахте» (яч. `6`) вытесняет «Построиться» (`S`), т.к. `Extra` проверяет свободу ячейки; (3) «Отнести груз» (яч. `7`) вытесняет «Идти вместе» (`D`). Те же 3 пары одинаковых букв видны прямо в памятке `KeyBoard.cs`.
 
 ### K03. Открытые окна Сохранений (`F8`), Журнала (`J`), Похода (`U`) и Подкупа не блокируют клавиатуру и щелчки мимо `ReturnBox` (Высокая — окно пропускает клавиши и мышь в игру)
-- **Место в коде:** `remake/RemakeOverlay.cs:120`, `remake/RemakeOverlay.cs:165` (`remake/RemakeOverlay.cs`: `map_active_checks_window_open = False`, `unhandled_guards_window_open = False`) и `remake/RemakePanel.cs:107` (`remake/RemakePanel.cs`).
+- **Место в коде:** `remake/RemakeOverlay.cs:124`, `remake/RemakeOverlay.cs:178` (`remake/RemakeOverlay.cs`: `map_active_checks_window_open = False`, `unhandled_guards_window_open = False`) и `remake/RemakePanel.cs:107` (`remake/RemakePanel.cs`).
 - **Как проявляется:** В `RemakeOverlay._UnhandledInput` клавиатура перехвачена только при `SettingsPage != null`. При открытых `F8`, `J`, `U` или окне подкупа нажатие `1..9`, `A..Z`, `F6` (тревога), `End` (ворота), `Insert` (дань), `Space` или щелчок по карте вокруг `ReturnBox` **проходят прямо в игру** и отдают приказы (т.к. стоит `TimeStopped`, а не `Battle.Paused`).
 
 ### K04. Пустая ветка `else if (key.CtrlPressed) { }` пропускает `Ctrl+F1/F4/Space/C/F/T/M/X/F2/F3` в `SkirmishMain._UnhandledInput` (Высокая — `Ctrl+<клавиша>` утекает в порт)
-- **Место в коде:** `remake/RemakeOverlay.cs:185` (`remake/RemakeOverlay.cs`: `ctrl_fallthrough_empty_branch = True`) и `scripts/SkirmishMain.cs:987` (`scripts/SkirmishMain.cs`).
+- **Место в коде:** `remake/RemakeOverlay.cs:200` (`remake/RemakeOverlay.cs`: `ctrl_fallthrough_empty_branch = True`) и `scripts/SkirmishMain.cs:1000` (`scripts/SkirmishMain.cs`).
 - **Как проявляется:** `SkirmishMain._UnhandledInput` в `switch (key.PhysicalKeycode)` не проверяет `!key.CtrlPressed`. В результате в ремейке `Ctrl+F4` снимает туман войны в обход читов, `Ctrl+F1` открывает отладочную панель порта, `Ctrl+Space` включает жёсткую паузу порта, `Ctrl+F2` сохраняет резерв / прыгает на следующую карту (в тесте), `Ctrl+F3` грузит резерв, а `Ctrl+C`/`F`/`T`/`M`/`X` выполняют старые хоткеи порта.
 
 ### K05. `Tab` при 0–1 типе в выделении открывает карту похода, а `Enter` и `Home` утекают в порт (Высокая — двойное поведение `Tab` и утечка `Enter`/`Home`)
-- **Место в коде:** `remake/RemakeOverlay.cs:222` (`remake/RemakeOverlay.cs`: `kinds_returns_next_kind = True`) и `scripts/SkirmishMain.cs:987` (`scripts/SkirmishMain.cs`).
+- **Место в коде:** `remake/RemakeOverlay.cs:239` (`remake/RemakeOverlay.cs`: `kinds_returns_next_kind = True`) и `scripts/SkirmishMain.cs:1000` (`scripts/SkirmishMain.cs`).
 - **Как проявляется:** `Do("kinds")` возвращает `NextKind()`, который при одном типе бойцов или пустом выборе возвращает `false` — `Tab` не помечается обработанным и падает в `SkirmishMain.cs:1021`, открывая карту похода (хотя для карты назначена `N`). Также не перехвачены `Home` (дублирует `Backspace` — к замку) и `Enter` (выделяет всех на экране).
 
 ### K06. `Key.F12` забыт в `KeySettings.Free`: после переназначения «Графика» вернуть `F12` нельзя (Средняя — баг переназначения `F12` и обход `Apart`)
-- **Место в коде:** `remake/RemakeSettings.cs:64`, `remake/RemakeSettings.cs:89` и `remake/RemakeSettings.cs:95` (`remake/RemakeSettings.cs`).
+- **Место в коде:** `remake/RemakeSettings.cs:72`, `remake/RemakeSettings.cs:97` и `remake/RemakeSettings.cs:103` (`remake/RemakeSettings.cs`).
 - **Как проявляется:** `"graphics"` имеет `Usual = Key.F12`, но `Key.F12` отсутствует в `KeySettings.Free`. Если игрок сменит клавишу графики, вернуть `F12` через настройки невозможно («Эта клавиша занята игрой»). Кроме того, при `Bind` на общую клавишу `C` у `Apart`-пары (`C`/`K`) обе команды переезжают на старую клавишу вместе, сохраняя дубль.
 
 ### K07. Ряд частых кнопок ремейка доступен только мышью и не имеет горячей клавиши (Средняя — действия без клавиши)
-- **Место в коде:** `remake/RemakePanel.cs:264` (`remake/RemakePanel.cs`), `RemakePanel.cs:156,162,164,177-178`.
+- **Место в коде:** `remake/RemakePanel.cs:270` (`remake/RemakePanel.cs`), `RemakePanel.cs:156,162,164,177-178`.
 - **Как проявляется:** Без клавиши: «Дипломатия» (верхняя строка), «Осторожный герой» (`CarefulRect`), «Выбрать оборотней» (`TurncoatRect`), «Подкупить» (`BribeButton`), «Все ворота в автомат» (только ПКМ по `GatesRect`; `End` лишь открывает/закрывает), «Автоприменение умения» (только ПКМ), отмена заказа в очереди (`QueueRect`) и целевой запас (только колесо). Отсутствие клавиши у «Разрушить» намеренное.
 
 ### K08. `OpenBuildings` привязан к `Key.B`, `.` дублирует `F3`, а `SkillCommands` резервирует буквальные `F,L,T` даже в `ByGrid` и после переназначения (Средняя — жёстко вшитые буквы `B`, `.` и резерв `F,L,T`)
-- **Место в коде:** `remake/RemakeOverlay.cs:190`, `remake/RemakeOverlay.cs:191` (`remake/RemakeOverlay.cs`) и `remake/SkillCommands.cs:24` (`remake/SkillCommands.cs`).
+- **Место в коде:** `remake/RemakeOverlay.cs:206`, `remake/RemakeOverlay.cs:207` (`remake/RemakeOverlay.cs`) и `remake/SkillCommands.cs:26` (`remake/SkillCommands.cs`).
 - **Как проявляется:** 1) В `ByGrid` буква «Построить» — `Z`, а `B` занята «В поход», но `RemakeOverlay:190` всё равно жёстко слушает `Key.B` для открытия построек замка (этого действия нет и в `KeySettings.All`). 2) `Key.Period` (`.`) жёстко вызывает `NextIdleWorker()`, не отображаясь в памятке `KeyBoard.cs`. 3) `SkillCommands.cs:24` забирает буквы `"F", "L", "T"` буквальными строками вместо `KeySettings.Letter(...)`, блокируя их для умений даже в `ByGrid`.
 
 ### K09. Памятка не перечисляет `B`, `.`, `Enter`, `Home`, `Ctrl+A`, `Esc`, `Alt+Enter`, а на плашке паузы не указана клавиша снятия (Низкая — расхождения памятки `KeyBoard.cs` и подсказок)
@@ -75,5 +75,5 @@
 - **Как проявляется:** Игрок не узнает из памятки о `B` (к постройкам замка), `.` (свободный рабочий), `Esc`, `Enter`, `Home`, `Alt+Enter`; в `ByGrid` памятка показывает 3 дубля (`A`, `S`, `D`). Плашка «Пауза. Приказы можно отдавать» не называет `Pause`, и нажатие привычного `Space` уводит камеру на последнее событие.
 
 ### K10. `SkirmishMain._UnhandledInput` жёстко снимает `Battle.Paused` по `Esc`/`Space` независимо от `KeySettings` (Низкая — несогласованность снятия паузы порта после переназначения `pause`)
-- **Место в коде:** `scripts/SkirmishMain.cs:999` (`scripts/SkirmishMain.cs`) и `remake/RemakeOverlay.cs:165` (`remake/RemakeOverlay.cs:167`).
+- **Место в коде:** `scripts/SkirmishMain.cs:1012` (`scripts/SkirmishMain.cs`) и `remake/RemakeOverlay.cs:178` (`remake/RemakeOverlay.cs:167`).
 - **Как проявляется:** Если порт поставлен на паузу (`Battle.Paused`, например через меню порта или утечку `Ctrl+Space`), `Space` снимает паузу, хотя в ремейке `Space` — прыжок к событию, а пауза может быть переназначена на другую клавишу.
