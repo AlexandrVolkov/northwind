@@ -105,6 +105,7 @@ public partial class TestRunner
         var third = typeof(Skirmish).GetField("_aiRandom3", BindingFlags.NonPublic | BindingFlags.Instance)!; var start = row.GetProperty("start"); battle.SeedForTest(start[0].GetByte(), start[1].GetByte()); third.SetValue(battle, start[2].GetByte());
         byte[] rng = Convert.FromHexString(row.GetProperty("rng").GetString()!); int random = 0, records = 0; bool parted = false, apart = false, poor = false;
         int change = 0;
+        string? parameterMismatch = null;
         bool talk = row.TryGetProperty("diplomacy", out var changes);
         for (int n = 1; n <= updates; n++)
         {
@@ -126,7 +127,7 @@ public partial class TestRunner
             if (talk)
             {
                 if (change + 1 < changes.GetArrayLength() && changes[change + 1][0].GetInt32() == n) change++;
-                CompareTalkWorld(battle.Diplomacy, n, changes[change][1]);
+                CompareTalkWorld(battle.Diplomacy, n, changes[change][1], ref parameterMismatch);
             }
             if (!parted && battle.RandomIndices.AsSpan().SequenceEqual(rng.AsSpan((n - 1) * 3, 3))) random = n; else
             {
@@ -149,6 +150,7 @@ public partial class TestRunner
         }
         if (road) Check(old || battle.LoopState == 3, $"The exit of the map 10 works at the update {updates}: the state {battle.LoopState}");
         if (leaves) System.IO.File.Delete(battle.CampaignFile!);
+        if (parameterMismatch != null) Check(false, $"{parameterMismatch}, through {updates} rng={random} records={records}");
         return (random, records);
     }
 }
