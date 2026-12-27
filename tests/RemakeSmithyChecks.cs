@@ -108,6 +108,9 @@ public partial class TestRunner
         b = Fresh(level: 9); Run(b, 1); Check(b.UpgradeLevel(he, UpgradeKind.SiegeArmour) == 2 && b.UpgradeLevel(me, UpgradeKind.SiegeArmour) == 0, "The settlements of the late maps are armed");
         b = Fresh(level: 1); Run(b, 1); Check(b.UpgradeLevel(he, UpgradeKind.FootAttack) == 0, "Those of the first are not");
         b = Fresh(false); Check(b.BuildSmithy(Site(12)) == null && b.UpgradeLevel(me, UpgradeKind.FootAttack) == 0, "Without the rule there is no smithy");
+        // To the next map and back: what is learned there comes home.
+        b = Fresh(); b.SetUpgradeForTest(me, UpgradeKind.FootAttack, 2); int start = MapAssets.Current; Check(game.TravelTo(2) && game.Battle != b && game.Battle.UpgradeLevel(game.Battle.Rules.PlayerSlot, UpgradeKind.FootAttack) == 2, "The levels go to the next map");
+        game.Battle.SetUpgradeForTest(game.Battle.Rules.PlayerSlot, UpgradeKind.Walls, 1); Check(game.TravelTo(start) && game.Battle.UpgradeLevel(me, UpgradeKind.Walls) == 1 && game.Battle.UpgradeLevel(me, UpgradeKind.FootAttack) == 2, "and come back with more"); MapAssets.Current = start;
         director.QueueFree(); game.QueueFree(); await Frames(1); if (drawn) RenderingServer.RenderLoopEnabled = true;
     }
 }
