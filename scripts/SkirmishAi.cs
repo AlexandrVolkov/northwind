@@ -755,7 +755,8 @@ public sealed partial class Skirmish
             byte x = squad[0x20], y = squad[0x21];
             return _formations.Step(squad, Chain(squad[0]), text => battle.WorkSound(text, x, y), MapWidth, MapHeight);
         }
-        public byte Global19E9 => 0xff;
+        /// <summary>1F72C: the squad that draws back (the state 6) counts its time only in the world step with [19E9] = FF, once in 128 updates.</summary>
+        public byte Global19E9 => battle.Rules.OldRetreat ? (byte)0xff : battle.Tick19E9(battle._poolStep);
         public byte Random() => battle._terrainCatalog.NextRandomByte();
         public byte Random2() => battle._terrainCatalog.NextSecondaryByte();
         public byte Random3() => battle._aiRandom[battle._aiRandom3++];   // 9E69: third index [19ED] into the same table

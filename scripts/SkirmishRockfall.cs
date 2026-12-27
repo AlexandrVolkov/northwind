@@ -111,12 +111,14 @@ public sealed partial class Skirmish
         private static uint U32(byte[] r, int o) => BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(o));
         private static void Put(byte[] r, int o, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(o), v);
 
-        /// <summary>FS:19 = 9727 with BL 98h (army 0, type 18h) and BH 1: the record appears at (x, the trap's y) — the script passes the target (x, y) on the stack —, then the script 1012 AH = 0 runs (kind frame,
+        /// <summary>FS:19 = 9727 with BL 98h (army 0, type 18h) and BH 1: the record appears at (x, the y in EDX) — the script passes the target (x, y) on the stack —, then the script 1012 AH = 0 runs (kind frame,
         /// FS:25 aim, FS:29 velocity 8). The point beyond the map refuses the effect.</summary>
-        public void Effect(byte[] r, byte type, byte layer, uint x, uint y)
+        public void Effect(byte[] r, byte type, byte layer, uint x, uint y) => EffectFrom(r, type, layer, x, y, U32(record, 8));
+        /// <summary>The same with EDX: the stone face (WRK 335) throws from 20h above its point, which the journals before the version 37 did not know.</summary>
+        public void EffectFrom(byte[] r, byte type, byte layer, uint x, uint y, uint startY)
         {
             _point = new Vector2(x, y);
-            uint startY = U32(record, 8);
+            if (battle.Rules.OldRetreat) startY = U32(record, 8);
             if (x >= WidthPx || startY >= HeightPx) return;
             var rock = new byte[0x22];
             rock[0] = (byte)(type & 0x7f); rock[1] = 0; rock[5] = layer; rock[0x11] = 0; Put(rock, 7, x); Put(rock, 0xc, startY);

@@ -16,6 +16,7 @@ public interface IObjectScriptWorld : IFootstepWorld
     void Remove(byte[] record);                       // FS:15
     void Vitals(); void Actions();                    // FS:DD, FS:E1
     void Effect(byte[] record, byte type, byte layer, uint x, uint y);   // FS:19 with the three stack arguments (the object, x, y)
+    void EffectFrom(byte[] record, byte type, byte layer, uint x, uint y, uint startY) => Effect(record, type, layer, x, y);   // the same with EDX, the y the effect starts at (the face throws from 20h above its point)
     void Sound(uint id);                              // FS:31
     byte TemplateByte3 { get; }                       // DAT[3] of the object (EDI in AH = 1)
     ushort TemplateBase { get; }                      // DAT[48], the base frame
@@ -91,7 +92,7 @@ public static partial class OriginalObjectScripts
         uint eax = (uint)((w.Random() * 0x60) >> 8);
         uint x = (uint)(U32(r, 4) + eax - 0x30), y = U32(r, 8) - (uint)dy;
         eax = (uint)((w.Random2() * 0x60) >> 8);
-        w.Effect(r, 0x98, 1, x, y + eax + (uint)dx);
+        w.EffectFrom(r, 0x98, 1, x, y + eax + (uint)dx, y);
         if ((U32(r, 0x26) & 0x1f) == 0) w.Sound(6);
     }
 
