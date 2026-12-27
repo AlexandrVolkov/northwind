@@ -1,0 +1,161 @@
+{
+  "format_version": 1,
+  "source_sha256": {
+    "ARMY__00.SPR": "014ba1d6984166aeb82133b5d10e296bbb206ea273dbe47140457471450da5a0",
+    "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
+    "ARMY__01.SPR": "fdd9ad3ae3d4b0eee3560bc25f543d34c0632d8f6e822bf9061700df41f4228c",
+    "ARMY__01.DAT": "a8c5aa398ff63219eefcd58e56f89653b1135cd1443fed9d7cedd2cb03c61d6e",
+    "ARMY__02.SPR": "a684ad0474ad9272ab08b0997753305f9a1297103ba83e054e736542dc00302f",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "ARMY__03.SPR": "5c26a245dd64ac2c9c969394b4bc3187d727ad58691562ec42d5b92426b52d81",
+    "ARMY__03.DAT": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a",
+    "ARMY__04.SPR": "266bbae9d9aa162826544022524a9561cdea9725a37dea285e0213d2ee353a96",
+    "ARMY__04.DAT": "ca28d553d813348c3b93f2ff4b8ca8d5b64609cd9700f613c2473789610155c7",
+    "ARMY__05.SPR": "3e122b8eb30fc32c6b1527ff239f6873eed0534a6328a5cab5ab017a05afbe55",
+    "ARMY__05.DAT": "2ec96a210a3cca53c1c50cb5fbd52686e40e8878098010a9905891471660d013",
+    "MAPSEG01.SEG": "6a01e68eb2ef52f57f80bcd2180526d46105fa28975d854bb816f33926d2404d",
+    "MAPSEG02.SEG": "e860b55776425897d38682f15d29ea8358bc871bc9fd21f4dd81f95f14b39207",
+    "MAPSEG03.SEG": "21b19e77a3a486be6a8a5c7a16a2de3ed0e7494d29861578aadab426a6df0210",
+    "MAPSEG04.SEG": "c3a404fe5328959b08747c8c8bd46babae23c05b8b103cf3c2ce592ba17d8cc4",
+    "MAPSEG05.SEG": "bd69be3512e9cef871e36ed9eafb0cbaeff97d83c58d8d37710db128fa6fba1d",
+    "MAPSEG06.SEG": "06daf0d9852bc803fb2fce53d8047afa689fbdaa50d24cd8ef545c22bb1b948c",
+    "MAPSEG07.SEG": "bbd674c4ad2ba23ab061b3e1086486e63ea86f3279480f539e6c9049a6ee2dc3",
+    "MAPSEG08.SEG": "ca56c241f0587394bfa7819863a0ffefd6f0f403deb165c2ff9ca54deafcb025",
+    "MAPSEG09.SEG": "db3f86bb66f3bb739a6cc663022565005ad1960d30e1a74fb41e583cdb43e807",
+    "MAPSEG10.SEG": "81f863d8883da2784ce97d643b23c77352b81facffbbc6ecf3935b178080d8f5",
+    "MAPSEG22.SEG": "f6e20c7105708617fa4f26ef8a926d07d2ff45100b21ca044a9db037592be551",
+    "MAP_1.MAP": "7fac22dfb8c3f01c350ec04f4584e788874bbb4ee1f79657f79fe404a53e30fc",
+    "SCENA_01.SCN": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+    "MAP_2.MAP": "8cbae9b49c13c78333b6531cc9b8825d75fc15f38bb67cd2b7202b4b35260013",
+    "SCENA_02.SCN": "2c69979a0d9f049b4d82170241006aa7e91bac4dd6caca02442eb7270e164db7",
+    "MAP_3.MAP": "f8f030a88538058d85a3500a21f38a0a883b9457215e1b9218d491147a9db2c7",
+    "SCENA_03.SCN": "ee19f68c5fd5fa38005ba12f6390aba007b1a17f1f528b7849d76061ea5e2880",
+    "WORK.SPR": "27d8d82fb49a41e6ec8786af996ba1fe24e15090202a1588dea117b538e22e0d",
+    "SCREENS.SCR": "1625a8088cb61a51bea2d7f449b7026625813e950fad38e2b396b406a3f6e1fc"
+  },
+  "excluded_army_spr_ui": [
+    {
+      "resource": "ARMY__00.SPR",
+      "total_spr_frames": 591,
+      "work_frames": 591,
+      "excluded_portraits": 0,
+      "excluded_buttons": 0,
+      "excluded_lab_raw": 0
+    },
+    {
+      "resource": "ARMY__01.SPR",
+      "total_spr_frames": 2326,
+      "work_frames": 2292,
+      "excluded_portraits": 17,
+      "excluded_buttons": 17,
+      "excluded_lab_raw": 0
+    },
+    {
+      "resource": "ARMY__02.SPR",
+      "total_spr_frames": 3121,
+      "work_frames": 3021,
+      "excluded_portraits": 25,
+      "excluded_buttons": 20,
+      "excluded_lab_raw": 55
+    },
+    {
+      "resource": "ARMY__03.SPR",
+      "total_spr_frames": 982,
+      "work_frames": 966,
+      "excluded_portraits": 13,
+      "excluded_buttons": 3,
+      "excluded_lab_raw": 0
+    },
+    {
+      "resource": "ARMY__04.SPR",
+      "total_spr_frames": 88,
+      "work_frames": 88,
+      "excluded_portraits": 0,
+      "excluded_buttons": 0,
+      "excluded_lab_raw": 0
+    },
+    {
+      "resource": "ARMY__05.SPR",
+      "total_spr_frames": 231,
+      "work_frames": 227,
+      "excluded_portraits": 1,
+      "excluded_buttons": 3,
+      "excluded_lab_raw": 0
+    }
+  ],
+  "excluded_work_spr_frames": 400,
+  "excluded_screens_scr_frames": 14,
+  "terrain_meta": {
+    "seg_count": 11,
+    "per_seg": [
+      {
+        "resource": "MAPSEG01.SEG",
+        "total_tiles": 662,
+        "unique_in_file": 621,
+        "in_maps_1_3": true
+      },
+      {
+        "resource": "MAPSEG02.SEG",
+        "total_tiles": 603,
+        "unique_in_file": 541,
+        "in_maps_1_3": true
+      },
+      {
+        "resource": "MAPSEG03.SEG",
+        "total_tiles": 754,
+        "unique_in_file": 683,
+        "in_maps_1_3": true
+      },
+      {
+        "resource": "MAPSEG04.SEG",
+        "total_tiles": 628,
+        "unique_in_file": 563,
+        "in_maps_1_3": false
+      },
+      {
+        "resource": "MAPSEG05.SEG",
+        "total_tiles": 639,
+        "unique_in_file": 561,
+        "in_maps_1_3": false
+      },
+      {
+        "resource": "MAPSEG06.SEG",
+        "total_tiles": 603,
+        "unique_in_file": 542,
+        "in_maps_1_3": false
+      },
+      {
+        "resource": "MAPSEG07.SEG",
+        "total_tiles": 625,
+        "unique_in_file": 564,
+        "in_maps_1_3": false
+      },
+      {
+        "resource": "MAPSEG08.SEG",
+        "total_tiles": 647,
+        "unique_in_file": 575,
+        "in_maps_1_3": false
+      },
+      {
+        "resource": "MAPSEG09.SEG",
+        "total_tiles": 763,
+        "unique_in_file": 666,
+        "in_maps_1_3": false
+      },
+      {
+        "resource": "MAPSEG10.SEG",
+        "total_tiles": 694,
+        "unique_in_file": 628,
+        "in_maps_1_3": false
+      },
+      {
+        "resource": "MAPSEG22.SEG",
+        "total_tiles": 257,
+        "unique_in_file": 253,
+        "in_maps_1_3": false
+      }
+    ],
+    "maps_1_3_seg_unique_tiles": 858,
+    "maps_1_3_direct_placed_unique_tiles": 784
+  }
+}

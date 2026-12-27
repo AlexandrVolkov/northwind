@@ -1,0 +1,2935 @@
+{
+  "task": "G149",
+  "binary_hashes": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "SCENA_01.SCN": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+    "SCENA_03.SCN": "ee19f68c5fd5fa38005ba12f6390aba007b1a17f1f528b7849d76061ea5e2880",
+    "SCENA_05.SCN": "1e2b4c4168ef33f1d2c776f9609a0c39ec8e81af09ebff0ec66744534c2f0a3b",
+    "SCENA_07.SCN": "3988005f74ac979ac5346dee965ba1c38ec28fb89a905693cb7000f3aa9f1836",
+    "SCENA_09.SCN": "8a129af26d3c67e2ab7600d072e011aa4f0486fe67fbc7e5c462920aa32edb1e"
+  },
+  "maps": [
+    {
+      "map": 1,
+      "player_slot": 0,
+      "updates": 3000,
+      "frames": 6000,
+      "slots": [
+        {
+          "slot": 6,
+          "garrison_19e4": 3,
+          "role": "отшельник",
+          "character": 2,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            85,
+            84,
+            127,
+            127
+          ],
+          "land_final": [
+            85,
+            84,
+            127,
+            127
+          ],
+          "weight_final": 1,
+          "war_mask_final": "0x00000000"
+        },
+        {
+          "slot": 7,
+          "garrison_19e4": 5,
+          "role": "звери",
+          "character": 6,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            0,
+            0,
+            24,
+            31
+          ],
+          "land_final": [
+            0,
+            0,
+            24,
+            31
+          ],
+          "weight_final": 0,
+          "war_mask_final": "0x00000000"
+        }
+      ],
+      "order_count": 19,
+      "branch_counts": {
+        "LE1:20CB4": 4,
+        "LE1:20DBE": 15
+      },
+      "slot_order_counts": {
+        "6": 4,
+        "7": 15
+      },
+      "stop_reason_counts": {
+        "reached_target": 10,
+        "still_walking": 2,
+        "wall_or_obstacle": 1,
+        "water_or_impassable_target": 6
+      },
+      "moved_orders": 18,
+      "neutral_attacks_on_player_count": 0,
+      "neutral_attacks_any_count": 0,
+      "neutral_attacks_on_player": [],
+      "neutral_attacks_any_sample": [],
+      "orders": [
+        {
+          "map": 1,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 509,
+          "frame": 1017,
+          "ai_turn": 1024,
+          "pool_ref": 393360,
+          "army": 3,
+          "template": 13,
+          "name": "Руфин",
+          "from_cell": [
+            108,
+            107
+          ],
+          "target_cell": [
+            111,
+            105
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            111,
+            105
+          ],
+          "end_update": 597,
+          "max_dist_moved": 3,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459119,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            3,
+            76
+          ],
+          "target_cell": [
+            80,
+            69
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            1,
+            71
+          ],
+          "end_update": 3000,
+          "max_dist_moved": 10,
+          "dist_to_target": 79,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459266,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            2,
+            82
+          ],
+          "target_cell": [
+            20,
+            61
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            6,
+            59
+          ],
+          "end_update": 3000,
+          "max_dist_moved": 27,
+          "dist_to_target": 14,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459560,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            62,
+            123
+          ],
+          "target_cell": [
+            25,
+            49
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            60,
+            121
+          ],
+          "end_update": 1070,
+          "max_dist_moved": 2,
+          "dist_to_target": 72,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459806,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            123,
+            64
+          ],
+          "target_cell": [
+            119,
+            62
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            121,
+            62
+          ],
+          "end_update": 1069,
+          "max_dist_moved": 2,
+          "dist_to_target": 2,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460198,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            66,
+            2
+          ],
+          "target_cell": [
+            24,
+            98
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 4,
+          "end_cell": [
+            75,
+            25
+          ],
+          "end_update": 1714,
+          "max_dist_moved": 23,
+          "dist_to_target": 73,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460541,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            21,
+            81
+          ],
+          "target_cell": [
+            55,
+            7
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            24,
+            78
+          ],
+          "end_update": 1093,
+          "max_dist_moved": 3,
+          "dist_to_target": 71,
+          "stop_reason": "wall_or_obstacle",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460884,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            123,
+            21
+          ],
+          "target_cell": [
+            82,
+            35
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            100,
+            33
+          ],
+          "end_update": 1639,
+          "max_dist_moved": 23,
+          "dist_to_target": 18,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461179,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            65,
+            6
+          ],
+          "target_cell": [
+            35,
+            97
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            35,
+            97
+          ],
+          "end_update": 1841,
+          "max_dist_moved": 91,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461379,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            115,
+            18
+          ],
+          "target_cell": [
+            30,
+            126
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 4,
+          "end_cell": [
+            30,
+            126
+          ],
+          "end_update": 1948,
+          "max_dist_moved": 108,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461429,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            9,
+            118
+          ],
+          "target_cell": [
+            1,
+            27
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            1,
+            27
+          ],
+          "end_update": 1674,
+          "max_dist_moved": 91,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461529,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            7,
+            29
+          ],
+          "target_cell": [
+            18,
+            7
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            18,
+            7
+          ],
+          "end_update": 1172,
+          "max_dist_moved": 22,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 1021,
+          "frame": 2041,
+          "ai_turn": 2048,
+          "pool_ref": 393360,
+          "army": 3,
+          "template": 13,
+          "name": "Руфин",
+          "from_cell": [
+            111,
+            105
+          ],
+          "target_cell": [
+            108,
+            87
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 5,
+          "end_cell": [
+            108,
+            86
+          ],
+          "end_update": 1849,
+          "max_dist_moved": 20,
+          "dist_to_target": 1,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 460198,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            75,
+            25
+          ],
+          "target_cell": [
+            43,
+            118
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            75,
+            25
+          ],
+          "end_update": 2048,
+          "max_dist_moved": 0,
+          "dist_to_target": 93,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 460835,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            125,
+            16
+          ],
+          "target_cell": [
+            48,
+            64
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            101,
+            32
+          ],
+          "end_update": 2683,
+          "max_dist_moved": 24,
+          "dist_to_target": 53,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 461829,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            3,
+            30
+          ],
+          "target_cell": [
+            101,
+            113
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            101,
+            113
+          ],
+          "end_update": 2952,
+          "max_dist_moved": 98,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 461979,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            113,
+            17
+          ],
+          "target_cell": [
+            56,
+            39
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            56,
+            39
+          ],
+          "end_update": 2448,
+          "max_dist_moved": 57,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 2045,
+          "frame": 4089,
+          "ai_turn": 4096,
+          "pool_ref": 393360,
+          "army": 3,
+          "template": 13,
+          "name": "Руфин",
+          "from_cell": [
+            108,
+            86
+          ],
+          "target_cell": [
+            106,
+            93
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            106,
+            93
+          ],
+          "end_update": 2303,
+          "max_dist_moved": 7,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 1,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 2557,
+          "frame": 5113,
+          "ai_turn": 5120,
+          "pool_ref": 393360,
+          "army": 3,
+          "template": 13,
+          "name": "Руфин",
+          "from_cell": [
+            106,
+            93
+          ],
+          "target_cell": [
+            86,
+            86
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            86,
+            86
+          ],
+          "end_update": 2970,
+          "max_dist_moved": 20,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        }
+      ]
+    },
+    {
+      "map": 3,
+      "player_slot": 0,
+      "updates": 1200,
+      "frames": 2400,
+      "slots": [
+        {
+          "slot": 6,
+          "garrison_19e4": 3,
+          "role": "отшельник",
+          "character": 2,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "land_final": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "weight_final": 0,
+          "war_mask_final": "0x00000000"
+        },
+        {
+          "slot": 7,
+          "garrison_19e4": 5,
+          "role": "звери",
+          "character": 6,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            0,
+            0,
+            34,
+            24
+          ],
+          "land_final": [
+            0,
+            0,
+            34,
+            24
+          ],
+          "weight_final": 0,
+          "war_mask_final": "0x00000000"
+        }
+      ],
+      "order_count": 11,
+      "branch_counts": {
+        "LE1:20DBE": 11
+      },
+      "slot_order_counts": {
+        "7": 11
+      },
+      "stop_reason_counts": {
+        "still_walking": 9,
+        "water_or_impassable_target": 2
+      },
+      "moved_orders": 11,
+      "neutral_attacks_on_player_count": 0,
+      "neutral_attacks_any_count": 0,
+      "neutral_attacks_on_player": [],
+      "neutral_attacks_any_sample": [],
+      "orders": [
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459074,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            10,
+            4
+          ],
+          "target_cell": [
+            35,
+            26
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            17,
+            1
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 7,
+          "dist_to_target": 25,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459221,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            12,
+            7
+          ],
+          "target_cell": [
+            30,
+            115
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            13,
+            8
+          ],
+          "end_update": 1049,
+          "max_dist_moved": 1,
+          "dist_to_target": 107,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459515,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            122,
+            84
+          ],
+          "target_cell": [
+            1,
+            116
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            122,
+            92
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 8,
+          "dist_to_target": 121,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459760,
+          "army": 4,
+          "template": 3,
+          "name": "Медведь",
+          "from_cell": [
+            125,
+            79
+          ],
+          "target_cell": [
+            18,
+            38
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 5,
+          "end_cell": [
+            118,
+            73
+          ],
+          "end_update": 1183,
+          "max_dist_moved": 7,
+          "dist_to_target": 100,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460152,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            37,
+            121
+          ],
+          "target_cell": [
+            85,
+            15
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            45,
+            118
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 8,
+          "dist_to_target": 103,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460495,
+          "army": 4,
+          "template": 3,
+          "name": "Медведь",
+          "from_cell": [
+            6,
+            66
+          ],
+          "target_cell": [
+            37,
+            110
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            6,
+            74
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 8,
+          "dist_to_target": 36,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460810,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            108,
+            18
+          ],
+          "target_cell": [
+            68,
+            42
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 5,
+          "end_cell": [
+            85,
+            25
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 23,
+          "dist_to_target": 17,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461060,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            3,
+            0
+          ],
+          "target_cell": [
+            78,
+            18
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            24,
+            4
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 21,
+          "dist_to_target": 54,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461260,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            7,
+            54
+          ],
+          "target_cell": [
+            5,
+            108
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            7,
+            75
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 21,
+          "dist_to_target": 33,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461310,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            53,
+            118
+          ],
+          "target_cell": [
+            28,
+            82
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            36,
+            102
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 17,
+          "dist_to_target": 20,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 3,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461410,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            4,
+            4
+          ],
+          "target_cell": [
+            21,
+            106
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 4,
+          "end_cell": [
+            5,
+            25
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 21,
+          "dist_to_target": 81,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        }
+      ]
+    },
+    {
+      "map": 5,
+      "player_slot": 0,
+      "updates": 3000,
+      "frames": 6000,
+      "slots": [
+        {
+          "slot": 6,
+          "garrison_19e4": 3,
+          "role": "отшельник",
+          "character": 2,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            0,
+            3,
+            45,
+            49
+          ],
+          "land_final": [
+            0,
+            3,
+            45,
+            49
+          ],
+          "weight_final": 1,
+          "war_mask_final": "0x00000000"
+        },
+        {
+          "slot": 7,
+          "garrison_19e4": 3,
+          "role": "отшельник",
+          "character": 2,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            53,
+            0,
+            99,
+            34
+          ],
+          "land_final": [
+            53,
+            0,
+            99,
+            34
+          ],
+          "weight_final": 1,
+          "war_mask_final": "0x00000000"
+        },
+        {
+          "slot": 8,
+          "garrison_19e4": 5,
+          "role": "звери",
+          "character": 6,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            0,
+            0,
+            26,
+            28
+          ],
+          "land_final": [
+            0,
+            0,
+            26,
+            28
+          ],
+          "weight_final": 0,
+          "war_mask_final": "0x00000000"
+        }
+      ],
+      "order_count": 17,
+      "branch_counts": {
+        "LE1:20CB4": 6,
+        "LE1:20DBE": 11
+      },
+      "slot_order_counts": {
+        "6": 2,
+        "7": 4,
+        "8": 11
+      },
+      "stop_reason_counts": {
+        "reached_target": 9,
+        "wall_or_obstacle": 2,
+        "water_or_impassable_target": 6
+      },
+      "moved_orders": 17,
+      "neutral_attacks_on_player_count": 0,
+      "neutral_attacks_any_count": 0,
+      "neutral_attacks_on_player": [],
+      "neutral_attacks_any_sample": [],
+      "orders": [
+        {
+          "map": 5,
+          "slot": 7,
+          "branch": "LE1:20CB4",
+          "update": 509,
+          "frame": 1016,
+          "ai_turn": 1024,
+          "pool_ref": 458753,
+          "army": 3,
+          "template": 18,
+          "name": "Кевин",
+          "from_cell": [
+            76,
+            11
+          ],
+          "target_cell": [
+            77,
+            20
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            77,
+            20
+          ],
+          "end_update": 658,
+          "max_dist_moved": 9,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 509,
+          "frame": 1017,
+          "ai_turn": 1024,
+          "pool_ref": 393724,
+          "army": 3,
+          "template": 17,
+          "name": "Магус",
+          "from_cell": [
+            27,
+            23
+          ],
+          "target_cell": [
+            30,
+            11
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            30,
+            11
+          ],
+          "end_update": 1133,
+          "max_dist_moved": 15,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 1020,
+          "frame": 2039,
+          "ai_turn": 2048,
+          "pool_ref": 524655,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            125,
+            53
+          ],
+          "target_cell": [
+            125,
+            120
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            125,
+            55
+          ],
+          "end_update": 1071,
+          "max_dist_moved": 2,
+          "dist_to_target": 65,
+          "stop_reason": "wall_or_obstacle",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 1020,
+          "frame": 2039,
+          "ai_turn": 2048,
+          "pool_ref": 524802,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            123,
+            121
+          ],
+          "target_cell": [
+            54,
+            12
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            115,
+            114
+          ],
+          "end_update": 1203,
+          "max_dist_moved": 8,
+          "dist_to_target": 102,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 1020,
+          "frame": 2039,
+          "ai_turn": 2048,
+          "pool_ref": 525096,
+          "army": 4,
+          "template": 3,
+          "name": "Медведь",
+          "from_cell": [
+            83,
+            121
+          ],
+          "target_cell": [
+            3,
+            111
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            85,
+            117
+          ],
+          "end_update": 1167,
+          "max_dist_moved": 4,
+          "dist_to_target": 82,
+          "stop_reason": "wall_or_obstacle",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 1020,
+          "frame": 2039,
+          "ai_turn": 2048,
+          "pool_ref": 525341,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            61,
+            84
+          ],
+          "target_cell": [
+            127,
+            119
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 5,
+          "end_cell": [
+            80,
+            90
+          ],
+          "end_update": 1521,
+          "max_dist_moved": 19,
+          "dist_to_target": 47,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 1020,
+          "frame": 2039,
+          "ai_turn": 2048,
+          "pool_ref": 525736,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            117,
+            42
+          ],
+          "target_cell": [
+            118,
+            60
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            118,
+            60
+          ],
+          "end_update": 1189,
+          "max_dist_moved": 18,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 1020,
+          "frame": 2039,
+          "ai_turn": 2048,
+          "pool_ref": 526086,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            9,
+            66
+          ],
+          "target_cell": [
+            64,
+            99
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            64,
+            99
+          ],
+          "end_update": 1484,
+          "max_dist_moved": 55,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 7,
+          "branch": "LE1:20CB4",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 458753,
+          "army": 3,
+          "template": 18,
+          "name": "Кевин",
+          "from_cell": [
+            77,
+            20
+          ],
+          "target_cell": [
+            53,
+            8
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            53,
+            8
+          ],
+          "end_update": 1622,
+          "max_dist_moved": 24,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 1533,
+          "frame": 3065,
+          "ai_turn": 3072,
+          "pool_ref": 393724,
+          "army": 3,
+          "template": 17,
+          "name": "Магус",
+          "from_cell": [
+            30,
+            11
+          ],
+          "target_cell": [
+            3,
+            48
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 5,
+          "end_cell": [
+            4,
+            48
+          ],
+          "end_update": 2702,
+          "max_dist_moved": 37,
+          "dist_to_target": 1,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 2044,
+          "frame": 4087,
+          "ai_turn": 4096,
+          "pool_ref": 524557,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            11,
+            3
+          ],
+          "target_cell": [
+            113,
+            118
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            20,
+            7
+          ],
+          "end_update": 2460,
+          "max_dist_moved": 9,
+          "dist_to_target": 111,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 2044,
+          "frame": 4087,
+          "ai_turn": 4096,
+          "pool_ref": 524753,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            124,
+            42
+          ],
+          "target_cell": [
+            39,
+            64
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 4,
+          "end_cell": [
+            116,
+            54
+          ],
+          "end_update": 2317,
+          "max_dist_moved": 12,
+          "dist_to_target": 77,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 2044,
+          "frame": 4087,
+          "ai_turn": 4096,
+          "pool_ref": 524802,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            115,
+            114
+          ],
+          "target_cell": [
+            53,
+            113
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            101,
+            118
+          ],
+          "end_update": 2526,
+          "max_dist_moved": 14,
+          "dist_to_target": 48,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 2044,
+          "frame": 4087,
+          "ai_turn": 4096,
+          "pool_ref": 524900,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            119,
+            122
+          ],
+          "target_cell": [
+            56,
+            39
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            115,
+            115
+          ],
+          "end_update": 2221,
+          "max_dist_moved": 7,
+          "dist_to_target": 76,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 8,
+          "branch": "LE1:20DBE",
+          "update": 2044,
+          "frame": 4087,
+          "ai_turn": 4096,
+          "pool_ref": 526186,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            109,
+            112
+          ],
+          "target_cell": [
+            83,
+            53
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            83,
+            53
+          ],
+          "end_update": 2442,
+          "max_dist_moved": 59,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 7,
+          "branch": "LE1:20CB4",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 458753,
+          "army": 3,
+          "template": 18,
+          "name": "Кевин",
+          "from_cell": [
+            53,
+            8
+          ],
+          "target_cell": [
+            65,
+            8
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            65,
+            8
+          ],
+          "end_update": 2386,
+          "max_dist_moved": 12,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 5,
+          "slot": 7,
+          "branch": "LE1:20CB4",
+          "update": 2557,
+          "frame": 5112,
+          "ai_turn": 5120,
+          "pool_ref": 458753,
+          "army": 3,
+          "template": 18,
+          "name": "Кевин",
+          "from_cell": [
+            65,
+            8
+          ],
+          "target_cell": [
+            62,
+            22
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            62,
+            22
+          ],
+          "end_update": 2927,
+          "max_dist_moved": 14,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        }
+      ]
+    },
+    {
+      "map": 7,
+      "player_slot": 1,
+      "updates": 3000,
+      "frames": 6000,
+      "slots": [
+        {
+          "slot": 6,
+          "garrison_19e4": 3,
+          "role": "отшельник",
+          "character": 2,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            85,
+            72,
+            127,
+            118
+          ],
+          "land_final": [
+            85,
+            72,
+            127,
+            118
+          ],
+          "weight_final": 1,
+          "war_mask_final": "0x00000000"
+        },
+        {
+          "slot": 7,
+          "garrison_19e4": 5,
+          "role": "звери",
+          "character": 6,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            0,
+            95,
+            26,
+            127
+          ],
+          "land_final": [
+            0,
+            95,
+            26,
+            127
+          ],
+          "weight_final": 0,
+          "war_mask_final": "0x00000000"
+        }
+      ],
+      "order_count": 15,
+      "branch_counts": {
+        "LE1:20CB4": 4,
+        "LE1:20DBE": 11
+      },
+      "slot_order_counts": {
+        "6": 4,
+        "7": 11
+      },
+      "stop_reason_counts": {
+        "reached_target": 8,
+        "still_walking": 1,
+        "wall_or_obstacle": 2,
+        "water_or_impassable_target": 4
+      },
+      "moved_orders": 15,
+      "neutral_attacks_on_player_count": 0,
+      "neutral_attacks_any_count": 1,
+      "neutral_attacks_on_player": [],
+      "neutral_attacks_any_sample": [
+        {
+          "update": 1472,
+          "slot": 7,
+          "attacker": "Волк",
+          "attacker_cell": [
+            65,
+            12
+          ],
+          "target_owner": 3,
+          "target": "Рабочий",
+          "during_209b0_walk": false
+        }
+      ],
+      "orders": [
+        {
+          "map": 7,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 509,
+          "frame": 1017,
+          "ai_turn": 1024,
+          "pool_ref": 393217,
+          "army": 3,
+          "template": 15,
+          "name": "Ирвил",
+          "from_cell": [
+            108,
+            95
+          ],
+          "target_cell": [
+            105,
+            76
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 4,
+          "end_cell": [
+            106,
+            79
+          ],
+          "end_update": 842,
+          "max_dist_moved": 16,
+          "dist_to_target": 3,
+          "stop_reason": "wall_or_obstacle",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459104,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            4,
+            120
+          ],
+          "target_cell": [
+            35,
+            120
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            29,
+            123
+          ],
+          "end_update": 1584,
+          "max_dist_moved": 25,
+          "dist_to_target": 6,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459251,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            6,
+            123
+          ],
+          "target_cell": [
+            119,
+            12
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            10,
+            122
+          ],
+          "end_update": 1781,
+          "max_dist_moved": 16,
+          "dist_to_target": 110,
+          "stop_reason": "wall_or_obstacle",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459545,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            2,
+            22
+          ],
+          "target_cell": [
+            23,
+            111
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            4,
+            32
+          ],
+          "end_update": 1252,
+          "max_dist_moved": 10,
+          "dist_to_target": 79,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459790,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            54,
+            3
+          ],
+          "target_cell": [
+            123,
+            119
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            65,
+            12
+          ],
+          "end_update": 1294,
+          "max_dist_moved": 11,
+          "dist_to_target": 107,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460182,
+          "army": 4,
+          "template": 3,
+          "name": "Медведь",
+          "from_cell": [
+            125,
+            41
+          ],
+          "target_cell": [
+            81,
+            60
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            120,
+            36
+          ],
+          "end_update": 2518,
+          "max_dist_moved": 11,
+          "dist_to_target": 39,
+          "stop_reason": "water_or_impassable_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460527,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            109,
+            6
+          ],
+          "target_cell": [
+            26,
+            99
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            26,
+            99
+          ],
+          "end_update": 1814,
+          "max_dist_moved": 93,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460877,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            45,
+            1
+          ],
+          "target_cell": [
+            81,
+            29
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            81,
+            29
+          ],
+          "end_update": 1424,
+          "max_dist_moved": 36,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461127,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            115,
+            14
+          ],
+          "target_cell": [
+            54,
+            30
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            54,
+            30
+          ],
+          "end_update": 1430,
+          "max_dist_moved": 61,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 1021,
+          "frame": 2041,
+          "ai_turn": 2048,
+          "pool_ref": 393217,
+          "army": 3,
+          "template": 15,
+          "name": "Ирвил",
+          "from_cell": [
+            106,
+            79
+          ],
+          "target_cell": [
+            112,
+            109
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            112,
+            109
+          ],
+          "end_update": 1750,
+          "max_dist_moved": 30,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 460084,
+          "army": 4,
+          "template": 3,
+          "name": "Медведь",
+          "from_cell": [
+            123,
+            3
+          ],
+          "target_cell": [
+            101,
+            40
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            110,
+            31
+          ],
+          "end_update": 3000,
+          "max_dist_moved": 28,
+          "dist_to_target": 9,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 460627,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            0,
+            95
+          ],
+          "target_cell": [
+            56,
+            103
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            56,
+            103
+          ],
+          "end_update": 2536,
+          "max_dist_moved": 56,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 2045,
+          "frame": 4088,
+          "ai_turn": 4096,
+          "pool_ref": 461277,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            5,
+            25
+          ],
+          "target_cell": [
+            50,
+            81
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            50,
+            81
+          ],
+          "end_update": 2519,
+          "max_dist_moved": 56,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 2045,
+          "frame": 4089,
+          "ai_turn": 4096,
+          "pool_ref": 393217,
+          "army": 3,
+          "template": 15,
+          "name": "Ирвил",
+          "from_cell": [
+            112,
+            109
+          ],
+          "target_cell": [
+            122,
+            96
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            122,
+            96
+          ],
+          "end_update": 2390,
+          "max_dist_moved": 13,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 7,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 2557,
+          "frame": 5113,
+          "ai_turn": 5120,
+          "pool_ref": 393217,
+          "army": 3,
+          "template": 15,
+          "name": "Ирвил",
+          "from_cell": [
+            122,
+            96
+          ],
+          "target_cell": [
+            107,
+            80
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            107,
+            80
+          ],
+          "end_update": 2882,
+          "max_dist_moved": 16,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        }
+      ]
+    },
+    {
+      "map": 9,
+      "player_slot": 2,
+      "updates": 1200,
+      "frames": 2400,
+      "slots": [
+        {
+          "slot": 6,
+          "garrison_19e4": 3,
+          "role": "отшельник",
+          "character": 2,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            78,
+            90,
+            124,
+            127
+          ],
+          "land_final": [
+            78,
+            90,
+            124,
+            127
+          ],
+          "weight_final": 1,
+          "war_mask_final": "0x00000000"
+        },
+        {
+          "slot": 7,
+          "garrison_19e4": 5,
+          "role": "звери",
+          "character": 6,
+          "initial_war_mask": "0x00000000",
+          "land_initial": [
+            62,
+            0,
+            108,
+            27
+          ],
+          "land_final": [
+            62,
+            0,
+            108,
+            27
+          ],
+          "weight_final": 0,
+          "war_mask_final": "0x00000000"
+        }
+      ],
+      "order_count": 13,
+      "branch_counts": {
+        "LE1:20CB4": 2,
+        "LE1:20DBE": 11
+      },
+      "slot_order_counts": {
+        "6": 2,
+        "7": 11
+      },
+      "stop_reason_counts": {
+        "reached_target": 1,
+        "still_walking": 12
+      },
+      "moved_orders": 13,
+      "neutral_attacks_on_player_count": 0,
+      "neutral_attacks_any_count": 0,
+      "neutral_attacks_on_player": [],
+      "neutral_attacks_any_sample": [],
+      "orders": [
+        {
+          "map": 9,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 509,
+          "frame": 1017,
+          "ai_turn": 1024,
+          "pool_ref": 393217,
+          "army": 3,
+          "template": 14,
+          "name": "Онис",
+          "from_cell": [
+            101,
+            113
+          ],
+          "target_cell": [
+            102,
+            119
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            102,
+            119
+          ],
+          "end_update": 610,
+          "max_dist_moved": 6,
+          "dist_to_target": 0,
+          "stop_reason": "reached_target",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459074,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            107,
+            2
+          ],
+          "target_cell": [
+            105,
+            125
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            113,
+            10
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 8,
+          "dist_to_target": 115,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459221,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            114,
+            5
+          ],
+          "target_cell": [
+            124,
+            54
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            113,
+            3
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 3,
+          "dist_to_target": 51,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459515,
+          "army": 4,
+          "template": 3,
+          "name": "Медведь",
+          "from_cell": [
+            124,
+            39
+          ],
+          "target_cell": [
+            11,
+            3
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            123,
+            32
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 7,
+          "dist_to_target": 112,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 459760,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            29,
+            125
+          ],
+          "target_cell": [
+            39,
+            127
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            23,
+            124
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 6,
+          "dist_to_target": 16,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460152,
+          "army": 4,
+          "template": 2,
+          "name": "Волк",
+          "from_cell": [
+            6,
+            11
+          ],
+          "target_cell": [
+            100,
+            118
+          ],
+          "target_walkable": false,
+          "target_terrain_class": 0,
+          "end_cell": [
+            3,
+            18
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 7,
+          "dist_to_target": 100,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460496,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            0,
+            40
+          ],
+          "target_cell": [
+            25,
+            64
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            16,
+            51
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 16,
+          "dist_to_target": 13,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 460846,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            0,
+            4
+          ],
+          "target_cell": [
+            14,
+            113
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            4,
+            18
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 14,
+          "dist_to_target": 95,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461096,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            113,
+            58
+          ],
+          "target_cell": [
+            94,
+            39
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            96,
+            43
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 17,
+          "dist_to_target": 4,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461296,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            6,
+            38
+          ],
+          "target_cell": [
+            26,
+            53
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 4,
+          "end_cell": [
+            24,
+            52
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 18,
+          "dist_to_target": 2,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461346,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            8,
+            82
+          ],
+          "target_cell": [
+            70,
+            56
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 1,
+          "end_cell": [
+            25,
+            75
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 17,
+          "dist_to_target": 45,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 7,
+          "branch": "LE1:20DBE",
+          "update": 1021,
+          "frame": 2040,
+          "ai_turn": 2048,
+          "pool_ref": 461446,
+          "army": 4,
+          "template": 0,
+          "name": "Птица",
+          "from_cell": [
+            100,
+            126
+          ],
+          "target_cell": [
+            101,
+            83
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 4,
+          "end_cell": [
+            96,
+            104
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 22,
+          "dist_to_target": 21,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        },
+        {
+          "map": 9,
+          "slot": 6,
+          "branch": "LE1:20CB4",
+          "update": 1021,
+          "frame": 2041,
+          "ai_turn": 2048,
+          "pool_ref": 393217,
+          "army": 3,
+          "template": 14,
+          "name": "Онис",
+          "from_cell": [
+            102,
+            119
+          ],
+          "target_cell": [
+            104,
+            108
+          ],
+          "target_walkable": true,
+          "target_terrain_class": 0,
+          "end_cell": [
+            104,
+            108
+          ],
+          "end_update": 1200,
+          "max_dist_moved": 11,
+          "dist_to_target": 0,
+          "stop_reason": "still_walking",
+          "attacked_player_during_walk": false,
+          "combat_target_owners": []
+        }
+      ]
+    }
+  ],
+  "branch_20d45_proofs": [
+    {
+      "case": "peace_inside_land",
+      "land": [
+        85,
+        84,
+        127,
+        127
+      ],
+      "war_mask": "0x0",
+      "hero_cell": [
+        89,
+        88
+      ],
+      "hero_inside_land": true,
+      "turn": "0x100",
+      "rufin_st14_in": 0,
+      "hero_vis_in": "0xff",
+      "f0e0_hostiles_in_land": 0,
+      "attack_orders_issued": 0,
+      "rufin_got_attack": false,
+      "all_target_hero": false
+    },
+    {
+      "case": "war_outside_land",
+      "land": [
+        85,
+        84,
+        127,
+        127
+      ],
+      "war_mask": "0x1",
+      "hero_cell": [
+        20,
+        20
+      ],
+      "hero_inside_land": false,
+      "turn": "0x100",
+      "rufin_st14_in": 0,
+      "hero_vis_in": "0xff",
+      "f0e0_hostiles_in_land": 0,
+      "attack_orders_issued": 0,
+      "rufin_got_attack": false,
+      "all_target_hero": false
+    },
+    {
+      "case": "war_inside_wrong_turn",
+      "land": [
+        85,
+        84,
+        127,
+        127
+      ],
+      "war_mask": "0x1",
+      "hero_cell": [
+        89,
+        88
+      ],
+      "hero_inside_land": true,
+      "turn": "0x101",
+      "rufin_st14_in": 0,
+      "hero_vis_in": "0xff",
+      "f0e0_hostiles_in_land": 0,
+      "attack_orders_issued": 0,
+      "rufin_got_attack": false,
+      "all_target_hero": false
+    },
+    {
+      "case": "war_inside_idle_fires",
+      "land": [
+        85,
+        84,
+        127,
+        127
+      ],
+      "war_mask": "0x1",
+      "hero_cell": [
+        89,
+        88
+      ],
+      "hero_inside_land": true,
+      "turn": "0x100",
+      "rufin_st14_in": 0,
+      "hero_vis_in": "0xff",
+      "f0e0_hostiles_in_land": 1,
+      "attack_orders_issued": 9,
+      "rufin_got_attack": true,
+      "all_target_hero": true
+    },
+    {
+      "case": "war_inside_rufin_busy_st2",
+      "land": [
+        85,
+        84,
+        127,
+        127
+      ],
+      "war_mask": "0x1",
+      "hero_cell": [
+        89,
+        88
+      ],
+      "hero_inside_land": true,
+      "turn": "0x100",
+      "rufin_st14_in": 2,
+      "hero_vis_in": "0xff",
+      "f0e0_hostiles_in_land": 1,
+      "attack_orders_issued": 8,
+      "rufin_got_attack": false,
+      "all_target_hero": true
+    },
+    {
+      "case": "war_inside_target_cloaked",
+      "land": [
+        85,
+        84,
+        127,
+        127
+      ],
+      "war_mask": "0x1",
+      "hero_cell": [
+        89,
+        88
+      ],
+      "hero_inside_land": true,
+      "turn": "0x100",
+      "rufin_st14_in": 0,
+      "hero_vis_in": "0x00",
+      "f0e0_hostiles_in_land": 1,
+      "attack_orders_issued": 0,
+      "rufin_got_attack": false,
+      "all_target_hero": false
+    }
+  ]
+}
