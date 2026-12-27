@@ -32,6 +32,8 @@ public sealed class SkirmishRules
     public bool GrowingReach { get; set; }
     /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): units ordered to walk together keep the pace of the slowest of them.</summary>
     public bool PaceTogether { get; set; }
+    /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): the order to withdraw, on which a man does not turn round to fight (<see cref="Skirmish.Retreat"/>).</summary>
+    public bool Retreats { get; set; }
     /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): the player chooses what his laboratory researches; what was paid for another item stays paid.</summary>
     public bool ChooseResearch { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
@@ -187,6 +189,9 @@ public sealed class SkirmishActor
     [field: ImageDefault] public bool Holding { get; set; }
     /// <summary>The squad that keeps together on the way (<see cref="Skirmish.WalkTogether"/>): the id of its first unit; 0: none.</summary>
     [field: ImageDefault] public uint Together { get; internal set; }
+    /// <summary>Where he withdraws to (<see cref="Skirmish.Retreat"/>), and how often his way there has broken off.</summary>
+    [field: ImageDefault] public Vector2I? Withdraws { get; internal set; }
+    [field: ImageDefault] internal byte Balks { get; set; }
     /// <summary>The worker was sent to a bush and goes on with the bushes around it (<see cref="SkirmishRules.ClearBushes"/>).</summary>
     [field: ImageDefault] public bool Clearing { get; internal set; }
     /// <summary>What a laboratory still has to pay for the researches the player put aside, by their numbers (<see cref="SkirmishRules.ChooseResearch"/>).</summary>

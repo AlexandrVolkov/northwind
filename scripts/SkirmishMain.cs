@@ -611,6 +611,8 @@ public partial class SkirmishMain : Node2D
         RefreshUi(); Hud.QueueRedraw();
     }
     public void ChangeSpeed() { Speed = Speed == 1 ? 2 : Speed == 2 ? 4 : 1; RefreshUi(); }
+    /// <summary>A speed the button does not have; the port never asks for one.</summary>
+    public void TakeSpeed(float speed) { Speed = speed; RefreshUi(); }
     public void FocusHero() => Focus(Battle.Hero.Position - new Vector2(0, 100));
     public void FocusObjective()
     {

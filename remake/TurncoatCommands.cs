@@ -24,7 +24,7 @@ public sealed partial class RemakeCommands
     private bool Lead(UnitAct act)
     {
         var men = Turncoats().Select(a => a.Id).ToList(); if (men.Count == 0) return false;
-        if (act is UnitAct.Walk or UnitAct.Strike) { PatrolArmed = false; game.ArmOrder(act == UnitAct.Walk ? 2 : 3); return true; }
+        if (act is UnitAct.Walk or UnitAct.Strike) { PatrolArmed = false; Aim = UnitAct.None; game.ArmOrder(act == UnitAct.Walk ? 2 : 3); return true; }
         game.CancelOrder();
         if (act == UnitAct.Stay) game.Battle.Stop(men);
         else if (game.Battle.PlayerCastle is not { Alive: true } castle || game.Battle.Move(men, castle.Cell + new Vector2I(0, castle.Parameters[4] / 2 + 3)) == 0) return false;
