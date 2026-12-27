@@ -1,0 +1,586 @@
+{
+  "format_version": 1,
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "case_count": 14,
+  "port_symbols": {
+    "SkirmishMain.Checkpoint": true,
+    "SkirmishMain.SaveBackup": true,
+    "SkirmishMain.LoadBackup": true,
+    "SkirmishMain.SaveBySlotKey": true,
+    "SkirmishMain.ReturnPoint": true,
+    "SkirmishMain.ReturnFromDeath": true,
+    "SkirmishMain.WorthKeeping": true,
+    "SkirmishMain.ExitMission": true,
+    "SkirmishMain.CampaignWon": true,
+    "SkirmishMain.LeaveForDefeat": true,
+    "OriginalMenus.SlotSave": true,
+    "OriginalMenus.ReadSlotTitles": true
+  },
+  "return_point_proofs": {
+    "normal_5min": {
+      "file": "auto2_00.sav",
+      "map": 1,
+      "counter": 4096,
+      "age_s": 324.4
+    },
+    "right_after_autosave": {
+      "file": "auto3_00.sav",
+      "map": 1,
+      "counter": 2048,
+      "age_s": 342.6
+    },
+    "right_after_transition": {
+      "file": "auto3_00.sav",
+      "map": 1,
+      "counter": 0,
+      "age_s": 342.9
+    }
+  },
+  "cases": [
+    {
+      "id": "C01_autosave_4096",
+      "action": "Автосохранение каждые 4096 шагов `[1CA9]`",
+      "le1_addr": "9D39 → FEC6",
+      "unicorn": {
+        "entry": "0x9d39",
+        "outcome": "RET",
+        "state_1ec6_after": 0,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "FAB4_save_0x11"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "c87922d4750c40f4"
+          }
+        }
+      },
+      "original_summary": "Пишет `save\\game_00 .sav` (`0x11` + `0x99` + регионы `[3E87]`); `.bak` не трогает",
+      "port_symbol": "SkirmishMain.Checkpoint",
+      "port_summary": "При смене `Battle.MessageTime >> 12` сдвигает `auto → auto1..auto3` и пишет `auto_NN.sav` (молча, при `WorthKeeping`)",
+      "verdict": "Совпадает по периодичности; порт хранит 4 файла вместо 1"
+    },
+    {
+      "id": "C02_autosave_skip_4095",
+      "action": "Обычный кадр (`[1CA9] = 4095`, не кратно 4096)",
+      "le1_addr": "9D39..9D43",
+      "unicorn": {
+        "entry": "0x9d39",
+        "outcome": "RET",
+        "state_1ec6_after": 0,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [],
+        "dos_ops": [],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "8528d176d077e414"
+          }
+        }
+      },
+      "original_summary": "`test [1CA9], 0xFFF` != 0 → `FEC6` не вызывается, 0 операций DOS",
+      "port_symbol": "SkirmishMain.ProcessBody",
+      "port_summary": "`Battle.MessageTime >> 12 == time >> 12` → `Checkpoint()` не вызывается",
+      "verdict": "Совпадает"
+    },
+    {
+      "id": "C03_quit_to_menu_ff",
+      "action": "Выход из миссии в главное меню (`[1EC6] = FFh`)",
+      "le1_addr": "322E → 32DB → FEC6",
+      "unicorn": {
+        "entry": "0x3221",
+        "outcome": "RET",
+        "state_1ec6_after": 255,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "3C61_fade",
+          "FAB4_save_0x11",
+          "14201_stop_audio",
+          "371B_free_map",
+          "37A8_free_epi",
+          "15450_ui_close",
+          "11460_input_reset"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "c87922d4750c40f4"
+          }
+        }
+      },
+      "original_summary": "`3C61` → `FEC6` пишет `game_00 .sav` (`0x11` + `0x99`) → `14201`/`371B`/`37A8`/`15450`/`11460` → выход в меню",
+      "port_symbol": "SkirmishMain.ExitMission",
+      "port_summary": "Вызывает `Checkpoint()` (пишет `auto_NN.sav`, если `WorthKeeping`) и `FadeOut` в `menus.tscn`; при закрытии окна `NotificationWMCloseRequest` также зовёт `Checkpoint()`",
+      "verdict": "Совпадает"
+    },
+    {
+      "id": "C04_defeat_original_mode",
+      "action": "Гибель предводителя при выключенном возврате (`[1EC6] = 2`)",
+      "le1_addr": "3244 → 32DB → FEC6",
+      "unicorn": {
+        "entry": "0x3221",
+        "outcome": "RET",
+        "state_1ec6_after": 2,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "3C61_fade",
+          "FAB4_save_0x11",
+          "14201_stop_audio",
+          "371B_free_map",
+          "37A8_free_epi",
+          "15450_ui_close",
+          "11460_input_reset"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "4a097fa019b011fe"
+          }
+        }
+      },
+      "original_summary": "`32DB → FEC6` **перезаписывает** `game_00 .sav` состоянием поражения (`EPI[slot] = FFh`, `0x11` + `0x99`); далее экран `19C6E`",
+      "port_symbol": "SkirmishMain.LeaveForDefeat",
+      "port_summary": "`ReturnOnDeath = false`: `CampaignLeaderLost()` пишет `FFh` в `campaign_NN.sav`, `ExitMission()` → `Checkpoint()` **не перезаписывает** `auto_NN.sav` (`WorthKeeping` ложно при `!Hero.Alive`); экран поражения `OriginalMenus.Screen.Defeat`",
+      "verdict": "Отличие: в порте в слоте сундука остаётся живое до-смертное `auto_NN.sav` (в оригинале слот перезаписан поражением)"
+    },
+    {
+      "id": "C05_defeat_return_5min",
+      "action": "Гибель предводителя в обычной игре порта (~10 мин игры)",
+      "le1_addr": "3244 → 32DB → FEC6",
+      "unicorn": {
+        "entry": "0x3221",
+        "outcome": "RET",
+        "state_1ec6_after": 2,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "3C61_fade",
+          "FAB4_save_0x11",
+          "14201_stop_audio",
+          "371B_free_map",
+          "37A8_free_epi",
+          "15450_ui_close",
+          "11460_input_reset"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "4a097fa019b011fe"
+          }
+        }
+      },
+      "original_summary": "Конец кампании (`[1EC6] = 2 → FEC6` + экран поражения `19C6E`)",
+      "port_symbol": "SkirmishMain.ReturnFromDeath",
+      "port_summary": "`ReturnOnDeath = true`: `ReturnPoint()` выбирает `auto2_00.sav` (возраст `324.4 с` — ближе всех к 300 с), герой жив, `EPI` не стирается",
+      "verdict": "Исключение по просьбе пользователя (возврат ~5 мин, не ошибка)"
+    },
+    {
+      "id": "C06_defeat_after_autosave",
+      "action": "Гибель предводителя сразу (5 с) после автосохранения",
+      "le1_addr": "3244 → 32DB → FEC6",
+      "unicorn": {
+        "entry": "0x3221",
+        "outcome": "RET",
+        "state_1ec6_after": 2,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "3C61_fade",
+          "FAB4_save_0x11",
+          "14201_stop_audio",
+          "371B_free_map",
+          "37A8_free_epi",
+          "15450_ui_close",
+          "11460_input_reset"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "4a097fa019b011fe"
+          }
+        }
+      },
+      "original_summary": "Конец кампании, `FEC6` перезаписывает `game_00 .sav` поражением",
+      "port_symbol": "SkirmishMain.ReturnPoint",
+      "port_summary": "`ReturnPoint()` пропускает свежий `auto_00.sav` (5 с) и выбирает `auto3_00.sav` (`342.6 с`), т. к. `|age − 300|` минимален; если автосохранение одно — грузит его",
+      "verdict": "Корректно защищает от петли гибели сразу после свежего автосохранения"
+    },
+    {
+      "id": "C07_defeat_after_transition",
+      "action": "Гибель предводителя сразу (5 с) после перехода на другую карту",
+      "le1_addr": "3244 → 32DB → FEC6",
+      "unicorn": {
+        "entry": "0x3221",
+        "outcome": "RET",
+        "state_1ec6_after": 2,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "3C61_fade",
+          "FAB4_save_0x11",
+          "14201_stop_audio",
+          "371B_free_map",
+          "37A8_free_epi",
+          "15450_ui_close",
+          "11460_input_reset"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "4a097fa019b011fe"
+          }
+        }
+      },
+      "original_summary": "После `3271 FAB4 → 3321` гибель на новой карте ведёт в `32DB → FEC6` (поражение)",
+      "port_symbol": "SkirmishMain.ReturnPoint",
+      "port_summary": "`Arrive`/`ComeBack` пишут `auto_00.sav` новой карты (5 с), но по сквозному `Campaign.Counter` `ReturnPoint()` откатывает на `auto3_00.sav` (карта `1`, `342.9 с` назад)",
+      "verdict": "Корректно возвращает на предыдущую карту вместо петли на входе"
+    },
+    {
+      "id": "C08_victory_map10",
+      "action": "Победа на выходе карты 10 (`[1EC6] = 3`)",
+      "le1_addr": "3251 → 32AA → 32DB → FEC6",
+      "unicorn": {
+        "entry": "0x3221",
+        "outcome": "RET",
+        "state_1ec6_after": 3,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "3C61_fade",
+          "FAB4_save_0x11",
+          "14201_stop_audio",
+          "371B_free_map",
+          "37A8_free_epi",
+          "15450_ui_close",
+          "11460_input_reset"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)",
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)",
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25937,
+            "keys": [
+              "0x11",
+              "0x99",
+              "0x66"
+            ],
+            "sha256": "376db366593f4007"
+          }
+        }
+      },
+      "original_summary": "`FA79(0x66)` + `F967` → `32DB → FEC6` пишет `0x66`, `0x11` и `0x99` в `game_00 .sav`, затем экран победы `1CE9A`",
+      "port_symbol": "SkirmishMain.CampaignWon",
+      "port_summary": "`WriteVictory` (`0x66`) + `Campaign.Write` (`0x99`) в `campaign_NN.sav` → `ExitMission()` (пропускает `Checkpoint()` при `Campaign.State == 3`) → `OriginalMenus.Screen.Victory`",
+      "verdict": "Совпадает по экрану победы; `auto_NN.sav` сохраняет предфинальную точку"
+    },
+    {
+      "id": "C09_f2_save_backup",
+      "action": "Клавиша `F2` (точка возврата в `.bak`)",
+      "le1_addr": "9D68 → 10005",
+      "unicorn": {
+        "entry": "0x10005",
+        "outcome": "RET",
+        "state_1ec6_after": 0,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "FAB4_save_0x11"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3C:create(save\\game_00 .bak)",
+          "3E:close(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .bak)",
+          "3D:open(save\\game_00 .bak)",
+          "3E:close(save\\game_00 .bak)"
+        ],
+        "files_after": {
+          "save\\game_00 .bak": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "c87922d4750c40f4"
+          },
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "8528d176d077e414"
+          }
+        }
+      },
+      "original_summary": "`C7AB` (`.sav → .bak`), затем `DS:2B8` меняется на `.bak`, `FEC6` пишет `0x11` + `0x99` в `game_00 .bak`, имя возвращается в `.sav`; сам `.sav` не меняется",
+      "port_symbol": "SkirmishMain.SaveBackup",
+      "port_summary": "Пишет `bak_NN.sav` (`SaveGame(BackupPath, \"Точка возврата\")`), `auto_NN.sav` не трогает, выводит строку уведомления (примечание: не проверяет `Hero.Alive` / `WorthKeeping`)",
+      "verdict": "Совпадает (мелкое отличие: `SaveBackup` не проверяет `WorthKeeping`)"
+    },
+    {
+      "id": "C10_f3_load_backup_ok",
+      "action": "Клавиша `F3` при наличии `.bak`",
+      "le1_addr": "9D77 → 10032 → 3296 → 30E7",
+      "unicorn": {
+        "load_call": {
+          "entry": "0x10032",
+          "outcome": "RET",
+          "state_1ec6_after": 5,
+          "ds_2b8_after": "save\\game_00 .sav",
+          "stubs": [],
+          "dos_ops": [
+            "41:delete(save\\game_00 .sav)",
+            "56:rename(save\\game_00 .bak->save\\game_00 .sav)",
+            "3D:open(save\\game_00 .sav)",
+            "3C:create(save\\game_00 .bak)",
+            "3E:close(save\\game_00 .sav)",
+            "3E:close(save\\game_00 .bak)"
+          ],
+          "files_after": {
+            "save\\game_00 .bak": {
+              "bytes": 25929,
+              "keys": [
+                "0x11",
+                "0x99"
+              ],
+              "sha256": "0442b8d1a4fb05fb"
+            },
+            "save\\game_00 .sav": {
+              "bytes": 25929,
+              "keys": [
+                "0x11",
+                "0x99"
+              ],
+              "sha256": "0442b8d1a4fb05fb"
+            }
+          }
+        },
+        "dispatch": {
+          "entry": "0x3221",
+          "outcome": "30E7_reload_save",
+          "state_1ec6_after": 5,
+          "ds_2b8_after": "save\\game_00 .sav",
+          "stubs": [
+            "14201_stop_audio",
+            "371B_free_map",
+            "37A8_free_epi"
+          ],
+          "dos_ops": [],
+          "files_after": {
+            "save\\game_00 .bak": {
+              "bytes": 25929,
+              "keys": [
+                "0x11",
+                "0x99"
+              ],
+              "sha256": "0442b8d1a4fb05fb"
+            },
+            "save\\game_00 .sav": {
+              "bytes": 25929,
+              "keys": [
+                "0x11",
+                "0x99"
+              ],
+              "sha256": "0442b8d1a4fb05fb"
+            }
+          }
+        }
+      },
+      "original_summary": "`AH=41h` удаляет `.sav`, `AH=56h` переименовывает `.bak → .sav`, `C7AB` копирует `.sav → .bak` (точку можно грузить повторно), `[1EC6] = 5 → 3296 → 30E7` перезагружает карту",
+      "port_symbol": "SkirmishMain.LoadBackup",
+      "port_summary": "`LoadGame(bak_NN.sav)` + `ShiftCheckpoints()` + копия `bak_NN.sav → auto_NN.sav` (`bak` остаётся для повторных `F3`), уведомление",
+      "verdict": "Совпадает"
+    },
+    {
+      "id": "C11_f3_load_backup_missing",
+      "action": "Клавиша `F3`, когда файла `.bak` нет",
+      "le1_addr": "9D77 → 10032",
+      "unicorn": {
+        "entry": "0x10032",
+        "outcome": "RET",
+        "state_1ec6_after": 0,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [],
+        "dos_ops": [
+          "41:delete(save\\game_00 .sav)",
+          "56:rename_fail(save\\game_00 .bak->save\\game_00 .sav)"
+        ],
+        "files_after": {}
+      },
+      "original_summary": "**Ошибка оригинала:** `10048` (`AH=41h`) **удаляет `game_00 .sav` до проверки `.bak`**, затем `10062` (`AH=56h`) возвращает `CF=1`, `[1EC6]` остаётся `0`, но `.sav` на диске уже стёрт!",
+      "port_symbol": "SkirmishMain.LoadBackup",
+      "port_summary": "Сначала проверяет `if (!File.Exists(BackupPath))` → выходит с уведомлением «Точки возврата нет», `auto_NN.sav` остаётся цел",
+      "verdict": "Порт безопаснее оригинала (не стирает `auto_NN.sav` при отсутствии `bak`)"
+    },
+    {
+      "id": "C12_f10_save_slot",
+      "action": "Клавиша `F10` в обычной игре",
+      "le1_addr": "9D04 → C7AB → FEC6",
+      "unicorn": {
+        "entry": "0x9d04",
+        "outcome": "RET",
+        "state_1ec6_after": 0,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "FAB4_save_0x11"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3C:create(save\\game_00 .bak)",
+          "3E:close(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .bak)",
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .bak": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "8528d176d077e414"
+          },
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "c87922d4750c40f4"
+          }
+        }
+      },
+      "original_summary": "Скан-код `0x44`: `C7AB` копирует прежний `game_00 .sav` в `.bak`, затем `FEC6` перезаписывает `game_00 .sav` (`0x11` + `0x99`)",
+      "port_symbol": "SkirmishMain.SaveBySlotKey",
+      "port_summary": "При `WorthKeeping`: копирует прежний `auto_NN.sav` в `bak_NN.sav`, вызывает `Checkpoint()` и показывает «Игра сохранена.»",
+      "verdict": "Совпадает"
+    },
+    {
+      "id": "C13_slot_list_continue",
+      "action": "Список слотов в сундуке и продолжение партии",
+      "le1_addr": "FEC6 → 0x99 (слот) / FF4A",
+      "unicorn": {
+        "entry": "0x3221",
+        "outcome": "RET",
+        "state_1ec6_after": 255,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "3C61_fade",
+          "FAB4_save_0x11",
+          "14201_stop_audio",
+          "371B_free_map",
+          "37A8_free_epi",
+          "15450_ui_close",
+          "11460_input_reset"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "c87922d4750c40f4"
+          }
+        }
+      },
+      "original_summary": "Сундук показывает сохранённую партию из `game_00 .sav` (запись `0x99`, имя игрока); `.bak` в списке не виден; клик продолжает с последнего `FEC6`",
+      "port_symbol": "OriginalMenus.SlotSave",
+      "port_summary": "Слева «Новая игра», справа «Загрузить: `<Title>`» (`ReadSlotTitles`) для новейшего из `game_NN.sav` (`F5`) и `auto_NN.sav`; `bak_NN.sav` скрыт; клик справа продолжает с выбранного файла",
+      "verdict": "Совпадает: в строке слота имя героя, карта и время партии (`SkirmishMain.SaveGame`), у автосохранения ещё «авто»"
+    },
+    {
+      "id": "C14_new_campaign_clears_slot",
+      "action": "Начало новой кампании в занятом слоте",
+      "le1_addr": "1BD6A → F9B7(0x99)",
+      "unicorn": {
+        "entry": "0x9d39",
+        "outcome": "RET",
+        "state_1ec6_after": 0,
+        "ds_2b8_after": "save\\game_00 .sav",
+        "stubs": [
+          "FAB4_save_0x11"
+        ],
+        "dos_ops": [
+          "3D:open(save\\game_00 .sav)",
+          "3E:close(save\\game_00 .sav)"
+        ],
+        "files_after": {
+          "save\\game_00 .sav": {
+            "bytes": 25929,
+            "keys": [
+              "0x11",
+              "0x99"
+            ],
+            "sha256": "c87922d4750c40f4"
+          }
+        }
+      },
+      "original_summary": "Запись нового слота пересоздаёт `game_00 .sav` с новой записью `0x99`",
+      "port_symbol": "SkirmishMain.Checkpoint",
+      "port_summary": "Новая кампания (`SkirmishMain.cs`) удаляет `auto_NN..auto3_NN.sav`, `campaign_NN.sav` и `bak_NN.sav`, оставляя ручное `game_NN.sav` (`F5`), затем вызывает `Checkpoint()` на старте",
+      "verdict": "Отличие: старое ручное `game_NN.sav` (`F5`) остаётся (после старта свежий `auto_NN.sav` новее его, но `F9` загрузит старую кампанию, если игрок нажмёт `F9` до `F5`)"
+    }
+  ]
+}
