@@ -26,6 +26,7 @@ public partial class TestRunner : Node
                 case "footprint-scene": await FootprintSceneChecks(); break;
                 case "campaign-soak": CampaignSoakChecks(); break;
                 case "campaign-random": CampaignRandomChecks(); break;
+                case "remake-opponents": RemakeOpponentChecks(); break;
                 case "teymur-roles": TeymurRoleChecks(); WalkContactChecks(); break;
                 case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
                 case "map5-slots": Map5SlotChecks(); await Map5SceneChecks(); break;
