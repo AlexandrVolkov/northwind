@@ -31,6 +31,12 @@ public partial class RemakePanel
                 uint cost = b.ResearchTree(a).FirstOrDefault(t => t.Id == a.Record[0x28]).Cost; list.Add(new(a, topic.Text, cost == 0 ? 0 : 1 - Math.Min(1, (float)topic.Remaining / cost), 1, false, false));
             }
         }
+        // A house that rises to the next level is not idle.
+        foreach (var a in b.Actors.Where(a => a is { Team: 0, Alive: true, Structure: true, GradeLeft: > 0 }))
+        {
+            var (left, share) = b.GradeWork(a); var work = new Work(a, $"улучшается до уровня {a.Grade + 1}, ещё {Math.Ceiling(left):0} с", (float)share, 0, false, false); int k = list.FindIndex(w => w.Building == a);
+            if (k < 0 && list.Count < StripMost) list.Add(work); else if (k >= 0 && list[k].Queue == 0) list[k] = work;
+        }
         return list;
     }
     private int WorkAt(Vector2 p) => p.X > 300 || p.Y < 190 || p.Y > 470 ? -1 : Works().Select((_, k) => k).FirstOrDefault(k => WorkRect(k).HasPoint(p), -1);

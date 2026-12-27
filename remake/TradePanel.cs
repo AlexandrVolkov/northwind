@@ -7,14 +7,16 @@ public partial class RemakePanel
     private static readonly (bool Wood, bool Buy)[] Bargains = [(false, false), (true, false), (false, true), (true, true)];
     public bool TradeOpen { get; set; }
     public Rect2 TradeRect => new(Wide - 446, 56, 170, 34);
+    /// <summary>The window of the houses stands in the same place: the later one opened is seen.</summary>
+    private bool TradeShown => TradeOpen && !HousesShown;
     private Rect2 TradeBox => new(Wide - 680, 96, 404, 204);
     public Rect2 TradeRow(int k) => new(TradeBox.Position + new Vector2(10, 10 + k * 40), new Vector2(384, 36));
     private bool HasTrade => overlay.MapActive && !overlay.WindowOpen && game.Battle is { HasPlayer: true, Rules.Trades: true, PlayerCastle.Alive: true };
-    private bool TradeAt(Vector2 p) => HasTrade && (TradeRect.HasPoint(p) || TradeOpen && TradeBox.HasPoint(p));
+    private bool TradeAt(Vector2 p) => HasTrade && (TradeRect.HasPoint(p) || TradeShown && TradeBox.HasPoint(p));
     /// <summary>True: the click was for the trade. With Shift ten loads at once.</summary>
     private bool PressTrade(Vector2 p, bool many)
     {
-        if (!TradeAt(p)) return false; if (TradeRect.HasPoint(p)) { TradeOpen = !TradeOpen; return true; }
+        if (!TradeAt(p)) return false; if (TradeRect.HasPoint(p)) { TradeOpen = !TradeShown; if (TradeOpen) HousesOpen = false; return true; }
         for (int k = 0; k < Bargains.Length; k++) if (TradeRow(k).HasPoint(p)) { Bargain(Bargains[k].Wood, Bargains[k].Buy, many ? 10 : 1); break; }
         return true;
     }
@@ -26,7 +28,7 @@ public partial class RemakePanel
     private void DrawTrade()
     {
         if (!HasTrade) { if (!overlay.WindowOpen) TradeOpen = false; return; }
-        var r = TradeRect; Box(r, new Color("160a05e0"), TradeOpen || r.HasPoint(Mouse) ? Gold : Bronze, 2); const string head = "Торговля"; Write(head, new(r.GetCenter().X - TextWidth(_bold, head, 18) / 2, r.Position.Y + 6), 18, Gold, true); if (!TradeOpen) return;
+        var r = TradeRect; Box(r, new Color("160a05e0"), TradeShown || r.HasPoint(Mouse) ? Gold : Bronze, 2); const string head = "Торговля"; Write(head, new(r.GetCenter().X - TextWidth(_bold, head, 18) / 2, r.Position.Y + 6), 18, Gold, true); if (!TradeShown) return;
         Box(TradeBox, new Color("160a05f4"), Bronze, 2);
         for (int k = 0; k < Bargains.Length; k++)
         {

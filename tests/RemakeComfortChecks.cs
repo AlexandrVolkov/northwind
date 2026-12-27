@@ -187,6 +187,8 @@ public partial class TestRunner
             Check(Of(barracks) is { Idle: false, Queue: 3, Share: > 0 } && Of(lab) is { Idle: false }, $"In work ({Of(barracks)}; {Of(lab)})"); int place = panel.Works().FindIndex(w => w.Building == barracks); panel.Pointer = panel.WorkRect(place).GetCenter(); await Shot("remake-strip"); panel.Pointer = null;
             game.FocusWorld(Vector2.Zero); panel.Press(panel.WorkRect(place).GetCenter(), MouseButton.Left); await Frames(2); Check(game.Selection.SetEquals([barracks.Id]) && game.VisibleWorld().HasPoint(barracks.Position), $"A click chooses it and shows it ({string.Join(",", game.Selection)}, {barracks.Id}, {barracks.Position}, {game.VisibleWorld()}, {overlay.MapActive})"); Check(panel.Covers(panel.ToScreen(panel.WorkRect(place).GetCenter())), "The map does not get the click");
             b.SetResources(new(0, 0, 0, 60)); Run(60, () => Of(barracks).Stuck); Check(Of(barracks).Stuck, $"Without money it says so ({Of(barracks)})"); RemakeSettings.Turn("strip", false); Check(panel.Works().Count == 0, "It can be switched off"); RemakeSettings.Turn("strip", true);
+            b.SetResources(new(9000, 9000, 9000, 60)); b.PlayerCastle.GradeLeft = 0; Check(b.Improve(b.PlayerCastle) && Of(b.PlayerCastle) is { Idle: false } better && better.Text.StartsWith("улучшается до уровня"), $"A house that rises is not idle ({Of(b.PlayerCastle)})");
+            panel.HousesOpen = true; panel.Press(panel.TradeRect.GetCenter(), MouseButton.Left); Check(panel.TradeOpen && !panel.HousesOpen, "The trade takes the place of the window of the houses"); panel.TradeOpen = false;
         }
         // 64, 67, 68, 69: the adviser, the things, the summary, the loudness.
         async System.Threading.Tasks.Task AdviceChecks()
