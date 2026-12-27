@@ -26,6 +26,10 @@ public sealed class SkirmishRules
     public bool WoundedHome { get; set; }
     /// <summary>Not the original, off in the port: the axe of a worker does not strike his own people. In the original a wood-cutter called away in the middle of a swing finishes it, and the blow kills the man who stands at the aim.</summary>
     public bool CarefulAxes { get; set; }
+    /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12): the workers cut the bushes that stand in the way of a building (<see cref="Skirmish.Bush"/>).</summary>
+    public bool ClearBushes { get; set; }
+    /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12): buildings may stand as far from any finished building as from the castle (<see cref="Skirmish.ReachCentres"/>).</summary>
+    public bool GrowingReach { get; set; }
     /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): units ordered to walk together keep the pace of the slowest of them.</summary>
     public bool PaceTogether { get; set; }
     /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): the player chooses what his laboratory researches; what was paid for another item stays paid.</summary>
@@ -183,6 +187,8 @@ public sealed class SkirmishActor
     [field: ImageDefault] public bool Holding { get; set; }
     /// <summary>The squad that keeps together on the way (<see cref="Skirmish.WalkTogether"/>): the id of its first unit; 0: none.</summary>
     [field: ImageDefault] public uint Together { get; internal set; }
+    /// <summary>The worker was sent to a bush and goes on with the bushes around it (<see cref="SkirmishRules.ClearBushes"/>).</summary>
+    [field: ImageDefault] public bool Clearing { get; internal set; }
     /// <summary>What a laboratory still has to pay for the researches the player put aside, by their numbers (<see cref="SkirmishRules.ChooseResearch"/>).</summary>
     [field: ImageDefault] internal uint[]? ResearchLeft { get; set; }
     /// <summary>What stands on this tower and where its machine looks (<see cref="SkirmishRules.TowerKinds"/>).</summary>
