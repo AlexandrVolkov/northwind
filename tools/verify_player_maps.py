@@ -75,7 +75,7 @@ TOWNS = {"gang": (6000, GANG, (3000, 3000, 3000, 30)), "town": (6000, TOWN, (300
 MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, bytes.fromhex("fe4e19"), b"\x90" * 3)]
 
 
-def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campaign=None):
+def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campaign=None, research=False):
     town = (65000, campaign[1], None) if campaign else TOWNS.get(scene)
     road = scene in ROADS
     cave = scene == "cave" or scene in FALL
@@ -420,6 +420,17 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campa
                     digests.append(digest())
                     if town:
                         out.setdefault("stores", []).append(list(struct.unpack("<5I", read(stores, 20))))
+                    if research:
+                        cursor = u(0x6DF + 2 * 86 + owner * 4)
+                        tree = bytearray()
+                        while read(cursor + 1, 1) != b"\xff":
+                            tree.extend(read(cursor, 3))
+                            cursor += 16 + 2 * read(cursor + 15, 1)[0]
+                        lab = nth(12, 0)
+                        out.setdefault("research", []).append([
+                            tree.hex(), read(0x97A + 245 * owner + 0xCD, 20).hex(),
+                            read(lab + 0x15, 1).hex() + read(lab + 0x22, 7).hex() if lab else "",
+                        ])
                 if look:
                     look(now[0], {at: read(pool + at, sizes.get((r[0], r[14]), 50)) for at, r in objects()}, [read(u(0x6BA) + o * 0x1A35, 0x1A35) for o in range(read(0x6C6, 1)[0])])
             if last:

@@ -4,6 +4,18 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private void ComparePlayerLab(Skirmish battle, int owner, int tick, JsonElement expected)
+    {
+        string tree = BuildEventsTree(battle, owner);
+        Check(tree == expected[0].GetString(), $"C144 tree tick={tick}: {tree} vs {expected[0]}");
+        string inventory = Convert.ToHexStringLower(battle.Inventory.AsSpan(0, 20));
+        Check(inventory == expected[1].GetString(), $"C144 inventory tick={tick}: {inventory} vs {expected[1]}");
+        var lab = battle.Actors.Where(a => a.Record[3] == owner && a.Index02 == 12 && a.PoolRecord >= 0)
+            .MinBy(a => a.PoolRecord);
+        string state = lab == null ? "" : $"{lab.Record[0x15]:x2}" + Convert.ToHexStringLower(lab.Record.AsSpan(0x22, 7));
+        Check(state == expected[2].GetString(), $"C144 lab tick={tick}: {state} vs {expected[2]}");
+    }
+
     private void PlayerResearchChecks()
     {
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/player-research.json");

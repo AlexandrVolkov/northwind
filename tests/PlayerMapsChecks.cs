@@ -116,6 +116,8 @@ public partial class TestRunner
             }
             if ((n % every == 0 || sound && n == updates) && town)
             {
+                if (row.TryGetProperty("research", out var research))
+                    ComparePlayerLab(battle, owner, n, research[(n - 1) / every]);
                 uint[] want = [.. row.GetProperty("stores")[(n - 1) / every].EnumerateArray().Select(v => v.GetUInt32())], have = [battle.Metal, battle.Wood, battle.Gold, battle.FreePeople, battle.Population.Used];
                 if (!poor && !have.SequenceEqual(want)) { poor = true; GD.Print($"player-maps: the stores of the update {n}: {string.Join(" ", have)}, the original {string.Join(" ", want)}"); apart = true; }
             }

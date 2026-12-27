@@ -25,9 +25,9 @@ public partial class TestRunner
         return Convert.ToHexStringLower(SHA256.HashData(bytes.ToArray()))[..16];
     }
 
-    private static string BuildEventsTree(Skirmish battle)
+    private static string BuildEventsTree(Skirmish battle, int owner = 3)
     {
-        byte[] tree = battle.TreeOf(3); var state = new List<byte>();
+        byte[] tree = battle.TreeOf(owner); var state = new List<byte>();
         for (int at = 0; at + 16 <= tree.Length && tree[at + 1] != 0xff; at += 16 + 2 * tree[at + 15]) state.AddRange(tree.AsSpan(at, 3));
         return Convert.ToHexStringLower(state.ToArray());
     }
