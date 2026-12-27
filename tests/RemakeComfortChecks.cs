@@ -251,7 +251,7 @@ public partial class TestRunner
         // 78: the veterans have names.
         async System.Threading.Tasks.Task VeteranChecks()
         {
-            await Fresh(); var home = b.PlayerCastle.Cell; var stats = overlay.Statistics; int Told(string text) => overlay.Journal.Entries.Count(e => e.Text.Contains(text)); SkirmishActor Man(int kind, int x, int exp, int team = 0) { var a = b.SpawnForTest(kind, home + new Vector2I(x, 11), team); a.Record[0x16] = (byte)exp; return a; }
+            await Fresh(); var home = b.PlayerCastle.Cell; var stats = overlay.Statistics; stats.Restore(null); overlay.Journal.Restore(null); int Told(string text) => overlay.Journal.Entries.Count(e => e.Text.Contains(text)); SkirmishActor Man(int kind, int x, int exp, int team = 0) { var a = b.SpawnForTest(kind, home + new Vector2I(x, 11), team); a.Record[0x16] = (byte)exp; return a; }
             var men = new[] { Man(0, 2, 95), Man(0, 3, 96), Man(1, 4, 110), Man(10, 5, 110), Man(16, 7, 110) }; var foe = Man(0, 14, 120, 1); foe.Detached = true; await Frames(2); Run(1.5);
             Check(men.Select(stats.VeteranOf).SequenceEqual([null, "Добрыня", "Ратибор", null, null]) && stats.VeteranOf(foe) == null, $"From 96 on a fighter has a name ({string.Join(", ", men.Select(a => stats.VeteranOf(a) ?? "-"))})"); Check(Told("заслужил имя: Добрыня") == 1, "The journal tells of it once");
             game.SelectOne(men[1].Id); game.FocusWorld(men[1].Position); await Frames(2); await Shot("remake-veteran"); ControlGroups.SelectUnits(game, [.. men.Select(a => a.Id)]); overlay.Panel.Pointer = overlay.Panel.UnitRects(5)[1].GetCenter(); await Shot("remake-veteran-squad"); overlay.Panel.Pointer = null;
