@@ -62,9 +62,10 @@ public partial class TestRunner
                             if (tick % 25 == 0)
                             {
                                 int key = unchecked(seed * 100003 + map * 1009 + tick);
-                                string order = RandomOrder(b, key);
+                                bool economy = map == 1 && seed % 5 == 0 && tick < 6000;
+                                string order = RandomOrder(b, key, economy);
                                 orders.Add($"{tick}:{order}");
-                                if (twin != null && RandomOrder(twin, key) != order) throw new InvalidOperationException("order divergence");
+                                if (twin != null && RandomOrder(twin, key, economy) != order) throw new InvalidOperationException("order divergence");
                             }
                             long before = b.UpdatesRun;
                             watch.Step(tick, () => b.Advance(1 / b.Rules.TicksPerSecond));
@@ -98,7 +99,7 @@ public partial class TestRunner
         finally { MapAssets.Current = previous; }
     }
 
-    private static string RandomOrder(Skirmish b, int key)
+    private static string RandomOrder(Skirmish b, int key, bool economy)
     {
         var rng = new Random(key);
         if (b.CurrentDialog() is { Answers.Count: > 0 } line)
@@ -117,10 +118,19 @@ public partial class TestRunner
         Vector2I Near(Vector2I cell) => new(Math.Clamp(cell.X + rng.Next(-9,10), 1, b.Map.Width-2),
             Math.Clamp(cell.Y + rng.Next(-9,10), 1, b.Map.Height-2));
         var point = Near(actor.Cell);
-        if (b.Hero.Standing && b.GroundItems.FirstOrDefault(a => a.Standing &&
+        // Every fifth seed reserves people for a mine before spending them on recruitment.
+        bool opening = economy && castle != null && !units.Any(b.HasMineOrder);
+        if (opening && !own.Any(a => a.Index02 == 9) && b.CanAfford(b.FarmTemplate))
+        {
+            var farm = FarmSite(b);
+            return $"farm {farm} {b.BuildFarm(farm) != null}";
+        }
+        if (!opening && b.Hero.Standing && b.GroundItems.FirstOrDefault(a => a.Standing &&
             (a.VisibleTo & (1 << b.Rules.PlayerSlot)) != 0) is {} item && rng.Next(5) == 0)
             return $"pickup-move {item.Id} {b.Move([b.Hero.Id],item.Cell)}";
-        switch (rng.Next(11))
+        bool needWorker = opening && own.Any(Skirmish.IsMine) && worker == null;
+        if (needWorker && (b.RecruitmentCount > 0 || b.FreePeople == 0)) return "wait worker";
+        switch (opening ? (needWorker ? 5 : 3) : rng.Next(11))
         {
             case 0 when foes.Length > 0:
                 var enemy = foes[rng.Next(foes.Length)];
@@ -134,8 +144,22 @@ public partial class TestRunner
                     if (b.Harvestable(tree)) return $"wood {worker.Id} {tree} {b.GatherTimber([worker.Id], tree)}";
                 }
                 break;
-            case 3 when worker != null && own.FirstOrDefault(a => a.Structure && Skirmish.IsMine(a)) is {} mine:
+            case 3 when worker != null && own.FirstOrDefault(a => a.Structure && Skirmish.IsMine(a) && a.ConstructionRemaining <= 0) is {} mine:
                 return $"mine {worker.Id} {mine.Id} {b.WorkMine([worker.Id],mine.Id)}";
+            case 3 when castle != null && b.CanAfford(b.MineTemplate) && !own.Any(Skirmish.IsMine):
+                var sites = from y in Enumerable.Range(castle.Cell.Y - 20, 41)
+                            from x in Enumerable.Range(castle.Cell.X - 20, 41)
+                            where x > 0 && y > 0 && x < b.Map.Width - 1 && y < b.Map.Height - 1
+                            let cell = new Vector2I(x, y)
+                            where b.ProbeMine(cell).Status == ConstructionPlacementStatus.Clear
+                            let ore = b.MineDepositAt(cell).Count
+                            where ore > 0
+                            orderby ore descending
+                            select cell;
+                var deposit = sites.FirstOrDefault();
+                if (deposit != default)
+                    return $"build-mine {deposit} {b.BuildMine(deposit) != null}";
+                break;
             case 4 when castle != null:
                 var site = Near(castle.Cell);
                 return $"mill {site} {b.BuildMill(site) != null}";
@@ -143,7 +167,7 @@ public partial class TestRunner
                 return $"hire {b.OrderUnit(castle,10) && b.StartProduction(castle)}";
             case 6 when castle != null && b.RecruitmentCount > 0:
                 return $"cancel {b.CancelOrderAt(castle,0)}";
-            case 7 when own.FirstOrDefault(a => a.Structure && a.Health < a.Record[26]) is {} hurt:
+            case 7 when own.FirstOrDefault(a => a.Structure && a.Health < a.MaxHealth && !a.Repairing && !a.Ruined && a.ConstructionRemaining <= 0) is {} hurt:
                 return $"repair {hurt.Id} {b.StartRepair(hurt)}";
             case 8 when own.FirstOrDefault(a => a.Structure && a != castle) is {} building:
                 return $"demolish {building.Id} {b.Demolish(building)}";
@@ -152,6 +176,7 @@ public partial class TestRunner
                 if (squad != 0) return $"group {squad} {point} {b.SquadMove(squad,point)}";
                 break;
         }
+        if (opening) return "wait mine";
         return $"move {actor.Id} {point} {b.Move([actor.Id],point)}";
     }
 }

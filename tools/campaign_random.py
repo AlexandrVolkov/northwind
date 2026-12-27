@@ -62,7 +62,7 @@ def orders(log):
                 if fields:
                     result = (
                         "issued"
-                        if fields[0] in ("answer", "empty")
+                        if fields[0] in ("answer", "empty", "wait")
                         else "rejected" if fields[-1] in ("False", "0") else "accepted"
                     )
                     yield fields[0] + "/" + result

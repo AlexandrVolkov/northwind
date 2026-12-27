@@ -60,3 +60,30 @@ class CampaignRandomTests(unittest.TestCase):
             log.replace("empty", ""),
         ):
             self.assertEqual(audit(broken, 1, 1, 51), ("REVIEW", {}))
+
+    def test_economy_order_results(self):
+        log = (
+            "C143 end map=1 seed=5 tick=125 compared=63 outcome= orders="
+            "0:farm (20, 10) True;25:wait mine;50:build-mine (29, 5) True;"
+            "75:wait worker;100:mine 50 99 False\n"
+        )
+        self.assertEqual(
+            list(orders(log)),
+            ["farm/accepted", "wait/issued", "build-mine/accepted", "wait/issued", "mine/rejected"],
+        )
+
+    def test_economy_sequence(self):
+        from campaign_random_report import economy_sequence
+
+        log = (
+            "C143 end map=1 seed=5 tick=100 compared=50 outcome= orders="
+            "0:farm (19, 20) True;25:build-mine (29, 5) True;50:hire True;75:mine 100 101 True"
+        )
+        self.assertTrue(economy_sequence(log))
+        for broken in (
+            log.replace("101 True", "101 False"),
+            log.replace("build-mine", "mill"),
+            log.replace("hire", "cancel"),
+            log.replace("farm", "move"),
+        ):
+            self.assertFalse(economy_sequence(broken))
