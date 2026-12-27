@@ -103,7 +103,7 @@ public sealed partial class Skirmish
         int before = Actors.Count;
         var engine = new OriginalBuilder(_arctangent) { Toggle = _builderToggle };
         engine.Run(new SkirmishBuilderWorld(this, Rules.PlayerSlot), builder, raw, participant);
-        _builderToggle = engine.Toggle;
+        _builderToggle = engine.Toggle; Book(LedgerKind.Build, Rules.PlayerSlot, wallet, PurseIn(participant));
         SetResources(new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x1c)),
             BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x20)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x24))));
         int laid = Actors.Count - before;

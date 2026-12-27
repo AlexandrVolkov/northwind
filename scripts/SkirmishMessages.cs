@@ -134,6 +134,7 @@ public sealed partial class Skirmish
         void Put(int p, ResourceQuad r) { if (p == Rules.PlayerSlot) SetResources(r); else SetAiResources(p, r); }
         var a = Purse(giver); var b = Purse(taker);
         Put(taker, new(unchecked(a.First + b.First), unchecked(a.Second + b.Second), unchecked(a.Third + b.Third), unchecked(a.Fourth + b.Fourth))); Put(giver, new(0, 0, 0, 0));
+        Booked?.Invoke(new(LedgerKind.Tribute, giver, -(long)a.First, -(long)a.Second, -(long)a.Third)); Booked?.Invoke(new(LedgerKind.Tribute, taker, a.First, a.Second, a.Third));
         var from = ItemWorld.Inventory(giver); var to = ItemWorld.Inventory(taker);   // the items stay with the giver too (F1CA..F1F6 never clears them)
         for (int k = 0; k < InventorySlots; k++) if (from[k] != 0 && Array.IndexOf(to, (byte)0, 0, InventorySlots) is >= 0 and var free) to[free] = from[k];
         foreach (var actor in Actors.Where(x => x.Alive && x.Record[3] == giver).OrderBy(PoolOrder).ToArray())
