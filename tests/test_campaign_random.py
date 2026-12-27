@@ -87,3 +87,24 @@ class CampaignRandomTests(unittest.TestCase):
             log.replace("farm", "move"),
         ):
             self.assertFalse(economy_sequence(broken))
+
+    def test_trace_matches_end_and_save_window(self):
+        from campaign_random import audit
+
+        log = (
+            "C143 start map=3 seed=18 ticks=50\n"
+            "C143 progress map=3 seed=18 completed=0 compared=0\n"
+            "C143 order tick=0 empty\n"
+            "C143 order tick=25 wait mine\n"
+            "C143 progress map=3 seed=18 completed=30 compared=5\n"
+            "C143 end map=3 seed=18 tick=50 compared=25 outcome= orders=0:empty;25:wait mine\n"
+            "C# campaign-random: PASS (1 checks)\nexit=0\n"
+        )
+        self.assertEqual(audit(log, 3, 18, 50)[0], "PASS")
+        for before, after in (
+            ("wait mine\nC143 progress", "wait worker\nC143 progress"),
+            ("completed=30", "completed=0"),
+            ("compared=5", "compared=4"),
+            ("C143 order tick=0 empty\n", ""),
+        ):
+            self.assertEqual(audit(log.replace(before, after), 3, 18, 50)[0], "REVIEW")

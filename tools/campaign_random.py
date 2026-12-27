@@ -88,6 +88,28 @@ def audit(log, world, seed, ticks):
         for tick, entry in zip(expected, entries)
     ):
         return "REVIEW", Counter()
+    progress = [line for line in log.splitlines() if line.startswith("C143 progress ")]
+    trace = [
+        line.removeprefix("C143 order tick=").replace(" ", ":", 1)
+        for line in log.splitlines()
+        if line.startswith("C143 order tick=")
+    ]
+    if progress or trace:
+        if entries != trace or not progress:
+            return "REVIEW", Counter()
+        previous = -1
+        for line in progress:
+            point = re.fullmatch(
+                rf"C143 progress map={world} seed={seed} completed=(\d+) compared=(\d+)", line
+            )
+            if not point:
+                return "REVIEW", Counter()
+            completed, compared = map(int, point.groups())
+            if not previous < completed < int(row[1]) or (previous == -1 and completed != 0):
+                return "REVIEW", Counter()
+            if compared != min(1000, max(0, completed - ticks // 2)):
+                return "REVIEW", Counter()
+            previous = completed
     return status, Counter(orders(log))
 
 
@@ -98,14 +120,15 @@ def main():
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--count", type=int, default=20)
     p.add_argument("--ticks", type=int, default=10000)
+    p.add_argument("--trace", type=int, default=100, help="progress interval, 0 disables tracing")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--resume", action="store_true")
     p.add_argument("--delivery", action="store_true", help="wait for the first miner to deliver ore on map 1")
     args = p.parse_args()
     if args.delivery and args.maps != "1":
         p.error("--delivery requires --maps 1")
-    if args.count < 1 or args.ticks < 2 or args.timeout <= 0:
-        p.error("invalid count, ticks or timeout")
+    if args.trace < 0 or args.count < 1 or args.ticks < 2 or args.timeout <= 0:
+        p.error("invalid trace, count, ticks or timeout")
     version = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     folder = ROOT / "build" / "campaign-random" / version
     if args.delivery:
@@ -127,6 +150,7 @@ def main():
                 continue
             env = dict(
                 os.environ,
+                RANDOM_TRACE=str(args.trace),
                 RANDOM_DELIVERY="1" if args.delivery else "0",
                 RANDOM_MAP=str(world),
                 RANDOM_SEED=str(seed),
@@ -158,6 +182,13 @@ def main():
             results[status] += 1
             commands.update(calls)
             print(status, path, flush=True)
+            if status in ("TIMEOUT", "REVIEW"):
+                for prefix in ("C143 progress ", "C143 order "):
+                    last = next(
+                        (line for line in reversed(log.splitlines()) if line.startswith(prefix)), None
+                    )
+                    if last:
+                        print(last, flush=True)
     print("Games", dict(results))
     print("Orders", dict(sorted(commands.items())))
     return int(any(status != "PASS" for status in results))

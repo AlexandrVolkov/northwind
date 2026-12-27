@@ -14,6 +14,8 @@ public partial class TestRunner
         var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
         var fresh = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/player-maps.json");
+        int trace = Option("RANDOM_TRACE", 0);
+        if (trace < 0) throw new ArgumentOutOfRangeException("RANDOM_TRACE");
         bool delivery = Option("RANDOM_DELIVERY", 0) == 1;
         if (delivery && only != 1) throw new ArgumentException("RANDOM_DELIVERY requires RANDOM_MAP=1");
         int previous = MapAssets.Current;
@@ -58,6 +60,8 @@ public partial class TestRunner
                     {
                         for (; tick < ticks && b.Outcome == ""; tick++)
                         {
+                            if (trace > 0 && tick % trace == 0)
+                                GD.Print($"C143 progress map={map} seed={seed} completed={tick} compared={continued}");
                             if (tick == checkpoint)
                             {
                                 twin = WorldImage.Read(WorldImage.Write(b), fresh) ?? throw new InvalidDataException("image");
@@ -71,6 +75,7 @@ public partial class TestRunner
                                 if (delivery && miner == 0 && order.StartsWith("mine ") && order.EndsWith(" True"))
                                     miner = uint.Parse(order.Split(' ')[1]);
                                 orders.Add($"{tick}:{order}");
+                                if (trace > 0) GD.Print($"C143 order tick={tick} {order}");
                                 if (twin != null && order != "wait cargo" && RandomOrder(twin, key, economy) != order) throw new InvalidOperationException("order divergence");
                             }
                             long before = b.UpdatesRun;
