@@ -4,11 +4,11 @@
 
 ## Итог
 
-- Всего записей в `scripts/*.cs`: **118**
-  - `временный адаптер`: 103
+- Всего записей в `scripts/*.cs`: **119**
+  - `временный адаптер`: 104
   - `исключение пользователя`: 15
 - Не описано в `docs/continuation.md` (`не описан`): **37**
-- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **104**
+- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **105**
 - Псевдоадресов обработчиков `0xf000xxxx` в `SkirmishActionWorld` (G44): **7** (неклассифицированных: **0**)
 
 ### Правила отбора (`tools/adapter_registry.py`)
@@ -64,7 +64,8 @@
 | `scripts/SkirmishAi.cs:406` | `ExecuteAiCommands` | the units of the AI (workers, soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227 and its handlers);… | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 | `scripts/SkirmishAi.cs:618` | `SkirmishLabWorld` | The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree updates happ… | не описан | нет | временный адаптер |
 | `scripts/SkirmishAi.cs:686` | `EnemyConstruct` | A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter). 23551 and 116BA leave the health A758 has given (DAT[45]): on… | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
-| `scripts/SkirmishAi.cs:697` | `EnemyConstruct` | adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update) | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
+| `scripts/SkirmishAi.cs:696` | `EnemyConstruct` | Adapter: he comes out whole and at once, as from the door (the original's first turn of such an object has not been traced). | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
+| `scripts/SkirmishAi.cs:705` | `EnemyConstruct` | adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update) | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 | `scripts/SkirmishBirds.cs:7` | `Skirmish` | The birds of the first map (ARMY__05 0) and their generators (ARMY__05 1, six on the map; docs/world.md). WRK 70 (the generator): every 256th update the settle… | 20.12 · отшельники карт кампании (L542) | нет | временный адаптер |
 | `scripts/SkirmishBirds.cs:61` | `StepAdapterBird` | ADAPTER of BIRD_BRAIN=0 only (diagnosis): with the brain the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request). | не описан | нет | временный адаптер |
 | `scripts/SkirmishBorder.cs:54` | `TypeTree` | The record of the port with the development tree of the player on the map he has left. ADAPTER of the storage: the original reads it from the army tables of th… | не описан | нет | временный адаптер |
@@ -137,7 +138,7 @@
 | `scripts/SkirmishWalkWorld.cs:93` | `GiveBackEarlyRoute` | ADAPTER (until the port's planner Skirmish.Plan is gone). 70EF: a walk that starts from the state 0 writes +28 = FFFFFFFFh over the cursor without 8120. The or… | 23.12 (долгий прогон карт) (L1231) | нет | временный адаптер |
 | `scripts/SkirmishWorkerPit.cs:35` | `OrderDig` | the flow adapter (docs/flow.md): a new order of the player, the worker does not go back to his old tree or mine | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 | `scripts/SkirmishWorldSounds.cs:8` | `SkirmishMain` | The sounds of the world in the scene (docs/world-sounds.md): the mode 0 of the mixer (1433D, 13F93). The volume of the two sides comes from the cell of the sou… | Стартовые ресурсы — запасы сценария (решение пользователя 22.12) (L219) | нет | временный адаптер |
-| `scripts/SkirmishWorldSounds.cs:18` | `SoundCentre` | 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size. | не описан | нет | временный адаптер |
+| `scripts/SkirmishWorldSounds.cs:21` | `SoundCentre` | 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size. | не описан | нет | временный адаптер |
 | `scripts/StubActionWorld.cs:6` | `StubActionWorld` | объявление `StubActionWorld` | не описан | нет | временный адаптер |
 | `scripts/StubObjectScriptWorld.cs:7` | `StubObjectScriptWorld` | объявление `StubObjectScriptWorld` | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 
@@ -178,7 +179,7 @@
 - `scripts/SkirmishProduction.cs:107` (`ScriptQueue`, временный адаптер): The script leads the queue: a script producer whose queued templates are all lines of its table (a legacy castle militia in the queue leave…
 - `scripts/SkirmishProduction.cs:158` (`TickProductionOf`, временный адаптер): ADAPTER: the queue of a producer whose script does not lead it (`ScriptQueue`).
 - `scripts/SkirmishRufin.cs:314` (`Sweep`, временный адаптер): the last participant ([6C6] - 1). Before the first census the corners are zero: the area is the cell (0, 0), as in the original (19.12; bef…
-- `scripts/SkirmishWorldSounds.cs:18` (`SoundCentre`, временный адаптер): 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size.
+- `scripts/SkirmishWorldSounds.cs:21` (`SoundCentre`, временный адаптер): 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size.
 - `scripts/StubActionWorld.cs:6` (`StubActionWorld`, временный адаптер): объявление `StubActionWorld`
 
 ## Без пометки `partial` в `annotations.json`
@@ -223,7 +224,8 @@
 - `scripts/SkirmishAi.cs:406` (`ExecuteAiCommands`, временный адаптер): the units of the AI (workers, soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227…
 - `scripts/SkirmishAi.cs:618` (`SkirmishLabWorld`, временный адаптер): The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration a…
 - `scripts/SkirmishAi.cs:686` (`EnemyConstruct`, временный адаптер): A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter). 23551 and 116BA leave the health A758 has…
-- `scripts/SkirmishAi.cs:697` (`EnemyConstruct`, временный адаптер): adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update)
+- `scripts/SkirmishAi.cs:696` (`EnemyConstruct`, временный адаптер): Adapter: he comes out whole and at once, as from the door (the original's first turn of such an object has not been traced).
+- `scripts/SkirmishAi.cs:705` (`EnemyConstruct`, временный адаптер): adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update)
 - `scripts/SkirmishBirds.cs:7` (`Skirmish`, временный адаптер): The birds of the first map (ARMY__05 0) and their generators (ARMY__05 1, six on the map; docs/world.md). WRK 70 (the generator): every 256…
 - `scripts/SkirmishBirds.cs:61` (`StepAdapterBird`, временный адаптер): ADAPTER of BIRD_BRAIN=0 only (diagnosis): with the brain the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request).
 - `scripts/SkirmishBorder.cs:54` (`TypeTree`, временный адаптер): The record of the port with the development tree of the player on the map he has left. ADAPTER of the storage: the original reads it from t…
@@ -284,7 +286,7 @@
 - `scripts/SkirmishWalkWorld.cs:93` (`GiveBackEarlyRoute`, временный адаптер): ADAPTER (until the port's planner Skirmish.Plan is gone). 70EF: a walk that starts from the state 0 writes +28 = FFFFFFFFh over the cursor…
 - `scripts/SkirmishWorkerPit.cs:35` (`OrderDig`, временный адаптер): the flow adapter (docs/flow.md): a new order of the player, the worker does not go back to his old tree or mine
 - `scripts/SkirmishWorldSounds.cs:8` (`SkirmishMain`, временный адаптер): The sounds of the world in the scene (docs/world-sounds.md): the mode 0 of the mixer (1433D, 13F93). The volume of the two sides comes from…
-- `scripts/SkirmishWorldSounds.cs:18` (`SoundCentre`, временный адаптер): 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size.
+- `scripts/SkirmishWorldSounds.cs:21` (`SoundCentre`, временный адаптер): 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size.
 - `scripts/StubActionWorld.cs:6` (`StubActionWorld`, временный адаптер): объявление `StubActionWorld`
 - `scripts/StubObjectScriptWorld.cs:7` (`StubObjectScriptWorld`, временный адаптер): объявление `StubObjectScriptWorld`
 

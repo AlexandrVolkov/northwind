@@ -1,8 +1,8 @@
 {
   "format_version": 2,
-  "total": 104,
+  "total": 105,
   "counts": {
-    "partial": 58,
+    "partial": 59,
     "оставить ported": 16,
     "не доказано": 0,
     "диапазона нет": 30
@@ -570,14 +570,32 @@
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 697,
+      "line": 696,
+      "symbol": "EnemyConstruct",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "cx-c42-afdb",
+        "ai-produce-build"
+      ],
+      "cited_addresses": [
+        "0xAFDB",
+        "0x22F76",
+        "0x22F82"
+      ],
+      "difference": "The planner may put a man into +22 of a castle that has already taken the command 58h (22F76 after 22F82, the state 3 still to run): AFDB then make…",
+      "reason": "scripts/SkirmishAi.cs:696 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xAFDB` (`cx-c42-afdb`, `0xAFDB..0xB030`): The planner may put a man into +22 of a castle that has already taken the command 58h (22F76 after 22F82, the state 3 still to run): AFDB then make…"
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 705,
       "symbol": "EnemyConstruct",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "if (ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7; adapter for the buildings w…",
-      "reason": "scripts/SkirmishAi.cs:697 (`EnemyConstruct`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7; adapter for the buildings w…"
+      "reason": "scripts/SkirmishAi.cs:705 (`EnemyConstruct`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7; adapter for the buildings w…"
     },
     {
       "file": "scripts/SkirmishBirds.cs",
@@ -1452,7 +1470,7 @@
     },
     {
       "file": "scripts/SkirmishWorldSounds.cs",
-      "line": 18,
+      "line": 21,
       "symbol": "SoundCentre",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -1463,7 +1481,7 @@
         "0x13FA4"
       ],
       "difference": "13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size.</summary>",
-      "reason": "scripts/SkirmishWorldSounds.cs:18 (`SoundCentre`) подменяет/ограничивает `LE:1 0x13FA4` (`le1-block-g13e7d-13e7d`, `0x13E7D..0x1405B`): 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size.</summary>"
+      "reason": "scripts/SkirmishWorldSounds.cs:21 (`SoundCentre`) подменяет/ограничивает `LE:1 0x13FA4` (`le1-block-g13e7d-13e7d`, `0x13E7D..0x1405B`): 13FA4: the cell [1906] + 7, [190A] + 7 in the middle of the view of the original. ADAPTER: the middle of the map window of any size.</summary>"
     },
     {
       "file": "scripts/StubActionWorld.cs",
