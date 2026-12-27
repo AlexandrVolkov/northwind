@@ -61,26 +61,28 @@ public sealed partial class Skirmish
         SkillKind.Grapeshot => "Катапульта", SkillKind.PiercingBolt => "Баллиста", SkillKind.FieldRepair => "Рабочий", _ => "Мавр",
     };
     /// <summary>What the skill does at the rank, in a line.</summary>
-    public static string SkillText(SkillKind kind, int rank) => kind switch
+    public string SkillText(SkillKind kind, int rank) => kind switch
     {
-        SkillKind.Shields => $"{ShieldSeconds(rank)} с бьёт вдвое слабее, половина ударов и стрел ему не вредит", SkillKind.Volley => $"{2 + rank} {(rank == 3 ? "стрел" : "стрелы")} подряд по одной цели",
-        SkillKind.Ambush => $"Первый выстрел из леса сильнее в {AmbushHalves(rank) / 2f:0.#} раза", SkillKind.HeavyBlow => $"Удар сильнее в {1 + rank} раза, броня не спасает", SkillKind.Charge => $"После разбега в {RunCells(rank)} {(rank == 3 ? "клетки" : "клеток")} первый удар втрое сильнее",
+        SkillKind.Shields => $"{ShieldSeconds(rank)} с бьёт {(Rules.Balance > 0 ? "на четверть" : "вдвое")} слабее, половина ударов и стрел ему не вредит", SkillKind.Volley => $"{2 + rank} {(rank == 3 ? "стрел" : "стрелы")} подряд по одной цели",
+        SkillKind.Ambush => $"Первый выстрел из леса сильнее в {AmbushHalves(rank) / 2f:0.#} раза", SkillKind.HeavyBlow => $"Удар сильнее в {HeavyHalves(rank) / 2f:0.#} раза, броня не спасает", SkillKind.Charge => $"После разбега в {RunCells(rank)} {(rank == 3 ? "клетки" : "клеток")} первый удар втрое сильнее",
         SkillKind.BurningGround => $"Место горит {4 + 2 * rank} с и не пускает врага, жжёт и своих", SkillKind.Grapeshot => $"Россыпь {2 + rank}×{2 + rank} клеток: по людям, не по зданиям", SkillKind.PiercingBolt => rank == 3 ? "Пробивает 4 цели на одной линии" : $"Пробивает {1 + rank} цели на одной линии",
-        SkillKind.FieldRepair => $"Чинит катапульту или баллисту: {MendSeconds(rank):0.##} с, {MendMetal} металла и {MendWood} дерева за единицу", _ => $"При здоровье 50 % и ниже 5 с бьёт чаще в {1.25 + .25 * rank:0.##} раза",
+        SkillKind.FieldRepair => $"Чинит катапульту или баллисту: {MendSeconds(rank):0.##} с, {MendMetal} металла и {MendWood} дерева за единицу", _ => $"При здоровье 50 % и ниже {RageSeconds:0} с бьёт чаще в {1.25 + .25 * rank:0.##} раза",
     };
     /// <summary>The gold for the lesson.</summary>
     public static ResourceQuad SkillPrice(SkillKind kind) => new(0, 0, kind switch { SkillKind.FieldRepair => 100, SkillKind.Shields => 150, SkillKind.Volley or SkillKind.Ambush => 200, SkillKind.HeavyBlow or SkillKind.Grapeshot or SkillKind.PiercingBolt => 300, _ => 250 }, 0);
     /// <summary>Seconds until the skill is ready again: after its use, that of the shields after their end.</summary>
-    public static double SkillPause(SkillKind kind, int rank) => kind switch
+    public double SkillPause(SkillKind kind, int rank) => kind switch
     {
-        SkillKind.Shields => 20, SkillKind.Volley => rank switch { 1 => 20, 2 => 17, _ => 15 }, SkillKind.HeavyBlow => rank switch { 1 => 10, 2 => 8, _ => 5 }, SkillKind.BurningGround => 10,
+        SkillKind.Shields => 20, SkillKind.Volley => rank switch { 1 => 20, 2 => 17, _ => 15 }, SkillKind.HeavyBlow => rank switch { 1 => 10, 2 => 8, _ => 5 }, SkillKind.BurningGround => Rules.Balance > 0 ? 20 : 10,
         SkillKind.Grapeshot or SkillKind.PiercingBolt => 35 - 5 * rank, _ => 0,
     };
+    /// <summary>The heavy blow in halves of a plain one.</summary>
+    private int HeavyHalves(int rank) => Rules.Balance > 0 ? rank switch { 1 => 3, 2 => 4, _ => 6 } : 2 + 2 * rank;
     private static int ShieldSeconds(int rank) => 6 + 2 * rank;
     private static int AmbushHalves(int rank) => 3 + rank;
     private static int RunCells(int rank) => 7 - rank;
     private static double MendSeconds(int rank) => rank switch { 1 => 3, 2 => 2, _ => 1.5 };
-    public const double RageSeconds = 5;
+    public double RageSeconds => Rules.Balance > 0 ? 8 : 5;
     /// <summary>1..3 by the man's own experience.</summary>
     public static int SkillRank(SkirmishActor actor) => (sbyte)actor.Record[0x16] switch { >= ThirdRank => 3, >= SecondRank => 2, _ => 1 };
 
@@ -249,10 +251,11 @@ public sealed partial class Skirmish
         if (!Rules.Skills || _skills == null || victim == null || before <= 0) return false; bool heavy = false; int lost = before - victim.Health;
         if (Foe(actor.Record[3], victim) || victim.Health <= 0)
         {
-            if (HasSkill(actor, SkillKind.HeavyBlow) && Spend(actor, SkillKind.HeavyBlow, static () => true)) { heavy = true; lost = OriginalCombatRules.StrikeAttack(actor.Record[0x16]) * (1 + SkillRank(actor)); }
+            if (HasSkill(actor, SkillKind.HeavyBlow) && Spend(actor, SkillKind.HeavyBlow, static () => true)) { heavy = true; lost = (OriginalCombatRules.StrikeAttack(actor.Record[0x16]) * HeavyHalves(SkillRank(actor)) + 1) / 2; }
             if (Can(actor, SkillKind.Charge)) { if (actor.RunLength >= RunCells(SkillRank(actor))) lost *= 3; actor.RunLength = 0; }
         }
-        if (lost > 0 && actor.SkillLeft > 0 && Can(actor, SkillKind.Shields)) lost = (lost + (_terrainCatalog.NextRandomByte() & 1)) / 2;
+        // A quarter as every fourth blow, not a part of each: 5 less a quarter would need three blows for a man of 10 in place of two.
+        if (lost > 0 && actor.SkillLeft > 0 && Can(actor, SkillKind.Shields)) lost = Rules.Balance > 0 ? (_terrainCatalog.NextRandomByte() & 3) != 0 ? lost : 0 : (lost + (_terrainCatalog.NextRandomByte() & 1)) / 2;
         if (lost > 0 && Shielded(victim)) lost = 0;
         victim.Health = before - lost; return heavy;
     }
@@ -317,10 +320,16 @@ public sealed partial class Skirmish
     /// <summary>The grapeshot lands: 10 in the middle and 6 around it for men and machines, a point for a building. False: a stone like any other.</summary>
     private bool ScatterStones(byte[] stone, byte x, byte y)
     {
-        if (TagOf(stone) is not { Kind: SkillKind.Grapeshot } tag) return false; _skillShots!.Remove(stone); var middle = new Vector2I(x, y); int size = 2 + tag.Power;
+        if (TagOf(stone) is not { Kind: SkillKind.Grapeshot } tag) return false; _skillShots!.Remove(stone); var middle = new Vector2I(x, y); bool tower = tag.Power == TowerStones; int size = tower ? 3 : 2 + tag.Power;
         foreach (var (victim, before) in Blast(2, middle, size))
         {
-            int lost = before - victim.Health; if (lost > 0) victim.Health = before - (victim.Structure ? 1 : victim.Cell == middle ? lost : Math.Min(lost, 6)); EndBlow(stone[2], victim, before);
+            int lost = before - victim.Health;
+            if (tower && !(victim.Structure ? Bounds(victim).HasPoint((Vector2)middle * 32 + Vector2.One * 16) : victim.Cell == middle))
+            {   // the splinters spare the buildings and the friends
+                if (victim.Structure || !Diplomacy.AtWar(stone[2], victim.Record[3]) || Overlooked(stone[2], null, victim)) { victim.Health = before; continue; }
+                victim.Health = before - Math.Min(lost, Math.Max(0, TowerSplash - victim.Parameters[0x44]));
+            }
+            else if (lost > 0 && !tower) victim.Health = before - (victim.Structure ? 1 : victim.Cell == middle ? lost : Math.Min(lost, 6)); EndBlow(stone[2], victim, before);
         }
         for (int dy = 0; dy < size; dy += 2) for (int dx = 0; dx < size; dx += 2) if (middle - Vector2I.One * (size / 2) + new Vector2I(dx, dy) is var cell && cell != middle && Inside(cell)) Burst(cell);
         return true;

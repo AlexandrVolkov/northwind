@@ -25,7 +25,7 @@ public sealed partial class RemakeCommands
                 key = new[] { Wish(kind) }.Concat("QDXZYOJNHKV".Select(c => c.ToString())).FirstOrDefault(k => !taken.Contains(k) && KeySettings.Everywhere((Key)k[0]) == null) ?? ""; taken.Add(key);
             }
             var waiting = men.Where(a => a.SkillWait > 0).ToList(); int ready = men.Count(a => b.SkillReady(a, kind)); var next = waiting.MinBy(a => a.SkillWait);
-            row.Add(new(kind, key, men, known, ready, men.Count(a => a.SkillLeft > 0), ready > 0 || next == null ? 0 : next.SkillWait, next == null ? 1 : Math.Max(1, Skirmish.SkillPause(kind, Skirmish.SkillRank(next))),
+            row.Add(new(kind, key, men, known, ready, men.Count(a => a.SkillLeft > 0), ready > 0 || next == null ? 0 : next.SkillWait, next == null ? 1 : Math.Max(1, game.Battle.SkillPause(kind, Skirmish.SkillRank(next))),
                 Skirmish.SkillHasAuto(kind) && men.TrueForAll(a => !a.SkillByOrder), _aiming == kind || men.Exists(a => a.SkillAsked)));
         }
         return row;
