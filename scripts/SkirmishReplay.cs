@@ -86,6 +86,7 @@ public sealed partial class Skirmish
                     case "Forge": For(b => Forge(b, (UpgradeKind)e.Ints[0])); break;
                     case "CancelForge": For(b => CancelForge(b, e.Ints[0])); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
+                    case "Bribe": Bribe(e.Ints[0], e.Ints[1]); break;
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;

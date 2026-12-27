@@ -224,11 +224,11 @@ public sealed partial class Skirmish
     /// <summary>The chain of the participant as the AI reads it: its records that 98DB has not taken out of the chain yet (a dead unit leaves it at the end of its death, <see cref="DetachFromPool"/>),
     /// without the units of the improved AI's waves (<see cref="SkirmishActor.Detached"/>). The settlement of the absent player is walked by the addresses of the pool, as in the original; the others still in the order of the
     /// port's list, which differs after a birth in a freed place.</summary>
-    internal List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
-        (PlayerLed && participant == Rules.PlayerSlot ? PlayerChain.OrderBy(PoolOrder) : Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached)).Select(a => (a.Record, a.Parameters)).ToList();
+    internal List<(byte[] Record, byte[] Template)> AiChain(byte participant, bool loyal = false) =>
+        (PlayerLed && participant == Rules.PlayerSlot ? PlayerChain.OrderBy(PoolOrder) : Actors.Where(a => a.Record[3] == participant && !a.Detached && !(loyal && a.Turncoat) && a.PoolRecord != PoolDetached)).Select(a => (a.Record, a.Parameters)).ToList();
     /// <summary>The whole chain of the participant in the order of the pool, with the objects the port keeps without an actor (the dens and the generators of the beasts): the garrison 209B0 of the hermits and the beasts draws a random byte for each object it passes and picks its walker by the weights along the chain.</summary>
-    private List<(byte[] Record, byte[] Template)> PoolChain(byte participant) =>
-        [.. Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached).Select(a => (Place: PoolOrder(a), a.Record, Template: a.Parameters))
+    private List<(byte[] Record, byte[] Template)> PoolChain(byte participant, bool loyal = false) =>
+        [.. Actors.Where(a => a.Record[3] == participant && !a.Detached && !(loyal && a.Turncoat) && a.PoolRecord != PoolDetached).Select(a => (Place: PoolOrder(a), a.Record, Template: a.Parameters))
             .Concat(LooseObjects.Where(o => o.Record[3] == participant).Select(o => (o.Place, o.Record, Template: ArmyTemplate(o.Record[0], o.Record[0xe])))).OrderBy(o => o.Place).Select(o => (o.Record, o.Template))];
 
     /// <summary>Participant records from the diplomacy state: +12 war mask, +34 message queue, +B9 relations.</summary>
@@ -742,7 +742,7 @@ public sealed partial class Skirmish
         public void Taxed(byte participant, uint goods, uint gold, uint wages)
         { if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
-        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant) : battle.AiChain(participant);
+        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant, true) : battle.AiChain(participant, true);   // the turncoats of the player take no orders of their people
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);
         // Cells outside the map read memory beyond the grid in the original; here they are empty.
         public uint Occupant(int plane, int cell) => cell >= 0 && cell < battle.Map.Width * battle.Map.Height ? _search.Occupant(plane, cell) : 0;

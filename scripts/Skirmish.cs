@@ -36,6 +36,8 @@ public sealed class SkirmishRules
     public bool ChooseResearch { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
     public bool Smithy { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishBribe.cs</c>): the player may bribe the warriors of other peoples.</summary>
+    public bool Bribes { get; set; }
     /// <summary>Not the original, 0 in the port (<c>SkirmishStrongAi.cs</c>): how strong the settlements of the AI are, 1 on the first map of the leader and one more on every next one, 10 at the most.</summary>
     public int AiLevel { get; set; }
     /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from
@@ -199,6 +201,14 @@ public sealed class SkirmishActor
     /// <summary>What the smithy has to forge (<see cref="UpgradeKind"/>, FFh: nothing) and the seconds spent on the first of them.</summary>
     [field: ImageDefault] internal byte[]? Forge { get; set; }
     [field: ImageDefault] internal double ForgeDone { get; set; }
+    /// <summary>Bribed by the player and still in hiding among his people (<see cref="SkirmishRules.Bribes"/>).</summary>
+    [field: ImageDefault] public bool Turncoat { get; set; }
+    /// <summary>Whom he is on the way to strike, and where that one stood; 0: nobody.</summary>
+    [field: ImageDefault] internal uint TurncoatAim { get; set; }
+    [field: ImageDefault] internal Vector2I TurncoatAimCell { get; set; }
+    /// <summary>The seconds his former comrades still do not look for him, and whose man he was.</summary>
+    [field: ImageDefault] internal double Surprise { get; set; }
+    [field: ImageDefault] internal byte FormerOwner { get; set; }
     /// <summary>The upgrades <see cref="Parameters"/> are made with: 1 the reach, 2 the horse.</summary>
     [field: ImageDefault] internal byte Tuned { get; set; }
     /// <summary>The name for the player: a smithy is not a laboratory.</summary>
@@ -458,6 +468,7 @@ public sealed partial class Skirmish : IDisposable
         // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
         if (newOwner >= SkirmishObjectPool.Owners) return false;
         if (newOwner != unit[3]) actor.Forge = null;   // the smiths leave their work
+        actor.Turncoat = false; actor.TurncoatAim = 0;   // whoever takes him takes him as he is
         // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
         if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
         int copy = actor.PoolRecord;
@@ -754,7 +765,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>7A36: is the cell next to the unit in the direction free, and where is the first blocker (<see cref="OriginalMovementAdmission.ProbeNeighbour"/>).</summary>
     internal (bool Free, uint Pointer) ProbeNeighbour(SkirmishActor actor, int direction) =>
         OriginalMovementAdmission.ProbeNeighbour(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells, actor.Record, actor.Parameters, (byte)direction,
-            actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, _resolveMovement, actor.Id);
+            StepMask(actor, actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, actor.Cell.X + StepDirections[direction & 7].X - actor.Parameters[3] / 2, actor.Cell.Y + StepDirections[direction & 7].Y - actor.Parameters[4] / 2), _resolveMovement, actor.Id);
     private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
     public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 1 and 2 wait, 3 contact, FFh blocked). A walker stands in two cells of the plane from the start of its step (43B7 at 8114) to the middle of it (9B0D), so its next cell answers by its record like the one it is leaving.</summary>
@@ -766,7 +777,7 @@ public sealed partial class Skirmish : IDisposable
         // 7C63 reads the war mask of the owner (97A + F5 * owner + 12 = Diplomacy.Hostile) and the direction of the step.
         var here = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
         int step = Array.IndexOf(StepDirections, (cell - here).Sign());
-        uint warMask = actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0;
+        uint warMask = StepMask(actor, actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, left, top);
         var result = OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
             Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, (byte)(step < 0 ? 0 : step), warMask, _resolveMovement, actor.Id);
         return result.Code;
@@ -963,9 +974,10 @@ public sealed partial class Skirmish : IDisposable
         LogOrder("Move", ids, destination.X, destination.Y);
         if (Paused || Outcome != "" || !Inside(destination)) return 0;
         int accepted = 0; var used = new HashSet<(Vector2I Cell, int Layer)>();
-        var ordered = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure).ToList();
+        var ordered = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => Commanded(a) && !a.Structure).ToList();
         foreach (var actor in ordered)
         {
+            actor.TurncoatAim = 0;
             bool assigned = false;
             // 4DC8..4DD8: one unit gets the very cell of the click, whoever stands there; 7FA7 leads it to the nearest point. The rings around the service buildings stay out of it (docs/flow.md, the user's exception).
             if (!Rules.OldMoveCell && ordered.Count == 1 && TakesOrders(actor) && !IsServiceCell(destination, actor.Team))
@@ -1000,10 +1012,11 @@ public sealed partial class Skirmish : IDisposable
     {
         LogOrder("Attack", ids, (int)targetId);
         if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || HiddenDragon(foe) || !Attackable(foe)) return false;
-        if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && TakesAttack(a)) && !DeclareWarByOrder(foe)) return false;
+        if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => Commanded(a) && !a.Structure && TakesAttack(a)) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
-        foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && TakesAttack(a)))
+        foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => Commanded(a) && !a.Structure && TakesAttack(a)))
         {
+            if (actor.Turncoat) { Stalk(actor, foe); accepted = true; continue; }
             if (actor.Worker) actor.LastJob = null;
             actor.Target = targetId; actor.Goal = null; actor.ResumeGoal = null; actor.ReplanTimer = 0; accepted = true;
             if (BrainLed(actor)) { BinaryPrimitives.WriteUInt32LittleEndian(actor.Record.AsSpan(0x1c), targetId); WriteOrder(actor, 0x50); }   // 485D..4864
@@ -1042,7 +1055,7 @@ public sealed partial class Skirmish : IDisposable
     private byte RunQuest(uint handler, ushort regs, DiplomacyMessage record) => OriginalQuestRules.Run(ItemWorldForQuest, handler, (byte)(regs & 255), (byte)(regs >> 8), record.Other, record.Parameter, record.Type);
     /// <summary>4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (class 2) ask for the war first (4F04).
     /// ADAPTER: the player's own objects are left out (the original strikes them too).</summary>
-    public bool Attackable(SkirmishActor foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0;
+    public bool Attackable(SkirmishActor foe) => foe.Team != 0 && !foe.Turncoat && (PlayerObjectClass(foe) & 8) == 0;
     /// <summary>4F04..4F3B: an attack order on another settlement that is not at war first warns, a repeated order on the same
     /// object sends message 5 «Объявляю тебе войну» (F000 sets war both ways and lets third parties react).</summary>
     private bool DeclareWarByOrder(SkirmishActor foe)
@@ -1070,8 +1083,8 @@ public sealed partial class Skirmish : IDisposable
     {
         LogOrder("Stop", ids);
         if (Paused || Outcome != "") return;
-        foreach (var actor in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0))
-        { actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; if (TakesOrders(actor)) WriteOrder(actor, 0x40); else actor.Route.Clear(); actor.JobText = "Без задания"; }
+        foreach (var actor in ids.Select(Find).OfType<SkirmishActor>().Where(Commanded))
+        { actor.TurncoatAim = 0; actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; if (TakesOrders(actor)) WriteOrder(actor, 0x40); else actor.Route.Clear(); actor.JobText = "Без задания"; }
     }
     public void Advance(double delta)
     {
@@ -1188,7 +1201,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        CheatStep(); StepSmithies(dt); Prof("pass", () => WalkPool(dt));
+        CheatStep(); StepSmithies(dt); StepTurncoats(dt); Prof("pass", () => WalkPool(dt));
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
@@ -1510,7 +1523,7 @@ public sealed partial class Skirmish : IDisposable
         public bool Cross() => battle.CrossBorder(actor);
         public byte[]? Resolve(uint id) => target != null && id == target.Id ? target.Record : battle.RecordOf(id);
         public void Dequeue() => actor.Route.Dequeue();
-        public void Search(byte mode) => OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]));
+        public void Search(byte mode) => OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor));
         public byte Admission(Vector2I cell) => battle.StepAdmission(actor, cell);
         public void Contact(Vector2I cell) => battle.Trample(actor, cell);
         public byte Rebuild() => battle.RebuildRoute(actor);
@@ -2034,7 +2047,7 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>World inputs of D895 for one searching settlement: war mask and relations from the diplomacy state.</summary>
     internal IEnemySearchWorld SearchWorldForTest(byte owner) => new SearchWorld(this, owner);
-    private sealed class SearchWorld(Skirmish battle, byte owner) : IEnemySearchWorld
+    private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false) : IEnemySearchWorld
     {
         public byte MapWidth => (byte)battle.Map.Width;
         public byte MapHeight => (byte)battle.Map.Height;
@@ -2042,7 +2055,7 @@ public sealed partial class Skirmish : IDisposable
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
             // OBE[20] is the record's own visibility mask: creation (A855/8815) and every scenario object use FFh; hidden traps (DC91) differ.
-            if (battle.Find(reference) is { } actor) return (actor.Record, actor.Parameters);
+            if (battle.Find(reference) is { } actor) { if (all || !battle.Overlooked(owner, seeker, actor)) return (actor.Record, actor.Parameters); var nobody = new byte[54]; nobody[0x19] = 0x80; return (nobody, new byte[171]); }
             if (!battle.Rules.OldSiege)
             {
                 // The reference is an address of the pool: a dead object reads there with the health it died with, and the old record of one that was handed over with 0 (ForgetInRequests), not as the scenario made it.

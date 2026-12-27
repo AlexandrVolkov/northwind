@@ -22,7 +22,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public void RingAlarm() => Tell(Alarm.Toggle() ?? "Без замка некуда бежать");
     /// <summary>The window «В поход» is open.</summary>
     public bool TrekOpen { get; private set; }
-    public void ShowTrek(bool open) { SettingsPage = null; ReturnList = null; JournalPage = null; TrekOpen = open && Trek.Prepare(); }
+    public void ShowTrek(bool open) { SettingsPage = null; ReturnList = null; JournalPage = null; BribeOpen = false; TrekOpen = open && Trek.Prepare(); }
     public RemakePanel Panel { get; private set; } = null!;
     public Alerts Alerts { get; } = new(game);
     public ReturnPoints Returns { get; } = new(game);
@@ -33,7 +33,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     private Image? _look;
     public void ToggleReturns()
     {
-        Replacing = -1; SettingsPage = null; JournalPage = null; TrekOpen = false; if (ReturnList != null) { ReturnList = null; return; }
+        Replacing = -1; SettingsPage = null; JournalPage = null; TrekOpen = BribeOpen = false; if (ReturnList != null) { ReturnList = null; return; }
         _look = Returns.Look(); ReturnList = [.. Returns.List(), .. Returns.Own()];   // the picture before the window covers the map
     }
     /// <summary>The filled place that waits for the second press of «Сохранить».</summary>
@@ -98,7 +98,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     private void GiveMouse()
     {
         if (_diplomacy > 0) { game.MessageMouse = (_diplomacy is > .15 and < .4 ? 1u : 0, 500, 455); return; }
-        game.MessageMouse = MapActive && Panel.Covers(GetViewport().GetMousePosition()) || game.ToMessageScreen(game.ToHud(GetViewport().GetMousePosition())) is var p && OriginalHud.DiplomacyButton.HasPoint(p) ? (0u, 639, 0) : null;
+        game.MessageMouse = Panel.BribeOffered && Panel.BribeButton.HasPoint(Panel.ToLayout(GetViewport().GetMousePosition())) || MapActive && Panel.Covers(GetViewport().GetMousePosition()) || game.ToMessageScreen(game.ToHud(GetViewport().GetMousePosition())) is var p && OriginalHud.DiplomacyButton.HasPoint(p) ? (0u, 639, 0) : null;
     }
 
     /// <summary>The map takes orders: no window, pause, tool or campaign map in front of it.</summary>
@@ -140,6 +140,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     {
         var view = game.VisibleWorld();
         if (RallyPoints.Produces(unit)) return Producers.Select([unit.Id, .. game.Battle.Actors.Where(a => a.Id != unit.Id && RallyPoints.Produces(a) && a.Source.TemplateName == unit.Source.TemplateName && view.HasPoint(a.Position)).Select(a => a.Id)]);
+        if (unit.Turncoat) return SelectTurncoats();
         if (unit is not { Team: 0, Alive: true, Structure: false }) return false;
         ControlGroups.SelectUnits(game, game.Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && a.Source.TemplateFile == unit.Source.TemplateFile
             && a.Source.TemplateName == unit.Source.TemplateName && view.HasPoint(a.Position)).Select(a => a.Id).ToList());
@@ -167,7 +168,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             if (number is >= 1 and <= ControlGroups.Count) taken = key.CtrlPressed ? Groups.Assign(game, number, [.. Producers.Team().Select(a => a.Id)]) : key.ShiftPressed ? Groups.Join(game, number) : UseGroup(number);
             else if (place is >= 0 and < 4 && (key.CtrlPressed || key.ShiftPressed)) { UsePlace(place, key.CtrlPressed); taken = true; }
             else if (key.CtrlPressed) { }
-            else if (key.PhysicalKeycode == Key.Escape && (ReturnList != null || JournalPage != null || TrekOpen)) { ReturnList = null; JournalPage = null; TrekOpen = false; taken = true; }
+            else if (key.PhysicalKeycode == Key.Escape && (ReturnList != null || JournalPage != null || TrekOpen || BribeOpen)) { ReturnList = null; JournalPage = null; TrekOpen = BribeOpen = false; taken = true; }
             else if (KeySettings.Everywhere(key.PhysicalKeycode) is { } act) taken = Do(act);
             else if (key.PhysicalKeycode == Key.F4 || KeySettings.Moved(key.PhysicalKeycode)) taken = true;   // F4: the port opens the map with it, here that is one of the cheats; a key the player has moved must not reach the port
             else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { if (!Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed) && key.PhysicalKeycode == Key.B) OpenBuildings(); taken = true; }   // the letters belong to the card: R does not restart the mission here
@@ -214,8 +215,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public int? SettingsPage { get; set; }
     /// <summary>The action that waits for its new key.</summary>
     public string? Binding { get; set; }
-    public void ToggleSettings() { Binding = null; ReturnList = null; JournalPage = null; TrekOpen = false; SettingsPage = SettingsPage == null ? 0 : null; }
-    public bool WindowOpen => ReturnList != null || SettingsPage != null || JournalPage != null || TrekOpen;
+    public void ToggleSettings() { Binding = null; ReturnList = null; JournalPage = null; TrekOpen = BribeOpen = false; SettingsPage = SettingsPage == null ? 0 : null; }
+    public bool WindowOpen => ReturnList != null || SettingsPage != null || JournalPage != null || TrekOpen || BribeOpen;
     public Chronicle Journal { get; private set; } = null!;
     public Statistics Statistics { get; private set; } = null!;
     /// <summary>The listener of the battle: a method of this node, so the image of the world does not keep it.</summary>
@@ -227,7 +228,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public int? JournalPage { get; private set; }
     /// <summary>How many lines from the newest the page is scrolled.</summary>
     public int JournalScroll { get; set; }
-    public void ShowJournal(int? page) { SettingsPage = null; ReturnList = null; TrekOpen = false; JournalPage = page; JournalScroll = 0; }
+    public void ShowJournal(int? page) { SettingsPage = null; ReturnList = null; TrekOpen = BribeOpen = false; JournalPage = page; JournalScroll = 0; }
     public void ToggleJournal() => ShowJournal(JournalPage == null ? 0 : null);
     private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep(), Left = Left.Keep(), Plans = Plans.Keep() }.Write();
     private void RestoreState(string? line)
@@ -273,6 +274,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (button == MouseButton.Left && game.PendingOrder == 3)
         {
             if (!ground && game.Pick(world) is { } target && game.Battle.Attackable(target)) return false;   // the order of the port
+            if (Panel.Commands.Turncoats().Count > 0) { Tell("Оборотням укажите, кого бить"); return true; }
             if (Marches.Order(game.Selection, CellOf(world))) { game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color("ff6a4a")); }
             else Tell("Туда не пройти");
             game.CancelOrder(); return true;
@@ -292,7 +294,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     {
         game.TimeStopped = Halted || WindowOpen; game.Hud.Visible = !WindowOpen || !MapActive;   // the letters of the port are drawn above the panel
         game.GlideScroll = RemakeSettings.Smooth; if (!game.ReadyToPlay) return;
-        Motion.Tick(); QueueRedraw(); if (DisplayServer.GetName() != "headless" || _diplomacy > 0) GiveMouse(); else game.MessageMouse = null;
+        LeaveTalks(); Motion.Tick(); QueueRedraw(); if (DisplayServer.GetName() != "headless" || _diplomacy > 0) GiveMouse(); else game.MessageMouse = null;
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
@@ -316,7 +318,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
         DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans();
-        bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
+        bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64); DrawMasks(view);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
             float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);
