@@ -27,6 +27,7 @@ public partial class TestRunner : Node
                 case "campaign-soak": CampaignSoakChecks(); break;
                 case "campaign-random": CampaignRandomChecks(); break;
                 case "campaign-hour": CampaignHourChecks(); break;
+                case "player-research": PlayerResearchChecks(); break;
                 case "remake-opponents": RemakeOpponentChecks(); break;
                 case "teymur-roles": TeymurRoleChecks(); WalkContactChecks(); break;
                 case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
