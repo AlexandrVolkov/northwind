@@ -24,7 +24,7 @@ public delegate void OreDepletion(byte cargo, byte radius);
 /// <summary>Ore extraction, carrying and crediting from LE:1 and ARMY__02.WRK. See docs/ore-extraction.md.</summary>
 public static class OriginalOreRules
 {
-    public const byte EmptyWorker = 10, OreWorker = 8, TimberWorker = 11;
+    public const byte EmptyWorker = 10, OreWorker = 8, TimberWorker = 11, HordeEmptyWorker = 15, HordeTimberWorker = 16, HordeOreWorker = 17;
 
     private static uint U32(ReadOnlySpan<byte> raw, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(raw[offset..]);
     private static void Initialize(Span<byte> record, ReadOnlySpan<byte> template, byte workFlags, byte random)
@@ -34,20 +34,20 @@ public static class OriginalOreRules
         BinaryPrimitives.WriteUInt16LittleEndian(record[1..], frame); record[0x2e] = random;
     }
 
-    /// <summary>123D3 and the empty worker's WRK AH=7 (7F5/851..8FE). Returns native ZF=1.</summary>
+    /// <summary>123D3 and the empty worker's WRK AH=7 (7F5/851..8FE; the horde's A77/AB0..B49 with its own templates 15, 17 and 16). Returns native ZF=1.</summary>
     public static bool Grant(Span<byte> worker, ReadOnlySpan<byte> currentTemplate, ReadOnlySpan<byte> oreTemplate,
-        ReadOnlySpan<byte> timberTemplate, byte cargo, Func<byte> random)
+        ReadOnlySpan<byte> timberTemplate, byte cargo, Func<byte> random, bool horde = false)
     {
         if ((sbyte)worker[0x19] <= 0 || (U32(currentTemplate, 0x40) & 0x20000) == 0) return false;
-        if (worker[0x0e] != EmptyWorker) return false; // templates 8/11 ignore AH=7 with ZF=0
+        if (worker[0x0e] != (horde ? HordeEmptyWorker : EmptyWorker)) return false; // templates 8/11 (17/16) ignore AH=7 with ZF=0
         if (worker[0x31] != 0) return false;
         worker[0x31] = cargo;
         if (cargo == 3)
         {
-            worker[0x0e] = TimberWorker; Initialize(worker, timberTemplate, 0x13, random());
+            worker[0x0e] = horde ? HordeTimberWorker : TimberWorker; Initialize(worker, timberTemplate, 0x13, random());
             worker[0x14] = (byte)((worker[0x14] & 7) | 0x60); return true;
         }
-        if (cargo is 1 or 2) { worker[0x0e] = OreWorker; Initialize(worker, oreTemplate, 0x13, random()); return true; }
+        if (cargo is 1 or 2) { worker[0x0e] = horde ? HordeOreWorker : OreWorker; Initialize(worker, oreTemplate, 0x13, random()); return true; }
         worker[0x31] = 0; return false;
     }
 

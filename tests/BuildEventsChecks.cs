@@ -18,7 +18,7 @@ public partial class TestRunner
         {
             foreach (int link in new[] { 0x10, 0x1c, 0x28 }) if (r.Length > link && !(link == 0x28 && r.Length == 41)) r.AsSpan(link, Math.Min(4, r.Length - link)).Clear();
             if ((r[0], r[14]) is (1, 2) or (2, 2)) r.AsSpan(0x2d, 4).Clear();
-            if ((r[0], r[14]) is (1, 15) or (2, 10) or (2, 8)) r.AsSpan(0x32, 4).Clear();
+            if ((r[0], r[14]) is (1, 15) or (1, 17) or (2, 10) or (2, 8)) r.AsSpan(0x32, 4).Clear();
             BinaryPrimitives.WriteInt32LittleEndian(at, place); bytes.Write(at); bytes.Write(r);
         }
         if (fog) bytes.Write(battle.FogMap);

@@ -82,6 +82,8 @@ public sealed class SkirmishRules
     public bool OldBeaten { get; set; }
     /// <summary>A journal older than the version 30: the horde looks for the sites of its buildings by the templates of ARMY__02, its tent is built from one point of health, the fog opens in the middle of a step and the rest of the table of docs/ai-maps.md.</summary>
     public bool OldAiMaps { get; set; }
+    /// <summary>The journals before the version 32: a mine gave no ore to the workers of the horde (docs/player-maps.md).</summary>
+    public bool OldHordeOre { get; set; }
     /// <summary>The journals before the version 31: the troop of the player and its battle with the AI had the differences of docs/player-maps.md.</summary>
     public bool OldPlayerMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>

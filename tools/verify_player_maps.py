@@ -2,7 +2,8 @@
 
 The stand of verify_ai_maps (real 319F frames, no sound). A troop of the player with a leader is put near the castle of an enemy (A758, and 43E5 as every
 caller of A758 does), the war is declared by F000. "stand": no orders, the enemy comes; "attack": everybody is ordered to attack the castle;
-"army": a big army goes for the buildings around the castle.
+"army": a big army goes for the buildings around the castle;
+"ore": the workers of the horde at a mine.
 Recorded: the three random indices of every update and, every 60 updates, a digest of all the records of the pool and of the fog.
 """
 
@@ -27,6 +28,8 @@ TROOP = [20] + [0] * 6 + [1] * 5 + [17] + [18] * 4 + [21] * 3 + [16]
 DISTANCE = 13
 # "army": three such troops with the ballista, the invincible and two workers against all the buildings of the enemy near the castle.
 SCENES = {"stand": (3000, TROOP), "attack": (3000, TROOP), "army": (9000, TROOP * 3 + [26, 26, 27, 10, 10])}
+# "ore", only on a map of the horde: a mine of the horde (ARMY__02 6) near its castle and three of its workers (ARMY__01 15) with the order 60h: the ore, the way, the castle (docs/player-maps.md).
+ORE_MAPS, ORE = [3], (6000, [6, 15, 15, 15])
 # the reference of a fallen target stays (436E), the last point of health is not taken (912E).
 MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, bytes.fromhex("fe4e19"), b"\x90" * 3)]
 
@@ -34,7 +37,7 @@ MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, by
 def trace(game, mission, scene, updates=None, mutation=None, look=None):
     owner = OWNERS[mission]
     out = dict(map=mission, owner=owner, scene=scene, actors=[])
-    length, troop = SCENES[scene]
+    length, troop = ORE if scene == "ore" else SCENES[scene]
     updates = out["updates"] = updates or length
     load = initializer(game)
 
@@ -63,7 +66,8 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
                 raise ValueError(("Call", mission, scene, hex(entry)))
             return cpu.reg_read(UC_X86_REG_EDI)
 
-        template = lambda k: u(0x6CE + 2 * 86) + 171 * k
+        army = lambda k: 1 if k == 15 else 2
+        template = lambda k: u(0x6CE + army(k) * 86) + 171 * k
 
         def free(k, x, y):
             t = template(k)
@@ -87,8 +91,8 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
 
         def spawn(k, slot, x, y):
             w, h = read(template(k) + 3, 2)
-            at = call(0xA758, EAX=2 + 256 * slot, EBX=k + 256, ECX=x * 32 + w % 2 * 16, EDX=y * 32 + h % 2 * 16)
-            if (r := read(at, 15))[0] != 2 or r[3] != slot or r[14] != k:
+            at = call(0xA758, EAX=army(k) + 256 * slot, EBX=k + 256, ECX=x * 32 + w % 2 * 16, EDX=y * 32 + h % 2 * 16)
+            if (r := read(at, 15))[0] != army(k) or r[3] != slot or r[14] != k:
                 raise ValueError(("Spawn", k, x, y))
             call(0x43E5, EAX=at - pool, ESI=at)  # B181: whoever calls A758 writes the footprint
             return at
@@ -121,20 +125,22 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             end = u(0x983 + o * 245)
             cpu.mem_write(pool + end, bytes((end | 0xFFFF) + 1 - end))
         castles = [(r[3], pool + at) for at, r in objects() if r[0] in (1, 2) and r[14] == 2 and r[3] != owner and r[3] < 6]
+        if scene == "ore":
+            castles = [c for c in castles if read(c[1], 1)[0] == 1]
         enemy, castle = castles[0]
         out["enemy"] = enemy
         cpu.mem_write(0x50000, b"\x05" + bytes(8) + bytes([enemy]) + bytes(22))
         call(0xF000, EBX=owner, EDI=0x50000)
         x, y = u(castle + 4) // 32, u(castle + 8) // 32
         rows = u(0x18E2)
-        centre = min(((i - width // 2) ** 2 + (j - rows // 2) ** 2, i, j) for i in range(8, width - 8) for j in range(8, rows - 8) if max(abs(i - x), abs(j - y)) == DISTANCE and free(16, i, j))
+        centre = min(((i - width // 2) ** 2 + (j - rows // 2) ** 2, i, j) for i in range(8, width - 8) for j in range(8, rows - 8) if max(abs(i - x), abs(j - y)) == (8 if scene == "ore" else DISTANCE) and free(16, i, j))
         actors = []
         for k in troop:
             units = taken()
             near = sorted((max(abs(i - centre[1]), abs(j - centre[2])), i, j) for i in range(centre[1] - 14, centre[1] + 15) for j in range(centre[2] - 14, centre[2] + 15) if 2 < i < width - 3 and 2 < j < rows - 3)
-            wide = 1 if k in (16, 26) else 0
+            wide = 1 if k in (16, 26) else 2 if k == 6 else 0
             _, i, j = next(c for c in near if free(k, c[1], c[2]) and not any((c[1] + a, c[2] + b) in units for a in range(-wide, wide + 1) for b in range(-wide, wide + 1)))
-            actors.append((spawn(k, owner, i, j), k, i, j))
+            actors.append((spawn(k, enemy if scene == "ore" else owner, i, j), k, i, j))
         targets = [castle]
         if scene == "army":
             walls = lambda r: u(u(0x6CE + r[0] * 86) + r[14] * 171 + 0x40) & 8
@@ -142,12 +148,19 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             targets = [pool + at for _, at in sorted((near(at), at) for at, r in objects() if r[3] == enemy and walls(r))[:12]]
         for n, (at, k, i, j) in enumerate(actors):
             goal = targets[n % len(targets)]
-            if scene != "stand" and k != 10:  # 485D..4864: the order to attack
+            if scene in ("attack", "army") and k != 10:  # 485D..4864: the order to attack
                 cpu.mem_write(at + 0x1C, struct.pack("<I", goal - pool))
                 cpu.mem_write(at + 0x14, bytes([read(at + 0x14, 1)[0] & 7 | 0x50]))
+            if k == 6:  # a finished mine with gold
+                cpu.mem_write(at + 0x14, b"\0\0")
+                cpu.mem_write(at + 0x23, b"\1" + struct.pack("<I", 0x2000))
+            if k == 15:  # 53D3: to the mine
+                goal = actors[0][0]
+                cpu.mem_write(at + 0x1C, struct.pack("<I", goal - pool))
+                cpu.mem_write(at + 0x14, b"\x60")
             if k in (16, 26):  # a crew: the militiaman (template 0 of the army 2) has gone aboard
                 cpu.mem_write(at + 0x31, b"\0\2")
-            out["actors"].append(dict(place=at - pool, k=k, x=i, y=j, goal=goal - pool, raw=read(at, read(template(k), 1)[0]).hex()))
+            out["actors"].append(dict(place=at - pool, k=k, army=army(k), slot=read(at + 3, 1)[0], x=i, y=j, goal=goal - pool, raw=read(at, read(template(k), 1)[0]).hex()))
         out["castle"] = castle - pool
         out["start"] = list(read(0x19EB, 3))
         for at in list(BOUNDARIES) + [0xC06E, 0xC0A4]:
@@ -184,7 +197,7 @@ def generate(game):
         format_version=1,
         digest_every=DIGEST_EVERY,
         sources={n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ["NORWIND.EXE", "ARMY__01.WRK", "ARMY__02.WRK", "ARMY__03.WRK"]},
-        rows=[trace(game, m, s) for m in OWNERS for s in SCENES],
+        rows=[trace(game, m, s) for m in OWNERS for s in SCENES] + [trace(game, m, "ore") for m in ORE_MAPS],
     )
 
 
