@@ -14,10 +14,27 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public RemakePanel Panel { get; private set; } = null!;
     public Alerts Alerts { get; } = new(game);
     public ReturnPoints Returns { get; } = new(game);
-    /// <summary>The list of the autosaves is open (F8).</summary>
+    /// <summary>The time stands and orders are taken (the key Pause).</summary>
+    public bool Halted { get; private set; }
+    /// <summary>The window of the saves is open (F8): the three autosaves at most, then the six places of the player. The time stands meanwhile.</summary>
     public List<ReturnPoints.Point>? ReturnList { get; private set; }
-    public void ToggleReturns() { ReturnList = ReturnList == null ? Returns.List() : null; if (ReturnList is { Count: 0 }) { ReturnList = null; Tell("Автосохранений пока нет: первое через 5 минут игры"); } }
-    public void Return(int row) { if (ReturnList is not { } list || row < 0 || row >= list.Count) return; ReturnList = null; if (Returns.Load(list[row])) Tell("Вы вернулись к автосохранению"); }
+    private Image? _look;
+    public void ToggleReturns()
+    {
+        Replacing = -1; if (ReturnList != null) { ReturnList = null; return; }
+        _look = Returns.Look(); ReturnList = [.. Returns.List(), .. Returns.Own()];   // the picture before the window covers the map
+    }
+    /// <summary>The filled place that waits for the second press of «Сохранить».</summary>
+    public int Replacing { get; private set; } = -1;
+    /// <summary>A click on a save goes back to it.</summary>
+    public void Return(int row) { if (ReturnList is not { } list || row < 0 || row >= list.Count) return; if (list[row].Empty) { SaveInto(row); return; } ReturnList = null; Halted = false; if (Returns.Load(list[row])) Tell(list[row].Own ? "Игра загружена" : "Вы вернулись к автосохранению"); }
+    /// <summary>«Сохранить» of a place: a filled one asks once more.</summary>
+    public void SaveInto(int row)
+    {
+        if (ReturnList is not { } list || row < 0 || row >= list.Count || !list[row].Own) return;
+        if (!list[row].Empty && Replacing != row) { Replacing = row; return; }
+        int place = row - list.Count(p => !p.Own) + 1; Replacing = -1; if (Returns.SaveTo(place, _look)) Tell($"Игра сохранена, место {place}"); ReturnList = [.. Returns.List(), .. Returns.Own()];
+    }
     /// <summary>How many times faster the world may go.</summary>
     public static readonly int[] Speeds = [1, 2, 4];
     public void SetSpeed(int speed) { for (int k = 0; k < Speeds.Length && (int)game.Speed != speed; k++) game.ChangeSpeed(); }   // the port goes round 1, 2, 4
@@ -118,7 +135,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Pause } && game.ReadyToPlay && (MapActive || game.Battle.Paused)) { game.TogglePause(); GetViewport().SetInputAsHandled(); return; }
+        if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Pause } && game.ReadyToPlay && (MapActive || game.Battle.Paused)) { if (game.Battle.Paused) game.TogglePause(); else Halted = !Halted; GetViewport().SetInputAsHandled(); return; }
         if (!MapActive) return;
         bool taken = false;
         if (e is InputEventKey { Pressed: true, Echo: false, AltPressed: false, MetaPressed: false } key)
@@ -197,6 +214,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _Process(double delta)
     {
+        game.TimeStopped = Halted || ReturnList != null; game.Hud.Visible = ReturnList == null || !MapActive;   // the letters of the port are drawn above the panel
         if (!game.ReadyToPlay) return;
         QueueRedraw(); if (DisplayServer.GetName() != "headless" || _diplomacy > 0) GiveMouse(); else game.MessageMouse = null;
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");

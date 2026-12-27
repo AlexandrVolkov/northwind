@@ -38,6 +38,8 @@ public partial class SkirmishMain : Node2D
     public HashSet<uint> Selection { get; } = [];
     public Camera2D Camera { get; } = new();
     public float Speed { get; private set; } = 1;
+    /// <summary>The clock stands, everything else works: orders are taken. Never set by the port, whose pause (<see cref="Skirmish.Paused"/>) takes none.</summary>
+    public bool TimeStopped { get; set; }
     private Texture2D _terrain = null!, _sprites = null!, _spritesHorde = null!;
     private readonly Dictionary<(string, int, int), BattleFrame> _frames = [];
     private readonly Dictionary<int, Texture2D> _teamSheets = [];
@@ -874,7 +876,7 @@ public partial class SkirmishMain : Node2D
         Layout();
         if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
         if (Battle.Paused) { RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
-        long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
+        long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(TimeStopped ? 0 : delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
         ApplyLostLeaders(); SendHeroHome(); ApplyViewRequest();
         Campaign.Count((int)(Battle.UpdatesRun - before));
         if (Battle.LoopState != 3) { if (Campaign.State == 3) Campaign.State = 0; }   // a campaign «won» by the regions in an older build goes on

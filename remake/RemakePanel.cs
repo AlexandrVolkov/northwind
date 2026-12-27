@@ -35,8 +35,15 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public Rect2 MiniRect => new(28, 802, 264, 264);
     public Rect2 IdleRect => new(8, 706, 66, 56);
     public Rect2 HeroRect => new(8, 640, 66, 60);
-    public Rect2 ReturnRect(int row) => new(Wide / 2 - 260, 380 + row * 62, 520, 54);
-    private Rect2 ReturnBox => new(Wide / 2 - 284, 316, 568, 76 + 62 * (overlay.ReturnList?.Count ?? 0));
+    /// <summary>The cards of the window of the saves: the autosaves in the first line, the places of the player in the next two.</summary>
+    public Rect2 ReturnRect(int row)
+    {
+        int autos = overlay.ReturnList?.Count(p => !p.Own) ?? 0, line = row < autos ? 0 : 1 + (row - autos) / 3, column = row < autos ? row : (row - autos) % 3; float x = ReturnBox.Position.X + 24 + column * 250;
+        return new(x, ReturnBox.Position.Y + (line == 0 ? 66 : 90) + line * 154, 236, 148);
+    }
+    /// <summary>«Сохранить» at the foot of a card of the player.</summary>
+    public Rect2 SaveRect(int row) { var r = ReturnRect(row); return new(r.End.X - 118, r.Position.Y + 6, 112, 28); }
+    private Rect2 ReturnBox => new(Wide / 2 - 392, 202, 784, 558);   // below 200: the lower part of the layout moves with a narrow window
     private bool HasHero => game.Battle is { HasPlayer: true, Hero.Alive: true };
     public Rect2 MenuRect => new(0, 0, 524, 46);
     /// <summary>The buttons ×1, ×2, ×4 in the upper plank.</summary>
@@ -125,7 +132,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public void Press(Vector2 p, MouseButton button, bool shift = false, bool ctrl = false)
     {
         if (!overlay.MapActive) return;
-        if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) overlay.Return(Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1)); return; }
+        if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button != MouseButton.Left) return; int row = Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1); if (row >= 0 && returns[row].Own && SaveRect(row).HasPoint(p)) overlay.SaveInto(row); else overlay.Return(row); return; }
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
         if (button != MouseButton.Left) return;
         for (int k = 0; k < RemakeOverlay.Speeds.Length; k++) if (SpeedRect(k).HasPoint(p)) { overlay.SetSpeed(RemakeOverlay.Speeds[k]); return; }
@@ -199,7 +206,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawReturns();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawHalt(); DrawReturns();
     }
     private void DrawWood()
     {
@@ -359,13 +366,28 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawReturns()
     {
         if (overlay.ReturnList is not { } list || !overlay.MapActive) return;
-        var box = S(ReturnBox); DrawTextureRectRegion(Picture("wood"), box, new Rect2(Vector2.Zero, ReturnBox.Size), new Color(.7f, .7f, .7f)); DrawRect(box, Dark, false, 9 * Unit); DrawRect(box, Bronze, false, 4 * Unit);
-        Write("Вернуться к автосохранению", ReturnBox.Position + new Vector2(24, 18), 25, Ink, true); Write("F8", new(ReturnBox.End.X - 24, ReturnBox.Position.Y + 20), 21, Dim, false, true);
+        var box = S(ReturnBox); DrawTextureRectRegion(Picture("wood"), box, new Rect2(0, 0, 560, 520), new Color(.7f, .7f, .7f)); DrawRect(box, Dark, false, 9 * Unit); DrawRect(box, Bronze, false, 4 * Unit);
+        Write("Сохранения", ReturnBox.Position + new Vector2(24, 8), 26, Ink, true); Write("F8", new(ReturnBox.End.X - 24, ReturnBox.Position.Y + 12), 21, Dim, false, true); int autos = list.Count(p => !p.Own);
+        Write(autos > 0 ? "Автосохранения, каждые 5 минут" : "Автосохранений пока нет: первое через 5 минут игры", ReturnBox.Position + new Vector2(24, 42), 18, Dim); Write("Ваши места: щелчок загружает", ReturnBox.Position + new Vector2(24, 219), 19, Dim);
         for (int k = 0; k < list.Count; k++)
         {
-            var r = ReturnRect(k); int minutes = (int)list[k].Age.TotalMinutes; Box(r, Well, r.HasPoint(Mouse) ? Gold : Edge, 2);
-            Write(list[k].Title, r.Position + new Vector2(16, 13), Fit(_bold, list[k].Title, 21, 320), Ink, true); Write(minutes < 1 ? "только что" : minutes < 120 ? $"{minutes} мин назад" : $"{minutes / 60} ч назад", new(r.End.X - 16, r.Position.Y + 14), 19, Dim, false, true);
+            var r = ReturnRect(k); var point = list[k]; bool save = point.Own && SaveRect(k).HasPoint(Mouse), over = r.HasPoint(Mouse) && !save; Box(r, Well, over ? Gold : Edge, 2);
+            var face = new Rect2(r.Position + new Vector2(4, 4), new Vector2(228, 98)); if (point.Picture != null) DrawTextureRectRegion(point.Picture, S(face), new Rect2(0, 21, 320, 138), over ? Colors.White : new Color(.85f, .85f, .85f)); else DrawRect(S(face), new Color(CellBack, .6f));
+            if (point.Empty) { Write("Свободно", new(face.GetCenter().X - TextWidth(_bold, "Свободно", 21) / 2, face.GetCenter().Y - 4), 21, Dim, true); Write("щелчок сохраняет игру", r.Position + new Vector2(10, 112), 18, Dim); }
+            else
+            {
+                int minutes = (int)point.Age.TotalMinutes; string ago = minutes < 1 ? "только что" : minutes < 120 ? $"{minutes} мин назад" : minutes < 2880 ? $"{minutes / 60} ч назад" : $"{minutes / 1440} дн. назад";
+                Write(point.Title, r.Position + new Vector2(10, 101), Fit(_bold, point.Title, 19, 216), Ink, true); Write(ago, r.Position + new Vector2(10, 123), 17, Dim);
+            }
+            if (!point.Own || point.Empty) continue;
+            var button = SaveRect(k); bool sure = overlay.Replacing == k; string word = sure ? "Заменить?" : "Сохранить"; Box(button, new Color("2c1408e0"), save || sure ? Gold : Bronze, 1.5f); Write(word, new(button.GetCenter().X - TextWidth(_bold, word, 17) / 2, button.Position.Y + 2), 17, sure ? new Color("ff8f6a") : Ink, true);
         }
+    }
+    /// <summary>The time stands: said over the map.</summary>
+    private void DrawHalt()
+    {
+        if (!overlay.Halted || !overlay.MapActive || overlay.ReturnList != null) return; const string text = "Пауза. Приказы можно отдавать";
+        float width = TextWidth(_bold, text, 24) + 48; var r = new Rect2(Wide / 2 - width / 2, 62, width, 44); Box(r, new Color("160a05e0"), Bronze, 2); Write(text, r.Position + new Vector2(24, 6), 24, Gold, true);
     }
     private void DrawHint(RemakeCommand command)
     {
