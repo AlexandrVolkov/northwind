@@ -13,8 +13,8 @@ public partial class RemakePanel
     private bool HousesShown => HousesOpen && HasGrades && !overlay.WindowOpen;
     public Rect2 HousesRect => new(Wide - 492, 98, 480, 652);
     /// <summary>The two buttons at the left edge: the window, the switch.</summary>
-    public Rect2 HousesButton => new(8, 532, 66, 48);
-    public Rect2 AutoButton => new(8, 478, 66, 48);
+    public Rect2 HousesButton => new(8, 422, 66, 48);
+    public Rect2 AutoButton => new(8, 368, 66, 48);
     public Rect2 AutoRect => new(HousesRect.Position + new Vector2(16, 48), new Vector2(448, 40));
     public Rect2 LevelRect(int k) => new(HousesRect.Position + new Vector2(16 + k * 113, 122), new Vector2(109, 30));
     public Rect2 HouseRow(int row) => new(HousesRect.Position + new Vector2(16, 160 + row * 48), new Vector2(448, 45));

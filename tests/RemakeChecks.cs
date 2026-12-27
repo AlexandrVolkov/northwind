@@ -14,7 +14,7 @@ public partial class TestRunner
         var alone = packed.Instantiate<SkirmishMain>(); AddChild(alone); await Frames(2);
         Check(!alone.GetChildren().OfType<RemakeOverlay>().Any(), "The port alone has no overlay of the remake");
         Check(!alone.Hud.PanelHidden && alone.MapArea == null && alone.LetterScrolling, "The port alone keeps its panel, its map window and its keys");
-        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false, Smithy: false, Grades: false }, "The port alone has none of the new rules");
+        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false, Smithy: false, Grades: false, Bribes: false }, "The port alone has none of the new rules");
         alone.QueueFree(); await Frames(2);
 
         var director = RemakeDirector.Install(GetTree());
@@ -418,8 +418,8 @@ public partial class TestRunner
             Left(Row("army")); Check(overlay.Binding == "army", "A row waits for a key"); await RemakeShot("remake-keys"); await Key_(Key.Y); Check(overlay.Binding == null && KeySettings.Of("army") == Key.Y, "The whole army is on Y");
             Left(Row("hero")); await Key_(Key.Y); Check(KeySettings.Of("hero") == Key.Y && KeySettings.Of("army") == Key.F1, "A taken key changes places");
             Left(Row("hero")); await Key_(Key.Q); Check(overlay.Binding == "hero" && KeySettings.Of("hero") == Key.Y, "A letter of the grid of the buildings is refused"); await Key_(Key.F9); Check(KeySettings.Of("hero") == Key.Y, "and a key of the port"); await Key_(Key.Escape); Check(overlay.Binding == null && overlay.SettingsPage == 0, "Esc leaves the key alone");
-            Left(Row("M")); await Key_(Key.N); Check(KeySettings.Of("M") == Key.M, "An order does not take the key of the map"); await Key_(Key.O); Check(KeySettings.Of("M") == Key.O, "but takes a free letter"); await Key_(Key.F7);
-            game.SelectOne(b.PlayerCastle.Id); await Key_(Key.Y); Check(game.Selection.SetEquals([b.Hero.Id]), "Y selects the leader now"); await Key_(Key.O); Check(game.PendingOrder == 2, "O orders to walk"); game.CancelOrder(); await Key_(Key.M); Check(game.PendingOrder == 0, "M does not any more");
+            Left(Row("M")); await Key_(Key.N); Check(KeySettings.Of("M") == Key.M, "An order does not take the key of the map"); await Key_(Key.X); Check(KeySettings.Of("M") == Key.X, "but takes a free letter"); await Key_(Key.F7);
+            game.SelectOne(b.PlayerCastle.Id); await Key_(Key.Y); Check(game.Selection.SetEquals([b.Hero.Id]), "Y selects the leader now"); await Key_(Key.X); Check(game.PendingOrder == 2, "X orders to walk"); game.CancelOrder(); await Key_(Key.M); Check(game.PendingOrder == 0, "M does not any more");
             game.SelectOne(b.PlayerCastle.Id); double at = b.Elapsed; await Key_(Key.F2); Check(game.Selection.Contains(b.PlayerCastle.Id) && game.Battle == b && b.Elapsed >= at, "A key without an action does not reach the port"); await Key_(Key.R); Check(game.PendingOrder == 0, "The grid of the buildings stays"); await Key_(Key.Escape); game.CancelOrder();
             await Key_(Key.F7); Left(panel.SetRect(1)); Check(KeySettings.ByGrid && KeySettings.Letter("M") == "Q" && KeySettings.Of("hero") == Key.F1, "The set QWERT"); await Key_(Key.F7); game.SelectOne(b.Hero.Id); await Key_(Key.Q); Check(game.PendingOrder == 2, "Q orders to walk"); game.CancelOrder();
             await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "Y", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.Y && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
@@ -459,7 +459,7 @@ public partial class TestRunner
         game.Restart(); await Frames(2); var b = game.Battle; b.FrameBudgetMs = 0;
         await Key_(Key.Equal); await Key_(Key.Equal); Check(game.Speed == 4, "+ twice: ×4"); await Key_(Key.Equal); Check(game.Speed == 4, "and no faster"); await Key_(Key.Minus); Check(game.Speed == 2, "−: ×2"); await RemakeShot("remake-speed");
         void Step() { b.Advance(2 / b.Rules.TicksPerSecond); overlay._Process(.01); }
-        Step(); b.PlayerCastle.Health -= 3; Step(); Check(game.Speed == 1, "A blow brings ×1 back"); overlay.Panel.Press(overlay.Panel.SpeedRect(1).GetCenter(), MouseButton.Left); Check(game.Speed == 2, "The button ×2"); b.PlayerCastle.Health -= 3; Step(); Check(game.Speed == 2, "The same fight does not change it again"); overlay.SetSpeed(1);
+        Step(); b.PlayerCastle.Health -= 3; Step(); Check(game.Speed == 1, "A blow brings ×1 back"); overlay.Panel.Press(overlay.Panel.SpeedRect(2).GetCenter(), MouseButton.Left); Check(game.Speed == 2, "The button ×2"); b.PlayerCastle.Health -= 3; Step(); Check(game.Speed == 2, "The same fight does not change it again"); overlay.SetSpeed(1);
 
         game.FocusWorld(b.PlayerCastle.Position); await Frames(2); var here = game.VisibleWorld().GetCenter(); await Key_(Key.F6, ctrl: true); game.FocusWorld(new Vector2(3000, 3000)); await Frames(2); Check(game.VisibleWorld().GetCenter().DistanceTo(here) > 500, "The view is elsewhere");
         await Key_(Key.F6, shift: true); await Frames(2); Check(game.VisibleWorld().GetCenter().DistanceTo(here) < 40, "Shift+F6 returns to the place of Ctrl+F6"); Check(!overlay.UsePlace(3, false), "An empty place does nothing");
@@ -515,7 +515,7 @@ public partial class TestRunner
     {
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         string file = game.CampaignSavePath; game.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-remake-{System.Environment.ProcessId}.sav"); game.SetProcess(false);
-        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Grades: true }, "The remake has its rules");
+        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Grades: true, Bribes: true }, "The remake has its rules");
         void Run(Skirmish w, double seconds) { w.FrameBudgetMs = 0; for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
         // The repair by itself.
         var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");

@@ -218,6 +218,7 @@ public sealed partial class Skirmish
         else if (impact is { } hit && (target != null || !Rules.OldLostShot)) ResolveImpact(actor, target, hit);   // 945C..948B: the shot and the blow go to the point +28/+2A of 93AD; nobody asks whether the target still lives
         if (!actor.Alive) { FallenLeader(actor); actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
+        GoOnRetreating(actor);
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
         BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
@@ -412,7 +413,7 @@ public sealed partial class Skirmish
                 case WoundOnlyHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;
                 case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
                 {
-                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3]));
+                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3], actor));
                     g.Eax = found.Enemies; g.Ebx = found.Others; g.Edi = found.Target; g.Zf = found.Target == 0; return;
                 }
                 case 0x43b0:   // the footprint of the unit at its place: EAX = its reference, 0 = removed
@@ -664,7 +665,7 @@ public sealed partial class Skirmish
             /// <summary>D895 (FS:17B): AL != 0 takes the radius of a unit that moves (DAT[72]); results: EDI the best target, EAX the count of enemies, EBX of the others (ZF = no target).</summary>
             public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode)
             {
-                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]), list => _collected = list);
+                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor), list => _collected = list);
                 return (found.Target != 0, found.Enemies, found.Others, found.Target);
             }
             private List<uint>? _collected;
