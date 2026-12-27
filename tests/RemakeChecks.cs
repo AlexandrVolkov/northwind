@@ -302,7 +302,10 @@ public partial class TestRunner
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         async System.Threading.Tasks.Task Key_(Key code) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true }); await Frames(2); }
         game.Restart(); await Frames(3); var b = game.Battle; void Step() { b.Advance(2 / b.Rules.TicksPerSecond); overlay.Alerts.Tick(); }
-        await Key_(Key.Space); Check(!b.Paused, "Space does not pause"); await Key_(Key.Pause); Check(b.Paused, "The key Pause does"); await Key_(Key.Pause); Check(!b.Paused, "and lets go");
+        await Key_(Key.Space); Check(!b.Paused, "Space does not pause"); await Key_(Key.Pause); Check(overlay.Halted && game.TimeStopped && !b.Paused, "The key Pause stops the time");
+        // The time stands, the orders are taken, and they are done afterwards.
+        var man = b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(0, 5), 0); game.SelectOne(man.Id); long still = b.UpdatesRun; await Frames(8); var from = man.Cell; b.Move([man.Id], from + new Vector2I(3, 0)); await Frames(8); await RemakeShot("remake-halt");
+        Check(b.UpdatesRun == still && man.Goal != null && man.Cell == from, $"An order while the time stands ({b.UpdatesRun - still} updates)"); await Key_(Key.Pause); Check(!overlay.Halted && !game.TimeStopped, "Pause lets go"); for (int k = 0; k < 200 && man.Cell == from; k++) b.Advance(2 / b.Rules.TicksPerSecond); Check(man.Cell != from, "and he walks");
         var castle = b.PlayerCastle; game.FocusWorld(new Vector2(3000, 3000)); await Frames(2); Step(); int before = overlay.Alerts.Fresh.Count();
         castle.Health -= 5; Step(); castle.Health -= 5; Step(); Check(overlay.Alerts.Fresh.Count() == before + 1 && overlay.Alerts.Fresh.Last().Bad, "Two blows out of sight raise one alarm");
         await Key_(Key.Space); Check(game.VisibleWorld().HasPoint(castle.Position), "Space shows the place");
@@ -318,17 +321,21 @@ public partial class TestRunner
         Check(b.Metal == metal + wood && b.Gold == Math.Max(0, money + coins), $"The tax comes as foreseen ({coins}: {money} -> {b.Gold}; {wood}: {metal} -> {b.Metal})");
 
         // The autosaves: three are kept, the newest first; a load goes back.
-        var kept = Enumerable.Range(1, ReturnPoints.Count).Select(ReturnPoints.PathOf).ToArray(); var mine = kept.Where(System.IO.File.Exists).ToDictionary(p => p, System.IO.File.ReadAllBytes); foreach (var p in kept) System.IO.File.Delete(p);
+        var kept = Enumerable.Range(1, ReturnPoints.Count).Select(ReturnPoints.PathOf).ToArray(); var files = kept.Concat(Enumerable.Range(0, ReturnPoints.Places + 1).Select(ReturnPoints.PlaceOf)).SelectMany(p => new[] { p, p + ".jpg" }).ToArray(); var mine = files.Where(System.IO.File.Exists).ToDictionary(p => p, System.IO.File.ReadAllBytes); foreach (var p in files) System.IO.File.Delete(p);
         try
         {
-            overlay.ToggleReturns(); Check(overlay.ReturnList == null && overlay.Notice != "", "Without an autosave F8 says so");
+            overlay.ToggleReturns(); Check(overlay.ReturnList is { Count: 6 } empty && empty.All(p => p is { Own: true, Empty: true }), "Without a save F8 shows six free places"); overlay.ToggleReturns(); Check(overlay.ReturnList == null, "F8 closes the window");
             var times = new List<double>(); for (int k = 0; k < 4; k++) { var watch = System.Diagnostics.Stopwatch.StartNew(); overlay.Returns.Save(); GD.Print($"autosave {watch.ElapsedMilliseconds} ms"); times.Add(b.Elapsed); b.Advance(40 / b.Rules.TicksPerSecond); }
             Check(kept.All(System.IO.File.Exists) && !System.IO.File.Exists(ReturnPoints.PathOf(0)), "Three autosaves are kept");
-            await Key_(Key.F8); Check(overlay.ReturnList is { Count: 3 } && overlay.ReturnList[0].Title.Contains(", карта 1, "), $"F8 lists them ({overlay.ReturnList?[0].Title})");
-            await RemakeShot("remake-returns");
+            await Key_(Key.F8); Check(overlay.ReturnList is { Count: 9 } && overlay.ReturnList[0].Title.Contains(", карта 1, "), $"F8 lists them ({overlay.ReturnList?[0].Title})");
+            await Frames(2); Check(game.TimeStopped && !game.Hud.Visible, "The time stands behind the window"); double here = game.Battle.Elapsed; overlay.Panel.Press(overlay.Panel.ReturnRect(4).GetCenter(), MouseButton.Left);
+            Check(overlay.ReturnList is { Count: 9 } row && !row[4].Empty && row[3].Empty && System.IO.File.Exists(ReturnPoints.PlaceOf(2)) && !System.IO.File.Exists(ReturnPoints.PlaceOf(0)), "A click on a free place saves there"); if (DisplayServer.GetName() != "headless") Check(overlay.ReturnList![4].Picture != null && overlay.ReturnList[0].Picture != null, "with a picture");
+            var written = System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)); overlay.Panel.Press(overlay.Panel.SaveRect(4).GetCenter(), MouseButton.Left); Check(overlay.Replacing == 4 && System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)) == written, "A filled place asks first"); await RemakeShot("remake-returns");
+            overlay.Panel.Press(overlay.Panel.SaveRect(4).GetCenter(), MouseButton.Left); Check(overlay.Replacing == -1 && System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)) > written, "and is replaced by the second press");
             overlay.Panel.Press(overlay.Panel.ReturnRect(1).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - times[2]) < 1, $"The second row goes back to the second newest ({game.Battle.Elapsed:0.0}, {times[2]:0.0})");
+            await Frames(2); overlay.ToggleReturns(); overlay.Panel.Press(overlay.Panel.ReturnRect(4).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - here) < 1, $"The place of the player is loaded ({game.Battle.Elapsed:0.0}, {here:0.0})"); await Frames(2); Check(game.Hud.Visible && !game.TimeStopped, "and the time goes on");
         }
-        finally { foreach (var p in kept) if (mine.TryGetValue(p, out var bytes)) System.IO.File.WriteAllBytes(p, bytes); else System.IO.File.Delete(p); }
+        finally { foreach (var p in files) if (mine.TryGetValue(p, out var bytes)) System.IO.File.WriteAllBytes(p, bytes); else System.IO.File.Delete(p); }
     }
     /// <summary>The new rules: the return of the leader, here and to another map, the repair by itself; the journal repeats all of it.</summary>
     private async System.Threading.Tasks.Task RuleChecks(SkirmishMain game, RemakeOverlay overlay)
