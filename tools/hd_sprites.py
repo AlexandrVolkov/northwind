@@ -12,12 +12,13 @@ import argparse, hashlib, json, pathlib, time
 import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
+from hd_terrain import blades, grass
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "assets/imported"
 SPECKS = {("ARMY__00.EFF", i) for i in (30, 31, 32)}   # lightning: the darkest colour of the palette stands in the middle of the white
-SCALE, PAD = 4, 8          # PAD: clear pixels around a frame, so the neighbours do not change it
+SCALE, RIM, PAD = 4, 4, 8          # PAD: clear pixels around a frame, so the neighbours do not change it
 
 
 def bleed(rgb, keep):
@@ -66,7 +67,15 @@ def build(name, index, frames, pages, teams, network, out):
     started = time.time(); sheet = bleed(colour, solid); kept = ROOT / f"build/hd-raw/{hashlib.sha1(sheet.tobytes() + str(shape).encode()).hexdigest()[:16]}.png"
     if not kept.exists():   # the slow part, kept for the next run of the tool
         kept.parent.mkdir(parents=True, exist_ok=True); Image.fromarray(np.array(network.process_pil(Image.fromarray(sheet)).convert("RGB"))).save(kept)
-    big = np.array(Image.open(kept)); cover = outline(solid)
+    big = np.array(Image.open(kept))
+    if all(p.shape[0] % 32 == 0 and p.shape[1] % 32 == 0 and (p[..., 3] > 127).mean() > .95 for p, _ in items):
+        # a piece of the ground (a pile of ore, a field): the same grain as the ground of the map, straight edges up to the neighbour
+        for (pixels, _), (x, y) in zip(items, places):
+            h, w = pixels.shape[:2]; area = np.s_[y - RIM:y + h + RIM, x - RIM:x + w + RIM]; fine = np.s_[(y - RIM) * SCALE:(y + h + RIM) * SCALE, (x - RIM) * SCALE:(x + w + RIM) * SCALE]
+            lines = np.pad(blades(), ((RIM * SCALE, h * SCALE - 32 * SCALE + RIM * SCALE), (RIM * SCALE, w * SCALE - 32 * SCALE + RIM * SCALE)), "wrap")
+            green = big[fine].astype(np.float32); lines = lines * gaussian_filter((green[..., 1] > green[..., 0] * 1.15).astype(np.float32), 3)   # no strokes on stone and ploughed soil
+            big[fine] = grass(big[fine], sheet[area], lines); solid[area] = np.pad(solid[y:y + h, x:x + w], RIM, "edge")
+    cover = outline(solid)
     stem = f"{name.replace('.', '_')}_{index}"; out.mkdir(parents=True, exist_ok=True); base = big
     if owner.any():
         cloth = outline(owner & solid, .5, .36, .22); base = bleed(big, cloth <= 0)

@@ -31,7 +31,7 @@ def blades():
 def grass(big, small, strokes):
     """The network takes the grain of the grass for noise and wipes it off. What it wiped off is put back on the even places, with thin strokes as strong as the grain was there;
     the edges of stones, trees and bushes stay as the network drew them. big: a cell of the sheet, small: the same place in the original."""
-    cell = big.shape[0]; n = cell // SCALE; big = big.astype(np.float32); lost = small.astype(np.float32) - big.reshape(n, SCALE, n, SCALE, 3).mean((1, 3))
+    high, wide = big.shape[0] // SCALE, big.shape[1] // SCALE; big = big.astype(np.float32); lost = small.astype(np.float32) - big.reshape(high, SCALE, wide, SCALE, 3).mean((1, 3))
     grown = np.dstack([zoom(np.pad(lost[..., k], 2, "edge"), SCALE, order=3, mode="nearest", grid_mode=True)[2 * SCALE:-2 * SCALE, 2 * SCALE:-2 * SCALE] for k in range(3)])
     light = gaussian_filter(big.mean(-1), 1.5); slope = gaussian_filter(np.hypot(*np.gradient(light)), 3); even = np.clip(1.6 - slope / 2.2, 0, 1)[..., None]
     strength = gaussian_filter(np.abs(grown).mean(-1), 6)[..., None]; tint = big / np.maximum(big.mean(-1, keepdims=True), 1)
