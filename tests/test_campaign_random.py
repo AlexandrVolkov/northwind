@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from campaign_random import passed
+from campaign_random import passed, classify, orders
 
 
 class CampaignRandomTests(unittest.TestCase):
@@ -22,3 +22,22 @@ class CampaignRandomTests(unittest.TestCase):
             ("seed=7", "seed=8"),
         ):
             self.assertFalse(passed(log.replace(before, after), 1, 7, 10000))
+
+    def test_early_outcome(self):
+        log = (
+            "C143 start map=1 seed=1 ticks=10000\n"
+            "C143 end map=1 seed=1 tick=8704 compared=1000 outcome=Поражение orders=0:move 1 (2, 3) 1;25:attack 1 2 False\n"
+            "C# campaign-random: PASS (1 checks)\nexit=0\n"
+        )
+        self.assertEqual(classify(log, 1, 1, 10000), "EARLY")
+        self.assertEqual(list(orders(log)), ["move/accepted", "attack/rejected"])
+        for value in ("Поражение", "PASS", "compared=1000"):
+            self.assertEqual(classify(log.replace(value, ""), 1, 1, 10000), "REVIEW")
+        self.assertEqual(classify(log.replace("exit=0", "exit=124"), 1, 1, 10000), "TIMEOUT")
+        short = (
+            log.replace("8704 compared=1000", "3328 compared=0")
+            .replace("exit=0", "C143 incomplete continuation 0/1000\nexit=1")
+            .replace("PASS", "FAIL")
+        )
+        self.assertEqual(classify(short, 1, 1, 10000), "SHORT")
+        self.assertEqual(classify(short.replace("3328", "5500"), 1, 1, 10000), "REVIEW")

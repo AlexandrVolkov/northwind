@@ -2,6 +2,8 @@
 
 import argparse
 import os
+import re
+from collections import Counter
 from pathlib import Path
 import subprocess
 
@@ -19,6 +21,53 @@ def passed(log, world, seed, ticks):
     )
 
 
+def classify(log, world, seed, ticks):
+    if passed(log, world, seed, ticks):
+        return "PASS"
+    if log.endswith("exit=124\n"):
+        return "TIMEOUT"
+    # A normal campaign result may stop the clock before the requested budget.
+    end = re.search(
+        rf"^C143 end map={world} seed={seed} tick=(\d+) compared=(\d+) outcome=(.+?) orders=", log, re.M
+    )
+    horizon = min(1000, ticks - ticks // 2)
+    if (
+        end
+        and end[3].strip()
+        and int(end[1]) < ticks
+        and f"C143 start map={world} seed={seed} ticks={ticks}" in log.splitlines()
+        and int(end[2]) == max(0, int(end[1]) - ticks // 2) < horizon
+        and f"C143 incomplete continuation {end[2]}/{horizon}" in log
+        and log.endswith("exit=1\n")
+    ):
+        return "SHORT"
+    if (
+        end
+        and end[3].strip()
+        and int(end[1]) < ticks
+        and int(end[2]) == min(1000, ticks - ticks // 2)
+        and f"C143 start map={world} seed={seed} ticks={ticks}" in log.splitlines()
+        and "C# campaign-random: PASS (" in log
+        and log.endswith("exit=0\n")
+    ):
+        return "EARLY"
+    return "REVIEW"
+
+
+def orders(log):
+    for line in log.splitlines():
+        if line.startswith("C143 end ") and " orders=" in line:
+            for entry in line.split(" orders=", 1)[1].split(";"):
+                fields = entry.partition(":")[2].split()
+                if fields:
+                    result = (
+                        "issued"
+                        if fields[0] in ("answer", "empty")
+                        else "rejected" if fields[-1] in ("False", "0") else "accepted"
+                    )
+                    yield fields[0] + "/" + result
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("godot")
@@ -34,13 +83,19 @@ def main():
     version = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     folder = ROOT / "build" / "campaign-random" / version
     folder.mkdir(parents=True, exist_ok=True)
-    failures = 0
+    results, commands = Counter(), Counter()
     for world in map(int, args.maps.split(",")):
         if not 1 <= world <= 10:
             p.error("map must be 1..10")
         for seed in range(args.seed, args.seed + args.count):
             path = folder / f"{world}-{seed}-{args.ticks}.log"
-            if args.resume and path.exists() and passed(path.read_text(), world, seed, args.ticks):
+            if (
+                args.resume
+                and path.exists()
+                and passed(path.read_text(errors="replace"), world, seed, args.ticks)
+            ):
+                results["PASS"] += 1
+                commands.update(orders(path.read_text(errors="replace")))
                 continue
             env = dict(
                 os.environ,
@@ -69,10 +124,14 @@ def main():
                 except subprocess.TimeoutExpired:
                     code = 124
                 print(f"exit={code}", file=stream)
-            ok = code == 0 and passed(path.read_text(), world, seed, args.ticks)
-            print("PASS" if ok else "REVIEW", path, flush=True)
-            failures += not ok
-    return int(failures > 0)
+            log = path.read_text(errors="replace")
+            status = classify(log, world, seed, args.ticks)
+            results[status] += 1
+            commands.update(orders(log))
+            print(status, path, flush=True)
+    print("Games", dict(results))
+    print("Orders", dict(sorted(commands.items())))
+    return int(any(status != "PASS" for status in results))
 
 
 if __name__ == "__main__":
