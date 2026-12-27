@@ -64,3 +64,6 @@ class TalkWorldTests(unittest.TestCase):
 
     def test_march_sender(self):
         self.assert_sender("march", 94, 0x23773, 5, 4, 0x1B0)
+
+    def test_irvil_sender(self):
+        self.assert_sender("irvil", 32, 0xEE45, 0x152, 0x706, 0xA6F)

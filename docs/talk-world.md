@@ -35,3 +35,13 @@ python tools/verify_talk_world.py --game "$NORTHWIND_GAME" --map 1 --recipient 4
 Поле edd5 хранит шаг, смещение возврата от BASE, AX, BX и EBP. Эталон для диагностики, повтор в Godot на 6fe62505 ожидаемо не проходит.
 
 **Что сделать Claude.** Проверить происхождение EBP для March → Send(5) в OriginalAiRules.cs (локальная Send, строка 370, передаёт ноль). Для побайтового совпадения нужен параметр вызывающего кода. Константу из опыта подставлять нельзя.
+
+### Параметр реплики Ирвила
+
+Карта 7, знакомство с 3. На шаге 32 очередь 6, ячейка 1, сообщение 0x52 для 1. Первые 10 байт совпали, +0A в оригинале `6f0a0000`, в порте `00000000`. [Отправитель](message-senders.md) этой реплики — Ирвил, ARMY__03.WRK:13BD. Мост EE38 переносит DL в AH и [ESI+3] в BL. При вызове EDD5 по EE40 AX=0x152, BX=0x706, EBP=0xA6F. Отношение к предложению игрока не доказано, это третья сторона.
+
+```sh
+python tools/verify_talk_world.py --game "$NORTHWIND_GAME" --map 7 --recipient 3 --offer 3 --updates 100 --trace-senders --fixture tests/fixtures/talk-world-irvil.json --check
+```
+
+**Что сделать Claude.** Проверить передачу EBP из контекста Ирвила при OriginalIrvil.cs:40 → SkirmishRufin.cs:298. Say передаёт ноль для всех реплик. Пока проверено только это значение для 0x52, не переносить его на другие сообщения.
