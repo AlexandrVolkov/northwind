@@ -68,12 +68,12 @@ public partial class TestRunner
         }
     }
 
-    private (int Random, int Records) PlayerMap(JsonElement row, int updates, int every, bool old = false)
+    private (int Random, int Records) PlayerMap(JsonElement row, int updates, int every, bool old = false, bool sound = false)
     {
         MapAssets.Current = row.GetProperty("map").GetInt32(); byte owner = row.GetProperty("owner").GetByte(); var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
         using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), SkirmishMain.CampaignRules(scenario, owner))
-            { ImprovedAi = false, FrameBudgetMs = 0, SearchTimeLimitMs = 0, FlowAdapters = false, PlainPaths = true, NoDebris = true, NoSound = true, NoDefeat = true, TreeKillPercent = 0 };
-        battle.Rules.OldPlayerMaps = battle.Rules.OldPanelOrders = battle.Rules.OldHordeOre = battle.Rules.OldFallenBlows = battle.Rules.OldLeave = battle.Rules.OldDragonFire = old; string scene = row.GetProperty("scene").GetString()!; bool leaves = scene == "leave", road = scene.StartsWith("road"); if (leaves) { battle.CampaignFile = Skirmish.TempFile(); battle.CampaignPlace = ((byte)CampaignEpisode.Load().PlaceOf(MapAssets.Current)!.Value.X, (byte)CampaignEpisode.Load().PlaceOf(MapAssets.Current)!.Value.Y); } SkirmishMain.StartTweaks(battle); Skirmish.VoiceWithoutSound.CopyTo(battle.VoicePhase, 0); bool script = row.TryGetProperty("orders", out var orders), town = row.TryGetProperty("rich", out _);
+            { ImprovedAi = false, FrameBudgetMs = 0, SearchTimeLimitMs = 0, FlowAdapters = false, PlainPaths = true, NoDebris = true, NoSound = !sound, NoDefeat = true, TreeKillPercent = 0 };
+        battle.Rules.OldPlayerMaps = battle.Rules.OldPanelOrders = battle.Rules.OldHordeOre = battle.Rules.OldFallenBlows = battle.Rules.OldLeave = battle.Rules.OldDragonFire = old; string scene = row.GetProperty("scene").GetString()!; bool leaves = scene == "leave", road = scene.StartsWith("road"); if (leaves) { battle.CampaignFile = Skirmish.TempFile(); battle.CampaignPlace = ((byte)CampaignEpisode.Load().PlaceOf(MapAssets.Current)!.Value.X, (byte)CampaignEpisode.Load().PlaceOf(MapAssets.Current)!.Value.Y); } SkirmishMain.StartTweaks(battle); (sound ? Skirmish.VoiceWithSound : Skirmish.VoiceWithoutSound).CopyTo(battle.VoicePhase, 0); bool script = row.TryGetProperty("orders", out var orders), town = row.TryGetProperty("rich", out _);
         bool rich = town && row.GetProperty("scene").GetString() != "village"; if (town) { uint[] w = [.. row.GetProperty("rich").EnumerateArray().Select(v => v.GetUInt32())]; if (!rich) Check(battle.Resources == new ResourceQuad(w[0], w[1], w[2], w[3]), $"The stores of the map: {battle.Resources}"); battle.SetWallet(0, new(w[0], w[1], w[2], w[3])); } else if (!row.TryGetProperty("peace", out _)) battle.SendMessage(5, row.GetProperty("enemy").GetByte(), owner); for (int slot = 0; slot < 8; slot++) battle.ClearMessage(owner, slot, 5);   // the stand calls F000 alone: a message of war would end the invincible (154E)
         battle.SyncObjectPool(); var places = battle.Actors.Where(a => a.PoolRecord >= 0).ToDictionary(a => a.PoolRecord);
         foreach (var a in row.GetProperty("actors").EnumerateArray())
@@ -90,14 +90,15 @@ public partial class TestRunner
         {
             if (script) foreach (var o in orders.EnumerateArray().Where(o => o[0].GetInt32() + (o[1].GetString() == "build" ? 1 : 0) == n))   // the castle of the original builds in its next turn (FS:51), the port at the click
                 { bool done = TownOrder(battle, o); Check(done || town && !rich, $"The order of the update {n}: {o}"); }
+            if (sound) battle.Sounds.Clear();
             battle.Advance(1 / battle.Rules.TicksPerSecond);
             if (!parted && battle.RandomIndices.AsSpan().SequenceEqual(rng.AsSpan((n - 1) * 3, 3))) random = n; else parted = true;
-            if (n % every == 0 && town)
+            if ((n % every == 0 || sound && n == updates) && town)
             {
-                uint[] want = [.. row.GetProperty("stores")[n / every - 1].EnumerateArray().Select(v => v.GetUInt32())], have = [battle.Metal, battle.Wood, battle.Gold, battle.FreePeople, battle.Population.Used];
+                uint[] want = [.. row.GetProperty("stores")[(n - 1) / every].EnumerateArray().Select(v => v.GetUInt32())], have = [battle.Metal, battle.Wood, battle.Gold, battle.FreePeople, battle.Population.Used];
                 if (!poor && !have.SequenceEqual(want)) { poor = true; GD.Print($"player-maps: the stores of the update {n}: {string.Join(" ", have)}, the original {string.Join(" ", want)}"); apart = true; }
             }
-            if (n % every == 0 || (leaves || road) && n == updates) { if (!apart && BuildEventsDigest(battle, true) == row.GetProperty("digests")[(n + every - 1) / every - 1].GetString()) records = n; else apart = true; }
+            if (n % every == 0 || (leaves || road || sound) && n == updates) { if (!apart && BuildEventsDigest(battle, true) == row.GetProperty("digests")[(n + every - 1) / every - 1].GetString()) records = n; else apart = true; }
         }
         if (row.TryGetProperty("wallet", out var wallet))
         {

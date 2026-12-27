@@ -75,11 +75,13 @@ TOWNS = {"gang": (6000, GANG, (3000, 3000, 3000, 30)), "town": (6000, TOWN, (300
 MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, bytes.fromhex("fe4e19"), b"\x90" * 3)]
 
 
-def trace(game, mission, scene, updates=None, mutation=None, look=None):
-    town = TOWNS.get(scene)
+def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campaign=None):
+    town = (65000, campaign[1], None) if campaign else TOWNS.get(scene)
     road = scene in ROADS
     cave = scene == "cave" or scene in FALL
     owner = ROADS[scene] if road else 0 if town or cave else OWNERS[mission]
+    if campaign:
+        owner = campaign[0]
     out = dict(map=mission, owner=owner, scene=scene, actors=[])
     length, troop = (town[0], []) if town else ORE if scene == "ore" else (900, LEAVE) if scene == "leave" else (4500, SQUADS_ARMY) if scene == "squads" else (3000, TROOP * 2) if road else (3000, CAVE[1]) if scene in FALL else CAVE if cave else SCENES[scene]
     updates = out["updates"] = updates or length
@@ -87,10 +89,14 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
 
     def initialize(cpu, *a, **k):
         done = load(cpu, *a, **k)
+        if campaign:
+            cpu.mem_write(L3 + 0x9090, b"\x01")  # load sound banks like verify_world_sounds
         cpu.mem_write(0x30000, bytes(4096))  # the ninth participant of map 5 lies partly beyond the 1024 bytes the loader reads
         return done
 
     def observe(cpu, state, case, player, place):
+        if campaign:
+            cpu.mem_write(L3 + 0x9090, b"\0")  # no driver
         run(cpu, 0x1E6C2)
         read = lambda a, n: bytes(cpu.mem_read(a, n))
         u = lambda a: struct.unpack("<I", read(a, 4))[0]
@@ -177,6 +183,8 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
         if scene == "ore":
             castles = [c for c in castles if read(c[1], 1)[0] == 1]
         enemy, castle = castles[0]
+        if campaign:
+            enemy = 3  # the target, not the player castle used for the construction orders
         out["enemy"] = enemy
         stores = 0x97A + 245 * owner + 0x18
         if town:
@@ -256,6 +264,8 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
                 cpu.mem_write(at + 0x22, bytes([i, j]))
                 order(at, 1)
                 return [at - pool, i, j]
+            if campaign and not squads:
+                return None
             made = squads[whom]
             if not made:
                 return None
@@ -402,7 +412,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             last = scene == "leave" and read(0x1EC6, 1)[0] == 1 or road and read(0x1EC6, 1)[0] == 3
             if frame % 2 or last:
                 rng.append(read(0x19EB, 3).hex())
-                if now[0] % DIGEST_EVERY == 0 or last:
+                if now[0] % DIGEST_EVERY == 0 or last or (campaign and now[0] == updates):
                     digests.append(digest())
                     if town:
                         out.setdefault("stores", []).append(list(struct.unpack("<5I", read(stores, 20))))
