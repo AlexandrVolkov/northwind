@@ -64,7 +64,7 @@ public partial class RemakePanel
     private void DrawForge(SkirmishActor smithy, Vector2 at, float room)
     {
         var b = game.Battle; var (queue, done, whole) = b.ForgeWork(smithy); int me = smithy.Record[3];
-        if (queue.Length == 0) { Write("Кузница", at, 26, Ink, true); const string line = "Выберите улучшение: оно действует на всех воинов сразу"; Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); return; }
+        if (queue.Length == 0) { Write("Кузница", at, 26, Ink, true); const string line = "Выберите улучшение: оно действует на всех воинов сразу"; Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); DrawGradeLines(smithy, at + new Vector2(0, 62), room); return; }
         string head = $"Куётся: {RemakeCommands.LevelName(queue[0], b.UpgradeLevel(me, queue[0]) + 1)}"; Write(head, at, Fit(_bold, head, 21, room - 80), Ink, true); Write($"{Math.Max(0, Math.Ceiling((whole - done) / b.WorkSpeed(smithy))):0} с", new(at.X + room, at.Y), 21, Dim, false, true);
         Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), (float)(done / Math.Max(1, whole)), new Color("e0a63c"));
         for (int k = 0; k < Skirmish.ForgeQueue; k++)
