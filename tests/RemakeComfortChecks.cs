@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -251,6 +251,14 @@ public partial class TestRunner
             void Row(int k, bool many = false) => p.Press(p.TradeRow(k).GetCenter(), MouseButton.Left, many); Row(0); Check(b.Resources is { First: 150, Second: 90, Third: 500 }, $"Ore for gold ({b.Resources})"); Row(1); Check(b.Resources.Second == 90 && overlay.Notice.Contains("Нужно 100 дерева"), $"Too little wood ({overlay.Notice})");
             Row(3, true); Check(b.Resources is { First: 150, Second: 290, Third: 100 }, $"With Shift as much as the gold allows ({b.Resources})"); Row(2); Check(b.Resources.First == 150, "No more gold"); var sum = overlay.Statistics.Sum(-1, false).Of(Northwind.Remake.Statistics.Row.Trade); Check(sum is [-100, 200, -350], $"The statistics know of it ({string.Join(", ", sum)})");
             overlay.ShowJournal(4); await Shot("remake-trade-counts"); overlay.ShowJournal(null); await Fresh(); var start = b.Resources; Check(b.Trade(false, false, 3) == 3 && b.Resources.Third == start.Third + 150, "Three loads at once"); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "trade") with { Image = null }); Check(again.Resources is { First: 700, Third: 1150 }, $"The journal repeats it ({again.Resources})"); again.Dispose(); p.TradeOpen = false;
+        }
+        // The dragon of the map 10 in both graphics: his frames are larger than the cells of the atlas (tests/AtlasChecks.cs).
+        async System.Threading.Tasks.Task DragonShots()
+        {
+            if (!drawn) return; bool fine = RemakeSettings.Hd; await Fresh(); Check(game.TravelTo(10), "To the dragon"); b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; b.SetCheats(SkirmishCheats.OpenMap); Run(1);
+            var dragon = b.SceneryObjects.First(Skirmish.IsDragon); dragon.Record[0x15] = 1; dragon.Record[0x17] &= 0x7f; for (int k = 0; k < 400 && dragon.Record[0x15] < 2; k++) b.Advance(1.001 / b.Rules.TicksPerSecond);
+            foreach (bool hd in new[] { false, true }) { RemakeSettings.Set(hd: hd); game.FocusWorld(dragon.Position); await Frames(2); b.SetCheats(SkirmishCheats.OpenMap); await Shot($"remake-dragon-{(hd ? "hd" : "pixels")}"); }
+            RemakeSettings.Set(hd: fine);
         }
         // 78: the veterans have names.
         async System.Threading.Tasks.Task VeteranChecks()
