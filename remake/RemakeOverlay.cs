@@ -409,7 +409,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             }
         }
     }
-    /// <summary>The reach of the chosen shooters, and of a tower while its place is sought.</summary>
+    /// <summary>The reach of the chosen towers (not of the men: the user, 27.12), and of a tower while its place is sought.</summary>
     public List<Rect2I> Reaches()
     {
         if (!RemakeSettings.Reach) return [];
@@ -418,7 +418,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             var cell = CellOf(GetGlobalMousePosition()); if (Panel.Covers(GetViewport().GetMousePosition())) return [];
             var raw = Convert.FromHexString(tower.RawRecordHex); return [game.PlacingTower == TowerKind.Scout ? Reach.Sight(cell) : Reach.Area(cell, raw, raw[0x72])];
         }
-        return [.. game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a.Team == 0).Select(Reach.Of).OfType<Rect2I>()];
+        return [.. game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Structure: true }).Select(Reach.Of).OfType<Rect2I>()];
     }
     private void DrawReach()
     {

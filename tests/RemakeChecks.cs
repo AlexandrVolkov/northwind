@@ -379,12 +379,12 @@ public partial class TestRunner
         {
             var at = b.PlayerCastle.Cell + new Vector2I(-2, 7); var archer = b.SpawnForTest(1, at, 0); var other = b.SpawnForTest(1, at + new Vector2I(3, 0), 0); var man = b.SpawnForTest(0, at + new Vector2I(1, 1), 0);
             game.Selection.Clear(); game.Selection.Add(man.Id); Check(overlay.Reaches().Count == 0, "A swordsman has no reach to show");
-            game.Selection.Clear(); game.Selection.Add(archer.Id); var area = overlay.Reaches().Single(); int r = archer.Parameters[0x72];
+            game.Selection.Clear(); game.Selection.Add(archer.Id); Check(overlay.Reaches().Count == 0, "The border is for the towers alone"); var area = Reach.Of(archer)!.Value; int r = archer.Parameters[0x72];
             Check(r > 1 && area == new Rect2I(archer.Cell - Vector2I.One * r, Vector2I.One * (2 * r + 1)), $"An archer reaches {r} cells to every side");
             var clip = OriginalTargetRules.Clip((byte)archer.Cell.X, (byte)archer.Cell.Y, (byte)(archer.Parameters[3] + 2 * r), (byte)(archer.Parameters[4] + 2 * r), (byte)b.Map.Width, (byte)b.Map.Height);
             Check(clip == ((byte)area.Position.X, (byte)area.Position.Y, (byte)(area.End.X - 1), (byte)(area.End.Y - 1)), "the same cells as in the search of the original");
-            Check(Reach.Border([area]).Count == 4 * area.Size.X, "One archer: a square"); game.Selection.Add(other.Id);
-            Check(Reach.Border(overlay.Reaches()).Count == 4 * area.Size.X + 6, "Two of them: one border around both"); game.FocusWorld(archer.Position); await RemakeShot("remake-reach");
+            Check(Reach.Border([area]).Count == 4 * area.Size.X, "One archer: a square"); Check(Reach.Border([area, Reach.Of(other)!.Value]).Count == 4 * area.Size.X + 6, "Two of them: one border around both");
+            var tower = b.SpawnForTest(13, at + new Vector2I(7, 3), 0); game.Selection.Add(other.Id); game.Selection.Add(tower.Id); Check(overlay.Reaches().SequenceEqual([Reach.Of(tower)!.Value]), "A chosen tower shows it"); game.FocusWorld(tower.Position); await RemakeShot("remake-reach");
             RemakeSettings.Set(reach: false); Check(overlay.Reaches().Count == 0, "The switch hides it"); game.Selection.Clear();
         }
         finally { RemakeSettings.Set(reach: true); RemakeSettings.Keep = kept; }
