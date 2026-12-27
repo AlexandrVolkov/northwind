@@ -16,7 +16,7 @@ class PlayerMapsTests(unittest.TestCase):
         self.rows = {(r["map"], r["scene"]): r for r in self.fixture["rows"]}
 
     def test_coverage(self):
-        self.assertEqual(set(self.rows), {(m, s) for m in range(2, 10) for s in ("stand", "attack", "army")} | {(3, "ore")} | {(1, s) for s in TOWNS})
+        self.assertEqual(set(self.rows), {(m, s) for m in range(2, 10) for s in ("stand", "attack", "army")} | {(3, "ore"), (10, "cave")} | {(1, s) for s in TOWNS})
         for row in self.rows.values():
             self.assertEqual(len(row["rng"]), row["updates"] * 6)
             self.assertEqual(len(row["digests"]), row["updates"] // self.fixture["digest_every"])

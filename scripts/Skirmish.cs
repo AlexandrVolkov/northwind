@@ -1843,7 +1843,7 @@ public sealed partial class Skirmish : IDisposable
     private const byte DebrisAttack = 16;
     /// <summary>For the checks against the original (mode siege): the debris the user asked for hurts nobody.</summary>
     [field: ImageDefault] internal bool NoDebris { get; set; }
-    /// <summary>The checks against the stand, which has no 44C0: the fall of the leader does not end the game.</summary>
+    /// <summary>The checks against the stand, which has no 44C0: the fall of the leader does not end the game, nor does the way out of the cave (map 10)</summary>
     [field: ImageDefault] internal bool NoDefeat { get; set; }
     /// <summary>For the comparison with the original: a game without a sound card, where 1416B returns before it takes a byte of the third stream.</summary>
     [field: ImageDefault] internal bool NoSound { get; set; }

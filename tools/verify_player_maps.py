@@ -31,6 +31,8 @@ DISTANCE = 13
 SCENES = {"stand": (3000, TROOP), "attack": (3000, TROOP), "army": (9000, TROOP * 3 + [26, 26, 27, 10, 10])}
 # "ore", only on a map of the horde: a mine of the horde (ARMY__02 6) near its castle and three of its workers (ARMY__01 15) with the order 60h: the ore, the way, the castle (docs/player-maps.md).
 ORE_MAPS, ORE = [3], (6000, [6, 15, 15, 15])
+# "cave", the map 10: two troops and three spare catapults against the dragon and his living trees.
+CAVE_MAPS, CAVE = [10], (6000, TROOP * 2 + [26, 16, 16])
 # The map 1, the castle of Oleg: (update, order, whom, what); whom: a template of the player (the n-th of them) or "castle"; the building and the workers come from the orders before.
 TOWN_MAPS = [1]
 TOWN = [
@@ -52,9 +54,10 @@ MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, by
 
 def trace(game, mission, scene, updates=None, mutation=None, look=None):
     town = TOWNS.get(scene)
-    owner = 0 if town else OWNERS[mission]
+    cave = scene == "cave"
+    owner = 0 if town or cave else OWNERS[mission]
     out = dict(map=mission, owner=owner, scene=scene, actors=[])
-    length, troop = (town[0], []) if town else ORE if scene == "ore" else SCENES[scene]
+    length, troop = (town[0], []) if town else ORE if scene == "ore" else CAVE if cave else SCENES[scene]
     updates = out["updates"] = updates or length
     load = initializer(game)
 
@@ -145,6 +148,8 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             end = u(0x983 + o * 245)
             cpu.mem_write(pool + end, bytes((end | 0xFFFF) + 1 - end))
         castles = [(r[3], pool + at) for at, r in objects() if r[0] in (1, 2) and r[14] == 2 and (r[3] == owner) == bool(town) and r[3] < 6]
+        if cave:
+            castles = [(r[3], pool + at) for at, r in objects() if r[0] == 3 and r[14] == 27]
         if scene == "ore":
             castles = [c for c in castles if read(c[1], 1)[0] == 1]
         enemy, castle = castles[0]
@@ -159,7 +164,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             call(0xF000, EBX=owner, EDI=0x50000)
         x, y = u(castle + 4) // 32, u(castle + 8) // 32
         rows = u(0x18E2)
-        centre = min(((i - width // 2) ** 2 + (j - rows // 2) ** 2, i, j) for i in range(8, width - 8) for j in range(8, rows - 8) if max(abs(i - x), abs(j - y)) == (8 if scene == "ore" else DISTANCE) and free(16, i, j))
+        centre = min(((i - width // 2) ** 2 + (j - rows // 2) ** 2, i, j) for i in range(8, width - 8) for j in range(8, rows - 8) if max(abs(i - x), abs(j - y)) == (8 if scene in ("ore", "cave") else DISTANCE) and free(16, i, j))
 
         def nth(k, n):
             found = [pool + at for at, r in objects() if r[3] == owner and r[0] == 2 and r[14] == k]
@@ -226,9 +231,11 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             walls = lambda r: u(u(0x6CE + r[0] * 86) + r[14] * 171 + 0x40) & 8
             near = lambda at: max(abs(u(pool + at + 4) // 32 - x), abs(u(pool + at + 8) // 32 - y))
             targets = [pool + at for _, at in sorted((near(at), at) for at, r in objects() if r[3] == enemy and walls(r))[:12]]
+        if cave:
+            targets += [pool + at for _, at in sorted((max(abs(u(pool + at + 4) // 32 - x), abs(u(pool + at + 8) // 32 - y)), at) for at, r in objects() if r[0] == 3 and r[14] == 7)[:4]]
         for n, (at, k, i, j) in enumerate(actors):
             goal = targets[n % len(targets)]
-            if scene in ("attack", "army") and k != 10:  # 485D..4864: the order to attack
+            if scene in ("attack", "army", "cave") and k != 10:  # 485D..4864: the order to attack
                 cpu.mem_write(at + 0x1C, struct.pack("<I", goal - pool))
                 cpu.mem_write(at + 0x14, bytes([read(at + 0x14, 1)[0] & 7 | 0x50]))
             if k == 6:  # a finished mine with gold
@@ -283,7 +290,7 @@ def generate(game):
         format_version=1,
         digest_every=DIGEST_EVERY,
         sources={n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ["NORWIND.EXE", "ARMY__01.WRK", "ARMY__02.WRK", "ARMY__03.WRK"]},
-        rows=[trace(game, m, s) for m in OWNERS for s in SCENES] + [trace(game, m, "ore") for m in ORE_MAPS] + [trace(game, m, s) for m in TOWN_MAPS for s in TOWNS],
+        rows=[trace(game, m, s) for m in OWNERS for s in SCENES] + [trace(game, m, "ore") for m in ORE_MAPS] + [trace(game, m, "cave") for m in CAVE_MAPS] + [trace(game, m, s) for m in TOWN_MAPS for s in TOWNS],
     )
 
 
