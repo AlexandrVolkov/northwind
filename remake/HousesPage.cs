@@ -13,8 +13,8 @@ public partial class RemakePanel
     private bool HousesShown => HousesOpen && HasGrades && !overlay.WindowOpen;
     public Rect2 HousesRect => new(Wide - 492, 98, 480, 652);
     /// <summary>The two buttons at the left edge: the window, the switch.</summary>
-    public Rect2 HousesButton => new(8, 422, 66, 48);
-    public Rect2 AutoButton => new(8, 368, 66, 48);
+    public Rect2 HousesButton => new(78, 586, 66, 48);
+    public Rect2 AutoButton => new(78, 530, 66, 50);
     public Rect2 AutoRect => new(HousesRect.Position + new Vector2(16, 48), new Vector2(448, 40));
     public Rect2 LevelRect(int k) => new(HousesRect.Position + new Vector2(16 + k * 113, 122), new Vector2(109, 30));
     public Rect2 HouseRow(int row) => new(HousesRect.Position + new Vector2(16, 160 + row * 48), new Vector2(448, 45));
@@ -50,8 +50,8 @@ public partial class RemakePanel
         var home = ToScreen(HousesButton.GetCenter() + new Vector2(-4, 4)); DrawColoredPolygon([home + new Vector2(-15, 0) * u, home + new Vector2(0, -14) * u, home + new Vector2(15, 0) * u], Gold); DrawRect(new Rect2(home + new Vector2(-10, 1) * u, new Vector2(20, 12) * u), Gold); DrawRect(new Rect2(home + new Vector2(-3, 5) * u, new Vector2(6, 8) * u), Dark);
         Write(KeySettings.Name("houses"), HousesButton.Position + new Vector2(4, 0), 15, Gold, true, false, true); Write(low.ToString(), HousesButton.End - new Vector2(5, 25), 20, low > 0 ? Gold : Dim, true, true, true);
         Arrow(AutoButton.GetCenter() + new Vector2(0, -6), 1, auto ? Ready : new Color("8a7a66")); string word = auto ? "АВТО" : "ВЫКЛ"; Write(word, new(AutoButton.GetCenter().X - TextWidth(_bold, word, 15) / 2, AutoButton.End.Y - 19), 15, auto ? Gold : Dim, true, false, true);
-        if (overlay.MapActive && HousesButton.HasPoint(Mouse)) Write($"Уровни зданий: можно улучшить {low}", new(82, HousesButton.Position.Y + 12), 19, Ink, true, false, true);
-        if (overlay.MapActive && AutoButton.HasPoint(Mouse)) Write(auto ? "Автоулучшение зданий включено" : "Автоулучшение зданий выключено", new(82, AutoButton.Position.Y + 12), 19, Ink, true, false, true);
+        if (overlay.MapActive && HousesButton.HasPoint(Mouse)) Write($"Уровни зданий: можно улучшить {low}", new(152, HousesButton.Position.Y + 12), 19, Ink, true, false, true);
+        if (overlay.MapActive && AutoButton.HasPoint(Mouse)) Write(auto ? "Автоулучшение зданий включено" : "Автоулучшение зданий выключено", new(152, AutoButton.Position.Y + 12), 19, Ink, true, false, true);
         if (!HousesShown || !overlay.MapActive) return;
 
         var box = S(HousesRect); DrawTextureRectRegion(Picture("wood"), box, new Rect2(0, 0, 480, 520), new Color(.7f, .7f, .7f)); DrawRect(box, Dark, false, 9 * u); DrawRect(box, Bronze, false, 4 * u);

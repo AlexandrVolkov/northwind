@@ -218,6 +218,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             case "alarm": RingAlarm(); break;
             case "houses": Panel.HousesOpen = !Panel.HousesOpen; break;
             case "gates": TurnGates(false); break;
+            case "tribute": Panel.TakeTribute(); break;
             case "swap": Smash = !Smash; Tell(Smash ? "Правая кнопка ломает здания" : "Правая кнопка захватывает здания"); break;
             case "keys": break;   // held: RemakePanel.DrawKeys
             case "kinds": return NextKind();   // one kind only: the campaign map, as in the port

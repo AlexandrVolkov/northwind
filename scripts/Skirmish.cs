@@ -34,6 +34,8 @@ public sealed class SkirmishRules
     public bool PaceTogether { get; set; }
     /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): the order to withdraw, on which a man does not turn round to fight (<see cref="Skirmish.Retreat"/>).</summary>
     public bool Retreats { get; set; }
+    /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12): the tribute out of turn (<see cref="Skirmish.CollectTribute"/>).</summary>
+    public bool ExtraTribute { get; set; }
     /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): the player chooses what his laboratory researches; what was paid for another item stays paid.</summary>
     public bool ChooseResearch { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
