@@ -75,7 +75,7 @@ TOWNS = {"gang": (6000, GANG, (3000, 3000, 3000, 30)), "town": (6000, TOWN, (300
 MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, bytes.fromhex("fe4e19"), b"\x90" * 3)]
 
 
-def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campaign=None, research=False):
+def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campaign=None, research=False, diplomacy=False):
     town = (65000, campaign[1], None) if campaign else TOWNS.get(scene)
     road = scene in ROADS
     cave = scene == "cave" or scene in FALL
@@ -305,6 +305,9 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campa
             """What a click of the player writes. Returns the numbers for the port."""
             if kind in ("box", "one", "out", "march", "halt", "strike", "seize", "wood", "ore"):
                 return group(kind, whom, what)
+            if diplomacy and kind == "message":
+                call(0xEDD5, EAX=whom | (what << 8), EBX=owner | (what << 8))
+                return [whom, what]
             if campaign and kind == "war":
                 # EDD5, message 5: AH/BH = recipient, BL = sender, EBP = parameter.
                 call(0xEDD5, EAX=5 | (whom << 8), EBX=owner | (whom << 8))
@@ -431,6 +434,17 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campa
                             tree.hex(), read(0x97A + 245 * owner + 0xCD, 20).hex(),
                             read(lab + 0x15, 1).hex() + read(lab + 0x22, 7).hex() if lab else "",
                         ])
+                if diplomacy:
+                    participants = []
+                    count = read(0x6C6, 1)[0]
+                    for slot in range(count):
+                        part = read(0x97A + slot * 245, 245)
+                        queue = [[i, part[at:at+14].hex()] for i in range(8)
+                                 if part[at := 0x34 + i*14] != 0xff]
+                        participants.append([part[0x12:0x16].hex(),part[0xb9:0xb9+count].hex(),queue])
+                    changes = out.setdefault("diplomacy", [])
+                    if not changes or changes[-1][1] != participants:
+                        changes.append([now[0],participants])
                 if look:
                     look(now[0], {at: read(pool + at, sizes.get((r[0], r[14]), 50)) for at, r in objects()}, [read(u(0x6BA) + o * 0x1A35, 0x1A35) for o in range(read(0x6C6, 1)[0])])
             if last:

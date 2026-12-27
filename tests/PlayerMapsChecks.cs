@@ -36,6 +36,11 @@ public partial class TestRunner
     private static bool TownOrder(Skirmish battle, JsonElement order)
     {
         battle.SyncObjectPool(); int[] v = [.. order.EnumerateArray().Skip(2).Select(x => x.GetInt32())]; SkirmishActor At(int place) => battle.Actors.First(a => a.PoolRecord == place); string kind = order[1].GetString()!;
+        if (kind == "message")
+        {
+            battle.SendMessage((byte)v[0], (byte)v[1], (byte)battle.Rules.PlayerSlot);
+            return true;
+        }
         if (kind == "war")
         {
             byte player = (byte)battle.Rules.PlayerSlot;
@@ -92,6 +97,8 @@ public partial class TestRunner
         }
         var third = typeof(Skirmish).GetField("_aiRandom3", BindingFlags.NonPublic | BindingFlags.Instance)!; var start = row.GetProperty("start"); battle.SeedForTest(start[0].GetByte(), start[1].GetByte()); third.SetValue(battle, start[2].GetByte());
         byte[] rng = Convert.FromHexString(row.GetProperty("rng").GetString()!); int random = 0, records = 0; bool parted = false, apart = false, poor = false;
+        int change = 0;
+        bool talk = row.TryGetProperty("diplomacy", out var changes);
         for (int n = 1; n <= updates; n++)
         {
             if (script) foreach (var o in orders.EnumerateArray().Where(o => o[0].GetInt32() + (o[1].GetString() == "build" ? 1 : 0) == n))   // the castle of the original builds in its next turn (FS:51), the port at the click
@@ -109,6 +116,11 @@ public partial class TestRunner
                 }
             if (sound) battle.Sounds.Clear();
             battle.Advance(1 / battle.Rules.TicksPerSecond);
+            if (talk)
+            {
+                if (change + 1 < changes.GetArrayLength() && changes[change + 1][0].GetInt32() == n) change++;
+                CompareTalkWorld(battle.Diplomacy, n, changes[change][1]);
+            }
             if (!parted && battle.RandomIndices.AsSpan().SequenceEqual(rng.AsSpan((n - 1) * 3, 3))) random = n; else
             {
                 if (!parted && sound) GD.Print($"C147 RNG {n} port={Convert.ToHexString(battle.RandomIndices.AsSpan())} x86={Convert.ToHexString(rng.AsSpan((n-1)*3,3))}");
