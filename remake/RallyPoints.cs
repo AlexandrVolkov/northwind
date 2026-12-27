@@ -47,7 +47,7 @@ public sealed class RallyPoints(SkirmishMain game)
         {
             var centre = (Vector2)point * 32 + Vector2.One * 16;
             if (b.Actors.FirstOrDefault(m => m is { Team: 0, Alive: true } && Skirmish.IsMine(m) && b.Bounds(m).HasPoint(centre)) is { } mine && b.WorkMine([unit.Id], mine.Id)) return true;
-            if (b.Harvestable(point) && b.GatherTimber([unit.Id], point) > 0) return true;
+            if (b.Fellable(point) && b.GatherTimber([unit.Id], point) > 0) return true;
         }
         return b.Move([unit.Id], point) > 0;
     }

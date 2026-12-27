@@ -157,7 +157,7 @@ public sealed partial class Skirmish
     {
         // Sawmills and mines may be raised anywhere on the map (user, 22.11); the other buildings keep the radius around the castle.
         bool anywhere = !NearCastleOnly(template);
-        if (!Inside(cell) || !PlayerCastle.Alive || (!anywhere && (new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16)).DistanceTo(PlayerCastle.Position) > Rules.Economy.BuildRadius))
+        if (!Inside(cell) || !PlayerCastle.Alive || (!anywhere && !InReach(new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16))))
             return new(ConstructionPlacementStatus.Rejected);
         var parameters = template.Construction;
         var result = OriginalConstructionRules.ProbePlacement(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells,
@@ -310,7 +310,7 @@ public sealed partial class Skirmish
         int count = 0;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && EmptyWorkerScript(a)))
         {
-            worker.LastJob = new WorkerJob(WorkerJobKind.Timber, tree, 0); worker.IdleSince = -1;
+            worker.LastJob = new WorkerJob(WorkerJobKind.Timber, tree, 0); worker.IdleSince = -1; worker.Clearing = Bush(tree);
             OrderWorker(worker, new(9, 0x58, 0x50f4), tree); count++;
         }
         if (count > 0) Log($"Рубка леса: {count} раб. Груз будет доставляться в готовую лесопилку.");
