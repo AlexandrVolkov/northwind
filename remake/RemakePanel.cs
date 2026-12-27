@@ -303,7 +303,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             for (int k = 0; k < units.Count; k++)
             {
                 float share = (float)units[k].Health / units[k].MaxHealth; var r = rects[k]; Face(units[k], r); Box(r, Colors.Transparent, r.HasPoint(Mouse) ? Gold : Edge, 2);
-                Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), share, HealthColor(share));
+                Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), share, HealthColor(share)); if (overlay.Statistics.KillsOf(units[k]) is > 0 and var n) DrawKills(n, r.Position + new Vector2(r.Size.X - 3, 0), Math.Clamp(r.Size.Y * .3f, 11, 17));
             }
             return;
         }
@@ -315,7 +315,16 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (lead is { Smithy: true, Team: 0 } && !game.PlacingBuilding) { DrawForge(lead, at, room); return; }
         if (slots.Any(s => s != 0xff)) { DrawQueue(lead, slots, at, room); return; }
         string line = lead.Team != 0 ? "" : lead.Worker ? lead.JobText : lead.Source.TemplateName == "Шахта" ? $"Руда: {Skirmish.OreName(lead.Record[0x23])}" : !lead.Structure ? $"Опыт {Math.Min(127, (int)lead.Record[0x16])} из 127" : "";
-        Write(name, at, 26, Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); DrawBonuses(lead, at + new Vector2(0, line != "" ? 60 : 34), room);
+        int slain = overlay.Statistics.KillsOf(lead); bool kills = lead.Team == 0 && (!lead.Structure && !lead.Worker || slain > 0); float under = line == "" ? 34 : 60;
+        if (kills) { Write($"Убито: {slain}", at + new Vector2(0, under), 19, slain > 0 ? Gold : Dim, slain > 0); under += 26; }
+        Write(name, at, 26, Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); DrawBonuses(lead, at + new Vector2(0, under), room);
+    }
+    /// <summary>The number of the killed with a small sword before it; the point is its right upper corner.</summary>
+    private void DrawKills(int count, Vector2 at, float size)
+    {
+        string text = count.ToString(); Write(text, at, size, Gold, true, true, true); float s = size * .9f * Unit; var c = ToScreen(new Vector2(at.X - TextWidth(_bold, text, size) - size * .62f, at.Y + size * .62f));
+        Vector2 tip = c + new Vector2(s * .5f, -s * .5f), end = c + new Vector2(-s * .5f, s * .5f), mid = c + new Vector2(-s * .16f, s * .16f), side = new Vector2(1, 1) * s * .28f;
+        foreach (var (wide, tone) in new[] { (Math.Max(3, s * .5f), new Color(0, 0, 0, .85f)), (Math.Max(1.2f, s * .18f), Gold) }) { DrawLine(tip, end, tone, wide, true); DrawLine(mid - side * .8f, mid + side * .8f, tone, wide, true); }
     }
     private void DrawQueue(SkirmishActor producer, byte[] slots, Vector2 at, float room)
     {
