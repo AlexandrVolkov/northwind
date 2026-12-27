@@ -36,6 +36,12 @@ public partial class TestRunner
     private static bool TownOrder(Skirmish battle, JsonElement order)
     {
         battle.SyncObjectPool(); int[] v = [.. order.EnumerateArray().Skip(2).Select(x => x.GetInt32())]; SkirmishActor At(int place) => battle.Actors.First(a => a.PoolRecord == place); string kind = order[1].GetString()!;
+        if (kind == "war")
+        {
+            byte player = (byte)battle.Rules.PlayerSlot;
+            battle.SendMessage(5, (byte)v[0], player);
+            return battle.Diplomacy.AtWar(player, v[0]);
+        }
         if (kind == "box") return battle.SelectBox(new(v[0], v[1]), new(v[2], v[3])).Squad == v[4];
         if (kind is "march" or "wood" or "halt" or "strike" or "seize" or "ore")
         {
@@ -89,10 +95,25 @@ public partial class TestRunner
         for (int n = 1; n <= updates; n++)
         {
             if (script) foreach (var o in orders.EnumerateArray().Where(o => o[0].GetInt32() + (o[1].GetString() == "build" ? 1 : 0) == n))   // the castle of the original builds in its next turn (FS:51), the port at the click
-                { bool done = TownOrder(battle, o); Check(done || town && !rich, $"The order of the update {n}: {o}"); }
+                {
+                    if (sound && o[1].GetString() == "strike")
+                    {
+                        battle.SyncObjectPool();
+                        var target = battle.Actors.FirstOrDefault(a => a.PoolRecord == o[3].GetInt32());
+                        if (target == null) throw new InvalidDataException($"C147 missing target at {n}: {o}");
+                        GD.Print($"C147 strike tick={n} owner={target.Record[3]} class={battle.PlayerObjectClass(target):X2} war={battle.Diplomacy.AtWar(owner,target.Record[3])}");
+                    }
+                    bool done = TownOrder(battle, o);
+                    if (sound) GD.Print($"C147 order {n} {o} accepted={done}");
+                    Check(done || town && !rich, $"The order of the update {n}: {o}");
+                }
             if (sound) battle.Sounds.Clear();
             battle.Advance(1 / battle.Rules.TicksPerSecond);
-            if (!parted && battle.RandomIndices.AsSpan().SequenceEqual(rng.AsSpan((n - 1) * 3, 3))) random = n; else parted = true;
+            if (!parted && battle.RandomIndices.AsSpan().SequenceEqual(rng.AsSpan((n - 1) * 3, 3))) random = n; else
+            {
+                if (!parted && sound) GD.Print($"C147 RNG {n} port={Convert.ToHexString(battle.RandomIndices.AsSpan())} x86={Convert.ToHexString(rng.AsSpan((n-1)*3,3))}");
+                parted = true;
+            }
             if ((n % every == 0 || sound && n == updates) && town)
             {
                 uint[] want = [.. row.GetProperty("stores")[(n - 1) / every].EnumerateArray().Select(v => v.GetUInt32())], have = [battle.Metal, battle.Wood, battle.Gold, battle.FreePeople, battle.Population.Used];

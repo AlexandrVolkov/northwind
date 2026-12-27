@@ -19,12 +19,13 @@ def orders():
         (3200, "build", 6),
         (4400, "mine", (10, -2)),
         (5500, "build", 9),
+        (7749, "war", 3),  # EDD5 before 1F306: this stand bypasses the confirmation at 4F04
     ]
     for tick in range(6000, 58000, 4000):
         plan.append((tick + 1, "hire", (3, 0), [0, 0, 0]))
         plan.append((tick + 1700, "box", FOOT + HORSE))
         plan.append((tick + 1750, "strike", -1, "wall" if tick < 14000 else "castle"))
-    return plan
+    return sorted(plan, key=lambda order: order[0])
 
 
 def generate(game, world, updates):

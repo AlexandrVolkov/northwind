@@ -305,6 +305,10 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campa
             """What a click of the player writes. Returns the numbers for the port."""
             if kind in ("box", "one", "out", "march", "halt", "strike", "seize", "wood", "ore"):
                 return group(kind, whom, what)
+            if campaign and kind == "war":
+                # EDD5, message 5: AH/BH = recipient, BL = sender, EBP = parameter.
+                call(0xEDD5, EAX=5 | (whom << 8), EBX=owner | (whom << 8))
+                return [whom]
             if kind == "slay":
                 if read(castle + 14, 1)[0] != 27:
                     return None
