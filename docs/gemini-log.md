@@ -1482,3 +1482,22 @@
 Команда построения: `NORTHWIND_GAME=... python3 tools/remake_frames_audit.py --write`.
 Поломка: 4 реальные порчи исходных бинарников во временной копии в `tests/test_remake_frames.py`: (1) инверсия 1 байта пикселя в `ARMY__02.SPR:5` меняет `pixel_sha256`; (2) копирование кадра 4 поверх кадра 5 в `ARMY__05.SPR` уменьшает число уникальных кадров на `1`; (3) порча 1 байта тайла 0 в `MAPSEG01.SEG` меняет `pixel_sha256`; (4) перезапись клеток `MAP_1.MAP` нулями снижает `maps_1_3_direct_placed_unique_tiles`.
 Проверки: `NORTHWIND_GAME=... python3 -m unittest tests/test_remake_frames.py -v` (2/2 OK, 17.83s), `remake_frames_audit.py --check` (OK с и без `NORTHWIND_GAME`), `docs_link_audit.py --check` (OK, 0 broken links across 328 docs).
+
+## G153: Сохранения обычной игры: проверка готового кода — 2026-12-27
+Коммиты: см. следующий коммит `G153:` в `gemini-work`.
+Сделано: создан инструмент `tools/saves_in_play_audit.py` (`--write` / `--check`), фикстура `tests/fixtures/saves-in-play.json`, добавлен ограниченный раздел `<!-- G153:START -->..<!-- G153:END -->` в `docs/mission-outcomes.md` (14 случаев) и тест `tests/test_saves_in_play.py`. Сверялось с актуальным `main` (`scripts/SkirmishCheckpoints.cs`, `scripts/SkirmishMain.cs`, `scripts/OriginalMenus.cs`, `docs/saves-in-play.md`).
+Доказательства (живое исполнение в Unicorn `LE:1 9D39`, `9D04`, `3221..3302 → FEC6`, `10005`, `10032` и `C7AB` над виртуальной ФС DOS `int 21h` с `AH=3Ch/3Dh/3Eh/3Fh/40h/41h/42h/56h`, включая DOS-усечение `AH=40h, ECX=0`):
+- `9D39`: при `[1CA9] = 4096` пишет `save\game_00 .sav` (`0x11` + `0x99`, 25926 Б); при `4095` — 0 операций DOS.
+- `3221..3302`: `[1EC6] = FFh` → `32DB → FEC6`; `[1EC6] = 2` → `32DB → FEC6` (перезаписывает `.sav` поражением); `[1EC6] = 3` → `FA79(0x66) → 32DB → FEC6` (сохраняет все три ключа `0x11`, `0x99`, `0x66`); `[1EC6] = 5` → `3296 → 30E7`.
+- `10005` (`F2`): `C7AB` + `FEC6` в `.bak` без изменения `.sav`. `9D04` (`F10`): `C7AB` (`.sav → .bak`) + `FEC6` в `.sav`.
+- `10032` (`F3`): при наличии `.bak` удаляет `.sav`, переименовывает `.bak → .sav`, восстанавливает `.bak` через `C7AB` и ставит `[1EC6] = 5`. **При отсутствии `.bak` (`C11`)** оригинал на `10048` (`AH=41h`) успевает стереть `game_00 .sav` до ошибки `AH=56h`, оставляя ФС пустой `{}` — порт (`SkirmishMain.LoadBackup`) сначала проверяет `File.Exists(BackupPath)` и не теряет `auto_NN.sav`.
+- **Гибель предводителя (`SkirmishMain.ReturnPoint`):** возврат ~5 мин назад — просьба пользователя, не ошибка; сразу (5 с) после автосохранения (`C06`) свежий `auto_00.sav` пропускается в пользу ближайшего к 300 с (`auto3_00.sav`, 342.6 с); сразу (5 с) после перехода на другую карту (`C07`) сквозной `Campaign.Counter` корректно откатывает на предыдущую карту (342.9 с назад).
+Команда построения: `NORTHWIND_GAME=... python3 tools/saves_in_play_audit.py --write`.
+Поломка: 4 реальных патча `LE:1` в `tests/test_saves_in_play.py`: (1) NOP `call FEC6` (`9D45`) отключает автосохранение `9D39`; (2) NOP `call FA79` (`32AF`) убирает ключ `0x66` при победе; (3) NOP `call C7AB` (`10068`) не даёт `F3` сохранить копию `.bak`; (4) патч `1006D` (`05 → 00`) обнуляет `[1EC6]` после `F3`.
+Проверки: `NORTHWIND_GAME=... python3 -m unittest tests/test_saves_in_play.py -v` (2/2 OK, 0.995s), `saves_in_play_audit.py --check` (OK с и без `NORTHWIND_GAME`), `docs_link_audit.py --check` (OK, 0 broken links across 339 docs).
+Находки для Claude (мелкие отличия на усмотрение):
+- При `ReturnOnDeath = false` (`C04`) `WorthKeeping` не перезаписывает `auto_NN.sav`, поэтому в слоте сундука (`OriginalMenus.SlotSave`) остаётся живое предсмертное автосохранение (в оригинале `32DB → FEC6` перезаписывает слот поражением).
+- `SkirmishMain.SaveBackup` (`F2`) не проверяет `WorthKeeping` (в отличие от `Checkpoint` и `SaveBySlotKey`).
+- Новая кампания в занятом слоте (`C14`) удаляет `auto..auto3`, `campaign` и `bak`, но оставляет старый ручной `game_NN.sav` (`F5`): нажатие `F9` раньше `F5` загрузит прошлую кампанию того же слота.
+- В списке слотов (`OriginalMenus.ReadSlotTitles`) отображается заголовок файла (`Автосохранение`/`Сохранение`), а не имя героя из `0x99`.
+
