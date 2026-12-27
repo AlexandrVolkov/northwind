@@ -84,6 +84,8 @@ public sealed class SkirmishRules
     public bool OldAiMaps { get; set; }
     /// <summary>The journals before the version 32: a mine gave no ore to the workers of the horde (docs/player-maps.md).</summary>
     public bool OldHordeOre { get; set; }
+    /// <summary>Saves before the version 33: «Ремонт» of the player went on beside the work of the building, «Разрушить» began at once (docs/player-maps.md).</summary>
+    public bool OldPanelOrders { get; set; }
     /// <summary>The journals before the version 31: the troop of the player and its battle with the AI had the differences of docs/player-maps.md.</summary>
     public bool OldPlayerMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>
