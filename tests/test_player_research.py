@@ -60,8 +60,27 @@ class ResearchCoverageTests(unittest.TestCase):
         pay = json.loads((base / "lab-world.json").read_text())["rows"][0]
         pull = json.loads((base / "lab-world-pull.json").read_text())["rows"][0]
         self.assertEqual(pull["orders"][-1][:2], [3301, "pull"])
-        self.assertEqual(pull["rng"][:3300*6], pay["rng"][:3300*6])
+        self.assertEqual(pull["rng"][: 3300 * 6], pay["rng"][: 3300 * 6])
         for key in ("research", "digests", "stores"):
             self.assertEqual(pull[key][:55], pay[key][:55])
         self.assertEqual(bytes.fromhex(pull["research"][54][2])[0], 1)
         self.assertTrue(all(not r[2] for r in pull["research"][55:]))
+
+    def test_full_catapult_payment(self):
+        fixture = Path(__file__).parent / "fixtures" / "lab-world-complete.json"
+        (row,) = json.loads(fixture.read_text())["rows"]
+        self.assertEqual(row["updates"], 16200)
+        outstanding = []
+        for n, (raw, _, state) in enumerate(row["research"], 1):
+            tree = bytes.fromhex(raw)
+            (catapult,) = [
+                tree[i] for i in range(0, len(tree), 3) if tree[i + 1] == 16 and tree[i] in (0, 128)
+            ]
+            self.assertEqual(catapult, 0 if n * 60 < 15360 else 128)
+            lab = bytes.fromhex(state)
+            if lab and lab[7] == 16:
+                cost = int.from_bytes(lab[3:7], "little")
+                self.assertEqual(lab[0], int(cost != 0))
+                if not outstanding or cost != outstanding[-1]:
+                    outstanding.append(cost)
+        self.assertEqual(outstanding, list(range(500, -1, -10)))
