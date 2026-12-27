@@ -22,14 +22,14 @@ public sealed partial class Skirmish
 
     // ---- who has killed whom: only while somebody listens; the world does not read it ----
     /// <summary>The object whose blow or shot is landing now; 0: none.</summary>
-    [ImageDefault] private uint _striker;
-    /// <summary>The shots in the air and the fires they have lit, with the id of the shooter.</summary>
-    [ImageDefault] private Dictionary<byte[], uint>? _shots;
-    [ImageDefault] private Dictionary<SkirmishActor, uint>? _burntBy;
+    [ImageSkip] private uint _striker;
+    /// <summary>The shots in the air and the fires they have lit, with the id of the shooter. A shot of a loaded save has none.</summary>
+    [ImageSkip] private Dictionary<byte[], uint>? _shots;
+    [ImageSkip] private Dictionary<SkirmishActor, uint>? _burntBy;
     /// <summary>The hands that have left a man with a health of 2 or less: he bleeds to death by himself (the vitals of 90EF) unless he is healed.</summary>
-    [ImageDefault] private Dictionary<SkirmishActor, uint>? _woundedBy;
+    [ImageSkip] private Dictionary<SkirmishActor, uint>? _woundedBy;
     /// <summary>The fallen that lie in their place until their turn: a second arrow does not kill them again.</summary>
-    [ImageDefault] private HashSet<SkirmishActor>? _slain;
+    [ImageSkip] private HashSet<SkirmishActor>? _slain;
     private void Shot(byte[] record)
     {
         if (Booked == null || _striker == 0) return; _shots ??= new(ReferenceEqualityComparer.Instance);
