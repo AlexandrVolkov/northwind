@@ -70,10 +70,13 @@ def prepare(source, output):
         if index in [8,10,11]:
             wanted[key].update(death_frames(raw, base))
     # The horde of Teymur (slot 4, ARMY__01): its soldiers (0 swordsman, 1 archer, 5 moor, 7 rider, 12 arsonist, 19 charmed) and the tent (18).
+    late=[]
     for index in [0,1,5,7,12,19,18]:
         key=('ARMY__01.DAT',index);raw=bytes.fromhex(tables[key[0]]['templates'][index]['raw_record_hex']);base=struct.unpack_from('<H',raw,0x48)[0]
         if index==18:
             wanted.setdefault(key,set()).update(range(base,base+raw[0x4a]+1))
+            # C88C: the destruction stages of the tent, up to base + 2·4A + 4B - 1 (8FFh..906h); laid out after all other frames, so the places of those stay
+            late.append((key,set(range(base+raw[0x4a]+1,base+2*raw[0x4a]+raw[0x4b]))))
             continue
         wanted.setdefault(key,set()).update(range(base,base+8*raw[0x4a]));wanted[key].update(action_frames(raw,base))
     wanted[('ARMY__01.DAT',20)]=set(range(0x907,0x912))   # the shackled warrior of the maps 2 and 22 (WRK F64 turns these frames)
@@ -154,7 +157,7 @@ def prepare(source, output):
         dat=files[name].read_bytes();row=2+struct.unpack_from('<H',dat,0)[0]+7*index;return {'width':dat[row],'height':dat[row+1]}
     entries=[];images=[];team_pixels=[];horde_images=[];large=[]
     last=[('ARMY__01.DAT',20),('ARMY__02.DAT',19)]   # added after the atlas was laid out: at the end, in this order, so the places of the other frames stay
-    for (filename,index),frames in sorted(wanted.items(),key=lambda item:(last.index(item[0])+1 if item[0] in last else 0,item[0])):
+    for (filename,index),frames in sorted(wanted.items(),key=lambda item:(last.index(item[0])+1 if item[0] in last else 0,item[0]))+late:
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
         elif filename in ('ARMY__01.EFF','ARMY__02.EFF'):entry=effect_size(filename.replace('.EFF','.DAT'),index);sprite_name=filename.replace('.EFF','.SPR')
         elif filename=='ARMY__03.EFF':entry=effect_size('ARMY__03.DAT',index) if index>=0x0f else {'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'

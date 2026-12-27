@@ -54,6 +54,7 @@ public partial class TestRunner : Node
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;
                 case "horde-shot": await HordeShot(); break;
+                case "tent-fall": await TentFall(); break;
                 case "bridge-shot": await BridgeShot(); break;
                 case "castle-shot": await CastleShot(); break;
                 case "tower-shot": await TowerShot(); break;
