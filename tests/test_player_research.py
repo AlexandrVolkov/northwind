@@ -84,3 +84,25 @@ class ResearchCoverageTests(unittest.TestCase):
                 if not outstanding or cost != outstanding[-1]:
                     outstanding.append(cost)
         self.assertEqual(outstanding, list(range(500, -1, -10)))
+
+    def test_other_heroes(self):
+        base = Path(__file__).parent / "fixtures"
+        for world, owner in [(7, 1), (9, 2)]:
+
+            def load(action):
+                data = json.loads((base / f"lab-world-{world}-{action}.json").read_text())
+                self.assertTrue(data["sound"])
+                self.assertEqual(data["digest_every"], 60)
+                (row,) = data["rows"]
+                self.assertEqual((row["map"], row["owner"], row["lab_action"]), (world, owner, action))
+                self.assertEqual(row["updates"], 4500)
+                self.assertEqual(len(row["research"]), 75)
+                return row
+
+            pay, pull = load("pay"), load("pull")
+            self.assertEqual(pay["rng"][: 3300 * 6], pull["rng"][: 3300 * 6])
+            for name in ("research", "stores", "digests"):
+                self.assertEqual(pay[name][:55], pull[name][:55])
+            self.assertEqual(pull["orders"][-1][:2], [3301, "pull"])
+            self.assertEqual(pay["research"][-1][2], "010101ae01000010")
+            self.assertTrue(all(not r[2] for r in pull["research"][55:]))
