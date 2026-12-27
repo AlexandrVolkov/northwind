@@ -68,7 +68,7 @@ public partial class RemakePanel
             Write("Цвета", ReturnBox.Position + new Vector2(24, 147), 21, Ink); Choice(ColorRect(0), "Обычные", !RemakeSettings.ColorBlind); Choice(ColorRect(1), "Для дальтоников", RemakeSettings.ColorBlind);
             Write("Движение", ReturnBox.Position + new Vector2(24, 251), 21, Ink); Choice(SmoothRect(0), "Плавное", RemakeSettings.Smooth); Choice(SmoothRect(1), "По шагам, как в 1999", !RemakeSettings.Smooth);
             Write("Графика", ReturnBox.Position + new Vector2(24, 311), 21, Ink); Choice(GraphicsRect(0), "Высокое разрешение", RemakeSettings.Hd); Choice(GraphicsRect(1), "Как в 1999", !RemakeSettings.Hd);
-            Write("Дальность стрелков", ReturnBox.Position + new Vector2(24, 371), 21, Ink); Choice(ReachRect(0), "Показывать", RemakeSettings.Reach); Choice(ReachRect(1), "Не показывать", !RemakeSettings.Reach);
+            Write("Дальность башен", ReturnBox.Position + new Vector2(24, 371), 21, Ink); Choice(ReachRect(0), "Показывать", RemakeSettings.Reach); Choice(ReachRect(1), "Не показывать", !RemakeSettings.Reach);
             float x = ReturnBox.Position.X + 240, y = ReturnBox.Position.Y + 196;
             foreach (var (text, color) in new[] { ("здоров, свой", RemakeSettings.Good), ("ранен", RemakeSettings.Warn), ("при смерти, враг", RemakeSettings.Bad) }) { DrawRect(S(new Rect2(x, y + 5, 16, 16)), color); Write(text, new(x + 24, y), 18, Dim); x += TextWidth(_font, text, 18) + 48; }
         }
