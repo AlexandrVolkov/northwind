@@ -58,6 +58,9 @@ public sealed class OriginalInventoryWindow
     }
     private int End => (int)BinaryPrimitives.ReadUInt32LittleEndian(Ds.AsSpan(QueueEnd));
 
+    /// <summary>4938: the tool is over; the next pass takes the rows down (12712).</summary>
+    public void Leave() { if (Active) OriginalUnitActions.F4938(_world, _regs); }
+
     private void Load(byte owner, ReadOnlySpan<byte> inventory, byte[][] entries)
     {
         Ds[0x1972] = owner; inventory[..OriginalItemRules.Slots].CopyTo(_world.Part.AsSpan(0xcd));

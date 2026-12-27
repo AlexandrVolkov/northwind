@@ -926,7 +926,7 @@
     },
     {
       "file": "scripts/SkirmishInventory.cs",
-      "line": 81,
+      "line": 99,
       "symbol": "DrawManuscript",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -939,7 +939,7 @@
         "0xE28F"
       ],
       "difference": "677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no colour)…",
-      "reason": "scripts/SkirmishInventory.cs:81 (`DrawManuscript`) подменяет/ограничивает `LE:1 0x677F` (`le1-clear-picture-677f`, `0x677F..0x67BD`): 677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no colour)…"
+      "reason": "scripts/SkirmishInventory.cs:99 (`DrawManuscript`) подменяет/ограничивает `LE:1 0x677F` (`le1-clear-picture-677f`, `0x677F..0x67BD`): 677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no colour)…"
     },
     {
       "file": "scripts/SkirmishMain.cs",

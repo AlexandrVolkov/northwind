@@ -25,18 +25,34 @@ public partial class SkirmishMain
     /// <summary>12491..1249B: the player took an item, 5593 and then A4A9 with 13h.</summary>
     private void OpenPickedItem() { OpenInventory(); InterfaceSound(PickupSound); }
 
-    /// <summary>One pass of the window: the poll with the mouse of the logical screen (the map window moved back by Shift), E559, 486D with the object 67C0 finds
+    /// <summary>What the window has to do on the next pass is nothing any more: 4938, as after Esc or the right button.</summary>
+    public void CloseInventory() => InventoryWindow?.Leave();
+
+    /// <summary>True for a screen point where a foreign panel hides the map (docs/remake.md); null in the port.</summary>
+    public Func<Vector2, bool>? MapCovered { get; set; }
+    /// <summary>The mouse of the original for a point of the screen. The rows stand at the right edge of the map window, which a wide screen moves by Shift. A tool that aims (0Ch, 0Dh) needs the cell under the
+    /// pointer instead: the window may be wider than 448 pixels, zoomed and stand between two cells, so the pointer is put on the first cell of a view that begins with that very cell.</summary>
+    private (Vector2 Mouse, (uint X, uint Y) View) InventoryPoint(Vector2 screen)
+    {
+        if (InventoryWindow is not { State: 0xc or 0xd }) return (ToHud(screen) - new Vector2(Hud.Shift, 0), ViewCorner());
+        var cell = (WorldAt(screen) / 32).Floor();
+        if (!MapScreenRect.HasPoint(screen) || MapCovered?.Invoke(screen) == true || cell.X < 0 || cell.Y < 0 || cell.X >= Battle.Map.Width || cell.Y >= Battle.Map.Height) return (new Vector2(639, 240), ViewCorner());
+        return (new Vector2(32, 32), ((uint)cell.X, (uint)cell.Y));
+    }
+
+    /// <summary>One pass of the window: the poll with the mouse (<see cref="InventoryPoint"/>), E559, 486D with the object 67C0 finds
     /// in the occupancy planes of the battle, E08B. A use 124FD asks for goes to <see cref="Skirmish.ApplyItem"/>.</summary>
     private void InventoryPass()
     {
         if (InventoryWindow == null || Battle == null) return;
         if (!InventoryActive && !InventoryShown && !ManuscriptOpen) return;
         bool live = DisplayServer.GetName() != "headless";
-        var mouse = live ? ToHud(GetViewport().GetMousePosition()) - new Vector2(Hud.Shift, 0) : new Vector2(639, 240);
+        var (mouse, view) = InventoryScreen is { } shown ? InventoryPoint(shown.At) : live ? InventoryPoint(GetViewport().GetMousePosition()) : (new Vector2(639, 240), ViewCorner());
         uint buttons = live ? (uint)((Input.IsMouseButtonPressed(MouseButton.Left) ? 1 : 0) | (Input.IsMouseButtonPressed(MouseButton.Right) ? 2 : 0)) : 0;
+        if (InventoryScreen is { } pressed) buttons = pressed.Buttons;
         if (InventoryMouse is { } given) (buttons, mouse) = (given.Buttons, new Vector2(given.X, given.Y));
         var use = InventoryWindow.Pass((byte)Battle.Rules.PlayerSlot, Battle.Inventory, Battle.ItemRules.Entries, _clock[0x19e7], buttons,
-            (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479), ViewCorner(),
+            (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479), view,
             ((uint)Battle.Map.Width * 32, (uint)Battle.Map.Height * 32), HeldKey, Battle.InventoryMap);
         foreach (uint id in InventoryWindow.Sounds) InterfaceSound((int)id);   // 12723: the window goes; 560B, 56D0: the item is used on the ground or given
         if (use is { } request) Battle.ApplyItem(request);
@@ -50,6 +66,8 @@ public partial class SkirmishMain
     public bool ManuscriptOpen => Manuscript is { Active: true };
     /// <summary>Tests: the mouse of the original's screen (buttons, x, y) in place of the real one, for the inventory and the manuscript.</summary>
     public (uint Buttons, int X, int Y)? InventoryMouse { get; set; }
+    /// <summary>Tests: the buttons and the point of the real screen, which goes the whole way of the live mouse.</summary>
+    public (uint Buttons, Vector2 At)? InventoryScreen { get; set; }
     /// <summary>The parts of the scroll in the queue: the widgets of the key 31h and the type 5 (E28F).</summary>
     public IEnumerable<byte[]> ManuscriptTiles()
     {

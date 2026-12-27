@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -209,6 +209,21 @@ public partial class TestRunner
             await Fresh(); Run(1); overlay.Journal.Note("Построено: Казарма", b.PlayerCastle.Position); string file = ProjectSettings.GlobalizePath("user://summary-check.json"); Check(game.SaveGame(file, "Игра") && game.LoadGame(file), "A save is loaded"); b = game.Battle; System.IO.File.Delete(file); Check(overlay is { SummaryOpen: true, WindowOpen: true } && panel.Summary().Events.Exists(e => e.Contains("Казарма")), "The summary opens"); overlay._Process(0); Check(game.TimeStopped, "The time stands"); await Shot("remake-summary");
             overlay._UnhandledInput(new InputEventKey { PhysicalKeycode = Key.R, Keycode = Key.R, Pressed = true }); Check(!overlay.SummaryOpen, "Any key goes on");
         }
+        // The things of the leader with the mouse of the real screen: the picture is where the click is, the tool aims at the cell under the pointer.
+        async System.Threading.Tasks.Task ThingChecks()
+        {
+            var size = GetTree().Root.Size; if (!drawn) GetTree().Root.Size = new Vector2I(1280, 720); await Fresh(); await Frames(2); game._Process(0); System.Array.Clear(b.Inventory); game.FocusWorld(b.Hero.Position + new Vector2(13, 7)); await Frames(2); ThingsByMouse(game, 1.3f, out var picture); await picture(Shot);
+            void Pass(uint buttons, Vector2 at, int n = 4) { game.InventoryScreen = (buttons, at); for (int k = 0; k < n; k++) game._Process(1 / 70.0); }
+            void Send(InputEvent e) => overlay._UnhandledInput(e); var aside = game.ClassicToScreen(new(100, 240)); System.Array.Clear(b.Inventory); b.Inventory[0] = 16;
+            var key = new InputEventKey { PhysicalKeycode = Key.I, Keycode = Key.I, Pressed = true }; var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = aside };
+            foreach (InputEvent way in new InputEvent[] { key, click })
+            {
+                game.SelectOne(b.Hero.Id); Send(key); Pass(0, aside, 60); Check(game.InventoryActive && game.Hud.InventoryRows().Count() == 1 && overlay.Panel.ItemHelp() is { Name: "Вещи предводителя" }, $"I opens the things ({game.InventoryActive}, {overlay.Panel.ItemHelp()})");
+                Send(way); Pass(0, aside); Check(!game.InventoryActive && !game.InventoryShown && overlay.MapActive, $"{way.GetType().Name} closes them");
+            }
+            Send(key); Pass(0, aside, 60); var row = game.Hud.InventoryRows().First().Rect; click.Position = game.HudOrigin + row.GetCenter() * game.HudScale; Send(click); Check(game.InventoryActive, "A click on a thing does not close the window"); Send(key); Pass(0, aside);
+            b.Inventory[0] = 0; Send(key); Pass(0, aside); Check(overlay.Panel.ItemHelp() is { Name: "Вещей у предводителя нет" }, "Nothing to show is said"); await Shot("remake-things-none"); Send(key); Pass(0, aside); Check(overlay.MapActive, "and closed"); game.InventoryScreen = null; if (!drawn) GetTree().Root.Size = size;
+        }
         // 60: who stands behind a house or in the forest.
         async System.Threading.Tasks.Task ShadeChecks()
         {
@@ -221,6 +236,14 @@ public partial class TestRunner
             GD.Print("SHADES ", string.Join("; ", hiding)); Check(man != null, "Somebody can hide behind a house");
             var tree = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(c => b.InForestCell(c) && b.CanStand(open, c) && b.CanStand(open, c + Vector2I.Right)).OrderBy(c => c.DistanceSquaredTo(castle.Cell + new Vector2I(0, 5))).First(); SkirmishActor inside = b.SpawnForTest(0, tree, 0), foe = b.SpawnForTest(0, tree + Vector2I.Right, 3); Run(.2);
             game.FocusWorld(inside.Position); await Frames(2); var hidden = overlay.Shades.Hidden(); await Shot("remake-shades-forest"); Check(hidden.Contains(inside) && !hidden.Contains(open) && !hidden.Contains(foe), $"In the forest: the own one only ({string.Join(", ", hidden.Select(a => $"{a.Title} {a.Team} {a.Cell}"))}; {tree}, {foe.Cell}, {foe.Alive})");
+            // The scout tower shows both, and the trees still stand over them; the pointer is there in every window.
+            var scout = b.SpawnForTest(13, castle.Cell + new Vector2I(3, 8), 0); scout.TowerKind = TowerKind.Scout; b.SetGradeForTest(scout, 3); Run(.1);
+            GD.Print($"SCOUT {scout.Cell} {tree} {b.Scouted(foe.Cell, b.Rules.PlayerSlot)}"); if (b.Scouted(foe.Cell, b.Rules.PlayerSlot) && b.Scouted(inside.Cell, b.Rules.PlayerSlot)) { hidden = overlay.Shades.Hidden(); Check(!b.HiddenFrom(foe, b.Rules.PlayerSlot) && b.UnderTrees(foe) && b.UnderTrees(inside) && hidden.Contains(foe) && hidden.Contains(inside), "Shown by the scout they are outlines, not whole figures over the trees"); } else Check(false, "The scout tower has the wood in its sight");
+            game.FocusWorld(inside.Position); await Frames(2); await Shot("remake-scouted-forest");
+            Check(overlay.Pointer.Shown && !overlay.Pointer.Plain && game.Hud.PointerElsewhere, "The pointer over the battle");
+            void Pointed(string window) => Check(overlay.WindowOpen && overlay.Pointer.Shown && overlay.Pointer.Plain, $"The pointer is seen in the window {window}");
+            for (int page = 0; page < 5; page++) { overlay.SettingsPage = page; await Frames(2); Pointed($"of the settings {page}"); } await Shot("remake-pointer"); overlay.SettingsPage = null;
+            overlay.ToggleJournal(); await Frames(2); Pointed("of the journal"); overlay.ToggleJournal(); await Frames(2);
             RemakeSettings.Turn("shades", false); Check(overlay.Shades.Hidden().Count == 0, "It can be switched off"); RemakeSettings.Turn("shades", true);
         }
         // 66: the land of the hermits.
@@ -277,11 +300,27 @@ public partial class TestRunner
             await Fresh(); var home = b.PlayerCastle.Cell; SkirmishActor Put(int kind, Func<Vector2I, SkirmishActor?> build) { var made = (from y in Enumerable.Range(-20, 41) from x in Enumerable.Range(-20, 41) let c = home + new Vector2I(x, y) where b.ProbeIndex(kind, c).Status == ConstructionPlacementStatus.Clear orderby c.DistanceSquaredTo(home) select c).Select(build).First(a => a != null)!; b.SetResources(new(9000, 9000, 9000, 60)); return made; }
             var lab = b.SpawnForTest(12, home + new Vector2I(12, 0), 0); lab.Record[0x22] = 5; lab.Record[0x23] = 4; b.SetResources(new(9000, 9000, 9000, 60)); Run(1); Check(Skirmish.IsPlayerLab(lab), "The laboratory stands"); var card = overlay.Panel.Commands; game.SelectOne(lab.Id);
             var tree = b.ResearchTree(lab); Check(tree.Single(t => t.Id == 16).Step == Skirmish.ResearchStep.Running && tree.Single(t => t.Id == 22).Step == Skirmish.ResearchStep.Closed, $"By itself it begins with the catapult ({string.Join(", ", tree)})");
-            Check(card.Card().Where(c => c.Research != null).Select(c => (c.Key, c.Enabled, c.Why == "")).SequenceEqual([("W", false, true), ("E", false, false), ("R", false, false)]), "Three buttons, the closed ones tell why");
+            Check(card.Card().Where(c => c.Research != null).Select(c => (c.Key, c.Enabled, c.Why == "")).SequenceEqual([("W", true, false), ("E", false, false), ("R", false, false)]), "Three buttons, the closed ones tell why");
             Run(120, () => b.Researching(lab)!.Value.Remaining < 450); uint paid = b.Researching(lab)!.Value.Remaining; OriginalTechRules.Complete(b.TreeOf(b.Rules.PlayerSlot), 2, 0); Run(1); Check(card.Card().Single(c => c.Research == 22).Enabled, "The farms open the stable"); await Shot("remake-lab");
             Check(card.PressKey("E", false) && b.Researching(lab) is { Text: "Изобретение конюшни", Remaining: 1000 }, $"The player takes it ({b.Researching(lab)})"); overlay.Panel.Pointer = overlay.Panel.CellRect(1).GetCenter(); await Shot("remake-lab-choice"); overlay.Panel.Pointer = null;
-            Check(card.PressKey("W", false) && b.Researching(lab)!.Value.Remaining == paid, $"and back: what was paid stays paid ({b.Researching(lab)}, {paid})"); Check(!card.PressKey("W", false), "The running one cannot be chosen again");
+            Check(card.PressKey("W", false) && b.Researching(lab)!.Value.Remaining == paid, $"and back: what was paid stays paid ({b.Researching(lab)}, {paid})"); Check(lab.Record[0x23] == Skirmish.FullLabRate && !card.PressKey("W", false), "The running one cannot be chosen again");
             card.PressKey("E", false); Run(500, () => b.ResearchTree(lab).Single(t => t.Id == 22).Step == Skirmish.ResearchStep.Done); Run(1); Check(b.ResearchTree(lab).Single(t => t.Id == 22).Step == Skirmish.ResearchStep.Done && b.Researching(lab)?.Remaining <= paid, $"The stable is learned, the catapult goes on from where it stood ({b.Researching(lab)})");
+        }
+        // The laboratory as it is built, with the lowest rate and one man: a click must be seen to work.
+        async System.Threading.Tasks.Task QuickLabChecks()
+        {
+            await Fresh(); var home = b.PlayerCastle.Cell; byte[] Tree() => b.TreeOf(b.Rules.PlayerSlot); OriginalTechRules.Complete(Tree(), 1, 15);
+            var lab = (from y in Enumerable.Range(-20, 41) from x in Enumerable.Range(-20, 41) let c = home + new Vector2I(x, y) where b.ProbeIndex(12, c).Status == ConstructionPlacementStatus.Clear orderby c.DistanceSquaredTo(home) select c).Select(c => b.BuildIndex(12, c)).First(a => a != null)!;
+            Run(400, () => lab.ConstructionRemaining <= 0); b.SetResources(new(9000, 9000, 9000, 60)); game.SelectOne(lab.Id); Run(2); var card = overlay.Panel.Commands; void Click(int cell) => overlay.Panel.Press(overlay.Panel.CellRect(cell).GetCenter(), MouseButton.Left); uint Left() => b.Researching(lab)!.Value.Remaining;
+            Check(card.Card().TrueForAll(c => c.Slot?.Mode != 9) && card.Card().Select(c => c.Cell).Distinct().Count() == card.Card().Count, "No screen lies over the buttons of the laboratory, every button has a cell"); Check(lab.Record[0x23] == 1 && b.LabSeconds(lab, 500) > 600, $"By itself it is slow ({b.LabSeconds(lab, 500)} s)"); await Shot("remake-lab-slow");
+            Click(2); Check(b.Researching(lab)!.Value.Text == "Изобретение катапульты" && overlay.Notice == "Сначала нужны фермы на 40 жителей", $"A closed one tells why ({overlay.Notice})");
+            Click(1); Check(lab.Record[0x23] == Skirmish.FullLabRate && overlay.Notice.StartsWith("Катапульта: осталось 1 мин"), $"The click on the running one speeds it up ({overlay.Notice})"); uint before = Left(), gold = b.Gold; double told = b.LabSeconds(lab, before)!.Value; await Shot("remake-lab-quick");
+            Run(15); Check(before - Left() == 100 && gold - b.Gold == 100, $"A hundred for a payment ({before}, {Left()})"); OriginalTechRules.Complete(Tree(), 2, 0); Run(1); Click(2); Check(b.Researching(lab) is { Text: "Изобретение конюшни", Remaining: 1000 } && overlay.Notice.StartsWith("Конюшня: осталось 2 мин"), $"The stable is taken ({overlay.Notice})");
+            uint people = b.FreePeople; Click(5); Click(5); Check(lab.Record[0x22] == 3 && b.FreePeople == people - 2, "Two men more"); Click(6); Check(lab.Record[0x22] == 2 && b.FreePeople == people - 1, "One goes back"); double need = b.LabSeconds(lab, 1000)!.Value; long from = b.UpdatesRun; bool Has(int id) => b.ResearchTree(lab).Single(t => t.Id == id).Step == Skirmish.ResearchStep.Done;
+            gold = b.Gold; Run(need + 20, () => Has(22)); double took = (b.UpdatesRun - from) / b.Rules.TicksPerSecond; Check(Has(22) && took <= need && took > need - 16, $"It is learned in the time told ({took:0}, {need:0})"); Check(gold - b.Gold <= 1000, $"for its price ({gold - b.Gold})");
+            Click(5); Run(1); Check(b.Researching(lab) is { Text: "Изобретение катапульты" } && lab.Record[0x22] == 3, "Then the catapult"); BitConverter.TryWriteBytes(lab.Record.AsSpan(0x24), 250u); b.SetResources(new(9000, 9000, 0, 50)); Run(1); uint stands = Left(); overlay.Panel.Commands.LabTime(lab); for (int k = 0; k < 600; k++) { b.SetResources(b.Resources with { Third = 0 }); b.Advance(1.001 / b.Rules.TicksPerSecond); }
+            Check(!Has(16) && Left() == stands, "Without gold it stands and is not given for nothing"); b.SetResources(b.Resources with { Third = 70 }); for (int k = 0; k < 257 && Left() == stands; k++) b.Advance(1.001 / b.Rules.TicksPerSecond); Check(stands - Left() is 60 or 70 && lab.Record[0x23] == Skirmish.FullLabRate, $"A small purse pays what it can ({stands}, {Left()}, {b.Gold})");
+            Click(0); Check(lab.Record[0x23] == 1, "The slow work saves gold"); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "lab", 1, image: true)); var twin = again.Find(lab.Id)!; Check(again.QuickLab && twin.Record[0x22] == 3 && twin.Record[0x23] == 1, "A save keeps the rate and the staff");
         }
         // 54: the marks of the small map.
         async System.Threading.Tasks.Task MarkChecks()
