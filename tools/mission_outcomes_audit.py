@@ -1176,6 +1176,13 @@ def render_report(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def other_sections() -> str:
+    """The tail of the report that tools/saves_in_play_audit.py writes and checks (G153)."""
+    text = OUT_DOC.read_text(encoding="utf-8") if OUT_DOC.exists() else ""
+    at = text.find("\n<!-- G153:START -->")
+    return text[at:] if at >= 0 else ""
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="G142: mission/campaign outcome paths Unicorn oracle.")
     group = parser.add_mutually_exclusive_group(required=True)
@@ -1191,7 +1198,7 @@ def main(argv: list[str] | None = None) -> int:
         payload = build_payload(gdir, ROOT)
         OUT_FIXTURE.parent.mkdir(parents=True, exist_ok=True)
         OUT_FIXTURE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        OUT_DOC.write_text(render_report(payload), encoding="utf-8")
+        OUT_DOC.write_text(render_report(payload) + other_sections(), encoding="utf-8")
         print(
             f"wrote {OUT_FIXTURE.relative_to(ROOT)} and {OUT_DOC.relative_to(ROOT)} "
             f"({len(payload['writer_cases'])} writers, {len(payload['dispatch_cases'])} dispatch, {len(payload['region_growth_cases'])} region)"
@@ -1216,7 +1223,7 @@ def main(argv: list[str] | None = None) -> int:
         payload = stored
 
     rendered = render_report(payload)
-    if OUT_DOC.read_text(encoding="utf-8") != rendered:
+    if OUT_DOC.read_text(encoding="utf-8") != rendered + other_sections():
         print(f"ERROR: {OUT_DOC.relative_to(ROOT)} is stale", file=sys.stderr)
         return 1
     print(

@@ -65,6 +65,10 @@ public partial class TestRunner
             scene.KeepsCheckpoints = true; DisplaySettings.Set(returnOnDeath: false); GameSession.Ending = 0; Kill();
             Check(!scene.Battle.Hero.Alive && GameSession.Ending == 2 && scene.Campaign.IsLost(0), "With the ending of the original the death ends the campaign");
             byte[] kept = File.ReadAllBytes(SkirmishMain.AutoSavePath); scene.Checkpoint(); Check(File.ReadAllBytes(SkirmishMain.AutoSavePath).SequenceEqual(kept), "A lost game is not saved over the autosave");
+            foreach (var (key, file) in new[] { (Key.F2, SkirmishMain.BackupPath), (Key.F5, SkirmishMain.SavePath) })
+            {
+                kept = File.ReadAllBytes(file); Press(key); Check(File.ReadAllBytes(file).SequenceEqual(kept) && scene.NoticeText.Contains("Партия окончена"), $"{key} does not write a lost game over a good save");
+            }
 
             void Kill()
             {
