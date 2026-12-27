@@ -100,7 +100,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Pointer Pointer { get; private set; } = null!;
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.MapCovered = at => Panel.Covers(at); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         Shades = new Shades(game, this); AddChild(Shades); var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Panel.Commands.Tell = Tell; Trek.Tell = Tell; Plans.Tell = Tell; Careful.Tell = Tell; Lands.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
@@ -168,9 +168,17 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         return true;
     }
 
+    /// <summary>The key of the things once more, or a click beside them, closes their window (the original knows only Esc and the right button).</summary>
+    private bool LeaveThings(InputEvent e)
+    {
+        if (game.InventoryWindow is not { State: 0xb } || game.Battle.Paused || game.Hud.MenuOpen) return false;
+        bool leave = e is InputEventKey { Pressed: true, Echo: false } key && key.PhysicalKeycode == KeySettings.Of("I") || e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click && !game.Hud.InventoryRowAt(game.ToHud(click.Position));
+        if (leave) game.CloseInventory(); return leave;
+    }
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is InputEventKey { Pressed: true, Echo: false } stop && Binding == null && KeySettings.Everywhere(stop.PhysicalKeycode) == "pause" && game.ReadyToPlay && (MapActive || game.Battle.Paused)) { if (game.Battle.Paused) game.TogglePause(); else Halted = !Halted; GetViewport().SetInputAsHandled(); return; }
+        if (LeaveThings(e)) { GetViewport().SetInputAsHandled(); return; }
         if (!MapActive) return;
         if (SummaryOpen && e is InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true } && SummaryOpen) { ShowSummary(false); GetViewport().SetInputAsHandled(); return; }
         if (SettingsPage != null && e is InputEventKey { Pressed: true } pressed)

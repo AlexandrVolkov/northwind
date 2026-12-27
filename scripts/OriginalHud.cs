@@ -269,19 +269,22 @@ public partial class OriginalHud : Node2D
             int index = Array.IndexOf(pictures.Sprites, (int)BinaryPrimitives.ReadUInt16LittleEndian(w.AsSpan(0x15)));
             if (index < 0 || pictures.Region(index, w[0x10]) is not { } cell) continue;
             _itemPictures ??= GD.Load<Texture2D>(InterfaceData.Root + pictures.Atlas);
-            DrawTextureRectRegion(_itemPictures, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
+            DrawTextureRectRegion(_itemPictures, InventoryRowRect(r), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
         }
-        if (window.Shown is { } code) _font.Draw(this, new Vector2(OriginalInventoryWindow.NameX - Shift, OriginalInventoryWindow.NameY), Game.Battle.ItemName(code));
+        if (window.Shown is { } code && !PanelHidden) _font.Draw(this, new Vector2(OriginalInventoryWindow.NameX, OriginalInventoryWindow.NameY), Game.Battle.ItemName(code));   // the line under the map; a foreign panel stands there and writes the name itself
+    }
+    /// <summary>Where a visible part of a row stands: at the right edge of the map window, which a wide screen moves by <see cref="Shift"/>. The picture and the mouse go by the same place.</summary>
+    private Rect2 InventoryRowRect((int X, int Y, int Width, int Height, int SourceX, int SourceY) r) => new(r.X + Shift, r.Y, r.Width, r.Height);
+    /// <summary>The visible rows of the inventory window with their codes.</summary>
+    public IEnumerable<(byte Code, Rect2 Rect)> InventoryRows()
+    {
+        if (Game?.InventoryWindow is not { } window) yield break;
+        foreach (var w in window.Widgets())
+            if ((w[0] & 0x7f) == 5 && OriginalInventoryWindow.Visible(w) is { } r) yield return (w[2], InventoryRowRect(r));
     }
     private Texture2D? _itemPictures; private InterfaceFadedAtlas? _pictures;
     /// <summary>A row of the inventory window under the point.</summary>
-    public bool InventoryRowAt(Vector2 point)
-    {
-        if (Game?.InventoryWindow is not { } window) return false;
-        foreach (var w in window.Widgets())
-            if ((w[0] & 0x7f) == 5 && OriginalInventoryWindow.Visible(w) is { } r && new Rect2(r.X + Shift, r.Y, r.Width, r.Height).HasPoint(point)) return true;
-        return false;
-    }
+    public bool InventoryRowAt(Vector2 point) => InventoryRows().Any(r => r.Rect.HasPoint(point));
 
     private void DrawBuildList()
     {
