@@ -733,14 +733,14 @@
     },
     {
       "file": "scripts/SkirmishCheckpoints.cs",
-      "line": 77,
+      "line": 84,
       "symbol": "ReturnFromDeath",
       "kind": "исключение пользователя",
       "decision": "оставить ported",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "ADAPTER, an exception the user asked for (docs/questions.md, question 5): the death of the leader does not end the game, it goes on from the autosa…",
-      "reason": "scripts/SkirmishCheckpoints.cs:77 (`ReturnFromDeath`): исключение пользователя — ADAPTER, an exception the user asked for (docs/questions.md, question 5): the death of the leader does not end the game, it goes on from the autosa…"
+      "reason": "scripts/SkirmishCheckpoints.cs:84 (`ReturnFromDeath`): исключение пользователя — ADAPTER, an exception the user asked for (docs/questions.md, question 5): the death of the leader does not end the game, it goes on from the autosa…"
     },
     {
       "file": "scripts/SkirmishContainers.cs",
