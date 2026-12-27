@@ -18,6 +18,37 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public List<ReturnPoints.Point>? ReturnList { get; private set; }
     public void ToggleReturns() { ReturnList = ReturnList == null ? Returns.List() : null; if (ReturnList is { Count: 0 }) { ReturnList = null; Tell("Автосохранений пока нет: первое через 5 минут игры"); } }
     public void Return(int row) { if (ReturnList is not { } list || row < 0 || row >= list.Count) return; ReturnList = null; if (Returns.Load(list[row])) Tell("Вы вернулись к автосохранению"); }
+    /// <summary>How many times faster the world may go.</summary>
+    public static readonly int[] Speeds = [1, 2, 4];
+    public void SetSpeed(int speed) { for (int k = 0; k < Speeds.Length && (int)game.Speed != speed; k++) game.ChangeSpeed(); }   // the port goes round 1, 2, 4
+    /// <summary>+ and −: the next speed of the row.</summary>
+    private void StepSpeed(int step) { int at = Array.FindLastIndex(Speeds, s => s <= game.Speed + .01); SetSpeed(Speeds[Math.Clamp(at + step, 0, Speeds.Length - 1)]); Tell($"Скорость ×{game.Speed:0}"); }
+
+    // ---- the places of the camera ----
+    private readonly Vector2?[] _places = new Vector2?[4]; private Skirmish? _placesOf;
+    /// <summary>Ctrl+F5…F8 remembers the middle of the view, Shift+F5…F8 returns to it. F5 and F9 alone stay the save and the load.</summary>
+    public bool UsePlace(int number, bool remember)
+    {
+        if (_placesOf != game.Battle) { _placesOf = game.Battle; Array.Clear(_places); }
+        if (remember) { _places[number] = game.VisibleWorld().GetCenter(); Tell($"Место {number + 1} запомнено, вернуться: Shift+F{number + 5}"); return true; }
+        if (_places[number] is not { } place) { Tell($"Место {number + 1} пустое, запомнить: Ctrl+F{number + 5}"); return false; }
+        game.FocusWorld(place); return true;
+    }
+
+    // ---- Tab: one kind of the squad after another ----
+    private List<uint> _whole = []; private HashSet<uint> _part = [];
+    private static string KindOf(SkirmishActor a) => a.Source.TemplateFile + a.Source.TemplateName;
+    /// <summary>The squad is of several kinds, or a part of such a squad is selected by Tab.</summary>
+    public bool NextKind()
+    {
+        if (!MapActive) return false;
+        if (_part.Count == 0 || !game.Selection.SetEquals(_part)) { _whole = [.. game.Selection]; _part = []; }
+        var units = _whole.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false }).ToList(); var kinds = units.Select(KindOf).Distinct().ToList(); if (kinds.Count < 2) return false;
+        int now = _part.Count == 0 ? -1 : kinds.FindIndex(k => units.Any(a => _part.Contains(a.Id) && KindOf(a) == k)), next = now + 1;
+        var chosen = next >= kinds.Count ? units : units.Where(a => KindOf(a) == kinds[next]).ToList();
+        ControlGroups.SelectUnits(game, [.. chosen.Select(a => a.Id)]); _part = next >= kinds.Count ? [] : [.. chosen.Select(a => a.Id)];
+        Tell(next >= kinds.Count ? "Весь отряд" : $"{chosen[0].Source.TemplateName}: {chosen.Count}, дальше: Tab"); return true;
+    }
     private uint _lastIdle; private int _lastNumber = -1; private ulong _lastPress; private double _diplomacy;
 
     public override void _Ready()
@@ -92,9 +123,14 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         bool taken = false;
         if (e is InputEventKey { Pressed: true, Echo: false, AltPressed: false, MetaPressed: false } key)
         {
-            int number = (int)key.PhysicalKeycode - (int)Key.Key0;
+            int place = (int)key.PhysicalKeycode - (int)Key.F5; int number = (int)key.PhysicalKeycode - (int)Key.Key0;
             if (number is >= 1 and <= ControlGroups.Count) taken = key.CtrlPressed ? Groups.Assign(game, number, [.. Producers.Team().Select(a => a.Id)]) : key.ShiftPressed ? Groups.Join(game, number) : UseGroup(number);
+            else if (place is >= 0 and < 4 && (key.CtrlPressed || key.ShiftPressed)) { UsePlace(place, key.CtrlPressed); taken = true; }
             else if (key.CtrlPressed) { }
+            else if (key.PhysicalKeycode == Key.Tab) taken = NextKind();   // one kind only: the campaign map, as in the port
+            else if (key.PhysicalKeycode == Key.N) { game.ToggleCampaignMap(); taken = true; }
+            else if (key.PhysicalKeycode is Key.Equal or Key.Minus) { StepSpeed(key.PhysicalKeycode == Key.Equal ? 1 : -1); taken = true; }
+            else if (key.PhysicalKeycode == Key.F4) taken = true;   // the port opens the map with it; here that is one of the cheats
             else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed); taken = true; }   // the letters belong to the card: R does not restart the mission here
             else if (key.PhysicalKeycode is Key.Period or Key.F3) { NextIdleWorker(); taken = true; }
             else if (key.PhysicalKeycode == Key.F1) { SelectHero(); taken = true; }
@@ -167,6 +203,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         game.Battle.SetCheats(CheatSettings.Chosen); TickOrders(); Alerts.Tick();
+        if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
         {   // Shift with a building: the same tool once more. A refused place keeps the tool by itself.
             _placeAgain = null;

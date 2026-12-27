@@ -40,7 +40,7 @@ public sealed class AttackMove(SkirmishMain game)
     /// <summary>The units an entry of the journal gives something new to do.</summary>
     public static IEnumerable<uint> Ordered(Skirmish b, ReplayEvent e) => e.Op switch
     {
-        "Move" or "Attack" or "Stop" or "GatherTimber" or "WorkMine" or "CarryLoad" or "OrderCapture" or "OrderLeaderBuild" or "OrderDig" => e.Ids,
+        "Move" or "Attack" or "Stop" or "GatherTimber" or "WorkMine" or "CarryLoad" or "OrderCapture" or "OrderLeaderBuild" or "OrderDig" or "Hold" => e.Ids,
         "SquadMove" or "SquadAttack" or "SquadTimber" or "SquadMine" or "SquadCapture" => b.SquadMembers((byte)e.Ints[0]).Select(a => a.Id),
         _ => [],
     };

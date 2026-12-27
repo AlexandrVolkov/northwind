@@ -18,6 +18,7 @@ public sealed partial class Skirmish
 
     private void LogOrder(string op, IEnumerable<uint>? ids, params int[] ints)
     {
+        if (!_inTick) EndHold(op, ids, ints);
         if (!Recording || _replaying || _inTick) return;
         Journal.Add(new ReplayEvent(op, ids?.ToArray() ?? [], ints));
     }
@@ -64,6 +65,7 @@ public sealed partial class Skirmish
                     case "Produce": For(b => StartProduction(b)); break;
                     case "Halt": For(b => StopProduction(b)); break;
                     case "Cancel": For(b => CancelRecruitment(b)); break;
+                    case "Hold": Hold(e.Ids); break;
                     case "CancelOne": For(b => CancelOrderAt(b, e.Ints[0])); break;
                     case "BuildMill": BuildMill(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildFarm": BuildFarm(new Vector2I(e.Ints[0], e.Ints[1])); break;

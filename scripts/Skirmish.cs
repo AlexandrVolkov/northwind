@@ -151,6 +151,8 @@ public sealed class SkirmishActor
     public bool Repairing { get; set; }
     /// <summary>The player has switched the repair by itself off here (<see cref="SkirmishRules.AutoRepair"/>).</summary>
     [field: ImageDefault] public bool NoAutoRepair { get; set; }
+    /// <summary>«Держать позицию» (<see cref="Skirmish.Hold"/>): strikes who is in reach and goes after nobody.</summary>
+    [field: ImageDefault] public bool Holding { get; set; }
     /// <summary>What stands on this tower and where its machine looks (<see cref="SkirmishRules.TowerKinds"/>).</summary>
     [field: ImageDefault] public TowerKind TowerKind { get; set; }
     [field: ImageDefault] public int TowerFacing { get; set; }

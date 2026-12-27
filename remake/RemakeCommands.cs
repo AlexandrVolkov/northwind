@@ -2,7 +2,7 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
-public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false);
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false);
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
 public sealed class RemakeCommands(SkirmishMain game, Producers producers)
@@ -27,6 +27,7 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
             if (slot is { Present: true, Button: not null, Mode: not 7 } && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
                 card.Add(new(at.Cell, at.Key, slot.Label, slot, null, true, (game.PendingOrder, slot.Mode) is (2, 1) or (3, 2) or (4, 4) or (6, 6) or (8, 8) && !(slot.Mode == 1 && PatrolArmed) || slot.Mode == 5 && game.PlacingLeader));
         if (card.Find(c => c is { Key: "M", Slot.Mode: 1 }) is { } walk && card.Exists(c => c.Key == "A")) card.Add(walk with { Cell = 3, Key = "P", Label = "Патруль", Armed = PatrolArmed, Patrol = true });
+        if (card.Find(c => c is { Key: "S", Slot: not null }) is { } stand && Soldiers() is { Count: > 0 } men) card.Add(stand with { Cell = 2, Key = "H", Label = "Держать позицию", Armed = men.TrueForAll(a => a.Holding), Hold = true });
         if (Single is { Alive: true, ConstructionRemaining: <= 0 } producer && CanList(producer))
         {
             int cell = 0;
@@ -44,6 +45,7 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true));
         return card;
     }
+    private List<SkirmishActor> Soldiers() => game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList();
     private bool CanList(SkirmishActor producer) => producer.Id == game.Battle.PlayerCastle.Id || game.SelectedProducer != null;
     /// <summary>The castle makes only the worker (10), the factory only its machines; everything else on their lists is placed on the map (<c>SkirmishMain.StartItem</c>).</summary>
     private bool IsUnit(SkirmishActor producer, SkirmishMain.BuildItem item) => producer.Id == game.Battle.PlayerCastle.Id ? item.TemplateIndex == 10 : item.TemplateIndex is not (5 or 7 or 13 or 14);
@@ -65,6 +67,7 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
     {
         if (!command.Enabled) return false;
         if (command.Mending) return Single is { } building && game.Battle.SetAutoRepair(building, building.NoAutoRepair);
+        if (command.Hold) { var men = Soldiers(); AttackMove.LeaveSquads(game.Battle, men); game.CancelOrder(); if (!game.Battle.Hold(men.Select(a => a.Id))) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Repeat) return producers.ToggleRepeat();
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); PatrolArmed = command.Patrol; return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;
