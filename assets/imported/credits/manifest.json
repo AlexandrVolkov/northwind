@@ -14,6 +14,16 @@
     "height": 480,
     "rgb_sha256": "21be53b8dbd83191f151bf691a7f47fef0abdffd1649d62ed2ff508e8f3a04d7"
   },
+  "cursor": {
+    "file": "cursor.png",
+    "first_sprite": 307,
+    "frames": 15,
+    "size": [
+      32,
+      32
+    ],
+    "rgba_sha256": "927ea63d300016b39c45b43b839fe421123474df480954f318618b6270ac8bb7"
+  },
   "widgets": [
     {
       "le3": 56476,

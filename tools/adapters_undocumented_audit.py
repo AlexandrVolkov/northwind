@@ -261,6 +261,13 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "replace": "Убрать вместе с `ScriptQueue` после полного переноса найма замка.",
         "disputed": False,
     },
+    ("scripts/OriginalMenusCredits.cs", "NoDemo"): {
+        "port": "Средняя маска экрана «От авторов» возвращает в главное меню со строкой «Демонстрация в порт не перенесена».",
+        "origin": "`LE:1 1C9ED`, `18810`, `307F`, `DEMO1.DEM`",
+        "player": "Нет показательной игры.",
+        "replace": "Проиграть `DEMO1.DEM` (`OriginalDemoPlayback`) поверх экранов порта, когда мышь записи станет попадать в те же места.",
+        "disputed": False,
+    },
     ("scripts/SkirmishRufin.cs", "Sweep"): {
         "port": "Обход области территории мага `11C73` (`+63..+66` блока статистики `1EAD8`); до первой переписи углы нулевые `(0, 0)`.",
         "origin": "`LE:1 11C73`, `1EAD8`, `D7B1`",

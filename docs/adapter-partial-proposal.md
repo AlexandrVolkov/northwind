@@ -14,11 +14,11 @@
 
 ## Итог
 
-- Всего адаптеров без `partial` в живом [adapter-registry.md](adapter-registry.md): **104**.
+- Всего адаптеров без `partial` в живом [adapter-registry.md](adapter-registry.md): **105**.
 - `partial`: **58**.
 - `оставить ported` (исключения пользователя / тестовые обёртки / уже внутри `partial`): **16**.
 - `не доказано` (адрес не найден в `LE:1 code` — вероятно WRK/LE:3 или вне разметки): **0**.
-- `диапазона нет` (нет явного адреса кода в комментарии): **30**.
+- `диапазона нет` (нет явного адреса кода в комментарии): **31**.
 
 ## Таблица предложений
 
@@ -28,6 +28,7 @@
 | `scripts/CampaignState.cs:39` | `Count` | временный адаптер | **partial** | `0x10BD4`, `0x110C8` | `le1-campaign-tick-10bd4`, `le1-campaign-end-110c8` | scripts/CampaignState.cs:39 (`Count`) подменяет/ограничивает `LE:1 0x10BD4` (`le1-campaign-tick-10bd4`, `0x10BD4..0x10CA0`): ADAPTER: the updates of the world played in the campaign, the clock of a record left by a save of the version 5 (<see cref="Counter"/>). The region… |
 | `scripts/CampaignWindowFont.cs:46` | `Draw` | временный адаптер | **partial** | `0x6BA3`, `0x6C66`, `0x6C6D` | `le1-blit-6ba3`, `le1-text-6c66` | scripts/CampaignWindowFont.cs:46 (`Draw`) подменяет/ограничивает `LE:1 0x6BA3` (`le1-blit-6ba3`, `0x6BA3..0x6C04`): 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6BA3 adds… |
 | `scripts/OriginalAiSquads.cs:1034` | `IAiMilitaryWorld` | временный адаптер | **partial** | `0x20DD0`, `0x223B4` | `ai-military-requests`, `tech-223b4` | scripts/OriginalAiSquads.cs:1034 (`IAiMilitaryWorld`) подменяет/ограничивает `LE:1 0x20DD0` (`ai-military-requests`, `0x20DD0..0x21459`): 223B4 for the settlement: open templates of the class (DAT[40] &amp; mask = value, DAT[9C] ≠ FFh, tree allows).</summary> The templates the army re… |
+| `scripts/OriginalMenusCredits.cs:9` | `NoDemo` | временный адаптер | **диапазона нет** | — | — | scripts/OriginalMenusCredits.cs:9 (`NoDemo`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The screen while it is open.</summary> The line under the main menu after the button of the demonstration. ADAPTER: the original goes on with DEMO1… |
 | `scripts/OriginalWorldStep.cs:3` | `OriginalWorldStep` | временный адаптер | **оставить ported** | — | — | scripts/OriginalWorldStep.cs:3 (`OriginalWorldStep`): тестовая/сервисная заглушка проверок — One 319F..3221 mission frame. Service calls use the same adapter as the timer helpers.</summary> |
 | `scripts/Skirmish.cs:10` | `RivalSlot` | временный адаптер | **диапазона нет** | — | — | scripts/Skirmish.cs:10 (`RivalSlot`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — A second AI settlement for observation: its slot (−1 none). It is a copy of the enemy settlement shifted by cells and at war with it from the start… |
 | `scripts/Skirmish.cs:16` | `TestMode` | исключение пользователя | **оставить ported** | — | — | scripts/Skirmish.cs:16 (`TestMode`): исключение пользователя — The wolves and bears of slots 6 and 7 (docs/fauna.md); off by default.</summary> The test mode of the campaign (an exception the user asked for, 20… |

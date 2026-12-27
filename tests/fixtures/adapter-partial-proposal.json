@@ -1,11 +1,11 @@
 {
   "format_version": 2,
-  "total": 104,
+  "total": 105,
   "counts": {
     "partial": 58,
     "оставить ported": 16,
     "не доказано": 0,
-    "диапазона нет": 30
+    "диапазона нет": 31
   },
   "items": [
     {
@@ -74,6 +74,17 @@
       ],
       "difference": "223B4 for the settlement: open templates of the class (DAT[40] &amp; mask = value, DAT[9C] ≠ FFh, tree allows).</summary> The templates the army re…",
       "reason": "scripts/OriginalAiSquads.cs:1034 (`IAiMilitaryWorld`) подменяет/ограничивает `LE:1 0x20DD0` (`ai-military-requests`, `0x20DD0..0x21459`): 223B4 for the settlement: open templates of the class (DAT[40] &amp; mask = value, DAT[9C] ≠ FFh, tree allows).</summary> The templates the army re…"
+    },
+    {
+      "file": "scripts/OriginalMenusCredits.cs",
+      "line": 9,
+      "symbol": "NoDemo",
+      "kind": "временный адаптер",
+      "decision": "диапазона нет",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The screen while it is open.</summary> The line under the main menu after the button of the demonstration. ADAPTER: the original goes on with DEMO1…",
+      "reason": "scripts/OriginalMenusCredits.cs:9 (`NoDemo`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The screen while it is open.</summary> The line under the main menu after the button of the demonstration. ADAPTER: the original goes on with DEMO1…"
     },
     {
       "file": "scripts/OriginalWorldStep.cs",

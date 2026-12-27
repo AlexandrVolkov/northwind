@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 262 проверок. Для 243 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 263 проверок. Для 244 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -124,6 +124,7 @@
 | [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | Unicorn 9858, 07 → 00 |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | Unicorn 19481, 80 → 7F |
+| [verify_credits_play](../tools/verify_credits_play.py) | [CreditsScreenChecks](../tests/CreditsScreenChecks.cs) | Unicorn: 3 валидные поломки (шаг кнопки 1C67F, задержка стрелки 1C7E9, шаг ролика 1CAA7); 60 случайных прогонов экрана «От авторов»; [test_credits_play](../tests/test_credits_play.py) |
 | [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | Unicorn 3DCA, 04 → 03 |
 | [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | Unicorn 359B, 04 → 05 |
 | [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | Unicorn 95E5, F4 → F5 |

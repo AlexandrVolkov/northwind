@@ -4,11 +4,11 @@
 
 ## Итог
 
-- Всего записей в `scripts/*.cs`: **118**
-  - `временный адаптер`: 103
+- Всего записей в `scripts/*.cs`: **119**
+  - `временный адаптер`: 104
   - `исключение пользователя`: 15
-- Не описано в `docs/continuation.md` (`не описан`): **36**
-- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **104**
+- Не описано в `docs/continuation.md` (`не описан`): **37**
+- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **105**
 - Псевдоадресов обработчиков `0xf000xxxx` в `SkirmishActionWorld` (G44): **7** (неклассифицированных: **0**)
 
 ### Правила отбора (`tools/adapter_registry.py`)
@@ -27,6 +27,7 @@
 | `scripts/CampaignWindowFont.cs:46` | `Draw` | 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6BA3 adds the shift t… | не описан | нет | временный адаптер |
 | `scripts/OriginalAiSquads.cs:1034` | `IAiMilitaryWorld` | The templates the army request (20DD0 mode 8) may order to fill its strength: the original's list; the skirmish adapter leaves out the siege engines. | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 | `scripts/OriginalHud.cs:463` | `DrawBar` | The health and experience gauges beside the portrait stand upright and fill from the bottom (user, 22.11); the length is the height. | не описан | `group-command-panel-filter`, `health-gauge-color`, `single-command-panel` | исключение пользователя |
+| `scripts/OriginalMenusCredits.cs:9` | `NoDemo` | The line under the main menu after the button of the demonstration. ADAPTER: the original goes on with DEMO1.DEM (18810), a record of the mouse over its own sc… | не описан | нет | временный адаптер |
 | `scripts/OriginalUnitActions.cs:4546` | `FC74C` | C74C: the four numbers EAX, EBX, ECX, EDX are shown in the corners (AC23 with ECX/EDX = 64h/64h, 64h/78h, 96h/64h, 96h/78h), 3DF2 and the wait for a key [1C35]… | не описан | `cx-c77-52d`, `cx-c77-52e`, `cx-c77-538`, `cx-c77-542`, `cx-c77-54c`, `cx-c77-5b0`, `cx-c77-745`, `health-gauge-color` | временный адаптер |
 | `scripts/OriginalWorldStep.cs:3` | `OriginalWorldStep` | One 319F..3221 mission frame. Service calls use the same adapter as the timer helpers. | не описан | нет | временный адаптер |
 | `scripts/Skirmish.cs:10` | `RivalSlot` | A second AI settlement for observation: its slot (−1 none). It is a copy of the enemy settlement shifted by `RivalShiftX` cells and at war with it from the sta… | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
@@ -146,6 +147,7 @@
 - `scripts/CampaignState.cs:39` (`Count`, временный адаптер): ADAPTER: the updates of the world played in the campaign, the clock of a record left by a save of the version 5 (`Counter`). The regions st…
 - `scripts/CampaignWindowFont.cs:46` (`Draw`, временный адаптер): 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6…
 - `scripts/OriginalHud.cs:463` (`DrawBar`, исключение пользователя): The health and experience gauges beside the portrait stand upright and fill from the bottom (user, 22.11); the length is the height.
+- `scripts/OriginalMenusCredits.cs:9` (`NoDemo`, временный адаптер): The line under the main menu after the button of the demonstration. ADAPTER: the original goes on with DEMO1.DEM (18810), a record of the m…
 - `scripts/OriginalUnitActions.cs:4546` (`FC74C`, временный адаптер): C74C: the four numbers EAX, EBX, ECX, EDX are shown in the corners (AC23 with ECX/EDX = 64h/64h, 64h/78h, 96h/64h, 96h/78h), 3DF2 and the w…
 - `scripts/OriginalWorldStep.cs:3` (`OriginalWorldStep`, временный адаптер): One 319F..3221 mission frame. Service calls use the same adapter as the timer helpers.
 - `scripts/SkirmishActionWorld.cs:399` (`Call`, исключение пользователя): every load: the falling tree may strike a worker in its cell (the flow adapter, user 22.11)
@@ -186,6 +188,7 @@
 - `scripts/CampaignState.cs:39` (`Count`, временный адаптер): ADAPTER: the updates of the world played in the campaign, the clock of a record left by a save of the version 5 (`Counter`). The regions st…
 - `scripts/CampaignWindowFont.cs:46` (`Draw`, временный адаптер): 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6…
 - `scripts/OriginalAiSquads.cs:1034` (`IAiMilitaryWorld`, временный адаптер): The templates the army request (20DD0 mode 8) may order to fill its strength: the original's list; the skirmish adapter leaves out the sieg…
+- `scripts/OriginalMenusCredits.cs:9` (`NoDemo`, временный адаптер): The line under the main menu after the button of the demonstration. ADAPTER: the original goes on with DEMO1.DEM (18810), a record of the m…
 - `scripts/OriginalWorldStep.cs:3` (`OriginalWorldStep`, временный адаптер): One 319F..3221 mission frame. Service calls use the same adapter as the timer helpers.
 - `scripts/Skirmish.cs:10` (`RivalSlot`, временный адаптер): A second AI settlement for observation: its slot (−1 none). It is a copy of the enemy settlement shifted by `RivalShiftX` cells and at war…
 - `scripts/Skirmish.cs:16` (`TestMode`, исключение пользователя): The test mode of the campaign (an exception the user asked for, 20.12; docs/test-mode.md, not the original): the player's stores and free p…
