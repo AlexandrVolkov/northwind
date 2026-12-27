@@ -1,0 +1,1376 @@
+{
+  "format_version": 1,
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "case_count": 12,
+  "maps_covered": [
+    1,
+    2,
+    6,
+    7
+  ],
+  "port_symbols": {
+    "Skirmish.CrossBorder": true,
+    "Skirmish.Tick": true,
+    "Skirmish.WorldStep": true,
+    "Skirmish.Advance": true,
+    "Skirmish.Depart": true,
+    "SkirmishMain.CheckBorderCrossing": true
+  },
+  "cases": [
+    {
+      "id": "m1_peaceful_south",
+      "map": 1,
+      "player": 0,
+      "edge": "S",
+      "dest_map": 4,
+      "dest_place": [
+        0,
+        1
+      ],
+      "kind": "peaceful",
+      "summary": "Мирный уход Олега на юг в карту 4 на обычном кадре",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          224,
+          53,
+          0
+        ],
+        "rng_other": [
+          158,
+          42,
+          0
+        ],
+        "rng_delta": [
+          66,
+          11,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      }
+    },
+    {
+      "id": "m1_companion_same_pass",
+      "map": 1,
+      "player": 0,
+      "edge": "E",
+      "dest_map": 2,
+      "dest_place": [
+        1,
+        0
+      ],
+      "kind": "companion_same_pass",
+      "summary": "Олег и воин позади него в цепочке слота 0 одновременно заканчивают шаг на восточном крае",
+      "full_stages": [
+        "103EC",
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          224,
+          53,
+          0
+        ],
+        "rng_other": [
+          158,
+          42,
+          0
+        ],
+        "rng_delta": [
+          66,
+          11,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 2,
+          "other_count": 1,
+          "count_delta": 1,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50,
+            60
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": false
+        },
+        "hp_changes": [
+          {
+            "slot": 0,
+            "offset": 153,
+            "full_hp": 0,
+            "other_hp": 60
+          }
+        ],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [
+          {
+            "slot": 0,
+            "full": 5,
+            "other": 6
+          }
+        ],
+        "item_timer_changes": [],
+        "player_visible_now": true
+      }
+    },
+    {
+      "id": "m1_combat_and_msg_expire",
+      "map": 1,
+      "player": 0,
+      "edge": "S",
+      "dest_map": 4,
+      "dest_place": [
+        0,
+        1
+      ],
+      "kind": "combat_and_msg",
+      "summary": "Враг слота 3 наносит удар оставшемуся воину игрока в хвосте 42BB + истекает сообщение в EEBB",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          135,
+          112,
+          0
+        ],
+        "rng_other": [
+          66,
+          101,
+          0
+        ],
+        "rng_delta": [
+          69,
+          11,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [
+          {
+            "slot": 0,
+            "offset": 153,
+            "full_hp": 56,
+            "other_hp": 60
+          }
+        ],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [
+          {
+            "slot": 0,
+            "full_count": 0,
+            "other_count": 1,
+            "full": [],
+            "other": [
+              {
+                "slot": 0,
+                "type": 5,
+                "deadline": 34,
+                "other": 3
+              }
+            ]
+          }
+        ],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": true
+      }
+    },
+    {
+      "id": "m2_peaceful_east",
+      "map": 2,
+      "player": 0,
+      "edge": "E",
+      "dest_map": 3,
+      "dest_place": [
+        2,
+        0
+      ],
+      "kind": "peaceful",
+      "summary": "Мирный уход Олега (приход 1->2) на восток с плотной карты 2 (152+37+26 объектов ИИ)",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          84,
+          56,
+          0
+        ],
+        "rng_other": [
+          236,
+          46,
+          0
+        ],
+        "rng_delta": [
+          104,
+          10,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      }
+    },
+    {
+      "id": "m2_ai_build_and_pop",
+      "map": 2,
+      "player": 0,
+      "edge": "S",
+      "dest_map": 5,
+      "dest_place": [
+        1,
+        1
+      ],
+      "kind": "ai_build_and_pop",
+      "summary": "Уход с карты 2 на кадре 122: в остатке 42BB слот 5 закладывает здание (трата запасов), в D40C растёт население, 1E7EA тратит ГСЧ",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          76,
+          218,
+          0
+        ],
+        "rng_other": [
+          204,
+          206,
+          0
+        ],
+        "rng_delta": [
+          128,
+          12,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [
+          {
+            "slot": 5,
+            "offset": 329297,
+            "full_hp": 1,
+            "other_hp": 0
+          }
+        ],
+        "store_changes": [
+          {
+            "slot": 5,
+            "full": [
+              2970,
+              2950,
+              4900
+            ],
+            "other": [
+              3000,
+              3000,
+              5000
+            ],
+            "delta": [
+              -30,
+              -50,
+              -100
+            ]
+          }
+        ],
+        "pop_changes": [
+          {
+            "slot": 3,
+            "free_full": 3,
+            "free_other": 2,
+            "cap_full": 153,
+            "cap_other": 153
+          },
+          {
+            "slot": 5,
+            "free_full": 29,
+            "free_other": 31,
+            "cap_full": 114,
+            "cap_other": 114
+          }
+        ],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [
+          {
+            "slot": 5,
+            "full": 38,
+            "other": 37
+          }
+        ],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      }
+    },
+    {
+      "id": "m2_melee_left_behind",
+      "map": 2,
+      "player": 0,
+      "edge": "W",
+      "dest_map": 1,
+      "dest_place": [
+        0,
+        0
+      ],
+      "kind": "melee_left_behind",
+      "summary": "Уход Олега с карты 2 во время стычки слотов 3 и 5 в хвосте 42BB (потеря HP в покинутой карте)",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          215,
+          40,
+          0
+        ],
+        "rng_other": [
+          87,
+          30,
+          0
+        ],
+        "rng_delta": [
+          128,
+          10,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [
+          {
+            "slot": 5,
+            "offset": 327944,
+            "full_hp": 55,
+            "other_hp": 60
+          }
+        ],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      }
+    },
+    {
+      "id": "m6_peaceful_south",
+      "map": 6,
+      "player": 0,
+      "edge": "S",
+      "dest_map": 9,
+      "dest_place": [
+        2,
+        2
+      ],
+      "kind": "peaceful",
+      "summary": "Мирный уход Олега (приход 1->2->5->6) на юг с карты 6 (154+37+48 объектов)",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          59,
+          71,
+          0
+        ],
+        "rng_other": [
+          225,
+          59,
+          0
+        ],
+        "rng_delta": [
+          90,
+          12,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      }
+    },
+    {
+      "id": "m6_ai_build_and_msg",
+      "map": 6,
+      "player": 0,
+      "edge": "W",
+      "dest_map": 5,
+      "dest_place": [
+        1,
+        1
+      ],
+      "kind": "ai_build_and_msg",
+      "summary": "Уход с карты 6 на кадре 124: в остатке 42BB слот 3 закладывает здание (трата запасов) + истекает сообщение EEBB",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          200,
+          127,
+          0
+        ],
+        "rng_other": [
+          100,
+          115,
+          0
+        ],
+        "rng_delta": [
+          100,
+          12,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [
+          {
+            "slot": 3,
+            "offset": 202573,
+            "full_hp": 1,
+            "other_hp": 0
+          }
+        ],
+        "store_changes": [
+          {
+            "slot": 3,
+            "full": [
+              2970,
+              2950,
+              4900
+            ],
+            "other": [
+              3000,
+              3000,
+              5000
+            ],
+            "delta": [
+              -30,
+              -50,
+              -100
+            ]
+          }
+        ],
+        "pop_changes": [
+          {
+            "slot": 3,
+            "free_full": 18,
+            "free_other": 21,
+            "cap_full": 233,
+            "cap_other": 233
+          }
+        ],
+        "relation_changes": [],
+        "message_changes": [
+          {
+            "slot": 0,
+            "full_count": 0,
+            "other_count": 1,
+            "full": [],
+            "other": [
+              {
+                "slot": 0,
+                "type": 1,
+                "deadline": 124,
+                "other": 3
+              }
+            ]
+          }
+        ],
+        "living_changes": [
+          {
+            "slot": 3,
+            "full": 152,
+            "other": 151
+          }
+        ],
+        "item_timer_changes": [],
+        "player_visible_now": true
+      }
+    },
+    {
+      "id": "m7_peaceful_north",
+      "map": 7,
+      "player": 1,
+      "edge": "N",
+      "dest_map": 4,
+      "dest_place": [
+        0,
+        1
+      ],
+      "kind": "peaceful",
+      "summary": "Мирный уход Игоря (слот 1) на север в карту 4 (слоты 2..7 идут после него в 42BB)",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          207,
+          53,
+          0
+        ],
+        "rng_other": [
+          146,
+          42,
+          0
+        ],
+        "rng_delta": [
+          61,
+          11,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      }
+    },
+    {
+      "id": "m7_companion_and_ai_build",
+      "map": 7,
+      "player": 1,
+      "edge": "E",
+      "dest_map": 8,
+      "dest_place": [
+        1,
+        2
+      ],
+      "kind": "companion_and_ai_build",
+      "summary": "Игорь и его рабочий позади в цепочке слота 1 выходят на восток на кадре 124 (плюс Завод слота 3 в остатке 42BB и EEBB)",
+      "full_stages": [
+        "103EC",
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          158,
+          40,
+          0
+        ],
+        "rng_other": [
+          90,
+          29,
+          0
+        ],
+        "rng_delta": [
+          68,
+          11,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 2,
+          "other_count": 1,
+          "count_delta": 1,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            10,
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": false
+        },
+        "hp_changes": [
+          {
+            "slot": 1,
+            "offset": 65640,
+            "full_hp": 0,
+            "other_hp": 10
+          },
+          {
+            "slot": 3,
+            "offset": 197186,
+            "full_hp": 1,
+            "other_hp": 0
+          }
+        ],
+        "store_changes": [
+          {
+            "slot": 3,
+            "full": [
+              900,
+              910,
+              1800
+            ],
+            "other": [
+              1000,
+              1000,
+              2000
+            ],
+            "delta": [
+              -100,
+              -90,
+              -200
+            ]
+          }
+        ],
+        "pop_changes": [
+          {
+            "slot": 3,
+            "free_full": 26,
+            "free_other": 31,
+            "cap_full": 57,
+            "cap_other": 57
+          }
+        ],
+        "relation_changes": [],
+        "message_changes": [
+          {
+            "slot": 1,
+            "full_count": 0,
+            "other_count": 1,
+            "full": [],
+            "other": [
+              {
+                "slot": 0,
+                "type": 5,
+                "deadline": 124,
+                "other": 3
+              }
+            ]
+          }
+        ],
+        "living_changes": [
+          {
+            "slot": 1,
+            "full": 6,
+            "other": 7
+          },
+          {
+            "slot": 3,
+            "full": 14,
+            "other": 13
+          }
+        ],
+        "item_timer_changes": [],
+        "player_visible_now": true
+      }
+    },
+    {
+      "id": "m1_port_hero_under_attack",
+      "map": 1,
+      "player": 0,
+      "edge": "S",
+      "dest_map": 4,
+      "dest_place": [
+        0,
+        1
+      ],
+      "kind": "port_hero_under_attack",
+      "summary": "Враг слота 3 бьёт Олега на самой границе в кадре ухода: в оригинале 103EC спасает Олега, при отложенном Depart он получает удар",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          153,
+          49,
+          0
+        ],
+        "rng_other": [
+          86,
+          38,
+          0
+        ],
+        "rng_delta": [
+          67,
+          11,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      },
+      "port_stages": [
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57",
+        "deferred_103EC"
+      ],
+      "diff_full_vs_port": {
+        "clock_diff": {},
+        "rng_full": [
+          153,
+          49,
+          0
+        ],
+        "rng_other": [
+          154,
+          49,
+          0
+        ],
+        "rng_delta": [
+          255,
+          0,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            48
+          ],
+          "identical_0x22": false
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": true
+      }
+    },
+    {
+      "id": "m7_port_item_and_pop",
+      "map": 7,
+      "player": 1,
+      "edge": "N",
+      "dest_map": 4,
+      "dest_place": [
+        0,
+        1
+      ],
+      "kind": "port_item_and_pop",
+      "summary": "Игорь уходит с активным Синим кристаллом в +0xCD: в оригинале 103EC очищает +0xCD до 12383, при отложенном Depart предмет тикает лишний раз",
+      "full_stages": [
+        "103EC",
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57"
+      ],
+      "cut_stages": [
+        "103EC"
+      ],
+      "diff_full_vs_cut": {
+        "clock_diff": {
+          "time_1ca9": 1,
+          "wind_19e8": 1,
+          "step_19e9": 1
+        },
+        "rng_full": [
+          207,
+          53,
+          0
+        ],
+        "rng_other": [
+          146,
+          42,
+          0
+        ],
+        "rng_delta": [
+          61,
+          11,
+          0
+        ],
+        "rng_changed": true,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": true
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [
+          {
+            "slot": 1,
+            "free_full": 3,
+            "free_other": 2,
+            "cap_full": 27,
+            "cap_other": 50
+          },
+          {
+            "slot": 3,
+            "free_full": 32,
+            "free_other": 31,
+            "cap_full": 57,
+            "cap_other": 57
+          }
+        ],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [],
+        "player_visible_now": false
+      },
+      "port_stages": [
+        "96CD",
+        "D3E5",
+        "11B4E",
+        "12383",
+        "44C0",
+        "F5CE",
+        "1E7EA",
+        "9BF9",
+        "9C57",
+        "deferred_103EC"
+      ],
+      "diff_full_vs_port": {
+        "clock_diff": {},
+        "rng_full": [
+          207,
+          53,
+          0
+        ],
+        "rng_other": [
+          207,
+          53,
+          0
+        ],
+        "rng_delta": [
+          0,
+          0,
+          0
+        ],
+        "rng_changed": false,
+        "squad_diff": {
+          "full_count": 1,
+          "other_count": 1,
+          "count_delta": 0,
+          "stores_full": [
+            500,
+            500,
+            500
+          ],
+          "stores_other": [
+            500,
+            500,
+            500
+          ],
+          "stores_same": true,
+          "hp_full": [
+            50
+          ],
+          "hp_other": [
+            50
+          ],
+          "identical_0x22": false
+        },
+        "hp_changes": [],
+        "store_changes": [],
+        "pop_changes": [],
+        "relation_changes": [],
+        "message_changes": [],
+        "living_changes": [],
+        "item_timer_changes": [
+          {
+            "item": 20,
+            "full": [
+              0,
+              5,
+              5,
+              1,
+              0
+            ],
+            "other": [
+              0,
+              7,
+              1,
+              1,
+              0
+            ]
+          }
+        ],
+        "player_visible_now": true
+      }
+    }
+  ]
+}
