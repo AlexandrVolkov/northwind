@@ -12,6 +12,8 @@ public sealed class Foreman(SkirmishMain game, OrderChain chain, AttackMove marc
     private readonly Dictionary<uint, (uint Mine, Vector2I Tree)> _jobs = [];
     private readonly Dictionary<uint, double> _idle = [];
     private readonly HashSet<uint> _told = [];
+    /// <summary>The alarm keeps the workers at the castle.</summary>
+    public bool Rest { get; set; }
     private Skirmish? _battle; private int _read; private long _next;
 
     /// <summary>The worker who has nothing to do (the counter over the small map shows the same ones).</summary>
@@ -28,7 +30,7 @@ public sealed class Foreman(SkirmishMain game, OrderChain chain, AttackMove marc
             var e = b.Journal[_read]; var ids = AttackMove.Ordered(b, e);
             foreach (uint id in ids) { _idle.Remove(id); if (e.Op == "Stop") _told.Add(id); else _told.Remove(id); if (e.Op == "WorkMine") _jobs[id] = ((uint)e.Ints[0], default); else if (e.Op == "GatherTimber") _jobs[id] = (0, new(e.Ints[0], e.Ints[1])); }
         }
-        if (!RemakeSettings.On("work") || b.Paused || b.Outcome != "" || b.UpdatesRun < _next) return; _next = b.UpdatesRun + 9;
+        if (Rest) { _idle.Clear(); return; } if (!RemakeSettings.On("work") || b.Paused || b.Outcome != "" || b.UpdatesRun < _next) return; _next = b.UpdatesRun + 9;
         foreach (var a in b.Actors.Where(a => a is { Team: 0, Worker: true }).ToList())
         {
             if (!Idle(a) && !Stranded(b, a) || _told.Contains(a.Id) || chain.Has(a.Id) || marches.Marches(a.Id)) { _idle.Remove(a.Id); continue; }

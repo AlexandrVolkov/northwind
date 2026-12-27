@@ -108,5 +108,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         if (!taken) return false;
         return true;
     }
+    /// <summary>The button of a unit whose number the building can keep.</summary>
+    public bool Keeps(RemakeCommand command) => command is { Item: { } item, Upgrade: null } && Single is { } producer && RallyPoints.Produces(producer) && IsUnit(producer, item);
     public bool PressKey(string letter, bool many) => Card().FirstOrDefault(c => c.Key == letter) is { } command && Press(command, many);
 }
