@@ -70,10 +70,13 @@ def prepare(source, output):
         if index in [8,10,11]:
             wanted[key].update(death_frames(raw, base))
     # The horde of Teymur (slot 4, ARMY__01): its soldiers (0 swordsman, 1 archer, 5 moor, 7 rider, 12 arsonist, 19 charmed) and the tent (18).
+    late=[]
     for index in [0,1,5,7,12,19,18]:
         key=('ARMY__01.DAT',index);raw=bytes.fromhex(tables[key[0]]['templates'][index]['raw_record_hex']);base=struct.unpack_from('<H',raw,0x48)[0]
         if index==18:
             wanted.setdefault(key,set()).update(range(base,base+raw[0x4a]+1))
+            # C88C: the destruction stages of the tent, up to base + 2·4A + 4B - 1 (8FFh..906h); laid out after all other frames, so the places of those stay
+            late.append((key,set(range(base+raw[0x4a]+1,base+2*raw[0x4a]+raw[0x4b]))))
             continue
         wanted.setdefault(key,set()).update(range(base,base+8*raw[0x4a]));wanted[key].update(action_frames(raw,base))
     wanted[('ARMY__01.DAT',20)]=set(range(0x907,0x912))   # the shackled warrior of the maps 2 and 22 (WRK F64 turns these frames)
@@ -152,9 +155,9 @@ def prepare(source, output):
     wanted[('ARMY__01.EFF',0x1d)]=set(range(0x89b,0x89b+80));wanted[('ARMY__01.EFF',0x1e)]=set(range(0x8eb,0x8f5))
     def effect_size(name,index):   # the effect type table of an ARMY DAT: 2 + WORD[0] + 7·type holds width, height, u32 script, mode
         dat=files[name].read_bytes();row=2+struct.unpack_from('<H',dat,0)[0]+7*index;return {'width':dat[row],'height':dat[row+1]}
-    entries=[];images=[];team_pixels=[];horde_images=[]
+    entries=[];images=[];team_pixels=[];horde_images=[];large=[]
     last=[('ARMY__01.DAT',20),('ARMY__02.DAT',19)]   # added after the atlas was laid out: at the end, in this order, so the places of the other frames stay
-    for (filename,index),frames in sorted(wanted.items(),key=lambda item:(last.index(item[0])+1 if item[0] in last else 0,item[0])):
+    for (filename,index),frames in sorted(wanted.items(),key=lambda item:(last.index(item[0])+1 if item[0] in last else 0,item[0]))+late:
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
         elif filename in ('ARMY__01.EFF','ARMY__02.EFF'):entry=effect_size(filename.replace('.EFF','.DAT'),index);sprite_name=filename.replace('.EFF','.SPR')
         elif filename=='ARMY__03.EFF':entry=effect_size('ARMY__03.DAT',index) if index>=0x0f else {'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
@@ -172,14 +175,22 @@ def prepare(source, output):
             image.putdata([tuple((c&252)|(c>>6) for c in palette[table[v]*3:table[v]*3+3])+(255,) if v>=0 else (0,0,0,0) for v in pixels])
             # The frames of ARMY__01 (the horde) and ARMY__03 (the map's objects) fill a second page: one page of 128 cells cannot hold them under the 16384 px texture limit.
             page=1 if filename in ('ARMY__01.DAT','ARMY__01.EFF','ARMY__03.DAT','ARMY__03.EFF','ARMY__05.DAT','ARMY__05.EFF') else 0;target=horde_images if page else images
-            slot=len(target);target.append(image);team_pixels.append(pixels if any(v>=240 for v in pixels) else None)
+            big=max(image.size)>128   # the dragon and its fire: a cell of 128 cannot hold them, they get rows of their own below the cells
+            slot=len(large if big else target);(large if big else target).append(image);team_pixels.append(pixels if any(v>=240 for v in pixels) else None)
             entries.append({'template_file':filename,'template_index':index,'frame':frame,'page':page,
                             'x':slot%32*128,'y':slot//32*128,'width':image.width,'height':image.height})
+            if big:entries[-1]['large']=slot
     atlas=Image.new('RGBA',(4096,((len(images)+31)//32)*128))   # 32 columns keep the height under 16384
     for entry,image in zip([e for e in entries if not e['page']],images):atlas.paste(image,(entry['x'],entry['y']))
     atlas.save(output/'battle_frames.png')
-    page2=Image.new('RGBA',(4096,((len(horde_images)+31)//32)*128))
-    for entry,image in zip([e for e in entries if e['page']],horde_images):page2.paste(image,(entry['x'],entry['y']))
+    bottom=((len(horde_images)+31)//32)*128;x=row=0;big_entries=[e for e in entries if 'large' in e]
+    for entry in sorted(big_entries,key=lambda e:-e['height']):
+        if x+entry['width']>4096:x=0;bottom+=row;row=0
+        entry['x'],entry['y']=x,bottom;x+=entry['width'];row=max(row,entry['height'])
+    page2=Image.new('RGBA',(4096,(bottom+row+127)//128*128))
+    for entry in big_entries:
+        assert entry['page']==1;page2.paste(large[entry.pop('large')],(entry['x'],entry['y']))
+    for entry,image in zip([e for e in entries if e['page'] and max(e['width'],e['height'])<=128],horde_images):page2.paste(image,(entry['x'],entry['y']))
     page2.save(output/'battle_frames_horde.png')
     # The owner's colour: COLOR_NN.TAB, NN = byte 0 of the owner's scenario slot (LE:1 2F79..2F90), differs from COLOR_02 only
     # in the sprite indices 240..255. Frames that use them are repeated, per table, in 64x64 slots (units are at most 62x62).

@@ -189,6 +189,8 @@ public partial class TestRunner
                 int with = Men.Count(a => a.Cell.DistanceSquaredTo(Battle.Hero.Cell) <= 15 * 15); Crossed += with; Walked++;
                 if (talk) GD.Print($"TOUR {who} map {from} left by the edge {way.Direction} for {MapAssets.Current}, with {with} men, {Clicks} repeated clicks so far"); return;
             }
+            // On the map 1 two pits of the original lie before the eastern edge ((126, 39) and (126, 43), docs/campaign-items.md) and the bot walks into them. With HeroReturns the leader is away for 30 s then, and the travel needs him.
+            for (int k = 0; k < 1500 && !Battle.Hero.Alive && Battle.HeroReturnsIn > 0; k++) await Step();
             // The bot found no way on foot (a river, a wall, a siege): the travel of the test mode (F2).
             if (talk) GD.Print($"TOUR {who} map {from}: no way on foot to {episode.MapAt(way.To.X, way.To.Y)} (edge cells {edge.Length}, the leader at {battle.Hero.Cell}, {Clicks} repeated clicks so far)");
             if (!scene.TravelTo(episode.MapAt(way.To.X, way.To.Y))) Problems.Add($"visit {Visits}: map {from} cannot be left");

@@ -9,7 +9,7 @@ public sealed class Alerts(SkirmishMain game)
     private const float HeroDanger = .35f;
     /// <summary>So much ore is ten loads.</summary>
     public const uint OreWarning = 1000;
-    private readonly Dictionary<uint, uint> _ore = []; private int _unrest;
+    private readonly Dictionary<uint, uint> _ore = []; private readonly Dictionary<uint, byte> _grades = []; private int _unrest;
     private readonly List<Alert> _alerts = [];
     private readonly Dictionary<uint, (int Health, bool Building)> _last = [];
     private Skirmish? _battle; private long _seen = -1; private int _jump; private ulong _jumped; private bool _heroLow, _heroFallen;
@@ -27,11 +27,12 @@ public sealed class Alerts(SkirmishMain game)
     public void Tick()
     {
         PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
-        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _ore.Clear(); _unrest = b.PlayerDiscontent.Discontent; _heroLow = _heroFallen = false; _struck = 0; }
+        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _ore.Clear(); _grades.Clear(); _unrest = b.PlayerDiscontent.Discontent; _heroLow = _heroFallen = false; _struck = 0; }
         Forged(b, first); Taught(b, first); _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
             if (a.Team != 0 || a.Source.TemplateName == "Фантом") continue;   // a phantom fades by itself
+            if (a.Structure) { if (_grades.TryGetValue(a.Id, out byte grade) && a.Grade > grade) Add($"Улучшено: {a.Title}, уровень {RemakeCommands.Roman(a.Grade)}", a.Position, false); _grades[a.Id] = a.Grade; }
             present.Add(a.Id); bool building = a.Structure && a.ConstructionRemaining > 0;
             if (_last.TryGetValue(a.Id, out var old) && !first)
             {

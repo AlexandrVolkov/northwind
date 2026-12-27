@@ -78,6 +78,7 @@ public sealed partial class Skirmish
                     case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
                     case "Repair": For(b => StartRepair(b, e.Ints[0] != 0)); break;
                     case "Tribute": CollectTribute(); break;
+                    case "Trade": Trade(e.Ints[0] != 0, e.Ints[1] != 0, e.Ints[2]); break;
                     case "TributeWait": TakeTributeWait(e.Ints[0]); break;
                     case "Retreat": Withdraw(e.Ids!); break;
                     case "Together": WalkTogether(e.Ids!, e.Ints[0] != 0); break;
@@ -88,17 +89,27 @@ public sealed partial class Skirmish
                     case "BuildSmithy": BuildSmithy(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "Forge": For(b => Forge(b, (UpgradeKind)e.Ints[0])); break;
                     case "CancelForge": For(b => CancelForge(b, e.Ints[0])); break;
+                    case "Improve": For(b => Improve(b)); break;
+                    case "CancelImprove": For(b => CancelImprove(b)); break;
+                    case "AutoGrades": SetAutoGrades(e.Ints[0]); break;
+                    case "SlowMood": SetSlowMood(e.Ints[0] != 0); break;
+                    case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Learn": For(b => Learn(b, (SkillKind)e.Ints[0])); break;
                     case "LearnCancel": For(b => CancelLesson(b)); break;
                     case "Skill": UseSkill(e.Ids, (SkillKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2]), (uint)e.Ints[3]); break;
                     case "SkillAuto": SetSkillAuto(e.Ids, (SkillKind)e.Ints[0], e.Ints[1] != 0); break;
                     case "Skills": TakeSkillState(e.Ints.Select(v => (byte)v).ToArray()); break;
+                    case "Gift": ChooseGift((SkillKind)e.Ints[0]); break;
+                    case "GiftTaken": TakeGift((byte)e.Ints[0]); break;
                     case "Bribe": Bribe(e.Ints[0], e.Ints[1]); break;
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;
                     case "Research": For(b => StartResearch(b, ResearchRows().First(r => r.Id == e.Ints[0]))); break;
+                    case "QuickLab": TakeQuickLab(); break;
+                    case "LabPace": For(b => SetLabPace(b, e.Ints[0] != 0)); break;
+                    case "LabStaff": For(b => StaffLab(b, e.Ints[0])); break;
                     case "Visit": break;   // the order of the port until 24.12: the "Move" it gave stands after it in the journal
                     case "WorkMine": WorkMine(e.Ids, (uint)e.Ints[0]); break;
                     case "Answer": AnswerDialog(new DialogLine(e.Ints[0], (byte)e.Ints[1], "", [], 0), (byte)e.Ints[2]); break;
@@ -156,7 +167,7 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md) with its version inside.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 37, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 38, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
@@ -191,7 +202,8 @@ public static class SkirmishSave
     /// Version 34: a blow marks the fallen too, the fire does not follow a building to its new owner, docs/squad-orders.md (<see cref="SkirmishRules.OldFallenBlows"/> is off).
     /// Version 35: the leader leaves the map inside the update, docs/campaign-transition.md (<see cref="SkirmishRules.OldLeave"/> is off).
     /// Version 36: a drop of the dragon's fire ends on whom it strikes, docs/last-map.md (<see cref="SkirmishRules.OldDragonFire"/> is off).
-    /// Version 37: a squad of the AI draws back for 33 rounds of [19E9], the sinews of a bear and the stones of the face go after the original, docs/world-sounds.md (<see cref="SkirmishRules.OldRetreat"/> is off).</summary>
+    /// Version 37: a squad of the AI draws back for 33 rounds of [19E9], the sinews of a bear and the stones of the face go after the original, docs/world-sounds.md (<see cref="SkirmishRules.OldRetreat"/> is off).
+    /// Version 38: the purse and the items of a capitulation are lost, docs/tribute-surrender.md (<see cref="SkirmishRules.OldSurrender"/> is off).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
         byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null, string? Extra = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
@@ -282,7 +294,7 @@ public static class SkirmishSave
     private static byte[]? ReadBytes(System.IO.BinaryReader r) { int n = r.ReadInt32(); return n < 0 ? null : r.ReadBytes(n);
     }
 
-    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; rules.OldWars |= version < 18; rules.OldVoice |= version < 19; rules.OldAbsence |= version < 20; rules.OldLesserTurns |= version < 21; rules.OldTaxes |= version < 22; rules.OldTurnOrder |= version < 23; rules.OldMutiny |= version < 24; rules.OldMoveCell |= version < 25; rules.OldBeaten |= version < 26; rules.OldBuildEvents |= version < 27; rules.OldSiege |= version < 28; rules.OldHermitThings |= version < 29; rules.OldAiMaps |= version < 30; rules.OldPlayerMaps |= version < 31; rules.OldHordeOre |= version < 32; rules.OldPanelOrders |= version < 33; rules.OldFallenBlows |= version < 34; rules.OldLeave |= version < 35; rules.OldDragonFire |= version < 36; rules.OldRetreat |= version < 37; return System.Text.Json.JsonSerializer.Serialize(rules); }
+    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; rules.OldWars |= version < 18; rules.OldVoice |= version < 19; rules.OldAbsence |= version < 20; rules.OldLesserTurns |= version < 21; rules.OldTaxes |= version < 22; rules.OldTurnOrder |= version < 23; rules.OldMutiny |= version < 24; rules.OldMoveCell |= version < 25; rules.OldBeaten |= version < 26; rules.OldBuildEvents |= version < 27; rules.OldSiege |= version < 28; rules.OldHermitThings |= version < 29; rules.OldAiMaps |= version < 30; rules.OldPlayerMaps |= version < 31; rules.OldHordeOre |= version < 32; rules.OldPanelOrders |= version < 33; rules.OldFallenBlows |= version < 34; rules.OldLeave |= version < 35; rules.OldDragonFire |= version < 36; rules.OldRetreat |= version < 37; rules.OldSurrender |= version < 38; return System.Text.Json.JsonSerializer.Serialize(rules); }
     private static Data Decode(byte[] bytes)
     {
         using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);

@@ -7,8 +7,8 @@ public sealed partial class Skirmish
     public const int TributeEvery = 10;
     /// <summary>The usual collections left until the button works again. It goes with the leader from map to map, like the levels of the smithy.</summary>
     [field: ImageDefault] public int TributeWait { get; private set; }
-    /// <summary>What the people of the player pay at a collection: the metal and the wood (as much of each), the gold (21EAC..21EBA). The forecast and the tribute out of turn both read it.</summary>
-    public (int Goods, int Gold) TributeNow => (2 * (int)FreePeople, 8 * (int)FreePeople);
+    /// <summary>What the people of the player pay at a collection: the metal and the wood (as much of each), the gold (21EAC..21EBA). The church of a level adds to the gold (SkirmishGrades.cs). The forecast and the tribute out of turn both read it.</summary>
+    public (int Goods, int Gold) TributeNow => (2 * (int)FreePeople, (int)Tithe(Rules.PlayerSlot, 8 * FreePeople));
     /// <summary>What the soldiers get at a collection (21EDC).</summary>
     public int WagesNow => Rules.PlayerSlot < _aiBlocks.Length && _aiBlocks[Rules.PlayerSlot] is { } block ? 16 * (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19ed)) : 0;
     public bool CanCollectTribute => Rules.ExtraTribute && TributeWait == 0 && FreePeople > 0 && !Paused && Outcome == "";

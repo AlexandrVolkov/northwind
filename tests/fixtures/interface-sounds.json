@@ -125,49 +125,49 @@
       "file": "scripts/SkirmishMain.cs",
       "symbol": "SelectCastle",
       "ok": true,
-      "line": 396
+      "line": 398
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "symbol": "FocusHero",
+      "symbol": "ShowHero",
       "ok": true,
-      "line": 605
+      "line": 623
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "BuildPanelPass",
       "ok": true,
-      "line": 427
+      "line": 429
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "ApplyPanelOrder",
       "ok": true,
-      "line": 761
+      "line": 785
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "IssueOrder",
       "ok": true,
-      "line": 761
+      "line": 785
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "SelectOne",
       "ok": true,
-      "line": 396
+      "line": 398
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "PlacingBridge",
       "ok": true,
-      "line": 1035
+      "line": 1058
     },
     {
       "file": "scripts/SkirmishMain.cs",
       "symbol": "PlacingLeader",
       "ok": true,
-      "line": 1047
+      "line": 1070
     },
     {
       "file": "scripts/SkirmishMainSquads.cs",
@@ -197,7 +197,7 @@
       "file": "scripts/SkirmishMessageWindow.cs",
       "symbol": "PlayMessageSounds",
       "ok": true,
-      "line": 60
+      "line": 59
     },
     {
       "file": "scripts/SkirmishLab.cs",
@@ -227,7 +227,7 @@
       "file": "scripts/OriginalMenus.cs",
       "symbol": "SignAuthors",
       "ok": true,
-      "line": 345
+      "line": 353
     },
     {
       "file": "scripts/OriginalMenuMusic.cs",
@@ -239,19 +239,19 @@
       "file": "scripts/SkirmishAi.cs",
       "symbol": "WorkSound",
       "ok": true,
-      "line": 800
+      "line": 809
     },
     {
       "file": "remake/RemakeCommands.cs",
       "symbol": "Hold",
       "ok": true,
-      "line": 71
+      "line": 87
     },
     {
       "file": "remake/RemakeOverlay.cs",
       "symbol": "OrderChain",
       "ok": true,
-      "line": 230
+      "line": 28
     }
   ],
   "action_matrix": [
@@ -269,9 +269,9 @@
       "orig_addr": "4AFD (`49F5..4A27`)",
       "orig_sound": "WORK.FX 4",
       "orig_cond": "Пробел (`39h`), `[1974]!=0`, `[1974]!=[1969]` (выделяет и играет 4)",
-      "port_symbol": "`SkirmishMain.FocusHero` (`scripts/SkirmishMain.cs:605, 996–997`)",
-      "port_sound": "тихо (только камера, без выделения и звука)",
-      "status": "в порте нет"
+      "port_symbol": "`SkirmishMain.ShowHero` (`scripts/SkirmishMain.cs`, клавиши и строка «ПРЕДВОДИТЕЛЬ»)",
+      "port_sound": "WORK.FX 4 (выделяет предводителя; тихо, если выделен уже только он)",
+      "status": "совпадает"
     },
     {
       "action": "Выделение одного юнита рамкой или `Enter`",
@@ -297,8 +297,8 @@
       "orig_sound": "WORK.FX 4 (перезапись 7→4)",
       "orig_cond": "`L3[4]&1` и `L3[4]&8` на любой клетке поля",
       "port_symbol": "`SkirmishMain.IssueOrder` (`:938`), `ApplyPanelOrder` (`:752, 761`)",
-      "port_sound": "WORK.FX 4 (ПКМ всегда при кнопке 1; вооружённая кнопка молчит при отказе `OrderMove`)",
-      "status": "частично (тихо при отказе по кнопке)"
+      "port_sound": "WORK.FX 4 (ПКМ и вооружённая кнопка на любой клетке поля)",
+      "status": "совпадает"
     },
     {
       "action": "Приказ «Атаковать» / разговор на карте",
@@ -333,8 +333,8 @@
       "orig_sound": "WORK.FX 4 (перезапись 7→4)",
       "orig_cond": "`L3[4]&1` и `L3[4]&8` на любой клетке поля",
       "port_symbol": "`SkirmishMain.IssueOrder` (`:937`), `ApplyPanelOrder` (`:754, 761`)",
-      "port_sound": "WORK.FX 4 (вооружённая кнопка молчит на клетке без леса)",
-      "status": "частично (тихо без леса по кнопке)"
+      "port_sound": "WORK.FX 4 (вооружённая кнопка на любой клетке поля)",
+      "status": "совпадает"
     },
     {
       "action": "Приказ «Захватить» / заклинание на союзника",
@@ -342,8 +342,8 @@
       "orig_sound": "WORK.FX 4 (перезапись 9→4)",
       "orig_cond": "`[5]!=0`, `(L3[0D]&10h)!=0`, `(L3[0D]&3)!=2` (не мирный сосед)",
       "port_symbol": "`SkirmishMain.IssueOrder` (`:934`), `ApplyPanelOrder` (`:756–757, 761`)",
-      "port_sound": "WORK.FX 4 (вооружённая кнопка молчит при отказе `OrderCapture`)",
-      "status": "частично (тихо при отказе по кнопке)"
+      "port_sound": "WORK.FX 4 (условие оригинала по классу цели, что бы ни ответил `OrderCapture`)",
+      "status": "совпадает"
     },
     {
       "action": "Приказ «Добывать» (шахта / предмет класса 4)",
@@ -423,8 +423,8 @@
       "orig_sound": "WORK.FX 1 (`[edx+4]=0` для всех 153 типов)",
       "orig_cond": "`[19E9]&0Fh=0`, новое сообщение игрока (`+9==[1972]`, `+1>L3[3CDA]`)",
       "port_symbol": "`SkirmishMain.PlayMessageSounds` (`scripts/SkirmishMessageWindow.cs:58–68`)",
-      "port_sound": "WORK.FX 1 (один плеер `_messageVoice` — два одновременных сообщения перезаписывают друг друга)",
-      "status": "совпадает (ограничение 1 канала при одновременных)"
+      "port_sound": "WORK.FX 1 (у каждого звука свой плеер)",
+      "status": "совпадает"
     },
     {
       "action": "Экран лаборатории «Вход»",
@@ -946,8 +946,8 @@
     "unicorn_cases_executed": 47,
     "port_symbols_verified": 23,
     "port_symbols_total": 23,
-    "missing_in_port_actions": 2,
-    "partial_in_port_actions": 3,
+    "missing_in_port_actions": 1,
+    "partial_in_port_actions": 0,
     "port_only_entries": 5
   }
 }

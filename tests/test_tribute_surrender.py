@@ -33,6 +33,22 @@ class TributeSurrenderOracleTests(unittest.TestCase):
         for c in blocked:
             self.assertEqual(c["transferred_count"], 0)
 
+    def test_only_participant_zero_gets_the_purse(self) -> None:
+        """1EAD8 at F172 leaves 1A35h * taker in EAX, and F181 takes it for the offset of the record of the taker."""
+        data = json.loads(mod.OUT_JSON.read_text(encoding="utf-8"))
+        done = [(i, c) for i, c in enumerate(data["surrender_cases"]) if c["cb"] == 0 and c["ai5"] == 0]
+        for i, c in done:
+            wrap = i % 9 == 0
+            gave = (0xFFFFFFFF, 1, 0xFFFFFFFE, 10) if wrap else (i * 10, i * 20, i * 30, i % 50)
+            had = (1, 0xFFFFFFFF, 5, 0xFFFFFFFC) if wrap else (100, 200, 300, 5)
+            want = [(a + b) & 0xFFFFFFFF for a, b in zip(gave, had)] if c["taker"] == 0 else list(had)
+            self.assertEqual(c["taker_res_out"], want, i)
+            if c["taker"] != 0:
+                self.assertEqual(c["taker_inv_out"], ([10 + k for k in range(16 + i % 5)] + [0] * 4)[:20], i)
+        got = mod.purse_summary(data)
+        self.assertEqual(got["other_unchanged"], sum(1 for _, c in done if c["taker"] != 0))
+        self.assertGreater(got["zero_changed"], 50)
+
     def test_report_freshness_and_sabotage(self) -> None:
         data = json.loads(mod.OUT_JSON.read_text(encoding="utf-8"))
         report = mod.OUT_DOC.read_text(encoding="utf-8")

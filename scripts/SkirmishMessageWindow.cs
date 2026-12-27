@@ -53,18 +53,11 @@ public partial class SkirmishMain
     }
     /// <summary>How many effects the windows have asked for (tests).</summary>
     public int MessageSounds { get; private set; }
-    private AudioStreamPlayer? _messageVoice;
     /// <summary>1416B: the effect 1 of WORK.FX without a place on the map, once.</summary>
     private void PlayMessageSounds()
     {
         if (Messages!.Sounds.Count == 0) return; MessageSounds += Messages.Sounds.Count;
-        _soundBank ??= OriginalSoundBank.Load();
-        foreach (uint id in Messages.Sounds)
-            if (_soundBank.Choose("WORK.FX", (int)id, 0) is { } variant)
-            {
-                if (_messageVoice == null) AddChild(_messageVoice = new AudioStreamPlayer());
-                _messageVoice.Stream = OriginalSoundBank.Stream(variant); _messageVoice.Play();
-            }
+        foreach (uint id in Messages.Sounds) InterfaceSound((int)id);   // two messages of one step sound together
         Messages.Sounds.Clear();
     }
     /// <summary>The click belongs to the windows: over a widget, or anywhere on the map while one of the four is open (486D leaves the mouse to L3[0]).</summary>

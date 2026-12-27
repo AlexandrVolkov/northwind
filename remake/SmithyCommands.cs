@@ -27,7 +27,7 @@ public sealed partial class RemakeCommands
         {
             var kind = kinds[cell]; int level = b.UpgradeLevel(me, kind); bool whole = level >= Skirmish.MaxLevel(kind), busy = b.Forging(me, kind);
             string why = whole ? "Больше улучшать нечего" : busy ? "Уже в работе" : !b.KnowsUpgrade(me, kind) ? Skirmish.BranchOf(kind) == UpgradeBranch.Horse ? "Сначала нужна конюшня" : "Сначала откройте осадные машины"
-                : !b.CanForge(house, kind) ? "Очередь кузницы полна" : b.MissingResources(Skirmish.UpgradeCost(kind, level + 1).Price);
+                : !b.CanForge(house, kind) ? "Очередь кузницы полна" : b.MissingResources(game.Battle.UpgradeCost(kind, level + 1).Price);
             card.Add(new(cell, Grid[cell].ToString(), LevelName(kind, Math.Min(level + 1, Skirmish.MaxLevel(kind))), null, null, why == "", busy, Upgrade: kind, Why: why));
         }
         card.Add(_page == 0 ? new(10, "Z", "Особые улучшения", null, null, true, false, Page: 1) : new(10, "Z", "Назад к оружию и броне", null, null, true, false, Page: 0));

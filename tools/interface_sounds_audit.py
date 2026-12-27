@@ -43,7 +43,7 @@ MENU_FX_HANDLE = 0x0007_9000
 PORT_SYMBOL_CHECKS: list[tuple[str, str, str]] = [
     ("scripts/SkirmishInterfaceSounds.cs", "InterfaceSound", "internal void InterfaceSound(int id)"),
     ("scripts/SkirmishMain.cs", "SelectCastle", "InterfaceSound(SelectSound)"),
-    ("scripts/SkirmishMain.cs", "FocusHero", "Focus(Battle.Hero.Position"),
+    ("scripts/SkirmishMain.cs", "ShowHero", "SelectOne(Battle.Hero.Id); InterfaceSound(SelectSound);"),
     ("scripts/SkirmishMain.cs", "BuildPanelPass", "InterfaceSound(CloseSound)"),
     ("scripts/SkirmishMain.cs", "ApplyPanelOrder", "InterfaceSound(OrderSound)"),
     ("scripts/SkirmishMain.cs", "IssueOrder", "InterfaceSound(OrderSound)"),
@@ -554,9 +554,9 @@ def build_action_matrix() -> list[dict[str, Any]]:
             "orig_addr": "4AFD (`49F5..4A27`)",
             "orig_sound": "WORK.FX 4",
             "orig_cond": "Пробел (`39h`), `[1974]!=0`, `[1974]!=[1969]` (выделяет и играет 4)",
-            "port_symbol": "`SkirmishMain.FocusHero` (`scripts/SkirmishMain.cs:605, 996–997`)",
-            "port_sound": "тихо (только камера, без выделения и звука)",
-            "status": "в порте нет",
+            "port_symbol": "`SkirmishMain.ShowHero` (`scripts/SkirmishMain.cs`, клавиши и строка «ПРЕДВОДИТЕЛЬ»)",
+            "port_sound": "WORK.FX 4 (выделяет предводителя; тихо, если выделен уже только он)",
+            "status": "совпадает",
         },
         {
             "action": "Выделение одного юнита рамкой или `Enter`",
@@ -582,8 +582,8 @@ def build_action_matrix() -> list[dict[str, Any]]:
             "orig_sound": "WORK.FX 4 (перезапись 7→4)",
             "orig_cond": "`L3[4]&1` и `L3[4]&8` на любой клетке поля",
             "port_symbol": "`SkirmishMain.IssueOrder` (`:938`), `ApplyPanelOrder` (`:752, 761`)",
-            "port_sound": "WORK.FX 4 (ПКМ всегда при кнопке 1; вооружённая кнопка молчит при отказе `OrderMove`)",
-            "status": "частично (тихо при отказе по кнопке)",
+            "port_sound": "WORK.FX 4 (ПКМ и вооружённая кнопка на любой клетке поля)",
+            "status": "совпадает",
         },
         {
             "action": "Приказ «Атаковать» / разговор на карте",
@@ -618,8 +618,8 @@ def build_action_matrix() -> list[dict[str, Any]]:
             "orig_sound": "WORK.FX 4 (перезапись 7→4)",
             "orig_cond": "`L3[4]&1` и `L3[4]&8` на любой клетке поля",
             "port_symbol": "`SkirmishMain.IssueOrder` (`:937`), `ApplyPanelOrder` (`:754, 761`)",
-            "port_sound": "WORK.FX 4 (вооружённая кнопка молчит на клетке без леса)",
-            "status": "частично (тихо без леса по кнопке)",
+            "port_sound": "WORK.FX 4 (вооружённая кнопка на любой клетке поля)",
+            "status": "совпадает",
         },
         {
             "action": "Приказ «Захватить» / заклинание на союзника",
@@ -627,8 +627,8 @@ def build_action_matrix() -> list[dict[str, Any]]:
             "orig_sound": "WORK.FX 4 (перезапись 9→4)",
             "orig_cond": "`[5]!=0`, `(L3[0D]&10h)!=0`, `(L3[0D]&3)!=2` (не мирный сосед)",
             "port_symbol": "`SkirmishMain.IssueOrder` (`:934`), `ApplyPanelOrder` (`:756–757, 761`)",
-            "port_sound": "WORK.FX 4 (вооружённая кнопка молчит при отказе `OrderCapture`)",
-            "status": "частично (тихо при отказе по кнопке)",
+            "port_sound": "WORK.FX 4 (условие оригинала по классу цели, что бы ни ответил `OrderCapture`)",
+            "status": "совпадает",
         },
         {
             "action": "Приказ «Добывать» (шахта / предмет класса 4)",
@@ -708,8 +708,8 @@ def build_action_matrix() -> list[dict[str, Any]]:
             "orig_sound": "WORK.FX 1 (`[edx+4]=0` для всех 153 типов)",
             "orig_cond": "`[19E9]&0Fh=0`, новое сообщение игрока (`+9==[1972]`, `+1>L3[3CDA]`)",
             "port_symbol": "`SkirmishMain.PlayMessageSounds` (`scripts/SkirmishMessageWindow.cs:58–68`)",
-            "port_sound": "WORK.FX 1 (один плеер `_messageVoice` — два одновременных сообщения перезаписывают друг друга)",
-            "status": "совпадает (ограничение 1 канала при одновременных)",
+            "port_sound": "WORK.FX 1 (у каждого звука свой плеер)",
+            "status": "совпадает",
         },
         {
             "action": "Экран лаборатории «Вход»",
@@ -887,9 +887,7 @@ def render_doc(report: dict[str, Any]) -> str:
     s = report["summary"]
     scan = report["le1_scan"]
     lines: list[str] = [
-        "**Какие звуки игрок не услышит в порте:** (1) `WORK.FX 4` при центрировании на предводителе (`F`/`End` в порте только двигают камеру, тогда как `Пробел` в оригинале выделяет предводителя и зовёт `4AFD: A4A9(4)`); "
-        "(2) 6 щелчков `MENU.FX 1` (`1C7F8..1CA44`) на экране «От авторов» (сам экран в порте ещё не перенесён); "
-        "(3) `WORK.FX 4` при отказе вооружённой кнопки панели «Идти» / «Рубить» / «Захватить» на неподходящей клетке (`ApplyPanelOrder` молчит, хотя оригинал `4D50`/`50F4` играет `4` на любой клетке поля). Все остальные игровые звуки интерфейса (`WORK.FX` 1, 2, 4, 5, 6, 19 и музыка `MENU.FX` 0, 1, 3, 4, 5) в порте звучат.",
+        "**Какие звуки игрок не услышит в порте:** 6 щелчков `MENU.FX 1` (`1C7F8..1CA44`) на экране «От авторов» (сам экран в порте ещё не перенесён). Выделение предводителя клавишами `F`/`End`, вооружённые кнопки «Идти», «Рубить», «Захватить» и два сообщения сразу исправлены 27.12.2026. Все остальные игровые звуки интерфейса (`WORK.FX` 1, 2, 4, 5, 6, 19 и музыка `MENU.FX` 0, 1, 3, 4, 5) в порте звучат.",
         "",
         "# Звуки окон и приказов: оригинал против порта (G159)",
         "",

@@ -64,7 +64,7 @@ public partial class RemakePanel
     {
         var men = game.Battle.Turncoats.ToList(); if (men.Count == 0) return; bool on = game.Selection.Count > 0 && game.Selection.All(id => game.Battle.Find(id) is { Turncoat: true }), over = TurncoatRect.HasPoint(Mouse);
         Box(TurncoatRect, on ? new Color("5a3416") : Well, on || over ? Gold : Bronze, on ? 3 : 2); RemakeOverlay.DrawMask(this, ToScreen(TurncoatRect.GetCenter() - new Vector2(0, 5)), 40 * Unit); Write(men.Count.ToString(), TurncoatRect.End - new Vector2(5, 25), 20, Gold, true, true, true);
-        if (over) Write(on ? "Оборотни: показать на карте" : "Оборотни: выбрать всех", new(82, TurncoatRect.Position.Y + 12), 19, Ink, true, false, true);
+        if (over) Write(on ? "Оборотни: показать на карте" : "Оборотни: выбрать всех", new(152, TurncoatRect.Position.Y + 12), 19, Ink, true, false, true);
     }
 }
 public partial class RemakeOverlay

@@ -11,7 +11,7 @@ The reader is remake/HdPictures.cs.
 import argparse, hashlib, json, pathlib, time
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, uniform_filter
 from hd_terrain import blades, grass
 
 Image.MAX_IMAGE_PIXELS = None
@@ -29,8 +29,10 @@ def bleed(rgb, keep):
 
 def outline(mask, sigma=.62, level=.42, soft=.16):
     """A hard mask enlarged with an even edge; the level is under a half so that one-pixel things (a spear, its shadow) stay."""
-    big = np.kron(mask.astype(np.float32), np.ones((SCALE, SCALE), np.float32))
-    return np.clip((gaussian_filter(big, sigma * SCALE) - level) / (2 * soft) + .5, 0, 1)
+    def grown(some, level):
+        return np.clip((gaussian_filter(np.kron(some.astype(np.float32), np.ones((SCALE, SCALE), np.float32)), sigma * SCALE) - level) / (2 * soft) + .5, 0, 1)
+    lone = mask & (uniform_filter(mask.astype(np.float32), 3, mode="constant") * 9 < 2.5)   # a spark of one or two pixels: the smoothing alone would put it out
+    return np.maximum(grown(mask, level), grown(lone, .17)) if lone.any() else grown(mask, level)
 
 
 def pack(sizes):

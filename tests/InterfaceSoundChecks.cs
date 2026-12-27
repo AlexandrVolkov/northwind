@@ -18,6 +18,25 @@ public partial class TestRunner
             void Quiet() { foreach (var p in scene.GetChildren().OfType<AudioStreamPlayer>().Where(p => p.Bus == "Master")) p.Stop(); }   // the samples of the checks before must not hold back the next one (1414D)
             int random = battle.RandomIndices[2];
 
+            // 49F5..4A27: the leader by the key (F, End) is selected with the sound 4; silent when he is the one selected already
+            void Press(Key key) => scene._UnhandledInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true });
+            foreach (var key in new[] { Key.F, Key.End })
+            {
+                Quiet(); scene.Selection.Clear(); Take(); Press(key); Check(scene.Selection.SetEquals([battle.Hero.Id]) && Take() == "4", $"4A0D: {key} selects the leader with the sound 4");
+                Quiet(); Press(key); Check(scene.Selection.SetEquals([battle.Hero.Id]) && Take() == "", $"49FB: {key} again is silent, the leader is selected already");
+            }
+            var hand = battle.SpawnForTest(11, Enumerable.Range(0, 441).Select(k => battle.PlayerCastle.Cell + new Vector2I(k % 21 - 10, k / 21 - 10)).First(c => battle.CanStand(battle.Hero, c) && (c - battle.PlayerCastle.Cell).LengthSquared() > 36), 0);
+            // 4D50 and 50F4: an armed button sounds and is over after a click on any place of the map, whatever comes of the walk
+            foreach (int order in new[] { 2, 4 })
+            {
+                var wall = battle.PlayerCastle.Position; Check(!battle.Harvestable(battle.PlayerCastle.Cell), "no forest under the castle");
+                Quiet(); scene.Selection.Clear(); scene.Selection.Add(order == 2 ? battle.Hero.Id : hand.Id); Take(); scene.ArmOrder(order); Check(scene.PendingOrder == order, $"the order {order} is armed");
+                await Click(wall); Check(scene.PendingOrder == 0 && Take() == "4", $"4DA1, 5128: the order {order} on a place it cannot use sounds with 4 and ends (left {scene.PendingOrder})");
+            }
+            // F75D: two messages of one step ask for the sound 1 twice, and both are heard
+            Quiet(); scene.InterfaceSound(1); scene.InterfaceSound(1); Check(Take() == "1 1" && scene.GetChildren().OfType<AudioStreamPlayer>().Count(p => p.Playing && p.Bus == "Master") == 2, "F75D: two messages at once sound together (1414D lets two through)");
+            scene.Selection.Clear(); Quiet(); random = battle.RandomIndices[2];
+
             await Click(battle.PlayerCastle.Position); Check(scene.Selection.SetEquals([battle.PlayerCastle.Id]) && Take() == "4", "4AF8: a click on a building selects it with the sound 4");
             Quiet(); await Click(battle.Hero.Position); Check(scene.Selection.SetEquals([battle.Hero.Id]) && Take() == "4", "4AF8: a click on a unit selects it with the sound 4");
             Quiet(); await Click(battle.Hero.Position); Check(Take() == "4", "4AE9: the object selected already sounds again");

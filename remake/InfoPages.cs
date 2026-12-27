@@ -17,9 +17,27 @@ public sealed partial class RemakeCommands
         foreach (var (id, step, cost) in game.Battle.ResearchTree(lab))
         {
             var (title, closed, _) = Topics[id]; uint left = Skirmish.StillToPay(lab, id, cost);
+            bool slow = step == Skirmish.ResearchStep.Running && game.Battle.QuickLab && lab.Record[0x23] < Skirmish.FullLabRate;
             string label = step switch { Skirmish.ResearchStep.Done => $"{title}: изучено", Skirmish.ResearchStep.Running => $"{title}: идёт исследование", _ => $"Исследовать: {title}" };
-            card.Add(new(cell, Grid[cell++].ToString(), label, null, null, step == Skirmish.ResearchStep.Open, step == Skirmish.ResearchStep.Running, Research: id, Why: step == Skirmish.ResearchStep.Closed ? closed : step != Skirmish.ResearchStep.Open ? "" : left < cost ? $"Осталось заплатить: {left} золота из {cost}" : $"{cost} золота, понемногу"));
+            string why = step switch { Skirmish.ResearchStep.Closed => closed, Skirmish.ResearchStep.Running => slow ? "Идёт медленно, щелчок ускорит" : LabTime(lab), Skirmish.ResearchStep.Open => left < cost ? $"Осталось заплатить: {left} золота из {cost}" : $"{cost} золота, понемногу", _ => "" };
+            card.Add(new(cell, Grid[cell++].ToString(), label, null, null, step == Skirmish.ResearchStep.Open || slow, step == Skirmish.ResearchStep.Running, Research: id, Why: why));
         }
+        if (!game.Battle.QuickLab) return; int staff = lab.Record[0x22]; bool full = lab.Record[0x23] >= Skirmish.FullLabRate;
+        card.Add(new(0, "Q", full ? "Работа в полную силу" : "Работа медленная", null, null, true, full, Act: UnitAct.LabPace, Why: full ? "Щелчок: медленно, в 10 раз реже тратить золото" : "Щелчок: в полную силу"));
+        card.Add(new(5, "A", $"Добавить работника: {staff} из {Skirmish.MostLabStaff}", null, null, staff < Skirmish.MostLabStaff && game.Battle.FreePeople > 0, false, Act: UnitAct.LabMore, Why: staff >= Skirmish.MostLabStaff ? "Больше работников не поместится" : game.Battle.FreePeople == 0 ? "Нет свободных людей" : "Каждый ускоряет исследование, золото тратится быстрее"));
+        card.Add(new(6, "S", $"Отпустить работника: {staff} из {Skirmish.MostLabStaff}", null, null, staff > 1, false, Act: UnitAct.LabLess, Why: staff > 1 ? "Человек вернётся в свободные" : "Один работник остаётся всегда"));
+    }
+    private bool SetLab(UnitAct act)
+    {
+        if (Single is not { } lab || !(act == UnitAct.LabPace ? game.Battle.SetLabPace(lab, lab.Record[0x23] < Skirmish.FullLabRate) : game.Battle.StaffLab(lab, act == UnitAct.LabMore ? 1 : -1))) return false;
+        game.InterfaceSound(SkirmishMain.OrderSound); return true;
+    }
+    /// <summary>What is left of the running research, in words.</summary>
+    public string LabTime(SkirmishActor lab)
+    {
+        if (game.Battle.Researching(lab) is not { } now) return "";
+        if (game.Battle.Gold < 10u * lab.Record[0x22]) return "Нет золота, исследование стоит";
+        return game.Battle.LabSeconds(lab, now.Remaining) is not { } seconds ? "Исследование стоит" : seconds < 60 ? $"осталось {Math.Ceiling(seconds):0} с" : $"осталось {(int)seconds / 60} мин {(int)seconds % 60:00} с";
     }
 }
 
@@ -36,24 +54,27 @@ public partial class RemakePanel
         var tree = game.Battle.ResearchTree(lab); var now = tree.FirstOrDefault(t => t.Step == Skirmish.ResearchStep.Running);
         if (now.Cost == 0)
         {
-            Write("Лаборатория", at, 26, Ink, true); string idle = tree.Count > 0 && tree.All(t => t.Step == Skirmish.ResearchStep.Done) ? "Всё изучено" : "Изучать пока нечего"; Write(idle, at + new Vector2(0, 34), 19, Dim); return;
+            Write("Лаборатория", at, 26, Ink, true); string idle = tree.Count > 0 && tree.All(t => t.Step == Skirmish.ResearchStep.Done) ? "Всё изучено" : "Изучать пока нечего"; Write(idle, at + new Vector2(0, 34), 19, Dim); DrawGradeLines(lab, at + new Vector2(0, 62), room); return;
         }
         uint left = game.Battle.Researching(lab)!.Value.Remaining; float share = Math.Clamp(1 - (float)left / now.Cost, 0, 1); string head = game.Battle.Researching(lab)!.Value.Text;
         Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
-        string opens = RemakeCommands.Opens(now.Id); Write(opens, at + new Vector2(0, 50), Fit(_font, opens, 18, room), Dim); string pay = game.Battle.Gold == 0 ? "Нет золота, исследование стоит" : $"Осталось заплатить: {left} золота";
-        Write(pay, at + new Vector2(0, 76), Fit(_font, pay, 18, room), game.Battle.Gold == 0 ? new Color("ff8f6a") : Ink); if (tree.Any(t => t.Step == Skirmish.ResearchStep.Open)) { const string choose = "Другое исследование: кнопки справа, оплаченное не пропадёт"; Write(choose, at + new Vector2(0, 102), Fit(_font, choose, 17, room), Dim); }
+        string opens = RemakeCommands.Opens(now.Id); Write(opens, at + new Vector2(0, 50), Fit(_font, opens, 18, room), Dim); bool halt = game.Battle.Gold < 10u * lab.Record[0x22]; string pay = halt ? "Нет золота, исследование стоит" : $"Осталось заплатить: {left} золота, {Commands.LabTime(lab)}";
+        Write(pay, at + new Vector2(0, 76), Fit(_font, pay, 18, room), halt ? new Color("ff8f6a") : Ink); string more = game.Battle.QuickLab && lab.Record[0x23] < Skirmish.FullLabRate ? "Идёт медленно. Щёлкните исследование справа, чтобы ускорить" : tree.Any(t => t.Step == Skirmish.ResearchStep.Open) ? "Другое исследование: кнопки справа, оплаченное не пропадёт" : "";
+        if (more != "") Write(more, at + new Vector2(0, 102), Fit(_font, more, 17, room), Dim);
     }
 
-    /// <summary>The lines beside the pointer for the unit under it; none over the panel, over the own people or while a building is placed.</summary>
+    /// <summary>The lines beside the pointer for the unit under it; none over the panel, over the own people (but what an improved building has from its level) or while a building is placed.</summary>
     public List<(string Text, bool Main)> TipLines()
     {
         var lines = new List<(string, bool)>(); if (!RemakeSettings.On("tips") || !overlay.MapActive || overlay.WindowOpen || game.PlacingBuilding) return lines;
         var point = GetViewport().GetMousePosition(); if (TipAt is null && (Covers(point) || !game.MapScreenRect.HasPoint(point))) return lines;
-        if (game.Pick(TipAt ?? game.GetGlobalMousePosition()) is not { Team: not 0, Alive: true } found || found.Parameters.Length < 0x76 || Skirmish.IsHidden(found) || found.Scenery && !Skirmish.IsMageUnit(found)) return lines;
-        lines.Add((game.Hud.Leader(found)?.Name ?? found.Title, true)); lines.Add(($"Здоровье {found.Health} из {found.MaxHealth}", false)); lines.Add((Fighter.Line(found), false));
+        var under = game.Pick(TipAt ?? game.GetGlobalMousePosition());
+        if (under is { Alive: true } && GradeLines(under) is { Count: > 0 } level) { lines.Add(($"{under.Title}, уровень {RemakeCommands.Roman(under.Grade)}", true)); lines.AddRange(level.Select(l => (l, false))); return lines; }
+        if (under is not { Team: not 0, Alive: true } found || found.Parameters.Length < 0x76 || Skirmish.IsHidden(found) || found.Scenery && !Skirmish.IsMageUnit(found)) return lines;
+        lines.Add((game.Hud.Leader(found)?.Name ?? found.Title, true)); lines.Add(($"Здоровье {found.Health * game.Battle.Toughness(found) / 100} из {found.MaxHealth * game.Battle.Toughness(found) / 100}{(found.Grade > 0 ? $", уровень {RemakeCommands.Roman(found.Grade)}" : "")}", false)); lines.Add((Fighter.Line(found), false));
         var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList(); if (own.Count == 0) return lines;
-        int? blows = Fighter.Blows(own, found);
-        lines.Add((blows is not { } n ? "Выбранным его не пробить" : own.Count == 1 ? $"{own[0].Title}: упадёт за {Fighter.Count(n, "удар", "удара", "ударов")}" : $"Отряд из {own.Count}: упадёт за {(n == 1 ? "один общий удар" : Fighter.Count(n, "общий удар", "общих удара", "общих ударов"))}", true));
+        int? blows = Fighter.Blows(own, found, game.Battle); string about = blows != null && Fighter.Roughly(own, found, game.Battle) ? "примерно " : "";
+        lines.Add((blows is not { } n ? "Выбранным его не пробить" : own.Count == 1 ? $"{own[0].Title}: упадёт {about}за {Fighter.Count(n, "удар", "удара", "ударов")}" : $"Отряд из {own.Count}: упадёт {about}за {(n == 1 ? "один общий удар" : Fighter.Count(n, "общий удар", "общих удара", "общих ударов"))}", true));
         if (overlay.RightClick(found) is { Text: not "" } click) lines.Add((click.Either ? $"{click.Text}   ({KeySettings.Name("swap")}: {(overlay.Smash ? "захватить" : "сломать")})" : click.Text, true));
         return lines;
     }
@@ -66,6 +87,10 @@ public partial class RemakePanel
         for (int k = 0; k < lines.Count; k++) Write(lines[k].Text, r.Position + new Vector2(12, 5 + k * 24), 18, k == 0 ? Ink : lines[k].Main ? Gold : Dim, lines[k].Main);
     }
 
+    private void DrawLands(Rect2 map, Vector2 world)
+    {
+        if (RemakeSettings.On("land")) foreach (var land in overlay.Lands.Lands()) DrawRect(new Rect2(map.Position + (Vector2)land.Cells.Position * 32 / world * map.Size, (Vector2)land.Cells.Size * 32 / world * map.Size), new Color(RemakeOverlay.LandTone(land), .8f), false, Math.Max(1, 1.5f * Unit));
+    }
     private void DrawMarks(Rect2 map, Vector2 world)
     {
         float u = Unit; var dark = new Color(0, 0, 0, .9f);

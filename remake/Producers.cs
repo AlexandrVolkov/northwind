@@ -11,7 +11,9 @@ public sealed class Producers(SkirmishMain game)
     private Skirmish? _battle; private int _read;
 
     private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; _team.Clear(); _repeats.Clear(); _wanted.Clear(); _next = 0; _read = _battle.Journal.Count; }
-    private static int Queue(SkirmishActor p) => p.Record.AsSpan(0x22, 5).ToArray().Count(t => t != 0xff);
+    private static int Queue(SkirmishActor p) => Skirmish.QueueCount(p);
+    /// <summary>How many units the building makes at once.</summary>
+    private int AtOnce(SkirmishActor p) => 1 + game.Battle.SideLinesOf(p);
     /// <summary>The buildings that take the orders: the selected one first, then the others of its team.</summary>
     public List<SkirmishActor> Team()
     {
@@ -26,7 +28,7 @@ public sealed class Producers(SkirmishMain game)
     /// <summary>A unit for the freest building of the team, at once in work.</summary>
     public bool Order(int template)
     {
-        var free = Team().Where(p => Queue(p) < 5).OrderBy(Queue).FirstOrDefault(); if (free == null || !game.Battle.OrderUnit(free, template)) return false;
+        var free = Team().Where(p => Queue(p) < game.Battle.QueueLimit(p)).OrderBy(Queue).FirstOrDefault(); if (free == null || !game.Battle.OrderUnit(free, template)) return false;
         Start(free); return true;
     }
     private void Start(SkirmishActor p) { if ((p.Record[0x14] & 7) != 4 && (p.Record[0x14] & 0x40) == 0) game.Battle.StartProduction(p); }   // the original waits for «Построить»
@@ -47,7 +49,7 @@ public sealed class Producers(SkirmishMain game)
     public int Have(SkirmishActor producer, int kind)
     {
         var own = game.Battle.Actors.Where(a => a is { Team: 0, Alive: true }).ToList();
-        return own.Count(a => !a.Structure && (kind == 10 ? a.Worker : a.Source.TemplateIndex == kind) && a.Source.TemplateFile == producer.Source.TemplateFile) + own.Where(RallyPoints.Produces).Sum(p => p.Record.AsSpan(0x22, 5).ToArray().Count(t => t == kind));
+        return own.Count(a => !a.Structure && (kind == 10 ? a.Worker : a.Source.TemplateIndex == kind) && a.Source.TemplateFile == producer.Source.TemplateFile) + own.Where(RallyPoints.Produces).Sum(p => game.Battle.Orders(p).Count(o => o.Template == kind));
     }
     /// <summary>A building with an empty queue fills the gaps, the kind that lacks most first.</summary>
     private void FillStocks(Skirmish b)
@@ -55,7 +57,7 @@ public sealed class Producers(SkirmishMain game)
         foreach (var place in _wanted.GroupBy(w => w.Key.Building).ToList())
         {
             if (b.Find(place.Key) is not { Alive: true, Team: 0 } p) { foreach (var w in place.ToList()) _wanted.Remove(w.Key); continue; }
-            if (!RallyPoints.Produces(p) || p.ConstructionRemaining > 0 || Queue(p) > 0) continue;
+            if (!RallyPoints.Produces(p) || p.ConstructionRemaining > 0 || Queue(p) >= AtOnce(p)) continue;
             foreach (var (kind, _) in place.Select(w => (w.Key.Kind, Gap: w.Value - Have(p, w.Key.Kind))).Where(w => w.Gap > 0).OrderByDescending(w => w.Gap).ToList()) if (b.CanAfford(b.TemplateOf(kind)) && b.OrderUnit(p, kind)) { Start(p); break; }
         }
     }
@@ -64,13 +66,13 @@ public sealed class Producers(SkirmishMain game)
     public bool ToggleRepeat()
     {
         var team = Team(); ReadOrders(); if (team.Any(p => _repeats.ContainsKey(p.Id))) { foreach (var p in team) _repeats.Remove(p.Id); return true; }
-        foreach (var p in team) if (p.Record.AsSpan(0x22, 5).ToArray().Where(t => t != 0xff).ToList() is { Count: > 0 } row) _repeats[p.Id] = row;
+        foreach (var p in team) if (game.Battle.Orders(p).Select(o => o.Template).ToList() is { Count: > 0 } row) _repeats[p.Id] = row;
         return team.Any(p => _repeats.ContainsKey(p.Id));
     }
     /// <summary>A click on a picture of the queue takes this one order back.</summary>
-    public bool Cancel(SkirmishActor producer, int slot)
+    public bool Cancel(SkirmishActor producer, int place)
     {
-        ReadOrders(); if (slot is < 0 or > 4 || producer.Record[0x22 + slot] is var what && what == 0xff || !game.Battle.CancelOrderAt(producer, slot)) return false;
+        ReadOrders(); byte what = game.Battle.Orders(producer).Where(o => o.Place == place).Select(o => o.Template).DefaultIfEmpty((byte)0xff).First(); if (what == 0xff || !game.Battle.CancelOrderAt(producer, place)) return false;
         if (_repeats.TryGetValue(producer.Id, out var row) && row.Remove(what) && row.Count == 0) _repeats.Remove(producer.Id);
         _read = game.Battle.Journal.Count; return true;
     }
@@ -90,7 +92,7 @@ public sealed class Producers(SkirmishMain game)
         foreach (var (id, row) in _repeats.ToList())
         {
             if (b.Find(id) is not { } p || !RallyPoints.Produces(p)) { _repeats.Remove(id); continue; }
-            if (Queue(p) >= 2) continue;   // one in work and one behind it: nothing is paid before its work begins
+            if (Queue(p) > AtOnce(p)) continue;   // one in work and one behind it: nothing is paid before its work begins
             byte next = row[0]; row.RemoveAt(0); row.Add(next); if (b.OrderUnit(p, next)) Start(p); else if (!b.Available(next)) { row.Remove(next); if (row.Count == 0) _repeats.Remove(id); }
         }
         if (_wanted.Count > 0 && b.UpdatesRun >= _next) { _next = b.UpdatesRun + 9; FillStocks(b); }

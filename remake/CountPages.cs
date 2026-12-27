@@ -6,7 +6,7 @@ public partial class RemakePanel
 {
     private static readonly (Statistics.Row? Row, string Text)[] CountRows =
     [
-        (null, "Получено"), (Statistics.Row.Mined, "Шахты и лесопилка"), (Statistics.Row.Tax, "Налог с людей (фермы)"), (Statistics.Row.Gifts, "Дань и находки"),
+        (null, "Получено"), (Statistics.Row.Mined, "Шахты и лесопилка"), (Statistics.Row.Tax, "Налог с людей (фермы)"), (Statistics.Row.Gifts, "Дань и находки"), (Statistics.Row.Trade, "Торговля"),
         (null, "Потрачено"), (Statistics.Row.Army, "Бойцы и рабочие"), (Statistics.Row.Wages, "Жалованье"), (Statistics.Row.Build, "Постройки"), (Statistics.Row.Repair, "Ремонт"), (Statistics.Row.Research, "Исследования"),
         (null, "Потеряно"), (Statistics.Row.Dead, "Погибшие бойцы"), (Statistics.Row.Mutiny, "Мятежи"), (Statistics.Row.Ruined, "Разрушенные постройки"), (Statistics.Row.Taken, "Захвачено другими"),
     ];
@@ -27,13 +27,13 @@ public partial class RemakePanel
         for (int k = 0; k < peoples.Count; k++) { var r = CountRect(k); Choice(r, "", peoples[k] == who); string name = peoples[k] < 0 ? "Вы" : overlay.Journal.NameOf(peoples[k]); float size = Fit(_bold, name, 19, r.Size.X - 10); Write(name, new(r.GetCenter().X - TextWidth(_bold, name, size) / 2, r.Position.Y + 5), size, peoples[k] == who ? Gold : Ink, true); }
         var sum = overlay.Statistics.Sum(who, overlay.CountsAll); var now = overlay.Statistics.Now(who); float x = ReturnBox.Position.X + 24, top = ReturnBox.Position.Y + 100; float[] ends = [x + 268, x + 336, x + 408];
         // The stores.
-        float y = top; string[] heads = ["мет.", "дер.", "зол."]; for (int k = 0; k < 3; k++) Write(heads[k], new(ends[k], y), 17, Dim, false, true); y += 22;
-        void Line(string text, long[] goods, Color color) { Write(text, new(x, y), 18, color); for (int k = 0; k < 3; k++) Write(Number(goods[k]), new(ends[k], y), 18, color, false, true); y += 23; }
+        float y = top, step = sum.Of(Statistics.Row.Trade).All(g => g == 0) ? 23 : 21; string[] heads = ["мет.", "дер.", "зол."]; for (int k = 0; k < 3; k++) Write(heads[k], new(ends[k], y), 17, Dim, false, true); y += 22;
+        void Line(string text, long[] goods, Color color) { Write(text, new(x, y), 18, color); for (int k = 0; k < 3; k++) Write(Number(goods[k]), new(ends[k], y), 18, color, false, true); y += step; }
         Line("В запасе сейчас", [now.Stores.First, now.Stores.Second, now.Stores.Third], Gold);
         foreach (var (row, text) in CountRows)
         {
             if (row is not { } kind) { Write(text, new(x, y + 3), 18, Dim, true); y += 25; continue; }
-            var goods = sum.Of(kind); if (kind is not Statistics.Row.Gifts and not Statistics.Row.Mined and not Statistics.Row.Tax) goods = [.. goods.Select(Math.Abs)]; Line(text, goods, Ink);
+            var goods = sum.Of(kind); if (kind is Statistics.Row.Trade && goods.All(g => g == 0)) continue; if (kind is not Statistics.Row.Trade and not Statistics.Row.Gifts and not Statistics.Row.Mined and not Statistics.Row.Tax) goods = [.. goods.Select(Math.Abs)]; Line(text, goods, Ink);
         }
         // The army.
         float left = x + 440, right = ReturnBox.End.X - 24; y = top; float[] at = [right - 180, right - 122, right - 56, right]; string[] columns = ["есть", "нанято", "погибло", "ушло"];

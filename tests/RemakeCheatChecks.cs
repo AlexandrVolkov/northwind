@@ -24,6 +24,7 @@ public partial class TestRunner
         var b = Fresh(SkirmishCheats.None); int men = Men(b); long gold = b.Gold; b.QueueWorker(); Run(b, 1.5); Check(Men(b) == men && b.Gold == gold - 40, "Without cheats a worker costs 40 gold and his time");
         b = Fresh(SkirmishCheats.FastUnits); men = Men(b); gold = b.Gold; b.QueueWorker(); Run(b, 1.5); Check(Men(b) == men + 1 && b.Gold == gold - 40, $"A unit is ready at once and paid ({men} -> {Men(b)})");
         b = Fresh(SkirmishCheats.FreeUnits); gold = b.Gold; long folk = b.FreePeople; b.SetResources(new(0, 0, 0, 0)); men = Men(b); b.QueueWorker(); for (int k = 0; k < 60 && Men(b) == men; k++) Run(b, 1); Check(Men(b) == men + 1 && b is { Metal: 0, Gold: 0 }, $"A unit is free with empty stores ({b.Gold}, {b.FreePeople})");
+        b.SetResources(new(100, 100, 100, 10)); b.QueueWorker(); Run(b, 1); bool begun = b.PlayerCastle.Record[0x15] != 0; b.CancelRecruitment(); Check(begun && b is { Metal: 100, Gold: 100 } && b.FreePeople == 10, $"A free order gives nothing back ({begun}, {b.Metal}, {b.Gold}, {b.FreePeople})"); Check(b.MissingForUnit(b.TemplateOf(18)) == "", "and lacks nothing");
         b = Fresh(SkirmishCheats.FastBuildings | SkirmishCheats.EndlessStores); Check(b is { Metal: >= Skirmish.EndlessGoods, FreePeople: >= Skirmish.EndlessPeople }, "The stores are full");
         foreach (var (name, build) in new (string, Func<SkirmishActor?>)[] { ("factory", () => b.BuildIndex(15, Site(b, 15))), ("barracks", () => b.BuildBarracks(Site(b, 3))), ("farm", () => b.BuildFarm(Site(b, 9))), ("tower", () => b.BuildIndex(13, Site(b, 13))), ("gate", () => b.BuildIndex(14, Site(b, 14))) })
         { var made = build(); if (made == null) { Check(false, $"The {name} is laid"); continue; } Run(b, 1.5); Check(made is { ConstructionRemaining: <= 0, Standing: true } && made.Health == made.MaxHealth, $"The {name} stands at once ({made.ConstructionRemaining:0.0}, {made.Health})"); }
@@ -40,6 +41,16 @@ public partial class TestRunner
         b = Fresh(SkirmishCheats.OpenMap); Check(b.FogMap.All(c => (c & 1 << b.Rules.PlayerSlot) == 0) && game.Explored(new Vector2I(b.Map.Width - 2, b.Map.Height - 2)), "The map is open");
         var block = b.AiBlockForTest(b.Rules.PlayerSlot); foreach (bool calm in new[] { true, false })
         { b.SetCheats(calm ? SkirmishCheats.NoMutiny : SkirmishCheats.None); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x73), 9000); Run(b, 15); uint left = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x73)); Check(calm == (left == 0), $"Discontent {(calm ? "never gathers with" : "stays without")} the cheat ({left})"); }
+        // The slow discontent: the same strong and lonely people with it and without it, in two saves of one battle.
+        uint Mood(Skirmish w) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(w.AiBlockForTest(w.Rules.PlayerSlot).AsSpan(0x73));
+        overlay._Process(.01); Check(game.Battle.SlowMood, "The remake turns the slow discontent on"); foreach (bool slow in new[] { false, true })
+        {
+            b = Fresh(SkirmishCheats.None); b.SetSlowMood(slow); for (int q = 0; q < 16; q++) if (q != b.Rules.PlayerSlot) b.Diplomacy.Relations[b.Rules.PlayerSlot, q] = 0; b.SetPlayerDiscontentForTest(0); uint step = slow ? Skirmish.SlowMoodStep : Skirmish.MoodStep; int grown = 0;
+            for (int k = 0; k < 3 * 256; k++) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AiBlockForTest(b.Rules.PlayerSlot).AsSpan(0x19f1), 30000); uint had = Mood(b); b.Advance(1 / b.Rules.TicksPerSecond); if (Mood(b) != had) { grown++; Check(Mood(b) - had == step * 2, $"The discontent grows by {step} in each of the two steps ({had} -> {Mood(b)})"); } }
+            Check(grown == 3, $"once in 256 updates ({grown}, slow {slow})");
+        }
+        foreach (bool image in new[] { true, false }) { b = Fresh(SkirmishCheats.None); b.SetSlowMood(true); Run(b, 3); var kept = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "mood", image: image)); Check(kept.SlowMood && kept.UpdatesRun == b.UpdatesRun, $"The save keeps it (image {image})"); kept.Dispose(); }
+        b = Fresh(SkirmishCheats.None);
         b.SetCheats(SkirmishCheats.FastUnits | SkirmishCheats.EndlessStores); b.QueueWorker(); Run(b, 3); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "cheats")); Check(again.Cheats == b.Cheats && Men(again) == Men(b) && again.Gold == b.Gold && again.UpdatesRun == b.UpdatesRun, "The save keeps the cheats and the world"); again.Dispose();
 
         // The page of the settings, and the choice reaches the battle.

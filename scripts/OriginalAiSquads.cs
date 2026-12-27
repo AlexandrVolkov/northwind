@@ -1923,6 +1923,8 @@ public interface IAiEconomyWorld : IAiMilitaryWorld
 {
     /// <summary>The tax is collected and the wages are paid (the purse is changed already): nothing of the original.</summary>
     void Taxed(byte participant, uint goods, uint gold, uint wages) { }
+    /// <summary>The gold of the tax before it is given: the original takes it as it is.</summary>
+    uint Tithe(byte participant, uint gold) => gold;
     byte Random2();
     Span<byte> ParticipantRecord(byte participant);
     /// <summary>[18DA]: bit n set while participant n has not seen the cell.</summary>
@@ -1962,9 +1964,9 @@ public sealed class OriginalAiEconomy(IAiEconomyWorld world, OriginalAiMilitary 
         if ((turn & 0x1fff) != 0) return;
         uint income = U32(p, 0x24) << 1;
         W32(p, 0x18, U32(p, 0x18) + income); W32(p, 0x1c, U32(p, 0x1c) + income);
-        income <<= 2; W32(p, 0x20, U32(p, 0x20) + income);
+        uint goods = income; income = world.Tithe(ai[0], income << 2); W32(p, 0x20, U32(p, 0x20) + income);
         world.Send(9, ai[0], ai[0], 0, income);
-        uint upkeep = U32(ai, 0x19ed) << 4; world.Taxed(ai[0], income >> 2, income, Math.Min(upkeep, U32(p, 0x20)));
+        uint upkeep = U32(ai, 0x19ed) << 4; world.Taxed(ai[0], goods, income, Math.Min(upkeep, U32(p, 0x20)));
         if (U32(p, 0x20) < upkeep)
         {
             W32(p, 0x20, 0);

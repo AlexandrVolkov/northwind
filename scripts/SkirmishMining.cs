@@ -51,7 +51,7 @@ public sealed partial class Skirmish
                     bool granted = horde
                         ? OriginalOreRules.Grant(record, visitor!.Parameters, ArmyTemplate(record[0], OriginalOreRules.HordeOreWorker), ArmyTemplate(record[0], OriginalOreRules.HordeTimberWorker), cargo, _terrainCatalog.NextRandomByte, true)
                         : OriginalOreRules.Grant(record, visitor!.Parameters, WorkerVariant(OriginalOreRules.OreWorker), WorkerVariant(OriginalOreRules.TimberWorker), cargo, _terrainCatalog.NextRandomByte);
-                    if (granted) ApplyWorkerTemplate(visitor);
+                    if (granted) { ApplyWorkerTemplate(visitor); visitor.Haul = Rules.Grades ? mine.Grade : (byte)0; }
                     return granted;
                 },
                 (cargo, radius) =>
@@ -67,7 +67,6 @@ public sealed partial class Skirmish
     /// <summary>The statistics dword of a participant: the player's in <see cref="ProducedGold"/> (+1A08) / <see cref="ProducedMetal"/> (+1A0C), the others' in the AI block.</summary>
     internal void AddStatistics(int owner, int offset, uint value)
     {
-        Booked?.Invoke(new(LedgerKind.Found, owner, offset == 0x1a0c ? value : 0, 0, offset == 0x1a08 ? value : 0));   // only what lies in chests and jugs comes here
         if (owner == Rules.PlayerSlot) { if (offset == 0x1a08) ProducedGold += value; else if (offset == 0x1a0c) ProducedMetal += value; return; }
         if (owner >= 0 && owner < _aiBlocks.Length && _aiBlocks[owner] is { } block)
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(offset), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(offset)) + value);
@@ -86,8 +85,11 @@ public sealed partial class Skirmish
             : new OreCredit(wallet.First, wallet.Third, stats is null ? 0 : System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a0c)), stats is null ? 0 : System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a08)));
         byte cargoBefore = carrier?.Record.Length > 0x31 ? carrier.Record[0x31] : (byte)0;
         if (OriginalOreRules.CastleReceive(castle.Record, _globalTick, carrier != null ? carrier.Record : Span<byte>.Empty,
-                carrier != null ? carrier.Parameters : ReadOnlySpan<byte>.Empty, ref credit) && cargoBefore != 0 && castle.Team == 0)
-            Log($"В замок доставлено 100: {OreName(cargoBefore)}.");
+                carrier != null ? carrier.Parameters : ReadOnlySpan<byte>.Empty, ref credit) && cargoBefore != 0)
+        {
+            uint more = (uint)GradeShare(carrier!.Haul); carrier.Haul = 0; if (cargoBefore == 1) credit = credit with { Gold = credit.Gold + more, GoldStatistics = credit.GoldStatistics + more }; else credit = credit with { Metal = credit.Metal + more, MetalStatistics = credit.MetalStatistics + more };
+            if (castle.Team == 0) Log($"В замок доставлено {100 + more}: {OreName(cargoBefore)}.");
+        }
         if (Booked != null && (credit.Metal != wallet.First || credit.Gold != wallet.Third)) Book(LedgerKind.Mined, castle.Record[3], wallet, wallet with { First = credit.Metal, Third = credit.Gold });
         if (castle.Team == 0) { Metal = credit.Metal; Gold = credit.Gold; ProducedMetal = credit.MetalStatistics; ProducedGold = credit.GoldStatistics; }
         else

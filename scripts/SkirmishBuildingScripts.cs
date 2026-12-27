@@ -100,14 +100,15 @@ public sealed partial class Skirmish
     {
         int kind = ConstructionScriptKind(building); bool line = kind < 0 && LineScript(building);
         if (!line && kind is < 0 or 5 or 15) return;   // the gates step in TickGate
-        var r = building.Record;
+        var r = building.Record; double speed = BuildSpeed(r[3]);
+        if (speed > 1 && (r[0x14] & 7) == 1 && r[0x0f] == 0 && BuildsFaster(r[3])) r[0x16]++;
         if (line) StepLineScript(building);
         else OriginalBuildingScripts.Run(new ScriptWorld(this, building), r, 1, 0, kind, null, out _);
         ObjectUpdated(building);
         if (!building.Alive) return;
         if ((r[0x14] & 7) == 1)
         {
-            building.ConstructionRemaining = ((building.Template.InitialCondition - r[0x19] + 1) * Math.Max(1, (int)building.Parameters[0x57]) - r[0x16]) / (double)Rules.TicksPerSecond;
+            building.ConstructionRemaining = ((building.Template.InitialCondition - r[0x19] + 1) * Math.Max(1, (int)building.Parameters[0x57]) - r[0x16]) / Rules.TicksPerSecond / speed;
             if (building.ConstructionRemaining <= 0) building.ConstructionRemaining = 1.0 / Rules.TicksPerSecond;   // still in the state 1: the next update finishes it
             return;
         }
@@ -143,7 +144,7 @@ public sealed partial class Skirmish
 
     private sealed class ScriptWorld(Skirmish battle, SkirmishActor building) : IBuildingScriptWorld
     {
-        public void Sawn(byte owner, uint wood) => battle.Booked?.Invoke(new(LedgerKind.Mined, owner, 0, wood, 0));
+        public void Sawn(byte owner, uint wood) { wood += battle.MoreWood(building, wood); battle.Booked?.Invoke(new(LedgerKind.Mined, owner, 0, wood, 0)); }
         private static System.Collections.Generic.Dictionary<int, int> ServiceCalls => Skirmish.ServiceCalls;
         private T No<T>(string what) => throw new InvalidOperationException($"building script {building.Source.TemplateName}: {what}");
         public void Service(int slot, BuildingRegs g)
@@ -266,12 +267,15 @@ public sealed partial class Skirmish
             if (building.Smithy) return;
             var r = building.Record; byte owner = r[3];
             if (r.Length < 0x29 || owner >= battle._participants.Length || battle._participants[owner] is not { } participant) { No<int>("FS:81 without the participant or the research fields"); return; }
-            if (building.Team != 0) { var before = PurseIn(participant); if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner, building), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building); battle.Book(LedgerKind.Research, owner, before, PurseIn(participant)); return; }
+            if (building.Team != 0) { var before = PurseIn(participant); if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner, building), r, participant, battle._aiBlocks[owner] ?? [], battle.ResearchTick(building))) battle.ClearBehindLab(building); battle.Book(LedgerKind.Research, owner, before, PurseIn(participant)); return; }
             // The player's stores live in the skirmish (Resources), not in his participant record: CCCB pays from a copy of +20 = gold that is written back.
             var player = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(player.AsSpan(0x20), battle.Gold);
             bool busy = r[0x15] != 0; string? text = battle.Researching(building)?.Text;
-            if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner, building), r, player, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building);
-            var rest = battle.Resources with { Third = BinaryPrimitives.ReadUInt32LittleEndian(player.AsSpan(0x20)) }; battle.Book(LedgerKind.Research, owner, battle.Resources, rest); battle.SetResources(rest);
+            // NOT the original (Skirmish.QuickLab): CCCB finishes the research at once when the purse is short of a payment (the subtraction wraps round). Here it pays by the rate the purse can bear, down to nothing, and the last payment takes no more than what is left.
+            byte rate = r[0x23]; uint left = busy ? battle.Researching(building)!.Value.Remaining : uint.MaxValue; if (battle.QuickLab && LabPayment(building) > battle.Gold) r[0x23] = (byte)(battle.Gold / (10u * r[0x22]));
+            if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner, building), r, player, battle._aiBlocks[owner] ?? [], battle.ResearchTick(building))) battle.ClearBehindLab(building);
+            uint gold = BinaryPrimitives.ReadUInt32LittleEndian(player.AsSpan(0x20)); if (battle.QuickLab) { r[0x23] = rate; if (battle.Gold - gold > left) gold = battle.Gold - left; }
+            var rest = battle.Resources with { Third = gold }; battle.Book(LedgerKind.Research, owner, battle.Resources, rest); battle.SetResources(rest);
             if (!busy && r[0x15] != 0) battle.Log($"Лаборатория начала исследование: {battle.Researching(building)?.Text}.");
             if (busy && r[0x15] == 0) battle.Log($"Исследование закончено: {text}.");
         }

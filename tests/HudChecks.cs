@@ -171,6 +171,18 @@ public partial class TestRunner
         scene.IssueOrder(scene.Battle.PlayerCastle.Position); Check((carrier.Record[0x14] & 0x78) is 0 or 0x60, $"4B02: a click on an object is no order for a carrier ({carrier.Record[0x14]:X})");
         carrier.Record[0x14] = carrier.Record[0x15] = 0; scene.Battle.Paused = true; scene.Battle.Paused = false; LeftClick(OriginalHud.Slot(4).GetCenter());
         Check((carrier.Record[0x14] & 0x78) == 0x60 && scene.PendingOrder == 0, $"«Отнести бревно» on the panel gives 60h at once ({carrier.Record[0x14]:X}, {scene.Hud.Commands()[4]?.Label})");
+        {   // the list of the laboratory holds its longest line and stays left of the small map
+            var b = scene.Battle; b.GrantPeople(30); b.SetResources(new(60000, 60000, 60000, 60000));
+            var lab = new Vector2I[] { new(12, 12), new(-12, 12), new(12, -12), new(-12, -12), new(0, 13) }.Select(o => b.BuildIndex(12, b.PlayerCastle.Cell + o)).First(x => x != null)!;
+            for (int t = 0; t < 6000 && lab.ConstructionRemaining > 0; t++) b.Advance(1 / 18.2);
+            scene.Selection.Clear(); scene.Selection.Add(lab.Id); var small = OriginalFont.Load(InterfaceData.Load(), "FONT_01.FNT"); float right = 460 + scene.Hud.Shift;
+            for (int step = 0; step < 2; step++)
+            {
+                var lines = scene.Hud.LabLines().ToArray(); var row = scene.Hud.LabRowRect(0);
+                Check(lines.Length > 1 && lines.All(l => small.Width(l) + 8 <= row.Size.X) && row.End.X == right && row.Position.X >= 0, $"The lines of the laboratory fit in its list ({lines.Length} lines, {lines.Max(small.Width)} in {row})");
+                b.StartResearch(lab, b.ResearchRows()[0]);
+            }
+        }
         scene.Restart();
         if (DisplayServer.GetName() != "headless")
         {
