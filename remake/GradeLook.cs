@@ -1,11 +1,11 @@
 using Godot;
 namespace Northwind.Remake;
 
-/// <summary>A building shows its level from afar: a roof of larch shingles, of slate, of gilded copper in the place of the thatch; the tower has a hoop round its walls for every level, for the one with a machine has no roof.</summary>
+/// <summary>A building shows its level from afar: a roof of fresh red-brown shingles, of aspen shingles silvered by the weather, of old gilding in the place of the thatch; the tower has a hoop round its walls for every level, for the one with a machine has no roof.</summary>
 public static class GradeLook
 {
-    private static readonly Color[] Roofs = [Colors.White, new(.84f, .57f, .33f), new(.45f, .62f, .84f), new(1, .80f, .22f)];
-    private static readonly Color Iron = new("aab4c2"), Gilt = new("ffcf4a");
+    private static readonly Color[] Roofs = [Colors.White, new(.70f, .42f, .22f), new(.60f, .61f, .58f), new(.95f, .69f, .20f)];
+    private static readonly Color Iron = new("a9aca6"), Gilt = new("f0b840");
     public static Color Of(int grade) => Roofs[Math.Clamp(grade, 0, Skirmish.MaxGrade)];
 
     public static void Draw(SkirmishMain game, SkirmishActor house, BattleFrame frame, Vector2 at)
