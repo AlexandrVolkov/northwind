@@ -77,6 +77,7 @@ public sealed partial class Skirmish
                     case "OrderDig": For(u => OrderDig(u, new Vector2I(e.Ints[0], e.Ints[1]))); break;
                     case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
                     case "Repair": For(b => StartRepair(b, e.Ints[0] != 0)); break;
+                    case "Retreat": Withdraw(e.Ids!); break;
                     case "Together": WalkTogether(e.Ids!, e.Ints[0] != 0); break;
                     case "Absence": SetAbsence((AbsenceOrder)e.Ints[0]); break;
                     case "AutoRepair": For(b => SetAutoRepair(b, e.Ints[0] != 0)); break;

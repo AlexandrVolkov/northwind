@@ -21,7 +21,7 @@ public static class RemakeSettings
     /// <summary>The helpers the player can switch off (the page «Помощь»).</summary>
     public static readonly (string Id, string Text, bool Usual)[] Helps =
     [
-        ("work", "Рабочие сами возвращаются к делу", true), ("ranks", "Знаки опыта на портретах", true), ("kills", "Число убитых на портретах", true), ("rebuild", "Контуры погибших зданий", true), ("tips", "Подсказка у указателя: удар и защита", true),
+        ("work", "Рабочие сами возвращаются к делу", true), ("ranks", "Знаки опыта на портретах", true), ("kills", "Число убитых на портретах", true), ("rebuild", "Контуры погибших зданий", true), ("tips", "Подсказка у указателя: удар и защита", true), ("gates", "Тревога закрывает все ворота", false), ("careful", "Осторожный герой: отходит сам при трети здоровья", false),
         ("chests", "Сундуки на миникарте", true), ("things", "Вещи на миникарте", true), ("hermits", "Отшельники на миникарте", true), ("exits", "Выходы с карты на миникарте", true),
     ];
     private static readonly Dictionary<string, bool> Chosen = Helps.ToDictionary(h => h.Id, h => h.Usual);
@@ -64,9 +64,9 @@ public static class KeySettings
     public static readonly Act[] All =
     [
         new("hero", "Главный герой", Key.F1), new("army", "Всё войско", Key.F2), new("worker", "Рабочий без дела", Key.F3), new("castle", "К замку", Key.Backspace), new("event", "К последнему событию", Key.Space),
-        new("alarm", "Тревога: рабочих к замку", Key.F6), new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("graphics", "Графика: новая / 1999", Key.F12), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
+        new("alarm", "Тревога: рабочих к замку", Key.F6), new("gates", "Все ворота", Key.End), new("swap", "Захватывать / ломать", Key.O), new("keys", "Памятка клавиш (держать)", Key.Quoteleft), new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("graphics", "Графика: новая / 1999", Key.F12), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
         new("M", "Идти", Key.M, 0), new("S", "Стоять", Key.S, 1), new("H", "Держать позицию", Key.H, 2), new("P", "Патруль", Key.P, 3), new("A", "Атаковать", Key.A, 4), new("C", "Захватить", Key.C, 5),
-        new("G", "Рубить лес", Key.G, 5), new("V", "Работать в шахте", Key.V, 6), new("K", "Отнести груз", Key.C, 7), new("L", "Идти вместе", Key.L, 7), new("B", "Построить", Key.B, 10), new("I", "Вещи", Key.I, 11), new("U", "В поход", Key.U, 14), new("R", "Отвести раненых", Key.R, 8), new("E", "Выбрать опытных", Key.E, 12), new("W", "Выбрать раненых", Key.W, 13),
+        new("G", "Рубить лес", Key.G, 5), new("V", "Работать в шахте", Key.V, 6), new("K", "Отнести груз", Key.C, 7), new("L", "Идти вместе", Key.L, 7), new("F", "Построиться", Key.F, 6), new("T", "Отступить", Key.T, 9), new("B", "Построить", Key.B, 10), new("I", "Вещи", Key.I, 11), new("U", "В поход", Key.U, 14), new("R", "Отвести раненых", Key.R, 8), new("E", "Выбрать опытных", Key.E, 12), new("W", "Выбрать раненых", Key.W, 13),
     ];
     private static readonly Dictionary<string, Key> Chosen = All.ToDictionary(a => a.Id, a => a.Usual);
 
@@ -90,7 +90,7 @@ public static class KeySettings
         Key.Insert, Key.Delete, Key.Home, Key.End, Key.Pageup, Key.Pagedown];
     /// <summary>The worker's orders and the soldiers' never stand on one card, so they may share a letter.</summary>
     private static bool Apart(Act a, Act b) => a.Order && b.Order && (Soldiers.Contains(a.Id) && Workers.Contains(b.Id) || Soldiers.Contains(b.Id) && Workers.Contains(a.Id));
-    private static readonly string[] Soldiers = ["C", "L"], Workers = ["G", "V", "K"];
+    private static readonly string[] Soldiers = ["C", "L", "F", "T"], Workers = ["G", "V", "K"];
     /// <summary>Gives the key to the action; the one that had it gets the old key. The answer says why it cannot be done.</summary>
     public static string? Bind(string id, Key key)
     {

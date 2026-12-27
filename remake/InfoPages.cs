@@ -54,6 +54,7 @@ public partial class RemakePanel
         var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList(); if (own.Count == 0) return lines;
         int? blows = Fighter.Blows(own, found);
         lines.Add((blows is not { } n ? "Выбранным его не пробить" : own.Count == 1 ? $"{own[0].Title}: упадёт за {Fighter.Count(n, "удар", "удара", "ударов")}" : $"Отряд из {own.Count}: упадёт за {(n == 1 ? "один общий удар" : Fighter.Count(n, "общий удар", "общих удара", "общих ударов"))}", true));
+        if (overlay.RightClick(found) is { Text: not "" } click) lines.Add((click.Either ? $"{click.Text}   ({KeySettings.Name("swap")}: {(overlay.Smash ? "захватить" : "сломать")})" : click.Text, true));
         return lines;
     }
     /// <summary>Tests: a point of the world in place of the pointer.</summary>

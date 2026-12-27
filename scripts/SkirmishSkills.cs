@@ -177,7 +177,7 @@ public sealed partial class Skirmish
     /// <summary>The walk to the place of the skill, inside an order or an update: no order of the journal.</summary>
     private void SendTo(SkirmishActor actor, Vector2I cell) { bool inTick = _inTick; _inTick = true; try { Move([actor.Id], cell); } finally { _inTick = inTick; } }
     private static void Stand(SkirmishActor a) { a.Target = 0; a.Goal = null; a.ResumeGoal = null; a.LastJob = null; WriteOrder(a, 0x40); }
-    private static void EndErrand(SkirmishActor a) { a.SkillPoint = null; a.Mending = 0; a.Holding = false; }
+    private static void EndErrand(SkirmishActor a) { a.SkillPoint = null; a.Mending = 0; a.Holding = false; a.Withdraws = null; }
     /// <summary>Another order of the player takes the man away from the fire he was going to light or the machine he mends.</summary>
     private void EndErrands(string op, IEnumerable<uint>? ids, int[] ints)
     {
