@@ -29,9 +29,9 @@ public partial class SkirmishMain : Node2D
     public byte Pan { get; private set; } = OriginalScrollRules.DefaultPan;
     public (ushort First, ushort Last) CursorFamily { get; private set; } = OriginalScrollRules.Arrow;
     public int CursorHotSpot { get; private set; }
-    /// <summary>For a game with signs of its own (docs/remake.md): the cursor in place of the plain arrow, and a note of every order given on the map (the place, whether it is a strike). Null in the port.</summary>
+    /// <summary>For a game with signs of its own (docs/remake.md): the cursor in place of the plain arrow, and a note of every order given on the map (the place and the mode of the original: 1 a walk, 2 a strike, 4 timber). Null in the port.</summary>
     public Func<(ushort First, ushort Last)?>? CursorHint { get; set; }
-    public Action<Vector2, bool>? OrderNoted { get; set; }
+    public Action<Vector2, int>? OrderNoted { get; set; }
     /// <summary>WASD scrolling speed in original pixels per second (port convenience).</summary>
     public const float WasdSpeed = 560;
     /// <summary>Wheel zoom limits relative to one original pixel per interface pixel (port convenience).</summary>
@@ -786,7 +786,7 @@ public partial class SkirmishMain : Node2D
         // 4DA1, 4EF4, 5128, 5315, 543E: the confirmed click, for the strike before the question about the war 4F04. 4D50 and 50F4 take any place of the map and end the tool (4938), whatever comes of the walk.
         accepted |= PendingOrder is 2 or 4 && Battle.Inside(cell) || PendingOrder == 6 && target != null && Battle.PlayerObjectClass(target) is var cl && (cl & 0x10) != 0 && (cl & 3) != 2;
         if (accepted || PendingOrder == 3 && target != null && Battle.Attackable(target)) InterfaceSound(OrderSound);
-        if (accepted) { OrderNoted?.Invoke(point, PendingOrder == 3); PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
+        if (accepted) { OrderNoted?.Invoke(point, PendingOrder switch { 3 => 2, 4 => 4, _ => 1 }); PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
     }
     /// <summary>LE:1 3FA1 (OriginalScrollRules): whole-cell steps at the screen edge or with the arrow keys.</summary>
     public void ScrollMap(double delta)
@@ -804,12 +804,12 @@ public partial class SkirmishMain : Node2D
         if (CursorFamily == OriginalScrollRules.Arrow && Hud.BuildItemAt(logical) != null) CursorFamily = OriginalOrderCursor.Select;   // sickle over the list
         else if (CursorFamily == OriginalScrollRules.Arrow && PlacingBuilding && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
         { CursorFamily = OriginalOrderCursor.Place; CursorHotSpot = OriginalOrderCursor.HotSpot; }
-        else if (CursorFamily == OriginalScrollRules.Arrow && PendingOrder is 2 or 3 && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
+        else if (CursorFamily == OriginalScrollRules.Arrow && PendingOrder is 2 or 3 or 4 && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
         {
-            // Port pending orders 2 (move) and 3 (attack) correspond to the original modes 1 and 2; gather/mine cursors are not confirmed.
+            // Port pending orders 2 (move) and 3 (attack) correspond to the original modes 1 and 2, 4 (timber) to the mode 4 (50F4).
             var hovered = Pick(GetGlobalMousePosition());
             byte? cls = hovered == null ? null : Battle.PlayerObjectClass(hovered);
-            CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
+            CursorFamily = OriginalOrderCursor.For(PendingOrder switch { 2 => 1, 4 => 4, _ => 2 }, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
         }
         if (_flagCursor && CursorFamily == OriginalScrollRules.Arrow) CursorFamily = OriginalOrderCursor.Select;
         if (CursorFamily == OriginalScrollRules.Arrow && MapScreenRect.HasPoint(GetViewport().GetMousePosition()) && CursorHint?.Invoke() is { } hint) { CursorFamily = hint; CursorHotSpot = OriginalOrderCursor.HotSpot; }
@@ -954,17 +954,17 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
-        var target = Pick(point); bool strike = false;
+        var target = Pick(point); int mode = 1;
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         // 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать».
         // ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
         if (target != null && Skirmish.IsMine(target) && (HasButton(4, 8) || target.Team == 0 && Selection.Any(id => Battle.Find(id)?.Worker == true)) && StopAndMine(target)) InterfaceSound(OrderSound);   // 543E
         else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { bool taken = OrderCapture(target); if (taken || (Battle.PlayerObjectClass(target) & 3) != 2) InterfaceSound(OrderSound); if (!taken) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
-        else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); strike = true; if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
+        else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); mode = 2; if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
         else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
-        else if (target == null && Battle.Fellable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
+        else if (target == null && Battle.Fellable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); mode = 4; }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else { bool went = OrderMove(cell); if (went || HasButton(1, 1)) InterfaceSound(OrderSound); }   // 4DA1: the click is confirmed whatever comes of the walk; without the button «Идти» 4CA2 gives nothing
-        _orderMark = point; _markUntil = Battle.Elapsed + 2; OrderNoted?.Invoke(point, strike);
+        _orderMark = point; _markUntil = Battle.Elapsed + 2; OrderNoted?.Invoke(point, mode);
     }
     public override void _Input(InputEvent e)
     {
