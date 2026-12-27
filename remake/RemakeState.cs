@@ -13,7 +13,13 @@ public sealed class RemakeState
 
     public sealed record Trek(int Direction, uint[] Units, bool Last);
 
+    public sealed record Worker(uint Id, uint Mine, int X, int Y);
+    public sealed record Stock(uint Id, byte Kind, int Count);
+
     public Trek? Way { get; set; }
+    public List<Worker> Alarm { get; set; } = [];
+    public List<Stock> Stocks { get; set; } = [];
+    public List<Rebuild.Lost> Lost { get; set; } = [];
     public List<Chronicle.Entry> Journal { get; set; } = [];
     public List<uint[]> Groups { get; set; } = [];
     public List<Point> Rally { get; set; } = [];

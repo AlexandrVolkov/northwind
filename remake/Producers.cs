@@ -7,9 +7,10 @@ public sealed class Producers(SkirmishMain game)
 {
     private readonly List<uint> _team = [];
     private readonly Dictionary<uint, List<byte>> _repeats = [];   // what the building makes in turn
+    private readonly Dictionary<(uint Building, byte Kind), int> _wanted = [];   // so many of the kind the building keeps on the map
     private Skirmish? _battle; private int _read;
 
-    private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; _team.Clear(); _repeats.Clear(); _read = _battle.Journal.Count; }
+    private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; _team.Clear(); _repeats.Clear(); _wanted.Clear(); _next = 0; _read = _battle.Journal.Count; }
     private static int Queue(SkirmishActor p) => p.Record.AsSpan(0x22, 5).ToArray().Count(t => t != 0xff);
     /// <summary>The buildings that take the orders: the selected one first, then the others of its team.</summary>
     public List<SkirmishActor> Team()
@@ -32,6 +33,32 @@ public sealed class Producers(SkirmishMain game)
 
     public List<RemakeState.Row> Keep() { Forget(); return [.. _repeats.Select(r => new RemakeState.Row(r.Key, [.. r.Value]))]; }
     public void Restore(List<RemakeState.Row> kept) { Forget(); foreach (var r in kept) _repeats[r.Id] = [.. r.Items]; }
+    public const int MostWanted = 99;
+    public List<RemakeState.Stock> KeepStocks() { Forget(); return [.. _wanted.Select(w => new RemakeState.Stock(w.Key.Building, w.Key.Kind, w.Value))]; }
+    public void RestoreStocks(List<RemakeState.Stock> kept) { Forget(); foreach (var w in kept) _wanted[(w.Id, w.Kind)] = w.Count; }
+    /// <summary>The number the building keeps, 0: it does not.</summary>
+    public int Wanted(uint producer, int kind) => _battle == game.Battle ? _wanted.GetValueOrDefault((producer, (byte)kind)) : 0;
+    /// <summary>The wheel over the picture of a unit: one more or one less for the selected building.</summary>
+    public void Want(int kind, int change)
+    {
+        if (Team() is not [var lead, ..]) return; var key = (lead.Id, (byte)kind); int now = Math.Clamp(_wanted.GetValueOrDefault(key) + change, 0, MostWanted); if (now == 0) _wanted.Remove(key); else _wanted[key] = now;
+    }
+    /// <summary>The living units of the kind and those in the queues of all the buildings.</summary>
+    public int Have(SkirmishActor producer, int kind)
+    {
+        var own = game.Battle.Actors.Where(a => a is { Team: 0, Alive: true }).ToList();
+        return own.Count(a => !a.Structure && (kind == 10 ? a.Worker : a.Source.TemplateIndex == kind) && a.Source.TemplateFile == producer.Source.TemplateFile) + own.Where(RallyPoints.Produces).Sum(p => p.Record.AsSpan(0x22, 5).ToArray().Count(t => t == kind));
+    }
+    /// <summary>A building with an empty queue fills the gaps, the kind that lacks most first.</summary>
+    private void FillStocks(Skirmish b)
+    {
+        foreach (var place in _wanted.GroupBy(w => w.Key.Building).ToList())
+        {
+            if (b.Find(place.Key) is not { Alive: true, Team: 0 } p) { foreach (var w in place.ToList()) _wanted.Remove(w.Key); continue; }
+            if (!RallyPoints.Produces(p) || p.ConstructionRemaining > 0 || Queue(p) > 0) continue;
+            foreach (var (kind, _) in place.Select(w => (w.Key.Kind, Gap: w.Value - Have(p, w.Key.Kind))).Where(w => w.Gap > 0).OrderByDescending(w => w.Gap).ToList()) if (b.CanAfford(b.TemplateOf(kind)) && b.OrderUnit(p, kind)) { Start(p); break; }
+        }
+    }
     public bool Repeats(uint producer) => _battle == game.Battle && _repeats.ContainsKey(producer);
     /// <summary>The whole team makes what stands in its queues again and again; pressed once more it stops after the queue.</summary>
     public bool ToggleRepeat()
@@ -66,6 +93,8 @@ public sealed class Producers(SkirmishMain game)
             if (Queue(p) >= 2) continue;   // one in work and one behind it: nothing is paid before its work begins
             byte next = row[0]; row.RemoveAt(0); row.Add(next); if (b.OrderUnit(p, next)) Start(p); else if (!b.Available(next)) { row.Remove(next); if (row.Count == 0) _repeats.Remove(id); }
         }
+        if (_wanted.Count > 0 && b.UpdatesRun >= _next) { _next = b.UpdatesRun + 9; FillStocks(b); }
         _read = b.Journal.Count;
     }
+    private long _next;
 }

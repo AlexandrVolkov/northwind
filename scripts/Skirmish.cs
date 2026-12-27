@@ -24,6 +24,8 @@ public sealed class SkirmishRules
     public bool TowerKinds { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishWounded.cs</c>): the dying men of the player run to his nearest castle and recover there, not to a random cell until they fall.</summary>
     public bool WoundedHome { get; set; }
+    /// <summary>Not the original, off in the port: the axe of a worker does not strike his own people. In the original a wood-cutter called away in the middle of a swing finishes it, and the blow kills the man who stands at the aim.</summary>
+    public bool CarefulAxes { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
     public bool Smithy { get; set; }
     /// <summary>Not the original, 0 in the port (<c>SkirmishStrongAi.cs</c>): how strong the settlements of the AI are, 1 on the first map of the leader and one more on every next one, 10 at the most.</summary>
@@ -1795,7 +1797,7 @@ public sealed partial class Skirmish : IDisposable
         // The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA], the bytes of the fog. The original takes four of them for a
         // reference; 0 is no object, any other value points beside the objects, and what lies there cannot be repeated. ADAPTER: the port finds nothing there.
         var found = OriginalCombatRules.CellObject(at.X, at.Y, hit.Layer, (byte)Map.Width, Map.Cells, _properties, (p, cell) => p < 3 ? Occupancy.Cells[p * plane + cell] : 0);
-        var victim = FindStanding(found.Reference);
+        var victim = FindStanding(found.Reference); if (Rules.CarefulAxes && victim is { Structure: false } && victim.Record[3] == worker.Record[3]) { victim = null; found = default; }
         var effect = new byte[0x22]; effect[0] = 6; effect[5] = hit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(7), hit.X); BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(0xc), hit.Y);
         int? sound = OriginalCombatRules.CellHitEffect(effect, worker.Record, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : worker.Parameters,
@@ -1934,6 +1936,7 @@ public sealed partial class Skirmish : IDisposable
         if (StruckDown(target) || !Rules.OldLostShot && target.Collapsing) return;   // he falls in his own turn; a building in the countdown of its tail is dead already, a late arrow changes nothing (BFC9 asks for +19 > 0)
         Bury(target);
     }
+    internal void StrikeForTest(SkirmishActor target) { target.Health = 0; Kill(target); }
     private void Bury(SkirmishActor target)
     {
         BledToDeath(target); LeaderContinuation(target); if (StruckDown(target)) DeathHead(target); Remove(target, true);

@@ -13,6 +13,9 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Foreman Foreman { get; private set; } = null!;
     public OrderChain Chain { get; private set; } = null!;
     public Trek Trek { get; } = new(game);
+    public Alarm Alarm { get; } = new(game);
+    public Rebuild Rebuild { get; } = new(game);
+    public void RingAlarm() => Tell(Alarm.Toggle() ?? "Без замка некуда бежать");
     /// <summary>The window «В поход» is open.</summary>
     public bool TrekOpen { get; private set; }
     public void ShowTrek(bool open) { SettingsPage = null; ReturnList = null; JournalPage = null; TrekOpen = open && Trek.Prepare(); }
@@ -99,7 +102,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     private bool ToolArmed => game.PlacingBuilding || game.PlacingBridge || game.PendingOrder != 0;
 
     /// <summary>The empty workers without a job, in the order of the world.</summary>
-    public List<SkirmishActor> IdleWorkers() => game.Battle.Actors.Where(a => Foreman.Idle(a)).ToList();
+    public List<SkirmishActor> IdleWorkers() => Alarm.On ? [] : game.Battle.Actors.Where(a => Foreman.Idle(a)).ToList();
     /// <summary>Selects the next idle worker and shows him.</summary>
     public bool NextIdleWorker()
     {
@@ -162,7 +165,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             else if (key.PhysicalKeycode == Key.Escape && (ReturnList != null || JournalPage != null || TrekOpen)) { ReturnList = null; JournalPage = null; TrekOpen = false; taken = true; }
             else if (KeySettings.Everywhere(key.PhysicalKeycode) is { } act) taken = Do(act);
             else if (key.PhysicalKeycode == Key.F4 || KeySettings.Moved(key.PhysicalKeycode)) taken = true;   // F4: the port opens the map with it, here that is one of the cheats; a key the player has moved must not reach the port
-            else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed); taken = true; }   // the letters belong to the card: R does not restart the mission here
+            else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { if (!Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed) && key.PhysicalKeycode == Key.B) OpenBuildings(); taken = true; }   // the letters belong to the card: R does not restart the mission here
             else if (key.PhysicalKeycode == Key.Period) { NextIdleWorker(); taken = true; }
             else if (key.PhysicalKeycode == Key.F10) { game.Hud.MenuOpen = true; taken = true; }
         }
@@ -172,6 +175,12 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             taken = OrderAt(GetViewport().GetCanvasTransform().AffineInverse() * order.Position, order.ButtonIndex, order.CtrlPressed, order.ShiftPressed);
         else if (e is InputEventKey { Pressed: false, PhysicalKeycode: Key.Shift } && _chaining) { _chaining = false; game.CancelOrder(); }   // the tool stays only while Shift is held
         if (taken) GetViewport().SetInputAsHandled();
+    }
+    /// <summary>B without units: the buildings of the castle, and the view stays where it is.</summary>
+    public bool OpenBuildings()
+    {
+        if (game.Battle.PlayerCastle is not { Alive: true, Team: 0 } castle || game.Selection.Select(game.Battle.Find).Any(a => a is { Team: 0, Alive: true, Structure: false })) return false;
+        game.CancelOrder(); game.SelectOne(castle.Id); return true;
     }
     /// <summary>What a key does everywhere (<see cref="KeySettings"/>).</summary>
     private bool Do(string act)
@@ -183,6 +192,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             case "worker": NextIdleWorker(); break;
             case "castle": game.SelectCastle(); break;
             case "event": if (!Alerts.Jump()) Tell("Событий пока не было"); break;
+            case "alarm": RingAlarm(); break;
             case "kinds": return NextKind();   // one kind only: the campaign map, as in the port
             case "faster": StepSpeed(1); break;
             case "slower": StepSpeed(-1); break;
@@ -214,20 +224,25 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public int JournalScroll { get; set; }
     public void ShowJournal(int? page) { SettingsPage = null; ReturnList = null; TrekOpen = false; JournalPage = page; JournalScroll = 0; }
     public void ToggleJournal() => ShowJournal(JournalPage == null ? 0 : null);
-    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep() }.Write();
+    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep() }.Write();
     private void RestoreState(string? line)
     {
-        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way);
+        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way); Alarm.Restore(kept.Alarm); Producers.RestoreStocks(kept.Stocks); Rebuild.Restore(kept.Lost);
     }
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
-    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Trek.Tick(); Foreman.Tick(); Chain.Tick(); Producers.Tick(); }
+    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Trek.Tick(); Alarm.Tick(); Foreman.Rest = Alarm.On; Foreman.Tick(); Rebuild.Tick(); Chain.Tick(); Producers.Tick(); }
     private static Vector2I CellOf(Vector2 world) => new((int)MathF.Floor(world.X / 32), (int)MathF.Floor(world.Y / 32));
     /// <summary>The clicks the port has no order for: «Атаковать» on the ground goes there fighting, the right button with a producer selected sets its rally point, the far end of a patrol, and with Shift every order that comes after the others.
     /// <paramref name="ground"/> takes the place for ground whoever stands there (Ctrl, the small map).</summary>
     public bool OrderAt(Vector2 world, MouseButton button, bool ground = false, bool queue = false)
     {
         if (!MapActive) return false;
+        if (!ToolArmed && !ground && Rebuild.At(world) is { } lost && game.Pick(world) == null)
+        {
+            if (button == MouseButton.Left) { if (Rebuild.Order(lost) is { } why) Tell(why); else { game.InterfaceSound(SkirmishMain.SiteSound); Tell($"Строится снова: {lost.Title}"); } return true; }
+            if (!game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Structure: false })) { Rebuild.Drop(lost); return true; }
+        }
         if (button == MouseButton.Left && queue && game.PlacingBuilding && !game.PlacingLeader) { _placeAgain = Panel.Commands.LastPlacement; return false; }   // the port places it
         if (button == MouseButton.Left && Panel.Commands.PatrolArmed)
         {
@@ -293,7 +308,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
-        DrawReach(); DrawChains(); DrawSite();
+        DrawReach(); DrawChains(); DrawSite(); DrawLost();
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
@@ -364,6 +379,20 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (!free) return "Место занято или не подходит";
         if (!game.PlacingLeader && game.Battle.MissingResources(game.PlacingSmithy ? Skirmish.SmithyPrice : template.TemplateIndex == 13 ? game.Battle.TowerPrice(game.PlacingTower) : Skirmish.Price(template)) is { Length: > 0 } missing) return missing;
         return game.Battle.NearCastleOnly(template) && !game.PlacingLeader ? "Слишком далеко от замка" : "Здесь строить нельзя";
+    }
+    /// <summary>The places of the lost buildings; under the pointer the name and the price.</summary>
+    private void DrawLost()
+    {
+        if (!RemakeSettings.On("rebuild")) return; var pale = new Color("e8dcc0");
+        foreach (var lost in Rebuild.Places)
+        {
+            var r = Rebuild.Bounds(lost); bool over = !Panel.Covers(GetViewport().GetMousePosition()) && r.HasPoint(GetGlobalMousePosition()); DrawRect(r, new Color(pale, over ? .2f : .08f));
+            Vector2[] corners = [r.Position, new(r.End.X, r.Position.Y), r.End, new(r.Position.X, r.End.Y)]; for (int k = 0; k < 4; k++) DrawDashedLine(corners[k], corners[(k + 1) % 4], new Color(pale, over ? 1 : .6f), 1.5f, 6);
+            var at = new Vector2(r.GetCenter().X - 150, r.GetCenter().Y + 4); string text = lost.Title;
+            if (over) { var p = Rebuild.Price(lost); text += $": {string.Join(", ", new[] { (p.First, "металл"), (p.Second, "дерево"), (p.Third, "золото"), (p.Fourth, "люди") }.Where(x => x.Item1 > 0).Select(x => $"{x.Item2} {x.Item1}"))}"; }
+            DrawStringOutline(ThemeDB.FallbackFont, at, text, HorizontalAlignment.Center, 300, 11, 4, new Color(0, 0, 0, .8f)); DrawString(ThemeDB.FallbackFont, at, text, HorizontalAlignment.Center, 300, 11, new Color(pale, over ? 1 : .8f));
+            if (over) { at.Y += 15; const string how = "Щелчок: построить снова. Правая кнопка: убрать"; DrawStringOutline(ThemeDB.FallbackFont, at, how, HorizontalAlignment.Center, 300, 10, 4, new Color(0, 0, 0, .8f)); DrawString(ThemeDB.FallbackFont, at, how, HorizontalAlignment.Center, 300, 10, pale); }
+        }
     }
     /// <summary>The corners around a building that takes the orders with the selected one.</summary>
     private void DrawFrame(Rect2 r)

@@ -19,7 +19,9 @@ public partial class TestRunner
         async System.Threading.Tasks.Task Shot(string name) { if (!drawn) return; overlay._Process(0); await RemakeShot(name); }
         try
         {
-            await WorkChecks(); await SquadChecks(); await UnrestChecks(); await WoundedChecks(); await AbsenceChecks(); await TrekChecks();
+            string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
+                 if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
 
@@ -77,6 +79,26 @@ public partial class TestRunner
             { b.Advance(1.001 / b.Rules.TicksPerSecond); ahead |= men.All(a => a.Removed) && b.Hero is { Alive: true, Removed: false }; overlay._Process(.055); if (k == 100) { var state = trek.Keep(); trek.Restore(state); kept = trek.Left; } if (!game.CheckBorderCrossing() && !first.Hero.Alive) break; }
             Check(kept == 6 && ahead && MapAssets.Current == to && to != from, $"The men first, then the leader ({kept}, {ahead}, {from} to {MapAssets.Current}, {string.Join(", ", men.Select(a => $"{a.Cell} {a.Removed}"))}, {first.Hero.Cell})");
             Check(game.Battle.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Hero: false, Worker: false }) >= 6, $"All six are with him ({game.Battle.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Hero: false, Worker: false })})");
+        }
+        // 40, 42, 43, 46: the settlement.
+        async System.Threading.Tasks.Task SettlementChecks()
+        {
+            void Letter(Key key) => overlay._UnhandledInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true });
+            await Fresh(); var home = b.PlayerCastle.Cell; game.Selection.Clear(); var view = game.Camera.Position; Letter(Key.B); Check(game.Selection.SetEquals([b.PlayerCastle.Id]) && game.Camera.Position == view && overlay.Panel.Commands.Card().Count(c => c.Item != null) >= 5, "B opens the buildings, the view stays");
+            Vector2I Free(Func<Vector2I, ConstructionPlacement> probe) => (from y in Enumerable.Range(-15, 31) from x in Enumerable.Range(-15, 31) let c = home + new Vector2I(x, y) where probe(c).Status == ConstructionPlacementStatus.Clear && c.DistanceTo(home) > 6 orderby c.DistanceSquaredTo(home) select c).First();
+            var barracks = b.BuildBarracks(Free(b.ProbeBarracks))!; var farm = b.BuildFarm(Free(b.ProbeFarm))!; var tower = b.BuildTower(TowerKind.Scout, Free(c => b.ProbeIndex(13, c)))!; Run(200, () => barracks.ConstructionRemaining <= 0 && farm.ConstructionRemaining <= 0 && tower.ConstructionRemaining <= 0); Check(barracks.ConstructionRemaining <= 0 && tower.ConstructionRemaining <= 0, "The buildings stand");
+            // 42
+            var (farmAt, towerAt) = (farm.Position, tower.Position); foreach (var gone in new[] { farm, tower }) b.StrikeForTest(gone); Run(12); Check(overlay.Rebuild.Places.Count == 2, $"Two outlines ({string.Join(", ", overlay.Rebuild.Places)})"); b.Demolish(barracks); Run(12); Check(overlay.Rebuild.Places.Count == 2, "None for the building pulled down by the player");
+            game.FocusWorld(farmAt); await Shot("remake-lost"); game.SelectOne(b.Hero.Id); foreach (var at in new[] { farmAt, towerAt }) Check(overlay.OrderAt(at, MouseButton.Left), "A click takes the outline"); Run(1);
+            Check(overlay.Rebuild.Places.Count == 0 && b.Actors.Any(a => a is { Team: 0, Alive: true, ConstructionRemaining: > 0 } && a.Source.TemplateName == "Ферма" && a.Position == farmAt) && b.Actors.Any(a => a is { Team: 0, Alive: true, TowerKind: TowerKind.Scout } && a.Position == towerAt), $"The same ones are begun at the same places ({overlay.Notice})");
+            // 43
+            barracks = b.BuildBarracks(Free(b.ProbeBarracks))!; Run(200, () => barracks.ConstructionRemaining <= 0); game.SelectOne(barracks.Id); var archer = overlay.Panel.Commands.Card().First(c => c.Item?.TemplateIndex == 1); for (int k = 0; k < 3; k++) overlay.Panel.Turn(overlay.Panel.CellRect(archer.Cell).GetCenter(), 1);
+            int Archers() => b.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false } && a.Source.TemplateIndex == 1); Check(overlay.Producers.Wanted(barracks.Id, 1) == 3, "The wheel sets three"); overlay.Panel.Pointer = overlay.Panel.CellRect(archer.Cell).GetCenter(); await Shot("remake-keep"); overlay.Panel.Pointer = null; int first = Archers(); Run(300, () => Archers() >= 3); Run(40); Check(Archers() == Math.Max(3, first), $"The barracks makes three and no more ({first}, {Archers()})");
+            b.StrikeForTest(b.Actors.First(a => a is { Team: 0, Alive: true, Structure: false } && a.Source.TemplateIndex == 1)); Run(150, () => Archers() >= 3); Check(Archers() == 3, "and a new one for the fallen");
+            // 46
+            var tree = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(b.Harvestable).OrderBy(c => c.DistanceSquaredTo(home + new Vector2I(0, 14))).First(); var men = Enumerable.Range(0, 4).Select(k => b.SpawnForTest(10, home + new Vector2I(3 + k, 6), 0)).ToArray(); foreach (var foe in b.Actors.Where(a => a is { Team: not 0, Structure: false, Scenery: false })) foe.Health = 0; b.GatherTimber(men.Select(a => a.Id), tree); Run(10);
+            Letter(Key.F6); Check(overlay.Alarm.On, "The alarm"); Run(120, () => men.All(a => a.Goal == null && (a.Cell - home).Length() < 10)); Check(men.All(a => a.Alive && (a.Cell - home).Length() < 10 && a.Goal == null), $"The workers stand at the castle ({string.Join(", ", men.Select(a => $"{a.Cell} {a.Health} {a.JobText}"))}, {home})"); await Shot("remake-alarm");
+            Letter(Key.F6); Run(4); Check(!overlay.Alarm.On && men.All(a => a.LastJob is { Kind: WorkerJobKind.Timber }), $"and go back to the forest ({string.Join(", ", men.Select(a => a.JobText))})");
         }
         // 41: the discontent.
         async System.Threading.Tasks.Task UnrestChecks()
