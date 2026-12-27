@@ -136,7 +136,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         var at = ((p - MiniRect.Position) / MiniRect.Size).Clamp(Vector2.Zero, Vector2.One * .999f);
         var world = at * new Vector2(game.Battle.Map.Width, game.Battle.Map.Height) * 32;
-        if (!_mapDrag && overlay.OrderAt(world, button, true, Input.IsKeyPressed(Key.Shift))) return;
+        bool looks = button == MouseButton.Left && (game.PlacingBuilding || game.PlacingBridge);   // the small map shows another place for the building in the hand
+        if (!_mapDrag && !looks && overlay.OrderAt(world, button, true, Input.IsKeyPressed(Key.Shift))) return;
         game.ClickMinimap(world, button == MouseButton.Right);
     }
     /// <summary>The wheel over the picture of a unit in the card: how many of them the building keeps.</summary>
@@ -417,7 +418,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         bool placing = game.PlacingBuilding || game.PlacingBridge; int first = Array.FindIndex(slots, s => s != 0xff); var template = game.Battle.TemplateOf(slots[first]);
         float share = !placing && first == 0 && producer.Record[0x27] <= template.InitialCondition ? (float)producer.Record[0x27] / Math.Max(1, (int)template.InitialCondition) : 0; bool working = producer.Record[0x15] != 0;
         string head = placing ? $"Укажите место: {(game.PlacingSmithy ? "Кузница" : template.Name)}" : working ? $"Готовится: {template.Name}" : $"В очереди: {template.Name}", missing = placing || working ? "" : game.Battle.MissingForUnit(template);
-        Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); if (placing) return;
+        Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); if (placing) { if (!game.PlacingLeader) Write("Можно ставить подряд, правая кнопка заканчивает", at + new Vector2(0, 32), Fit(_font, "Можно ставить подряд, правая кнопка заканчивает", 17, room), Dim); return; }
         Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
         if (missing != "") Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
         for (int k = 0; k < 5; k++) { var r = QueueRect(k); if (slots[k] != 0xff) Kind(slots[k], r); else DrawRect(S(r), new Color(CellBack, .5f)); bool over = slots[k] != 0xff && r.HasPoint(Mouse); Box(r, Colors.Transparent, over ? Gold : slots[k] != 0xff ? Bronze : Edge); if (over) Write("×", new(r.End.X - 5, r.Position.Y - 4), 24, new Color("ff8f6a"), true, true, true); }

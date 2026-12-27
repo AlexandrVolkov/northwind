@@ -238,8 +238,22 @@ public partial class TestRunner
             var cell = ground.Where(c => game.Explored(c) && b.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear && game.MapScreenRect.Grow(-20).HasPoint(canvas * Middle(c))).Select(c => (Vector2I?)c).FirstOrDefault(); if (cell is not { } free) return false;
             var at = canvas * Middle(free); var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, ShiftPressed = shift, Position = at, GlobalPosition = at }; overlay._UnhandledInput(click); game._UnhandledInput(click); await Frames(2); return true;
         }
-        Check(await Place(true) && Farms() == before + 1 && game.PlacingBuilding && game.Selection.Contains(castle.Id), $"Shift: the farm is placed and the next one is in hand ({Farms() - before}, {game.PlacingBuilding}, wood {b.Wood}, gold {b.Gold}, {overlay.MapActive})");
-        Check(await Place(false) && Farms() == before + 2 && !game.PlacingBuilding, $"Without Shift the second is the last ({Farms() - before}, {game.PlacingBuilding})");
+        Check(await Place(false) && Farms() == before + 1 && game.PlacingBuilding && game.Selection.Contains(castle.Id), $"The farm is placed and the next one is in hand ({Farms() - before}, {game.PlacingBuilding}, wood {b.Wood}, gold {b.Gold}, {overlay.MapActive})");
+        Check(await Place(true) && Farms() == before + 2 && game.PlacingBuilding, $"and so after the second, with Shift too ({Farms() - before}, {game.PlacingBuilding})"); await RemakeShot("remake-in-a-row");
+        void Send(InputEvent e) { overlay._UnhandledInput(e); game._UnhandledInput(e); }
+        Send(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = game.MapScreenRect.GetCenter() }); await Frames(2); Check(!game.PlacingBuilding && Farms() == before + 2, "The right button ends it");
+        overlay.Panel.Commands.Press(farm); await Frames(2); game.SelectOne(b.Hero.Id); await Frames(2); Check(!game.PlacingBuilding && game.Selection.Contains(b.Hero.Id), "Another choice puts the building away");
+        // The factory: towers and a line of the fence.
+        SkirmishActor? works = null; foreach (var c in ground.Where(c => game.Explored(c) && b.ProbeFactory(c).Status == ConstructionPlacementStatus.Clear)) if ((works = b.BuildFactory(c)) != null) break;
+        b.SetCheats(SkirmishCheats.EndlessStores | SkirmishCheats.FastBuildings); for (int k = 0; k < 6000 && works!.ConstructionRemaining > 0; k++) b.Advance(1 / b.Rules.TicksPerSecond); game.SelectOne(works!.Id); game.FocusWorld(works.Position); await Frames(2); canvas = GetViewport().GetCanvasTransform();
+        async System.Threading.Tasks.Task Put(Vector2I cell) { var at = canvas * Middle(cell); Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at, GlobalPosition = at }); await Frames(2); }
+        Vector2I[] Free(Func<Vector2I, bool> fits) => [.. ground.Where(c => game.Explored(c) && fits(c) && game.MapScreenRect.Grow(-20).HasPoint(canvas * Middle(c)))];
+        int Count(int index) => b.Actors.Count(a => a is { Team: 0, Alive: true } && a.Index02 == index); var list = overlay.Panel.Commands.Card(); var tower = list.FirstOrDefault(c => c.Item?.TemplateIndex == 13); int towers = Count(13);
+        Check(tower != null && overlay.Panel.Commands.Press(tower), "A tower is in hand"); for (int k = 1; k <= 3; k++) { if (Free(c => b.ProbeIndex(13, c).Status == ConstructionPlacementStatus.Clear) is [var c, ..]) await Put(c); Check(Count(13) == towers + k && game.PlacingBuilding && game.Selection.Contains(works.Id), $"Tower {k} in a row ({Count(13) - towers}, {game.PlacingBuilding})"); }
+        Send(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true }); await Frames(2); Check(!game.PlacingBuilding, "Esc ends the towers");
+        var fence = overlay.Panel.Commands.Card().FirstOrDefault(c => c.Item?.TemplateIndex == 5); int fences = Count(5); Check(fence != null && overlay.Panel.Commands.Press(fence), "The fence is in hand");
+        for (int k = 1; k <= 2; k++) { int had = Count(5); if (Free(c => b.BridgeCells(c, c).All(b.BridgeCellFree)) is [var c, ..]) { await Put(c); await Put(c); } Check(Count(5) > had && game.PlacingBridge, $"Line {k} of the fence, and the fence stays in hand ({Count(5) - fences}, {game.PlacingBridge})"); }
+        game.SelectOne(castle.Id); await Frames(2); Check(!game.PlacingBridge, "The castle chosen puts the fence away");
     }
     /// <summary>Several barracks as one, one order taken back, the repeat.</summary>
     private async System.Threading.Tasks.Task ProducerChecks(SkirmishMain game, RemakeOverlay overlay)

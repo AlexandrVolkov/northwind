@@ -21,8 +21,9 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     private UnitAct _aim;
     /// <summary>The window «В поход».</summary>
     public Action? OpenTrek { get; set; }
-    /// <summary>The last tool that places a building, and the producer it belongs to: Shift takes it again after the click.</summary>
+    /// <summary>The tool in the hand that places a building or a line, and the producer it belongs to: it is taken again after every building.</summary>
     public (Action Start, uint Producer)? LastPlacement { get; private set; }
+    public void ForgetPlacement() => LastPlacement = null;
 
     private SkirmishActor? Single => game.Selection.Count == 1 ? game.Battle.Find(game.Selection.Single()) : null;
     private SkirmishActor? First => game.Battle.Actors.FirstOrDefault(a => game.Selection.Contains(a.Id));
