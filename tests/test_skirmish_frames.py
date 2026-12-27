@@ -51,6 +51,18 @@ class SkirmishFramesTests(unittest.TestCase):
         frames={f['frame']for f in data['frames']if f['template_file']=='ARMY__02.DAT'and f['template_index']==9}
         self.assertTrue(set(range(base,base+raw[0x4a]+1)).issubset(frames))
 
+    def test_destruction_stages_of_every_building_are_bundled(self):
+        """C88C: a damaged building walks through base+4A+4B-1 .. base+2*4A+4B-1; a frame that is not in the atlas is a building that vanishes under the blows (the horde's tent did)."""
+        root=Path(__file__).resolve().parents[1]/'assets/imported'
+        data=json.loads((root/'battle_frames.json').read_text(encoding='utf-8'));armies=json.loads((root/'templates.json').read_text(encoding='utf-8'))['armies']
+        for file,buildings in {'ARMY__01.DAT':(2,3,4,6,8,9,10,13,14,18),'ARMY__02.DAT':(2,3,4,5,6,7,9,12,13,15,22,23,24)}.items():
+            for index in buildings:
+                raw=bytes.fromhex(armies[file]['templates'][index]['raw_record_hex']);base=int.from_bytes(raw[0x48:0x4a],'little')
+                frames={f['frame'] for f in data['frames'] if f['template_file']==file and f['template_index']==index}
+                self.assertLessEqual(set(range(base,base+2*raw[0x4a]+raw[0x4b])),frames,(file,index))
+        sheet=root.parent/'remake/hd/ARMY__01_DAT_18.json'   # the remake's enlarged tent has them too
+        self.assertLessEqual(set(range(2294,2311)),{int(k) for k in json.loads(sheet.read_text(encoding='utf-8'))['frames']})
+
     def test_barracks_construction_frames_are_bundled(self):
         root=Path(__file__).resolve().parents[1]/'assets/imported'
         data=json.loads((root/'battle_frames.json').read_text(encoding='utf-8'))
