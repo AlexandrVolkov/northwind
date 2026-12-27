@@ -99,7 +99,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book); game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         Shades = new Shades(game, this); AddChild(Shades); var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Trek.Tell = Tell; Plans.Tell = Tell; Careful.Tell = Tell; Lands.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
@@ -323,6 +323,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         }
         return false;
     }
+    private bool _gift;
     private void Mark(Vector2 at, Color color) => _mark = (at, color, .6);
     private (Vector2 At, Color Color, double Left) _mark;
 
@@ -335,6 +336,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
+        if (game.Battle.CanChooseGift != _gift && (_gift = !_gift)) Tell($"Предводитель может выбрать умение: {KeySettings.Name("hero")} и кнопки над приказами");
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
         {   // Shift with a building: the same tool once more. A refused place keeps the tool by itself.

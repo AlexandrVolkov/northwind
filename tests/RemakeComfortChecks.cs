@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -239,6 +239,25 @@ public partial class TestRunner
             while (b.NextTax.Updates > 2) b.Advance(Math.Min(200, b.NextTax.Updates - 2) / b.Rules.TicksPerSecond); b.Advance(4 / b.Rules.TicksPerSecond); Check(b.TributeWait == 9, $"A usual collection counts ({b.TributeWait})");
             b.TakeTributeWait(1); while (b.NextTax.Updates > 2) b.Advance(Math.Min(200, b.NextTax.Updates - 2) / b.Rules.TicksPerSecond); b.Advance(4 / b.Rules.TicksPerSecond); Check(b.TributeWait == 0 && (b.Outcome != "" || b.CanCollectTribute), $"Then it may be taken again ({b.TributeWait}, {b.Outcome})");
             await Fresh(); Run(1); Check(b.CollectTribute(), "Before a save"); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "tribute")); Check(again.TributeWait == 10, $"A save keeps the term ({again.TributeWait})"); again.Dispose();
+        }
+        // 71: ore and wood for gold and back.
+        async System.Threading.Tasks.Task TradeChecks()
+        {
+            await Fresh(); b.SetResources(new(250, 90, 450, 60)); var p = overlay.Panel; Check(!p.TradeOpen && b.MarketOpen, "The trade is there and shut"); p.Press(p.TradeRect.GetCenter(), MouseButton.Left); Check(p.TradeOpen, "The button opens it"); await Shot("remake-trade");
+            void Row(int k, bool many = false) => p.Press(p.TradeRow(k).GetCenter(), MouseButton.Left, many); Row(0); Check(b.Resources is { First: 150, Second: 90, Third: 500 }, $"Ore for gold ({b.Resources})"); Row(1); Check(b.Resources.Second == 90 && overlay.Notice.Contains("Нужно 100 дерева"), $"Too little wood ({overlay.Notice})");
+            Row(3, true); Check(b.Resources is { First: 150, Second: 290, Third: 100 }, $"With Shift as much as the gold allows ({b.Resources})"); Row(2); Check(b.Resources.First == 150, "No more gold"); var sum = overlay.Statistics.Sum(-1, false).Of(Northwind.Remake.Statistics.Row.Trade); Check(sum is [-100, 200, -350], $"The statistics know of it ({string.Join(", ", sum)})");
+            overlay.ShowJournal(4); await Shot("remake-trade-counts"); overlay.ShowJournal(null); await Fresh(); var start = b.Resources; Check(b.Trade(false, false, 3) == 3 && b.Resources.Third == start.Third + 150, "Three loads at once"); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "trade") with { Image = null }); Check(again.Resources is { First: 700, Third: 1150 }, $"The journal repeats it ({again.Resources})"); again.Dispose(); p.TradeOpen = false;
+        }
+        // 78: the veterans have names.
+        async System.Threading.Tasks.Task VeteranChecks()
+        {
+            await Fresh(); var home = b.PlayerCastle.Cell; var stats = overlay.Statistics; int Told(string text) => overlay.Journal.Entries.Count(e => e.Text.Contains(text)); SkirmishActor Man(int kind, int x, int exp, int team = 0) { var a = b.SpawnForTest(kind, home + new Vector2I(x, 11), team); a.Record[0x16] = (byte)exp; return a; }
+            var men = new[] { Man(0, 2, 95), Man(0, 3, 96), Man(1, 4, 110), Man(10, 5, 110), Man(16, 7, 110) }; var foe = Man(0, 14, 120, 1); foe.Detached = true; await Frames(2); Run(1.5);
+            Check(men.Select(stats.VeteranOf).SequenceEqual([null, "Добрыня", "Ратибор", null, null]) && stats.VeteranOf(foe) == null, $"From 96 on a fighter has a name ({string.Join(", ", men.Select(a => stats.VeteranOf(a) ?? "-"))})"); Check(Told("заслужил имя: Добрыня") == 1, "The journal tells of it once");
+            game.SelectOne(men[1].Id); game.FocusWorld(men[1].Position); await Frames(2); await Shot("remake-veteran"); ControlGroups.SelectUnits(game, [.. men.Select(a => a.Id)]); overlay.Panel.Pointer = overlay.Panel.UnitRects(5)[1].GetCenter(); await Shot("remake-veteran-squad"); overlay.Panel.Pointer = null;
+            for (int k = 0; k < 10; k++) stats.Write(new(LedgerKind.Slain, b.Rules.PlayerSlot, 0, 0, 0, foe, (int)men[1].Id)); Check(stats.KillsOf(men[1]) == 10 && Told("Добрыня: на счету уже 10 врагов") == 1, "Ten killed");
+            stats.Restore(System.Text.Json.JsonSerializer.Deserialize<Statistics.Kept>(System.Text.Json.JsonSerializer.Serialize(stats.Counts))); Check(stats.VeteranOf(men[1]) == "Добрыня", "The save keeps the name"); stats.Write(new(LedgerKind.Lost, b.Rules.PlayerSlot, 0, 0, 0, men[1])); Check(stats.VeteranOf(men[1]) == null && Told("Погиб Добрыня, ") == 1 && Told("Убил врагов: 10") == 1, "His end is told");
+            men[0].Record[0x16] = 96; Run(1.5); Check(stats.VeteranOf(men[0]) == "Горислав", $"A name is given once ({stats.VeteranOf(men[0])})"); var borne = Veterans.Names.ToList(); Check(Veterans.Next(borne) == "Добрыня Младший" && Veterans.Names.Distinct().Count() == Veterans.Names.Length, "There is a name for everybody");
         }
         // 53: the player chooses the research.
         async System.Threading.Tasks.Task LabChecks()

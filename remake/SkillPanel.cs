@@ -13,14 +13,14 @@ public partial class RemakePanel
         if (game.Battle.Outcome != "") return; var row = Commands.Skills(); bool live = overlay.MapActive; SkillButton? hover = null;
         for (int k = 0; k < row.Count; k++)
         {
-            var button = row[k]; var r = SkillRect(k); if (r.End.X > Wide - 20) break; bool over = live && r.HasPoint(Mouse), passive = Skirmish.SkillPassive(button.Kind), lit = button.Known && (passive || button.Ready > 0 || button.Working > 0); if (over) hover = button;
+            var button = row[k]; var r = SkillRect(k); if (r.End.X > Wide - 20) break; bool over = live && r.HasPoint(Mouse), passive = Skirmish.SkillPassive(button.Kind), lit = button.Choice || button.Known && (passive || button.Ready > 0 || button.Working > 0); if (over) hover = button;
             var light = !lit || !live ? new Color(.4f, .4f, .4f) : over && !passive ? new Color(1.18f, 1.18f, 1.18f) : Colors.White; SkillPicture(button.Kind, r, light);
             if (button.Wait > 0)
             {   // the shade goes down as the time passes
                 float share = Mathf.Clamp((float)(button.Wait / button.Pause), 0, 1); DrawRect(S(new Rect2(r.Position, new Vector2(r.Size.X, r.Size.Y * share))), new Color(0, 0, 0, .45f)); string left = $"{Math.Ceiling(button.Wait):0}"; Write(left, r.GetCenter() - new Vector2(TextWidth(_bold, left, 24) / 2, 15), 24, Ink, true, false, true);
             }
             if (button.Auto && button.Known) RoundArrow(r.End - new Vector2(11, 11), 7);
-            Box(r, Colors.Transparent, button.Armed || button.Working > 0 ? Gold : over ? Gold : passive ? Edge : Bronze, button.Armed || button.Working > 0 ? 3 : 1.5f);
+            Box(r, Colors.Transparent, button.Choice || button.Armed || button.Working > 0 ? Gold : over ? Gold : passive ? Edge : Bronze, button.Armed || button.Working > 0 ? 3 : 1.5f);
             if (button.Key != "") Write(button.Key, r.Position + new Vector2(4, -1), 15, new Color("ffe2a0"), true, false, true);
         }
         if (hover != null) SkillHint(hover);
@@ -40,8 +40,8 @@ public partial class RemakePanel
     /// <summary>The portrait of the man, darkened, with the sign of the skill over it.</summary>
     private void SkillPicture(SkillKind kind, Rect2 r, Color light)
     {
-        int template = Skirmish.SkillTemplate(kind); DrawRect(S(r), CellBack); if (template >= 0) Kind(template, r, light); else Cut("army01_portraits", _armies[1].Portraits.Region(_armies[1].Templates[5].Portrait), r, .86f, light);
-        DrawRect(S(r), new Color(0, 0, 0, .45f)); SkillSign(kind, r.GetCenter(), Math.Min(r.Size.X, r.Size.Y) / 46, light);
+        int template = Skirmish.SkillTemplate(kind); DrawRect(S(r), CellBack); if (Skirmish.IsGift(kind)) DrawRect(S(r), new Color("6a2412") * light); else if (template >= 0) Kind(template, r, light); else Cut("army01_portraits", _armies[1].Portraits.Region(_armies[1].Templates[5].Portrait), r, .86f, light);
+        if (!Skirmish.IsGift(kind)) DrawRect(S(r), new Color(0, 0, 0, .45f)); SkillSign(kind, r.GetCenter(), Math.Min(r.Size.X, r.Size.Y) / 46, light);
     }
     private void SkillSign(SkillKind kind, Vector2 at, float scale, Color light)
     {
@@ -62,6 +62,9 @@ public partial class RemakePanel
             case SkillKind.Grapeshot: foreach (var (x, y, s) in new[] { (-9f, -8f, 5f), (4, -11, 4), (12, 0, 5), (-1, 1, 6), (-13, 6, 4), (4, 12, 5) }) { DrawCircle(P(x, y), (s + 1.5f) * u, dark, true, -1, true); DrawCircle(P(x, y), s * u, steel, true, -1, true); } break;
             case SkillKind.PiercingBolt: foreach (float x in new[] { -9f, 1, 11 }) Line(steel, 2.5f, (x, -12), (x, 12)); Arrow(-19, 0, 31, gold); break;
             case SkillKind.FieldRepair: Line(new Color("b98a4a") * light, 4, (-12, 13), (5, -4)); Fill(steel, (-3, -9), (4, -15), (15, -4), (9, 3)); break;
+            case SkillKind.Inspire: Line(steel, 2.6f, (-9, 15), (-9, -15)); Fill(gold, (-8, -15), (15, -9), (6, -4), (14, 2), (-8, 3)); break;
+            case SkillKind.March: Fill(gold, (-15, -13), (-5, -13), (-3, 3), (12, 7), (13, 13), (-15, 13)); for (int k = 0; k < 3; k++) Line(steel, 2, (4, -13 + k * 6), (17 - k * 3, -13 + k * 6)); break;
+            case SkillKind.Raise: Fill(red, (-16, -5), (-10, -5), (-10, -11), (-4, -11), (-4, -5), (2, -5), (2, 1), (-4, 1), (-4, 7), (-10, 7), (-10, 1), (-16, 1)); Line(gold, 3, (11, 14), (11, -6)); Fill(gold, (11, -14), (17, -5), (5, -5)); break;
             case SkillKind.Rage: Line(red, 4, (-13, -13), (12, 12)); Line(red, 4, (13, -13), (-12, 12)); DrawArc(c, 17 * u, 0, Mathf.Tau, 32, gold, 2 * u, true); break;
         }
     }
@@ -70,10 +73,12 @@ public partial class RemakePanel
         var kind = button.Kind; var ranks = button.Men.Select(Skirmish.SkillRank).Distinct().Order().ToList(); int best = ranks[^1]; string rank = ranks.Count == 1 ? $"ступень {best}" : $"ступени {ranks[0]}–{best}";
         var lines = new List<(string, Color)> { (game.Battle.SkillText(kind, best), Dim) };
         if (game.Battle.SkillPause(kind, best) is > 0 and var pause) lines.Add(($"Перезарядка {pause:0} с", Dim));
-        if (best < 3) lines.Add(($"Ступень {best + 1}: {(best == 1 ? Skirmish.SecondRank : Skirmish.ThirdRank)} опыта у бойца", Dim));
+        if (best < 3) lines.Add(($"Ступень {best + 1}: {(best == 1 ? Skirmish.SecondRank : Skirmish.ThirdRank)} опыта у {(Skirmish.IsGift(kind) ? "предводителя" : "бойца")}", Dim));
+        if (button.Choice) { lines.Add(("Щелчок: выбрать. Умение одно на весь поход", Gold)); HintBox(Skirmish.SkillName(kind), "", lines); return; }
         if (!button.Known) lines.Add(($"Не изучено: {Where(kind)}, {Skirmish.SkillPrice(kind).Third} золота", new Color("ff8f6a")));
         else if (Skirmish.SkillPassive(kind)) lines.Add(("Действует само", Calm));
         else if (Skirmish.SkillHasAuto(kind)) lines.Add((button.Auto ? "Применяют сами. Правая кнопка: только по приказу" : "Только по приказу. Правая кнопка: применять самим", button.Auto ? Calm : Dim));
+        else if (Skirmish.IsGift(kind)) lines.Add(($"Действует на своих в {Skirmish.GiftReach} клетках от предводителя", Dim));
         else lines.Add((kind == SkillKind.FieldRepair ? "Нажмите и укажите машину" : "Нажмите и укажите место", Dim));
         HintBox($"{Skirmish.SkillName(kind)}, {rank}", button.Key, lines);
     }
@@ -109,6 +114,7 @@ public partial class RemakeOverlay
         foreach (var a in game.DrawnObjects.Where(a => a is { Alive: true, SkillLeft: > 0 } && view.HasPoint(a.Position) && game.Explored(a.Cell) && (a.Team == 0 || !game.Battle.HiddenFrom(a, game.Battle.Rules.PlayerSlot))))
         {
             var at = a.Position + Motion.Of(a) + new Vector2(0, 4); bool rage = Skirmish.HasSkill(a, SkillKind.Rage); var tone = rage ? new Color("ff4a2a") : new Color("9fc8ff");
+            if (a.Hero) { float reach = (Skirmish.GiftReach + .5f) * 32; DrawArc(at, reach, 0, Mathf.Tau, 96, new Color(1, .8f, .3f, .35f), 2, true); tone = new Color("ffd24a"); }
             DrawArc(at, 15, 0, Mathf.Tau, 28, new Color(0, 0, 0, .5f), 3, true); DrawArc(at, 15, 0, Mathf.Tau, 28, tone, 1.6f, true);
         }
         foreach (var a in game.Selection.Select(game.Battle.Find)) if (a is { Alive: true, SkillPoint: { } place }) FirePlace(place, .5f);

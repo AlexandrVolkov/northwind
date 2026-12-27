@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 namespace Northwind;
 
 /// <summary>What a line of the ledger is about (<see cref="Skirmish.Booked"/>).</summary>
-public enum LedgerKind { Mined, Tax, Wages, Army, Build, Repair, Research, Found, Tribute, Made, Lost, Demolished, Passed, MutinyBegins, MutinyEnds, Slain, Left }
+public enum LedgerKind { Mined, Tax, Wages, Army, Build, Repair, Research, Found, Tribute, Made, Lost, Demolished, Passed, MutinyBegins, MutinyEnds, Slain, Left, Trade }
 /// <summary>A change of the stores of the participant <paramref name="Slot"/> (what goes out is below zero) or what became of <paramref name="Actor"/>: then the goods are its price and <paramref name="Other"/> the participant it goes to. Slain: the participant <paramref name="Slot"/> has killed <paramref name="Actor"/> by the hand of the object whose id is <paramref name="Other"/>. Left: the actor goes to another map.</summary>
 public readonly record struct LedgerLine(LedgerKind Kind, int Slot, long Metal, long Wood, long Gold, SkirmishActor? Actor = null, int Other = -1);
 
