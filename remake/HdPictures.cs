@@ -43,13 +43,18 @@ public sealed class HdPictures : SkirmishMain.IPictures
         return sheet;
     }
 
+    /// <summary>The enlarged picture of a frame and where it goes; null when there is none.</summary>
+    public (Texture2D Sheet, Rect2 Place, Rect2 Region)? Look(BattleFrame frame, Vector2 at)
+    {
+        if (!RemakeSettings.Hd || Find(frame.TemplateFile, frame.TemplateIndex) is not { } sheet || !sheet.Frames.TryGetValue(frame.Frame, out var f)) return null;
+        // one original pixel more on every side: the smooth edge reaches out of the hard one
+        var place = new Rect2(at + new Vector2(f[4] - 1, f[5] - 1), new Vector2(f[2] + 2, f[3] + 2)); return (sheet.Body, place, new Rect2((f[0] - 1) * sheet.Scale, (f[1] - 1) * sheet.Scale, place.Size * sheet.Scale));
+    }
     public bool Frame(CanvasItem on, BattleFrame frame, Vector2 at, int colours)
     {
-        if (!RemakeSettings.Hd || Find(frame.TemplateFile, frame.TemplateIndex) is not { } sheet || !sheet.Frames.TryGetValue(frame.Frame, out var f)) return false;
-        // one original pixel more on every side: the smooth edge reaches out of the hard one
-        var place = new Rect2(at + new Vector2(f[4] - 1, f[5] - 1), new Vector2(f[2] + 2, f[3] + 2)); var region = new Rect2((f[0] - 1) * sheet.Scale, (f[1] - 1) * sheet.Scale, place.Size * sheet.Scale);
-        on.DrawTextureRectRegion(sheet.Body, place, region);
-        if (sheet.Cloth != null) on.DrawTextureRectRegion(sheet.Cloth, place, region, Cloths.GetValueOrDefault(colours, Cloths[2]));
+        if (Look(frame, at) is not var (body, place, region)) return false;
+        on.DrawTextureRectRegion(body, place, region);
+        if (Find(frame.TemplateFile, frame.TemplateIndex)?.Cloth is { } cloth) on.DrawTextureRectRegion(cloth, place, region, Cloths.GetValueOrDefault(colours, Cloths[2]));
         return true;
     }
     /// <summary>The ground of a map (tools/hd_terrain.py): 32 cells of 136 pixels in a row, the tile of 128 in the middle of each.</summary>
