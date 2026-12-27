@@ -16,6 +16,7 @@ public partial class TestRunner
         void Look()
         {
             if (!GodotObject.IsInstanceValid(seen)) seen = null; seen ??= GetChildren().OfType<SkirmishMain>().SelectMany(g => g.GetChildren().OfType<RemakeOverlay>()).FirstOrDefault();
+            if (seen is { SummaryOpen: true }) seen.ShowSummary(false);   // the player presses a key: the time stands behind «Где вы остановились» after every load
             if (seen?.GetParent() is not SkirmishMain { Battle: { } b }) return; maps.Add(MapAssets.Current); if (b.Rules is not { HeroReturns: true, AutoRepair: true, TowerKinds: true, AiLevel: > 0 }) wrong.Add(MapAssets.Current);
         }
         GetTree().ProcessFrame += Look;

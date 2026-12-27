@@ -690,6 +690,14 @@ public sealed partial class Skirmish
         string file = FileOf(slot);
         var template = _templates.Armies[file].Templates[index];
         var building = NewEconomyActor(index, cell, false, false, TeamOfSlot(slot), file);
+        if (!building.Structure)
+        {
+            // The planner may put a man into +22 of a castle that has already taken the command 58h (22F76 after 22F82, the state 3 still to run): AFDB then makes the man on the site. The port had no walk for such a man and stopped at his first step.
+            // Adapter: he comes out whole and at once, as from the door (the original's first turn of such an object has not been traced).
+            if (building.Worker) OriginalWorkerDelivery.InitializeEmpty(building.Record, building.Parameters, _terrainCatalog.NextRandomByte()); else InitializeSoldier(building.Record, building.Parameters);
+            building.Route.Attach(_routes, building.Record); Actors.Add(building); BookOf(LedgerKind.Made, building);
+            Occupancy.WriteFootprint(building.Parameters[3], building.Parameters[4], building.Record[0x0d], (uint)building.Position.X, (uint)building.Position.Y, building.Id); return building;
+        }
         // A line template stands in the plane DAT[77] & 3 names (the bridge in plane 0: units walk in plane 1 and cross water on a bridge found below them, 7EAC).
         if ((BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x40)) & 0x80) != 0) building.Record[0x0d] = (byte)(building.Parameters[0x77] & 3);
         building.ConstructionDuration = building.ConstructionRemaining = template.InitialCondition * Math.Max(1, (int)building.Parameters[0x57]) / (double)Rules.TicksPerSecond;

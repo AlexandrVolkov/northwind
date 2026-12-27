@@ -1353,6 +1353,9 @@ public partial class SkirmishMain : Node2D
         => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
     /// <summary>The objects on the layer of the units. One whose health a blow has taken stands until his next turn of the pass, where he lies down (<see cref="Skirmish.StruckDown"/>).</summary>
     internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
+    /// <summary>The frame an object is drawn with and its corner; null when it has none.</summary>
+    internal (BattleFrame Frame, Vector2 At)? PictureOf(SkirmishActor actor) => _frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out var frame) || FrameOfArmy(actor.Source.TemplateFile, actor.Frame, out frame) ? (frame, OriginalAnchor(actor, frame.Width, frame.Height)) : null;
+    internal Texture2D SheetOf(BattleFrame frame) => frame.Page == 1 ? _spritesHorde : _sprites;
     /// <summary>How far from its place an object or the record of a missile is drawn; null in the port, where everything stands where the last update has put it. The remake shows the way between two updates.</summary>
     public Func<object, Vector2>? Drift { get; set; }
     private void Shift(object? thing) { if (Drift != null) DrawSetTransform(thing == null ? Vector2.Zero : Drift(thing)); }

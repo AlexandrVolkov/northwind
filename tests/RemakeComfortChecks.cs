@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -176,6 +176,58 @@ public partial class TestRunner
             overlay.Panel.Press(overlay.Panel.GatesRect.GetCenter(), MouseButton.Left); Check(overlay.Gates.All().All(g => g.GateMode == 1), "The button opens all"); overlay.TurnGates(true); b.SpawnForTest(10, home + new Vector2I(4, 7), 0); RemakeSettings.Turn("gates", true); overlay.RingAlarm(); Check(overlay.Alarm.On && overlay.Gates.AllShut, "The alarm shuts them"); overlay.RingAlarm(); Check(overlay.Gates.All().All(g => g.GateMode == 2), "and its end brings back what was"); RemakeSettings.Turn("gates", false);
             // 70
             overlay.Panel.KeysShown = true; await Shot("remake-keys"); overlay.Panel.KeysShown = false; overlay.SettingsPage = 0; await Shot("remake-binds"); overlay.SettingsPage = null;
+        }
+        // 63: what is in work, what is idle.
+        async System.Threading.Tasks.Task StripChecks()
+        {
+            await Fresh(); var home = b.PlayerCastle.Cell; var panel = overlay.Panel; RemakePanel.Work Of(SkirmishActor a) => panel.Works().Single(w => w.Building == a); Run(1); Check(Of(b.PlayerCastle).Idle, "The castle waits");
+            Vector2I Free(int kind) => (from y in Enumerable.Range(-18, 37) from x in Enumerable.Range(-18, 37) let c = home + new Vector2I(x, y) where b.ProbeIndex(kind, c).Status == ConstructionPlacementStatus.Clear && c.DistanceTo(home) > 6 orderby c.DistanceSquaredTo(home) select c).First();
+            var barracks = b.BuildBarracks(Free(3))!; Run(4); Check(Of(barracks) is { Idle: false } raised && raised.Text.StartsWith("строится") && raised.Share is > 0 and < 1, $"It is being built ({Of(barracks)})"); Run(200, () => barracks.ConstructionRemaining <= 0); Run(1); Check(Of(barracks).Idle, "Built, it waits");
+            var lab = b.SpawnForTest(12, home + new Vector2I(12, 0), 0); lab.Record[0x22] = 5; lab.Record[0x23] = 4; b.SetResources(new(9000, 9000, 9000, 60)); b.BuildFarm(Free(2)); for (int k = 0; k < 3; k++) b.OrderUnit(barracks, 0); b.StartProduction(barracks); Run(10, () => Of(barracks).Share > 0 && Of(lab).Share > 0);
+            Check(Of(barracks) is { Idle: false, Queue: 3, Share: > 0 } && Of(lab) is { Idle: false }, $"In work ({Of(barracks)}; {Of(lab)})"); int place = panel.Works().FindIndex(w => w.Building == barracks); panel.Pointer = panel.WorkRect(place).GetCenter(); await Shot("remake-strip"); panel.Pointer = null;
+            game.FocusWorld(Vector2.Zero); panel.Press(panel.WorkRect(place).GetCenter(), MouseButton.Left); await Frames(2); Check(game.Selection.SetEquals([barracks.Id]) && game.VisibleWorld().HasPoint(barracks.Position), $"A click chooses it and shows it ({string.Join(",", game.Selection)}, {barracks.Id}, {barracks.Position}, {game.VisibleWorld()}, {overlay.MapActive})"); Check(panel.Covers(panel.ToScreen(panel.WorkRect(place).GetCenter())), "The map does not get the click");
+            b.SetResources(new(0, 0, 0, 60)); Run(60, () => Of(barracks).Stuck); Check(Of(barracks).Stuck, $"Without money it says so ({Of(barracks)})"); RemakeSettings.Turn("strip", false); Check(panel.Works().Count == 0, "It can be switched off"); RemakeSettings.Turn("strip", true);
+        }
+        // 64, 67, 68, 69: the adviser, the things, the summary, the loudness.
+        async System.Threading.Tasks.Task AdviceChecks()
+        {
+            await Fresh(); var panel = overlay.Panel; Run(8); Check(panel.Advised() is { Id: "workers" }, $"No worker yet ({panel.Advised()})"); panel.Pointer = panel.AdviceRect.GetCenter(); await Shot("remake-advice"); panel.Pointer = null; Check(panel.Covers(panel.ToScreen(panel.AdviceRect.GetCenter())), "The badge takes the mouse");
+            b.SpawnForTest(10, b.PlayerCastle.Cell + new Vector2I(3, 6), 0); b.SetResources(new(9000, 9000, 9000, 60)); Run(8); Check(panel.Advised() == null, $"All is well ({panel.Advised()})"); b.SetResources(new(20, 9000, 9000, 60)); Run(1); Check(panel.Advised() == null, "Not at once"); Run(7); Check(panel.Advised() is { Id: "mine2" }, $"No metal ({panel.Advised()})");
+            panel.Press(panel.AdviceRect.GetCenter(), MouseButton.Left); Check(panel.Advised() is not { Id: "mine2" }, "A click puts it away"); Run(20, () => { b.SetResources(new(9000, 9000, 9000, 0)); return panel.Advised() is { Id: "people" or "room" }; }); Check(panel.Advised() is { Id: "people" or "room" }, $"No people ({panel.Advised()}, {b.Population})"); RemakeSettings.Turn("adviser", false); Check(panel.Advised() == null, "Switched off"); RemakeSettings.Turn("adviser", true);
+            // 67
+            foreach (int code in Enumerable.Range(4, 32).Where(c => c != 34)) Check(RemakePanel.ItemText(code, b.ItemRules.Entries[code], b.Rules.TicksPerSecond).Length == 2, $"The words for {code} {b.ItemName((byte)code)}");
+            b.Inventory[0] = 16; b.Inventory[1] = 31; game.OpenInventory(); void Pointer(int x, int y) { game.InventoryMouse = (0, x, y); game._Process(1 / 70.0); } for (int k = 0; k < 60; k++) Pointer(300, 240); var row = game.InventoryWindow!.Widgets().First(w => (w[0] & 0x7f) == 5 && w[2] == 16); int left = BitConverter.ToInt32(row, 4) + 24, top = BitConverter.ToInt32(row, 8) + 24; for (int k = 0; k < 6; k++) Pointer(left, top);
+            Check(game.InventoryWindow.Shown == 16, $"The pointer is over the ball ({game.InventoryWindow.Shown})"); await Shot("remake-thing"); game.InventoryMouse = (2, 300, 240); game._Process(1 / 70.0); for (int k = 0; k < 60; k++) Pointer(300, 240); Check(!game.InventoryActive && overlay.MapActive, "The window goes"); game.InventoryMouse = null; b.Inventory[0] = b.Inventory[1] = 0;
+            // 69
+            Check(Volume.Share("ARMY__00.FX", 2, true) == 1 && Volume.Of("ARMY__02.FX", 13, true) == Volume.Kind.World && Volume.Of("WORK.FX", 4, false) == Volume.Kind.Signals, "The kinds of sounds"); overlay.SettingsPage = 4; panel.Press(panel.LoudRect(0, 1).GetCenter(), MouseButton.Left); Check(RemakeSettings.Loudness(Volume.Kind.Battle) == 25 && Volume.Share("ARMY__00.FX", 2, true) == .25f && Volume.Share("MAP_1.FX", 2, true) == 1, "The battle is quieter, the world is not");
+            await Shot("remake-sound"); RemakeSettings.SetLoudness(Volume.Kind.Battle, 100); overlay.SettingsPage = null;
+            // 68
+            await Fresh(); Run(1); overlay.Journal.Note("Построено: Казарма", b.PlayerCastle.Position); string file = ProjectSettings.GlobalizePath("user://summary-check.json"); Check(game.SaveGame(file, "Игра") && game.LoadGame(file), "A save is loaded"); b = game.Battle; System.IO.File.Delete(file); Check(overlay is { SummaryOpen: true, WindowOpen: true } && panel.Summary().Events.Exists(e => e.Contains("Казарма")), "The summary opens"); overlay._Process(0); Check(game.TimeStopped, "The time stands"); await Shot("remake-summary");
+            overlay._UnhandledInput(new InputEventKey { PhysicalKeycode = Key.R, Keycode = Key.R, Pressed = true }); Check(!overlay.SummaryOpen, "Any key goes on");
+        }
+        // 60: who stands behind a house or in the forest.
+        async System.Threading.Tasks.Task ShadeChecks()
+        {
+            await Fresh(); var castle = b.PlayerCastle; var hiding = new List<string>(); SkirmishActor open = b.SpawnForTest(0, castle.Cell + new Vector2I(3, 6), 0); SkirmishActor? man = null; Run(.2);
+            foreach (int kind in new[] { 13, 3, 4, 12 })
+            {
+                var at = (from y in Enumerable.Range(-18, 37) from x in Enumerable.Range(-18, 37) let c = castle.Cell + new Vector2I(x, y) where b.ProbeIndex(kind, c).Status == ConstructionPlacementStatus.Clear && c.DistanceTo(castle.Cell) > 6 orderby c.DistanceSquaredTo(castle.Cell) select c).First(); var house = b.BuildIndex(kind, at)!; b.SetResources(new(9000, 9000, 9000, 60)); Run(200, () => house.ConstructionRemaining <= 0);
+                foreach (var c in from y in Enumerable.Range(1, 6) from x in Enumerable.Range(-3, 7) select at + new Vector2I(x, -y)) { if (!b.CanStand(open, c)) continue; var one = b.SpawnForTest(0, c, 0); if (!one.Alive) continue; game.FocusWorld(house.Position); await Frames(2); if (overlay.Shades.Hidden().Contains(one)) { hiding.Add($"{house.Title} {c - at}"); man ??= one; if (man == one) await Shot("remake-shades"); } if (one != man) b.StrikeForTest(one); }
+            }
+            GD.Print("SHADES ", string.Join("; ", hiding)); Check(man != null, "Somebody can hide behind a house");
+            var tree = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(c => b.InForestCell(c) && b.CanStand(open, c) && b.CanStand(open, c + Vector2I.Right)).OrderBy(c => c.DistanceSquaredTo(castle.Cell + new Vector2I(0, 5))).First(); SkirmishActor inside = b.SpawnForTest(0, tree, 0), foe = b.SpawnForTest(0, tree + Vector2I.Right, 3); Run(.2);
+            game.FocusWorld(inside.Position); await Frames(2); var hidden = overlay.Shades.Hidden(); await Shot("remake-shades-forest"); Check(hidden.Contains(inside) && !hidden.Contains(open) && !hidden.Contains(foe), $"In the forest: the own one only ({string.Join(", ", hidden.Select(a => $"{a.Title} {a.Team} {a.Cell}"))}; {tree}, {foe.Cell}, {foe.Alive})");
+            RemakeSettings.Turn("shades", false); Check(overlay.Shades.Hidden().Count == 0, "It can be switched off"); RemakeSettings.Turn("shades", true);
+        }
+        // 66: the land of the hermits.
+        async System.Threading.Tasks.Task LandChecks()
+        {
+            await Fresh(); Run(16); int me = b.Rules.PlayerSlot; var rufin = b.Actors.First(Skirmish.IsHermit); Check(overlay.Lands.Lands().Count == 0, "Nobody is met yet"); b.Diplomacy.Relations[rufin.Record[3], me] = 1; Run(1);
+            Check(overlay.Lands.Lands() is [{ Men: false, Builders: true } land] && land.Cells.Size.X > 40 && land.Cells.End is { X: <= 128, Y: <= 128 } && overlay.Lands.Building(land.Cells.GetCenter()).Contains("войну") && overlay.Lands.Building(land.Cells.Position - Vector2I.One) == "", $"The land of the first hermit ({string.Join(", ", overlay.Lands.Lands())})");
+            game.ShowFog = false; game.FocusWorld((Vector2)overlay.Lands.Lands()[0].Cells.Position * 32 + new Vector2(300, 200)); await Frames(2); await Shot("remake-land"); game.ShowFog = true;
+            int was = MapAssets.Current; MapAssets.Current = 6; await Fresh(); SkirmishActor man = null!; for (int k = 0; k < 400 && man is not { Alive: true }; k++) { man = b.SpawnForTest(0, new(4 + k % 20, 4 + k / 20 * 3), 0); Run(.1); } Run(16); var garik = b.Actors.First(a => Skirmish.IsHermit(a) && a.Source.TemplateIndex == 19); b.Diplomacy.Relations[garik.Record[3], b.Rules.PlayerSlot] = 1; Run(1); var field = overlay.Lands.Lands().Single(); Check(field.Men && field.Cells.Size == new Vector2I(47, 47), $"Гарик ({field})");
+            var goal = (from y in Enumerable.Range(field.Cells.Position.Y, 47) from x in Enumerable.Range(field.Cells.Position.X, 47) let c = new Vector2I(x, y) where b.CanStand(man, c) orderby c.DistanceSquaredTo(man.Cell) select c).First();
+            Check(!field.Cells.HasPoint(man.Cell) && b.Move([man.Id], goal) > 0, $"The man goes there ({man.Cell} to {goal})"); Run(.3); Check(overlay.Notice.Contains("он не терпит"), $"and the player is warned ({overlay.Notice}, {man.Goal})"); MapAssets.Current = was;
         }
         // The next tribute beside the stores and the one out of turn.
         async System.Threading.Tasks.Task TributeChecks()

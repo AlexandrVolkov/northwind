@@ -63,7 +63,7 @@ public partial class SkirmishMain
             if (_soundBank.Choose("WORK.FX", (int)id, 0) is { } variant)
             {
                 if (_messageVoice == null) AddChild(_messageVoice = new AudioStreamPlayer());
-                _messageVoice.Stream = OriginalSoundBank.Stream(variant); _messageVoice.Play();
+                _messageVoice.Stream = OriginalSoundBank.Stream(variant); _messageVoice.VolumeLinear = Loudness?.Invoke("WORK.FX", (int)id, false) ?? 1; _messageVoice.Play();
             }
         Messages.Sounds.Clear();
     }

@@ -66,6 +66,10 @@ public partial class RemakePanel
         for (int k = 0; k < lines.Count; k++) Write(lines[k].Text, r.Position + new Vector2(12, 5 + k * 24), 18, k == 0 ? Ink : lines[k].Main ? Gold : Dim, lines[k].Main);
     }
 
+    private void DrawLands(Rect2 map, Vector2 world)
+    {
+        if (RemakeSettings.On("land")) foreach (var land in overlay.Lands.Lands()) DrawRect(new Rect2(map.Position + (Vector2)land.Cells.Position * 32 / world * map.Size, (Vector2)land.Cells.Size * 32 / world * map.Size), new Color(RemakeOverlay.LandTone(land), .8f), false, Math.Max(1, 1.5f * Unit));
+    }
     private void DrawMarks(Rect2 map, Vector2 world)
     {
         float u = Unit; var dark = new Color(0, 0, 0, .9f);
