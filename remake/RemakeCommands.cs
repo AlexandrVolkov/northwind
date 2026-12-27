@@ -4,7 +4,7 @@ namespace Northwind.Remake;
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
 public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None, byte? Research = null, GradeAct Grade = GradeAct.None, SkillKind? Lesson = null);
 /// <summary>What the remake itself does with the selected units.</summary>
-public enum UnitAct { None, Heal, Veterans, Wounded, Trek, Together, Retreat, Form, Stay, Walk, Home, Strike }
+public enum UnitAct { None, Heal, Veterans, Wounded, Trek, Together, Retreat, Form, LabPace, LabMore, LabLess, Stay, Walk, Home, Strike }
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
 public sealed partial class RemakeCommands(SkirmishMain game, Producers producers)
@@ -21,6 +21,8 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     private UnitAct _aim;
     /// <summary>The window «В поход».</summary>
     public Action? OpenTrek { get; set; }
+    /// <summary>The line over the panel.</summary>
+    public Action<string>? Tell { get; set; }
     /// <summary>The tool in the hand that places a building or a line, and the producer it belongs to: it is taken again after every building.</summary>
     public (Action Start, uint Producer)? LastPlacement { get; private set; }
     public void ForgetPlacement() => LastPlacement = null;
@@ -32,7 +34,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     {
         var card = new List<RemakeCommand>(); if (Turncoats().Count > 0) return TurncoatCard();
         foreach (var slot in game.Hud.Commands())
-            if (slot is { Present: true, Button: not null, Mode: not 7 } && !(slot.Mode == 9 && Single is { Smithy: true }) && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
+            if (slot is { Present: true, Button: not null, Mode: not 7 } && !(slot.Mode == 9 && Single is { } room && (room.Smithy || game.Battle.QuickLab)) && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
                 card.Add(new(at.Cell, at.Key, slot.Label, slot, null, true, (game.PendingOrder, slot.Mode) is (2, 1) or (3, 2) or (4, 4) or (6, 6) or (8, 8) && !(slot.Mode == 1 && (PatrolArmed || Aim != UnitAct.None)) || slot.Mode == 5 && game.PlacingLeader));
         if (card.Find(c => c is { Key: "M", Slot.Mode: 1 }) is { } walk && card.Exists(c => c.Key == "A")) card.Add(walk with { Cell = 3, Key = "P", Label = "Патруль", Armed = PatrolArmed, Patrol = true });
         if (card.Find(c => c is { Key: "S", Slot: not null }) is { } stand && Soldiers() is { Count: > 0 } men) card.Add(stand with { Cell = 2, Key = "H", Label = "Держать позицию", Armed = men.TrueForAll(a => a.Holding), Hold = true });
@@ -78,6 +80,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     /// <summary>The hurt ones of the selection go home and rest beside the castle, where they mend.</summary>
     private bool Do(UnitAct act)
     {
+        if (act is UnitAct.LabPace or UnitAct.LabMore or UnitAct.LabLess) return SetLab(act);
         if (act >= UnitAct.Stay) return Lead(act);
         if (act == UnitAct.Trek) { OpenTrek?.Invoke(); return true; }
         if (act is UnitAct.Retreat or UnitAct.Form)
@@ -111,14 +114,14 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
 
     public bool Press(RemakeCommand command, bool many = false)
     {
-        if (!command.Enabled) return false; _aiming = null;
+        if (!command.Enabled) { if (command.Why != "") Tell?.Invoke(command.Why); else if (command.Research != null) Tell?.Invoke(command.Label); return false; } _aiming = null;
         if (command.Mending) return Single is { } building && game.Battle.SetAutoRepair(building, building.NoAutoRepair);
         if (command.Hold) { var men = Soldiers(); AttackMove.LeaveSquads(game.Battle, men); game.CancelOrder(); if (!game.Battle.Hold(men.Select(a => a.Id))) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Act != UnitAct.None) return Do(command.Act);
         if (command.Grade != GradeAct.None) return Do(command.Grade, many);
         if (command.Repeat) return producers.ToggleRepeat();
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); PatrolArmed = command.Patrol; Aim = UnitAct.None; return true; }
-        if (command.Research is { } topic) { if (Single is not { } lab || game.Battle.ResearchRows().FirstOrDefault(r => r.Id == topic) is not { } row || !game.Battle.StartResearch(lab, row)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
+        if (command.Research is { } topic) { if (Single is not { } lab || game.Battle.ResearchRows().FirstOrDefault(r => r.Id == topic) is not { } row || !game.Battle.StartResearch(lab, row)) return false; game.InterfaceSound(SkirmishMain.OrderSound); Tell?.Invoke($"{Topics[topic].Title}: {LabTime(lab)}"); return true; }
         if (command.Lesson is { } lesson) return PressLesson(lesson);
         if (command.Page >= 0) { _page = command.Page; return true; }
         if (command.Upgrade is { } upgrade) { if (Single is not { } forge || !game.Battle.Forge(forge, upgrade)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
