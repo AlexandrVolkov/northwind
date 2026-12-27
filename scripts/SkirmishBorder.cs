@@ -33,7 +33,7 @@ public sealed partial class Skirmish
             LeaveWorld(actor); EndLeaving(actor); LeaderExit = true; LeaderSent = ((byte)to.PlaceX, (byte)to.PlaceY); return true;
         }
         try { if (SendRecord(actor.Record, (byte)to.PlaceX, (byte)to.PlaceY, to.X, to.Y, dos, actor) == null) return false; } finally { dos.Close(); }
-        LeaveWorld(actor); EndLeaving(actor); Log($"{actor.Source.TemplateName}: ушёл на соседнюю карту и ждёт там предводителя."); return true;
+        LeaveWorld(actor); EndLeaving(actor); Log($"{actor.Source.TemplateName}: {Gender(actor.Source.TemplateName, ("ушёл", "ушла", "ушли"))} на соседнюю карту и ждёт там предводителя."); return true;
     }
     internal bool SendAheadForTest(SkirmishActor actor, byte x, byte y, uint px, uint py, ISaveDos dos) { if (!SendToMap(actor, x, y, px, py, dos)) return false; LeaveWorld(actor); return true; }
     /// <summary>933C → 95D3 → A4DF in the turn of the sending: the bit 80h leads to A5A9, the first count of the record that is left; then the tail 434D..4384.</summary>

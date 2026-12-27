@@ -48,6 +48,8 @@ public sealed class SkirmishRules
     public bool Skills { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishGifts.cs</c>): the leader chooses a skill.</summary>
     public bool HeroSkills { get; set; }
+    /// <summary>Not the original, off in the port, which has no such cheat in its game: an order cancelled while the units are free gives nothing back. Off in the saves made before it.</summary>
+    public bool FreeOrdersReturnNothing { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishBribe.cs</c>): the player may bribe the warriors of other peoples.</summary>
     public bool Bribes { get; set; }
     /// <summary>Not the original, 0 in the port (docs/remake.md, «Баланс»): the set of the numbers of the smithy, the towers, the bribes and the skills. 0: the first ones, for the saves made with them; 1: those the user has accepted (27.12). Other numbers: a new value.</summary>
@@ -2009,7 +2011,7 @@ public sealed partial class Skirmish : IDisposable
             hurt++;
             if (!unit.Alive) Kill(unit);
         }
-        if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
+        if (hurt > 0 && building.Team == 0) Log($"Обломки здания ({building.Source.TemplateName.ToLowerInvariant()}) задели бойцов: {hurt}.");
     }
     /// <summary>A unit with the health 0 keeps his cell and his place until his next turn of the pass, where 90EF finds it (<see cref="StruckDown"/>, <see cref="Bury"/>), whoever struck him; the rest dies at once.</summary>
     private void Kill(SkirmishActor target)
@@ -2043,7 +2045,7 @@ public sealed partial class Skirmish : IDisposable
         if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks)); if (ruin) CollapseEffect(target); }
         if (target.Structure && !Rules.OldSiege) DetachFromPool(target);   // 98CC: the record of a fallen building leaves the chain and counts as a loss of its owner ([19F5]/[19F9]); older journals kept it (docs/siege.md)
         if (IsAnimal(target) && Rules.OldRetreat) AnimalDied(target);
-        Log($"{target.Title} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
+        Log($"{target.Title} {Gender(target.Title, target.Team == 0 ? ("потерян", "потеряна", "потеряны") : ("уничтожен", "уничтожена", "уничтожены"))}.");
     }
     /// <summary>95D3/A4DF for dead units: death frames by hit kind, then removal. Occupancy was already cleared by Kill.</summary>
     private void StepDeath(SkirmishActor actor)

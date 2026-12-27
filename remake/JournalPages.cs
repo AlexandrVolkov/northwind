@@ -43,7 +43,7 @@ public partial class RemakePanel
             var r = new Rect2(x, y, room, 68); Box(r, Well, Edge); int sprite = game.Battle.ParticipantRecord(people)[0xb8];
             if (sprite <= 31) Cut("hero_portraits", _heroes.Region(0xc3 + sprite - _heroes.FirstSprite), new Rect2(x + 5, y + 5, 58, 58), .92f, Colors.White);
             var (kind, text) = journal.Relation(people); var color = kind switch { 0 => RemakeSettings.Bad.Lightened(.2f), 2 or 4 => RemakeSettings.Good.Lightened(.15f), 3 => RemakeSettings.Warn, _ => Ink };
-            Write(journal.NameOf(people), new(x + 76, y + 4), 21, Ink, true); Write(text, new(x + 76, y + 34), 20, color, true);
+            Write(journal.NameOf(people), new(x + 76, y + 4), Fit(_bold, journal.NameOf(people), 21, 166), Ink, true); Write(text, new(x + 76, y + 34), 20, color, true);
             var foes = journal.Foes(people); var allies = journal.Allies(people); float at = x + 250, wide = r.End.X - at - 10;
             string bonds = string.Join(". ", new[] { foes.Count > 0 ? "Воюет: " + string.Join(", ", foes.Select(journal.NameOf)) : "", allies.Count > 0 ? "В союзе: " + string.Join(", ", allies.Select(journal.NameOf)) : "" }.Where(s => s != "")); if (bonds == "") bonds = "С другими знакомыми вам народами не воюет";
             Write(bonds, new(at, y + 3), Fit(_font, bonds, 17, wide), Dim);

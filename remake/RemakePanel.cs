@@ -190,11 +190,13 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     }
     private Rect2 S(Rect2 r) => new(ToScreen(r.Position), r.Size * Unit);
     private float Fit(Font font, string text, float size, float room) { float width = TextWidth(font, text, size); return width <= room ? size : size * room / width; }
-    private float TextWidth(Font font, string text, float size) => font.GetStringSize(text, HorizontalAlignment.Left, -1, 64).X * size / 64;
+    private float TextWidth(Font font, string text, float size) => font.GetStringSize(Spelled(text), HorizontalAlignment.Left, -1, 64).X * size / 64;
+    /// <summary>The template of the original is called «Балиста».</summary>
+    private static string Spelled(string text) => text.Replace("Балист", "Баллист").Replace("балист", "баллист");
     /// <summary>A line whose left (or right) upper corner is at the point.</summary>
     private void Write(string text, Vector2 at, float size, Color color, bool bold = false, bool right = false, bool halo = false)
     {
-        var font = bold ? _bold : _font; int px = Math.Max(6, Mathf.RoundToInt(size * Unit)); var p = ToScreen(at);
+        var font = bold ? _bold : _font; int px = Math.Max(6, Mathf.RoundToInt(size * Unit)); var p = ToScreen(at); text = Spelled(text);
         if (right) p.X -= font.GetStringSize(text, HorizontalAlignment.Left, -1, px).X;
         p.Y += font.GetAscent(px);
         if (halo) DrawStringOutline(font, p, text, HorizontalAlignment.Left, -1, px, Math.Max(2, px / 4), new Color(0, 0, 0, .85f));
@@ -343,7 +345,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         Box(InfoRect, Well, Edge); Box(WhoRect, Well, Edge); var units = Selected(); if (units.Count == 0) return;
         var lead = units[0]; string name = game.Hud.Leader(lead)?.Name ?? overlay.Statistics.VeteranOf(lead) ?? lead.Title; bool veteran = overlay.Statistics.VeteranOf(lead) != null; var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
         Face(lead, face); Box(face, Colors.Transparent, Edge); Write(name, WhoRect.Position + new Vector2(12, 112), Fit(_bold, name, 21, 186), Ink, true);
-        Write(units.TrueForAll(a => a.Turncoat) ? units.Count > 1 ? $"оборотней: {units.Count}" : "оборотень" : units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : overlay.Producers.Team() is { Count: > 1 } team ? $"выбрано таких: {team.Count}" : lead.Structure ? HouseLine(lead) : lead.Worker ? "рабочий" : veteran ? $"{lead.Title.ToLower()}, ветеран" : "воин", WhoRect.Position + new Vector2(12, 136), 17, Dim);
+        string who = units.TrueForAll(a => a.Turncoat) ? units.Count > 1 ? $"оборотней: {units.Count}" : "оборотень" : units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : overlay.Producers.Team() is { Count: > 1 } team ? $"выбрано таких: {team.Count}" : lead.Structure ? HouseLine(lead) : lead.Worker ? "рабочий" : veteran ? $"{lead.Title.ToLower()}, ветеран" : "воин";
+        Write(who, WhoRect.Position + new Vector2(12, 136), Fit(_font, who, 17, Narrow && units.Count == 1 ? 180 - TextWidth(_font, HealthText(lead), 17) : 186), Dim);
         if (units.Count > 1)
         {
             var rects = UnitRects(units.Count); (string Name, Rect2 At)? hovered = null;
@@ -371,7 +374,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (!lead.Structure && !lead.Worker && lead.Team == 0 && RemakeSettings.On("ranks")) DrawRank(RemakeCommands.Rank(lead), new Vector2(at.X + TextWidth(_font, line, 19) + 10, at.Y + 40), 15);
         if (kills) { Write($"Убито: {slain}", at + new Vector2(0, under), 19, slain > 0 ? Gold : Dim, slain > 0); under += 26; }
         if (Fighter.Blow(lead) > 0 && !lead.Worker && at.Y + under < InfoRect.End.Y - 22) { string numbers = Fighter.Line(lead); Write(numbers, at + new Vector2(0, under), Fit(_font, numbers, 19, room), Ink); under += 26; }
-        Write(name, at, 26, Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); DrawBonuses(lead, at + new Vector2(0, under), room);
+        Write(name, at, Fit(_bold, name, 26, room), Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); DrawBonuses(lead, at + new Vector2(0, under), room);
     }
     /// <summary>One to three chevrons, one under another; the point is their left upper corner.</summary>
     private void DrawRank(int rank, Vector2 at, float size)
@@ -413,10 +416,10 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         bool placing = game.PlacingBuilding || game.PlacingBridge; int first = Array.FindIndex(slots, s => s != 0xff); var template = game.Battle.TemplateOf(slots[first]);
         float share = !placing && first == 0 && producer.Record[0x27] <= template.InitialCondition ? (float)producer.Record[0x27] / Math.Max(1, (int)template.InitialCondition) : 0; bool working = producer.Record[0x15] != 0;
-        string head = placing ? $"Укажите место: {(game.PlacingSmithy ? "Кузница" : template.Name)}" : working ? $"Готовится: {template.Name}" : $"В очереди: {template.Name}", missing = placing || working ? "" : game.Battle.MissingResources(template);
+        string head = placing ? $"Укажите место: {(game.PlacingSmithy ? "Кузница" : template.Name)}" : working ? $"Готовится: {template.Name}" : $"В очереди: {template.Name}", missing = placing || working ? "" : game.Battle.MissingForUnit(template);
         Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); if (placing) return;
         Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
-        if (missing != "" && !game.Battle.CanAfford(template)) Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
+        if (missing != "") Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
         for (int k = 0; k < 5; k++) { var r = QueueRect(k); if (slots[k] != 0xff) Kind(slots[k], r); else DrawRect(S(r), new Color(CellBack, .5f)); bool over = slots[k] != 0xff && r.HasPoint(Mouse); Box(r, Colors.Transparent, over ? Gold : slots[k] != 0xff ? Bronze : Edge); if (over) Write("×", new(r.End.X - 5, r.Position.Y - 4), 24, new Color("ff8f6a"), true, true, true); }
     }
     /// <summary>Tests: a point of the layout in place of the real pointer.</summary>
@@ -501,7 +504,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         if (command.Upgrade is { } upgrade) { UpgradeHint(command, upgrade); return; }
         if (command.Grade != GradeAct.None) { GradeHint(command); return; } if (command.Lesson is { } lesson) { LessonHint(command, lesson); return; }
-        var price = command.Item is not { } item ? default : command.Smithy ? Skirmish.SmithyPrice : command.Tower != TowerKind.Plain ? game.Battle.TowerPrice(command.Tower) : Skirmish.Price(item.Template); string missing = command.Why != "" ? command.Why : command.Item != null ? game.Battle.MissingResources(price) : "";
+        var price = command.Item is not { } item ? default : command.Smithy ? Skirmish.SmithyPrice : command.Tower != TowerKind.Plain ? game.Battle.TowerPrice(command.Tower) : Skirmish.Price(item.Template); bool free = Commands.Keeps(command) && (game.Battle.Cheats & SkirmishCheats.FreeUnits) != 0; if (free) price = default; string missing = command.Why != "" ? command.Why : command.Item != null ? game.Battle.MissingResources(price) : "";
         bool tip = missing == "" && Commands.Keeps(command); if (tip) missing = overlay.Producers.Wanted(game.Selection.Single(), command.Item!.TemplateIndex) is > 0 and var keep ? $"Держать {keep}, сейчас {overlay.Producers.Have(game.Battle.Find(game.Selection.Single())!, command.Item!.TemplateIndex)} (колесо мыши)" : "Колесо мыши: сколько держать всегда";
         bool priced = command.Item != null; float height = 40 + (priced ? 32 : 0) + (missing != "" ? 26 : 0), width = Math.Max(priced ? 352 : 300, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, missing, 17) + 32));
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2);
@@ -510,7 +513,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (!priced) return; float x = r.Position.X + 16, y = r.Position.Y + 38;
         foreach (var (icon, value) in new[] { (1, price.First), (2, price.Second), (0, price.Third) })
             if (value > 0) { DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(x, y + 2, 34, 19)), new Rect2(icon * 128, 0, 117, 64)); Write(value.ToString(), new(x + 38, y - 1), 19, Ink, true); x += 82; }
-        if (price.Fourth > 0) Write($"Люди {price.Fourth}", new(x, y - 1), 19, Ink, true);
+        if (free) Write("Бесплатно", new(x, y - 1), 19, new Color("a9dc7a"), true); if (price.Fourth > 0) Write($"Люди {price.Fourth}", new(x, y - 1), 19, Ink, true);
         if (missing != "") Write(missing, new(r.Position.X + 16, y + 28), 17, tip ? Dim : new Color("ff8f6a"));
     }
 }

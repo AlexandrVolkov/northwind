@@ -67,7 +67,7 @@ public sealed partial class RemakeCommands
         for (int cell = 0; cell < kinds.Count; cell++)
         {
             var kind = kinds[cell]; bool here = Skirmish.LessonOf(house) == kind; string why = b.HasLearned(me, kind) ? "Изучено" : here ? "" : b.Learning(me, kind) ? "Уже изучается" : Skirmish.LessonOf(house) != null ? "Здесь уже идёт изучение"
-                : !b.KnowsSkill(me, kind) ? $"Сначала нужен {Skirmish.SkillOwner(kind).ToLower()}" : b.MissingResources(Skirmish.SkillPrice(kind));
+                : !b.KnowsSkill(me, kind) ? $"Сначала {Skirmish.Gender(Skirmish.SkillOwner(kind), ("нужен", "нужна", "нужны"))} {Skirmish.SkillOwner(kind).ToLower()}" : b.MissingResources(Skirmish.SkillPrice(kind));
             card.Add(new(cell, Grid[cell].ToString(), here ? $"{Skirmish.SkillName(kind)}: изучается, нажмите для отмены" : Skirmish.SkillName(kind), null, null, why == "", here, Lesson: kind, Why: why));
         }
         card.Add(new(10, "Z", "Назад", null, null, true, false, Page: 0));
