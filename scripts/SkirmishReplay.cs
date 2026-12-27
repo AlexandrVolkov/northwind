@@ -112,6 +112,7 @@ public sealed partial class Skirmish
                     case "Research": For(b => StartResearch(b, ResearchRows().First(r => r.Id == e.Ints[0]))); break;
                     case "QuickLab": TakeQuickLab(); break;
                     case "OpenDoors": TakeOpenDoors(); break;
+                    case "WarySites": TakeWarySites(); break;
                     case "LabPace": For(b => SetLabPace(b, e.Ints[0] != 0)); break;
                     case "LabStaff": For(b => StaffLab(b, e.Ints[0])); break;
                     case "Visit": break;   // the order of the port until 24.12: the "Move" it gave stands after it in the journal

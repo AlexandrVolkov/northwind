@@ -220,6 +220,8 @@ public sealed class SkirmishActor
     /// <summary>Where the men before the door of this building stood at the last look, and how many looks they have stood there (<see cref="Skirmish.OpenDoors"/>).</summary>
     [field: ImageDefault] internal uint DoorQueue { get; set; }
     [field: ImageDefault] internal int DoorLooks { get; set; }
+    /// <summary>The enemy this soldier of an AI goes after, taken out of his squad (<see cref="Skirmish.WarySites"/>); 0: none.</summary>
+    [field: ImageDefault] internal uint Hunting { get; set; }
     /// <summary>This laboratory is a smithy (<see cref="SkirmishRules.Smithy"/>).</summary>
     [field: ImageDefault] public bool Smithy { get; set; }
     /// <summary>What the smithy has to forge (<see cref="UpgradeKind"/>, FFh: nothing) and the seconds spent on the first of them.</summary>
@@ -2040,6 +2042,7 @@ public sealed partial class Skirmish : IDisposable
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false, bool ordered = false)
     {
         if (IsWorkerPit(target) || IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || IsManuscript(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
+        if (target.Structure && !ordered && target is { Removed: false, Collapsing: false, Demolished: false }) SiteFell(target);
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         if (!target.Removed) BookOf(ordered || target.Structure && target.Demolished && !target.Struck ? LedgerKind.Demolished : LedgerKind.Lost, target);
         target.Collapsing = false; target.Removed = true;

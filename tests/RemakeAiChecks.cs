@@ -4,7 +4,7 @@ using Godot;
 using Northwind;
 using Northwind.Remake;
 
-/// <summary>The strong AI of the remake (docs/remake.md). AI_MAP=1 AI_LEVEL=0,1,5 AI_TICKS=20000 measures (AI_DOORS=1: the doors are kept free from this update on; AI_SEED=3: another run of the random numbers): a line for every settlement (level 0: the improved AI of the port).</summary>
+/// <summary>The strong AI of the remake (docs/remake.md). AI_MAP=1 AI_LEVEL=0,1,5 AI_TICKS=20000 measures (AI_DOORS=1: the doors are kept free from this update on; AI_SITES=1 with it: the lost sites are left alone; AI_SEED=3: another run of the random numbers): a line for every settlement (level 0: the improved AI of the port).</summary>
 public partial class TestRunner
 {
     private Skirmish StrongBattle(int map, int level)
@@ -76,19 +76,48 @@ public partial class TestRunner
         using var fresh = StrongBattle(1, 1); fresh.TakeOpenDoors(); var guard = new DoorWatch(fresh); for (int k = 1; k <= 7000; k++) { fresh.Advance(1 / 18.2); guard.Step(k); }
         string line = DoorLine(fresh, guard); GD.Print($"open doors: {line}"); Check(!line.Split('|')[0].Contains("Лесопилка (") && guard.Jams.Count == 0 && fresh.Actors.Any(a => a.Alive && a.Smithy), $"A new settlement has a smithy and no crowded door: {line}");
     }
+    /// <summary>Asked for by the user, 27.12: a building knocked down before it is finished is not begun on the same ground again and again; the one who does it is hunted.</summary>
+    private void WarySiteChecks()
+    {
+        (int Lost, int Elsewhere, bool Hunted, string Image) Siege(bool wary)
+        {
+            using var b = StrongBattle(1, 1); b.TakeOpenDoors(); if (wary) b.TakeWarySites(); int slot = b.Rules.EnemySlot, lost = 0; var elsewhere = new System.Collections.Generic.HashSet<uint>(); bool hunted = false, near = false; Vector2I? ground = null; SkirmishActor? foe = null; string image = "";
+            for (int k = 0; k < 4000; k++)
+            {
+                b.Advance(1 / 18.2);
+                foreach (var site in b.Actors.Where(a => a is { Alive: true, Structure: true, Removed: false } && a.Record[3] == slot && a.ConstructionRemaining > 0).ToList())
+                {
+                    if (ground == null)
+                    {   // the first site: a soldier of the player stands beside it from now on
+                        if (Enumerable.Range(1, 6).Select(r => site.Cell + new Vector2I(0, 2 + r)).FirstOrDefault(c => b.Occupancy.Cells[b.Map.Width * b.Map.Height + c.Y * b.Map.Width + c.X] == 0) is var c && c == default) continue;
+                        ground = site.Cell; foe = b.SpawnForTest(1, c, 0); foe.Record[3] = (byte)b.Rules.PlayerSlot; b.Diplomacy.Hostile[slot] |= 1u << b.Rules.PlayerSlot; b.Diplomacy.Hostile[b.Rules.PlayerSlot] |= 1u << slot;
+                    }
+                    if (Math.Max(Math.Abs(site.Cell.X - ground.Value.X), Math.Abs(site.Cell.Y - ground.Value.Y)) <= 8) { b.StrikeForTest(site); lost++;  }
+                    else elsewhere.Add(site.Id);
+                }
+                if (foe != null && !hunted && b.Actors.Any(a => a.Alive && a.Hunting == foe.Id)) { hunted = true; b.Advance(1 / 18.2); image = ImageTwin(b); }
+                if (foe is { Alive: true } && hunted && !near && b.Actors.Any(a => a.Alive && a.Hunting == foe.Id && a.Target == foe.Id && a.Position.DistanceTo(foe.Position) < 5 * 32)) { near = true; }
+                if (foe is { Alive: true } && k < 2500) foe.Health = 100;   // he does not fall while the places are counted
+            }
+            if (wary) Check(foe is not { Alive: true }, "He falls when he is no longer kept alive"); if (wary) Check(!b.Actors.Any(a => a.Alive && a.Hunting != 0), "The hunters go back to their settlement"); return (lost, elsewhere.Count, near, image);
+        }
+        var before = Siege(false); var after = Siege(true); string line = $"before: {before.Lost} lost there, {before.Elsewhere} begun elsewhere; now: {after.Lost} and {after.Elsewhere}"; GD.Print($"wary sites: {line}");
+        Check(before.Lost > after.Lost && after.Lost is > 0 and <= 3, $"The settlement gives the ground up ({line})"); Check(after.Elsewhere > 0, $"It goes on building elsewhere ({line})"); Check(after.Hunted, "Its men are sent after the one who does it");
+        Check(after.Image == "", $"The world of a save goes on in the same way ({after.Image})");
+    }
     private void RemakeAiChecks()
     {
         string Env(string name) => System.Environment.GetEnvironmentVariable(name) ?? ""; int before = MapAssets.Current;
         int[] List(string name, int[] other) => Env(name) is { Length: > 0 } text ? text.Split(',').Select(int.Parse).ToArray() : other;
         try
         {
-            if (Env("AI_TICKS") == "") { if (Env("AI_PART") != "doors") StrongAiChecks(); if (Env("AI_PART") != "strong") OpenDoorChecks(); return; }
+            if (Env("AI_TICKS") == "") { if (Env("AI_PART") is "" or "strong") StrongAiChecks(); if (Env("AI_PART") is "" or "doors") OpenDoorChecks(); if (Env("AI_PART") is "" or "sites") WarySiteChecks(); return; }
             int ticks = List("AI_TICKS", [20000])[0];
             foreach (int map in List("AI_MAP", [1])) foreach (int level in List("AI_LEVEL", [0, 1, 5, 10]))
             {
                 using var b = StrongBattle(map, level); var clock = System.Diagnostics.Stopwatch.StartNew();
                 foreach (int _ in Enumerable.Range(0, List("AI_SEED", [0])[0])) b.StirForTest(); int doors = List("AI_DOORS", [0])[0]; var watch = new DoorWatch(b);
-                uint gold = b.AiResources(3).Third; for (int k = 1; k <= ticks; k++) { if (k == doors) b.TakeOpenDoors(); b.Advance(1 / 18.2); watch.Step(k); if (Env("AI_GOLD") != "") { uint now = b.AiResources(3).Third; if (now != gold) GD.Print($"GOLD {k}: {gold} -> {now} ({string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Structure && a.Repairing).Select(a => a.Source.TemplateName))}) queues {string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Index02 is 2 or 3 or 12 or 22).Select(a => $"{a.Index02}:{a.Record[0x14]:x2}/{a.Record[0x22]}"))}"); gold = now; } if (k % (ticks / 8) == 0) foreach (int slot in b.AiSlots) GD.Print($"AI map {map} level {level} at {k}: {StrongLine(b, slot)}"); }
+                uint gold = b.AiResources(3).Third; for (int k = 1; k <= ticks; k++) { if (k == doors) { b.TakeOpenDoors(); if (Env("AI_SITES") != "") b.TakeWarySites(); } b.Advance(1 / 18.2); watch.Step(k); if (Env("AI_GOLD") != "") { uint now = b.AiResources(3).Third; if (now != gold) GD.Print($"GOLD {k}: {gold} -> {now} ({string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Structure && a.Repairing).Select(a => a.Source.TemplateName))}) queues {string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Index02 is 2 or 3 or 12 or 22).Select(a => $"{a.Index02}:{a.Record[0x14]:x2}/{a.Record[0x22]}"))}"); gold = now; } if (k % (ticks / 8) == 0) foreach (int slot in b.AiSlots) GD.Print($"AI map {map} level {level} at {k}: {StrongLine(b, slot)}"); }
                 GD.Print($"DOORS map {map} level {level} open {b.OpenDoors}: {DoorLine(b, watch)}");
                 GD.Print($"AI map {map} level {level}: {clock.ElapsedMilliseconds / (double)ticks:0.00} ms an update");
             }

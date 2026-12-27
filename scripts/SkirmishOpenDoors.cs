@@ -45,9 +45,13 @@ public sealed partial class Skirmish
         if (!MindsDoors(slot)) return true; var ground = Ground(parameters, cell).Grow(1);
         return !Actors.Any(a => a.Alive && a.Structure && StandsInTheWay(a.Parameters) && ground.Intersects(Ground(a.Parameters, a.Cell)));
     }
-    /// <summary>The place was free when the order was given and is not when the builder comes to it: nothing is built and nothing paid (AFDB would take the price of a refused place). A line pays for its own segments.</summary>
-    private bool DoorsRefuse(SkirmishActor builder, byte[] parameters) => MindsDoors(builder.Record[3]) && (BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40)) & 0x80) == 0 &&
-        !LeavesDoors(parameters, builder.Record[3], new Vector2I(BinaryPrimitives.ReadUInt16LittleEndian(builder.Record.AsSpan(0x29)) >> 5, BinaryPrimitives.ReadUInt16LittleEndian(builder.Record.AsSpan(0x2b)) >> 5));
+    /// <summary>The place was good when the order was given and is not when the builder comes to it: nothing is built and nothing paid (AFDB would take the price of a refused place). A line pays for the segments the doors refuse.</summary>
+    private bool GroundRefused(SkirmishActor builder, byte[] parameters)
+    {
+        Vector2I At(int offset) => new(BinaryPrimitives.ReadUInt16LittleEndian(builder.Record.AsSpan(offset)) >> 5, BinaryPrimitives.ReadUInt16LittleEndian(builder.Record.AsSpan(offset + 2)) >> 5);
+        int slot = builder.Record[3]; bool line = (BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40)) & 0x80) != 0;
+        return line ? LostSites.Count > 0 && (LostGroundAt(slot, At(0x29)) || LostGroundAt(slot, At(0x2d))) : MindsDoors(slot) && !LeavesDoors(parameters, slot, At(0x29)) || LostSites.Count > 0 && LostGroundAt(slot, At(0x29));
+    }
 
     /// <summary>Looks of 128 updates (7 seconds) during which nobody before a crowded door has moved.</summary>
     private const int JamLooks = 6;
@@ -73,13 +77,27 @@ public sealed partial class Skirmish
             if (castle || cheaper) PullDown(house); else foreach (var a in inTheWay) PullDown(a);
         }
     }
-    /// <summary>Nothing stands in the way and the men hold each other up: the one who comes out of the door wants the cell of one who waits for it. He leaves by another side.</summary>
+    /// <summary>Nothing stands in the way and the men hold each other up: the one who comes out of the door wants the cell of one who waits for it. He leaves by another side; when men with loads stand on all of them, one of these makes room
+    /// first (the planner sends him to the door again).</summary>
     private void LetOut(SkirmishActor house, int slot)
     {
         var door = DoorGround(house.Parameters, house.Cell)!.Value.GetCenter();
-        if (Actors.Find(w => w is { Alive: true, Worker: true } && w.Record[3] == slot && w.Record[0x31] == 0 && w.Cell == door) is not { } man || (man.Record[0x24] & 7) >= 3 || ParkingCell(man, door, 8, door, 3) is not { } spot) return;
+        if (Actors.Find(w => w is { Alive: true, Worker: true } && w.Record[3] == slot && w.Record[0x31] == 0 && w.Cell == door) is not { } man) return;
+        // Straight on over free cells, four at the most: the search of the way does not mind the men who stand in it.
+        Vector2I? Aside(SkirmishActor w)
+        {
+            Vector2I? best = null; int most = 0;
+            foreach (var d in StepDirections) { int k = 0; while (k < 4 && CanStand(w, w.Cell + d * (k + 1))) k++; if (k > most && Apart(w.Cell + d * k, door) >= 2) { most = k; best = w.Cell + d * k; } }
+            return best;
+        }
+        if (Aside(man) is not { } spot)
+        {
+            var waiting = Actors.Where(w => w is { Alive: true, Worker: true } && w.Record[3] == slot && Apart(w.Cell, door) == 1).OrderBy(w => w.Id).Select(w => (Man: w, Spot: Aside(w))).FirstOrDefault(w => w.Spot != null);
+            if (waiting.Spot is not { } away) return; (man, spot) = (waiting.Man, away);
+        }
+        if ((man.Record[0x24] & 7) >= 3) return;
         man.Route.Clear(); man.Stepping = false; man.Record[0x24] = man.Record[0x2d] = 0;   // the step that waits for the taken cell; from the phase 3 on he is on his way already
-        OrderMove(man, spot, 1);
+        OrderMove(man, spot, 0);
     }
     private long Worth(SkirmishActor a) { var p = PriceOf(a); long sum = (long)p.First + p.Second + p.Third; for (int k = 1; k <= a.Grade; k++) { var g = GradePrice(a, k); sum += (long)g.First + g.Second + g.Third; } return sum; }
 }
