@@ -41,3 +41,22 @@ class CampaignRandomTests(unittest.TestCase):
         )
         self.assertEqual(classify(short, 1, 1, 10000), "SHORT")
         self.assertEqual(classify(short.replace("3328", "5500"), 1, 1, 10000), "REVIEW")
+
+    def test_order_cadence(self):
+        from campaign_random import audit
+
+        log = (
+            "C143 start map=1 seed=1 ticks=51\n"
+            "C143 end map=1 seed=1 tick=51 compared=26 outcome= orders=0:move 1;25:empty;50:attack False\n"
+            "C# campaign-random: PASS (1 checks)\nexit=0\n"
+        )
+        self.assertEqual(
+            audit(log, 1, 1, 51), ("PASS", {"move/accepted": 1, "empty/issued": 1, "attack/rejected": 1})
+        )
+        for broken in (
+            log + log,
+            log.replace("25:empty;", ""),
+            log.replace("50:", "25:"),
+            log.replace("empty", ""),
+        ):
+            self.assertEqual(audit(broken, 1, 1, 51), ("REVIEW", {}))

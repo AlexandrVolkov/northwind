@@ -68,6 +68,29 @@ def orders(log):
                     yield fields[0] + "/" + result
 
 
+def audit(log, world, seed, ticks):
+    status = classify(log, world, seed, ticks)
+    if status in ("TIMEOUT", "REVIEW"):
+        return status, Counter()
+    starts = [line for line in log.splitlines() if line.startswith("C143 start ")]
+    ends = [line for line in log.splitlines() if line.startswith("C143 end ")]
+    if len(starts) != 1 or len(ends) != 1:
+        return "REVIEW", Counter()
+    row = re.fullmatch(
+        r"C143 end map=\d+ seed=-?\d+ tick=(\d+) compared=\d+ outcome=(.*?) orders=(.*)", ends[0]
+    )
+    if not row or not 0 < int(row[1]) <= ticks:
+        return "REVIEW", Counter()
+    entries = row[3].split(";")
+    expected = range(0, int(row[1]), 25)
+    if len(entries) != len(expected) or any(
+        not entry.startswith(f"{tick}:") or not entry.partition(":")[2].strip()
+        for tick, entry in zip(expected, entries)
+    ):
+        return "REVIEW", Counter()
+    return status, Counter(orders(log))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("godot")
@@ -92,7 +115,7 @@ def main():
             if (
                 args.resume
                 and path.exists()
-                and passed(path.read_text(errors="replace"), world, seed, args.ticks)
+                and audit(path.read_text(errors="replace"), world, seed, args.ticks)[0] == "PASS"
             ):
                 results["PASS"] += 1
                 commands.update(orders(path.read_text(errors="replace")))
@@ -125,9 +148,9 @@ def main():
                     code = 124
                 print(f"exit={code}", file=stream)
             log = path.read_text(errors="replace")
-            status = classify(log, world, seed, args.ticks)
+            status, calls = audit(log, world, seed, args.ticks)
             results[status] += 1
-            commands.update(orders(log))
+            commands.update(calls)
             print(status, path, flush=True)
     print("Games", dict(results))
     print("Orders", dict(sorted(commands.items())))
