@@ -13,6 +13,8 @@ public partial class RemakePanel
     public Rect2 SizeRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 92, 78), new Vector2(84, 38));
     public Rect2 ColorRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 142), new Vector2(218, 38));
     public Rect2 SmoothRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 246), new Vector2(218, 38));
+    public Rect2 GraphicsRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 306), new Vector2(218, 38));
+    public Rect2 ReachRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 366), new Vector2(218, 38));
     public Rect2 CheatRect(int row) => new(ReturnBox.Position + new Vector2(24, 78 + row * 44), new Vector2(440, 38));
 
     private void PressSettings(Vector2 p, int page)
@@ -27,7 +29,7 @@ public partial class RemakePanel
         else if (page == 1)
         {
             for (int k = 0; k < RemakeSettings.Sizes.Length; k++) if (SizeRect(k).HasPoint(p)) { RemakeSettings.Set(size: RemakeSettings.Sizes[k]); return; }
-            for (int k = 0; k < 2; k++) if (ColorRect(k).HasPoint(p)) { RemakeSettings.Set(colorBlind: k == 1); return; } else if (SmoothRect(k).HasPoint(p)) { RemakeSettings.Set(smooth: k == 0); return; }
+            for (int k = 0; k < 2; k++) if (ColorRect(k).HasPoint(p)) { RemakeSettings.Set(colorBlind: k == 1); return; } else if (SmoothRect(k).HasPoint(p)) { RemakeSettings.Set(smooth: k == 0); return; } else if (GraphicsRect(k).HasPoint(p)) { RemakeSettings.Set(hd: k == 0); return; } else if (ReachRect(k).HasPoint(p)) { RemakeSettings.Set(reach: k == 0); return; }
         }
         else { int line = 0; foreach (var (_, _, act) in CheatSettings.Rows()) if (CheatRect(line++).HasPoint(p)) { act(); return; } }
     }
@@ -59,6 +61,8 @@ public partial class RemakePanel
             Write("Размер панели", ReturnBox.Position + new Vector2(24, 83), 21, Ink); for (int k = 0; k < RemakeSettings.Sizes.Length; k++) Choice(SizeRect(k), $"{RemakeSettings.Sizes[k]} %", RemakeSettings.Size == RemakeSettings.Sizes[k]);
             Write("Цвета", ReturnBox.Position + new Vector2(24, 147), 21, Ink); Choice(ColorRect(0), "Обычные", !RemakeSettings.ColorBlind); Choice(ColorRect(1), "Для дальтоников", RemakeSettings.ColorBlind);
             Write("Движение", ReturnBox.Position + new Vector2(24, 251), 21, Ink); Choice(SmoothRect(0), "Плавное", RemakeSettings.Smooth); Choice(SmoothRect(1), "По шагам, как в 1999", !RemakeSettings.Smooth);
+            Write("Графика", ReturnBox.Position + new Vector2(24, 311), 21, Ink); Choice(GraphicsRect(0), "Высокое разрешение", RemakeSettings.Hd); Choice(GraphicsRect(1), "Как в 1999", !RemakeSettings.Hd);
+            Write("Дальность стрелков", ReturnBox.Position + new Vector2(24, 371), 21, Ink); Choice(ReachRect(0), "Показывать", RemakeSettings.Reach); Choice(ReachRect(1), "Не показывать", !RemakeSettings.Reach);
             float x = ReturnBox.Position.X + 240, y = ReturnBox.Position.Y + 196;
             foreach (var (text, color) in new[] { ("здоров, свой", RemakeSettings.Good), ("ранен", RemakeSettings.Warn), ("при смерти, враг", RemakeSettings.Bad) }) { DrawRect(S(new Rect2(x, y + 5, 16, 16)), color); Write(text, new(x + 24, y), 18, Dim); x += TextWidth(_font, text, 18) + 48; }
         }

@@ -65,7 +65,7 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
-        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay); await SettingsChecks(game, overlay); await MotionChecks(game, overlay); await JournalChecks(game, overlay);
+        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay); await SettingsChecks(game, overlay); await MotionChecks(game, overlay); await JournalChecks(game, overlay); await ReachChecks(game, overlay); await HdChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -332,6 +332,40 @@ public partial class TestRunner
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Right, Keycode = Key.Right }); await Frames(1); var jumps = Enumerable.Range(11, 49).Select(k => ways[k] - ways[k - 1]).ToList(); Check(jumps.Min() > 0 && jumps.Max() < 32 && ways[^1] - ways[0] > 200, $"The map glides under the arrow keys ({jumps.Min():0.0}…{jumps.Max():0.0} px, {ways[^1] - ways[0]:0})");
         }
         finally { RemakeSettings.Set(smooth: true); RemakeSettings.Keep = kept; game.SetProcess(true); overlay.SetProcess(true); }
+    }
+    /// <summary>The border of the reach is the rectangle in which the original's search finds an enemy.</summary>
+    private async System.Threading.Tasks.Task ReachChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        var b = game.Battle; bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false;
+        try
+        {
+            var at = b.PlayerCastle.Cell + new Vector2I(-2, 7); var archer = b.SpawnForTest(1, at, 0); var other = b.SpawnForTest(1, at + new Vector2I(3, 0), 0); var man = b.SpawnForTest(0, at + new Vector2I(1, 1), 0);
+            game.Selection.Clear(); game.Selection.Add(man.Id); Check(overlay.Reaches().Count == 0, "A swordsman has no reach to show");
+            game.Selection.Clear(); game.Selection.Add(archer.Id); var area = overlay.Reaches().Single(); int r = archer.Parameters[0x72];
+            Check(r > 1 && area == new Rect2I(archer.Cell - Vector2I.One * r, Vector2I.One * (2 * r + 1)), $"An archer reaches {r} cells to every side");
+            var clip = OriginalTargetRules.Clip((byte)archer.Cell.X, (byte)archer.Cell.Y, (byte)(archer.Parameters[3] + 2 * r), (byte)(archer.Parameters[4] + 2 * r), (byte)b.Map.Width, (byte)b.Map.Height);
+            Check(clip == ((byte)area.Position.X, (byte)area.Position.Y, (byte)(area.End.X - 1), (byte)(area.End.Y - 1)), "the same cells as in the search of the original");
+            Check(Reach.Border([area]).Count == 4 * area.Size.X, "One archer: a square"); game.Selection.Add(other.Id);
+            Check(Reach.Border(overlay.Reaches()).Count == 4 * area.Size.X + 6, "Two of them: one border around both"); game.FocusWorld(archer.Position); await RemakeShot("remake-reach");
+            RemakeSettings.Set(reach: false); Check(overlay.Reaches().Count == 0, "The switch hides it"); game.Selection.Clear();
+        }
+        finally { RemakeSettings.Set(reach: true); RemakeSettings.Keep = kept; }
+    }
+    /// <summary>The enlarged pictures: the same battle before and after F12.</summary>
+    private async System.Threading.Tasks.Task HdChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        var b = game.Battle; bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false;
+        try
+        {
+            var look = (HdPictures)game.Pictures!; Check(look.Has("ARMY__02.DAT", 0) && look.Has("ARMY__02.DAT", 2), "The militia and the castle have enlarged sheets");
+            RemakeSettings.Set(hd: true); game.FocusWorld(b.PlayerCastle.Position + new Vector2(0, 60)); game.Camera.Zoom = Vector2.One * 2.5f;
+            for (int k = 0; k < 6; k++) b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(k - 2, 5), 0);
+            await RemakeShot("remake-hd"); await RemakeShot("remake-hd");
+            await Key_(Key.F12); Check(!RemakeSettings.Hd && overlay.Notice.Contains("1999"), "F12 brings the pixels of 1999 back"); await RemakeShot("remake-old");
+            await Key_(Key.F12); Check(RemakeSettings.Hd, "and the new pictures again");
+        }
+        finally { RemakeSettings.Set(hd: true); RemakeSettings.Keep = kept; }
+        async System.Threading.Tasks.Task Key_(Key key) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true }); for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     }
     /// <summary>The window «Настройки»: own keys, the size of the panel, the colours; the ground under a building that is placed.</summary>
     private async System.Threading.Tasks.Task SettingsChecks(SkirmishMain game, RemakeOverlay overlay)
