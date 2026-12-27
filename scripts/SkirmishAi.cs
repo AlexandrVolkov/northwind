@@ -618,12 +618,12 @@ public sealed partial class Skirmish
     /// <summary>The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for
     /// the timing); registration and tree updates happen when the building is finished.</summary>
     /// <summary>The laboratory's research (CCCB): items of the settlement's tree (A716), the random byte 9E41, completion A6AE.</summary>
-    private sealed class SkirmishLabWorld(Skirmish battle, byte owner) : ILabResearchWorld
+    private sealed class SkirmishLabWorld(Skirmish battle, byte owner, SkirmishActor lab) : ILabResearchWorld
     {
         public IReadOnlyList<(byte Id, uint Cost)> Researchable(byte owner, byte army)
         {
             var tree = battle.TreeOf(owner);
-            return tree.Length == 0 ? [] : OriginalTechRules.Researchable(tree).Select(at => (tree[at + 1], BinaryPrimitives.ReadUInt32LittleEndian(tree.AsSpan(at + 7)))).ToList();
+            return tree.Length == 0 ? [] : OriginalTechRules.Researchable(tree).Select(at => (tree[at + 1], StillToPay(lab, tree[at + 1], BinaryPrimitives.ReadUInt32LittleEndian(tree.AsSpan(at + 7))))).ToList();
         }
         public byte Random() => battle._terrainCatalog.NextRandomByte();
         public void Complete(byte item) { var tree = battle.TreeOf(owner); if (tree.Length > 0) OriginalTechRules.Complete(tree, 0, item); }

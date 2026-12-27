@@ -26,6 +26,10 @@ public sealed class SkirmishRules
     public bool WoundedHome { get; set; }
     /// <summary>Not the original, off in the port: the axe of a worker does not strike his own people. In the original a wood-cutter called away in the middle of a swing finishes it, and the blow kills the man who stands at the aim.</summary>
     public bool CarefulAxes { get; set; }
+    /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): units ordered to walk together keep the pace of the slowest of them.</summary>
+    public bool PaceTogether { get; set; }
+    /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): the player chooses what his laboratory researches; what was paid for another item stays paid.</summary>
+    public bool ChooseResearch { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
     public bool Smithy { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishBribe.cs</c>): the player may bribe the warriors of other peoples.</summary>
@@ -177,6 +181,10 @@ public sealed class SkirmishActor
     [field: ImageDefault] public bool NoAutoRepair { get; set; }
     /// <summary>«Держать позицию» (<see cref="Skirmish.Hold"/>): strikes who is in reach and goes after nobody.</summary>
     [field: ImageDefault] public bool Holding { get; set; }
+    /// <summary>The squad that keeps together on the way (<see cref="Skirmish.WalkTogether"/>): the id of its first unit; 0: none.</summary>
+    [field: ImageDefault] public uint Together { get; internal set; }
+    /// <summary>What a laboratory still has to pay for the researches the player put aside, by their numbers (<see cref="SkirmishRules.ChooseResearch"/>).</summary>
+    [field: ImageDefault] internal uint[]? ResearchLeft { get; set; }
     /// <summary>What stands on this tower and where its machine looks (<see cref="SkirmishRules.TowerKinds"/>).</summary>
     [field: ImageDefault] public TowerKind TowerKind { get; set; }
     [field: ImageDefault] public int TowerFacing { get; set; }
@@ -1437,7 +1445,7 @@ public sealed partial class Skirmish : IDisposable
         _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; var calls = new WalkCalls(this, actor, target); _motionWorld.MoveStepOf = calls.Move; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motionWorld.Resolver = calls.Resolve;
-        _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++; SwingSteps++;
+        _walkStep!.Cap = PaceOf(actor); _motion!.Step(actor.Record, actor.Parameters, actor.Id); _walkStep.Cap = 0; MotionSteps++; SwingSteps++;
         return _motionWorld.Impact;
     }
     private void EnsureMotion()
@@ -1471,7 +1479,7 @@ public sealed partial class Skirmish : IDisposable
         EnsureMotion();
         _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; var calls = new WalkCalls(this, actor, null); _motionWorld.MoveStepOf = calls.Move; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
-        _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++;
+        _walkStep!.Cap = PaceOf(actor); _motion!.Step(actor.Record, actor.Parameters, actor.Id); _walkStep.Cap = 0; MotionSteps++;
         return _motionWorld.LastWalkFlags;
     }
     /// <summary>The walk of a unit: the ported step 70B0 (<see cref="OriginalUnitWalk"/>) over the route in the original route pool; 7FA7 writes the unit into the next cell of the occupancy map when the step is granted (43B7), 9B0D clears the old one in the middle of the step.</summary>

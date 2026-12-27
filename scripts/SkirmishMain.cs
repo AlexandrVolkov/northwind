@@ -179,6 +179,8 @@ public partial class SkirmishMain : Node2D
     private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
     /// <summary>The places whose worlds are kept.</summary>
     public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
+    /// <summary>The world of a place the leader has left; null: it is known only from a loaded save.</summary>
+    public Skirmish? LeftWorldAt((int X, int Y) place) => _left.TryGetValue(place, out var left) ? left.World : null;
     private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
     private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, byte[] forged, uint? now)

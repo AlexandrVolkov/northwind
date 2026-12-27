@@ -20,6 +20,7 @@ public sealed class RemakeState
     public List<Worker> Alarm { get; set; } = [];
     public List<Stock> Stocks { get; set; } = [];
     public List<Rebuild.Lost> Lost { get; set; } = [];
+    public List<LeftNotes.Note> Left { get; set; } = [];
     public List<Chronicle.Entry> Journal { get; set; } = [];
     public List<uint[]> Groups { get; set; } = [];
     public List<Point> Rally { get; set; } = [];

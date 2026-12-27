@@ -13,6 +13,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Foreman Foreman { get; private set; } = null!;
     public OrderChain Chain { get; private set; } = null!;
     public Trek Trek { get; } = new(game);
+    public LeftNotes Left { get; } = new(game);
+    public MapMarks Marks { get; } = new(game);
     public Alarm Alarm { get; } = new(game);
     public Rebuild Rebuild { get; } = new(game);
     public void RingAlarm() => Tell(Alarm.Toggle() ?? "Без замка некуда бежать");
@@ -81,6 +83,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book); game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Trek.Tell = Tell;
+        var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
     }
 
     /// <summary>A line over the small map for a few seconds; empty when there is none.</summary>
@@ -225,10 +228,10 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public int JournalScroll { get; set; }
     public void ShowJournal(int? page) { SettingsPage = null; ReturnList = null; TrekOpen = BribeOpen = false; JournalPage = page; JournalScroll = 0; }
     public void ToggleJournal() => ShowJournal(JournalPage == null ? 0 : null);
-    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep() }.Write();
+    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep(), Left = Left.Keep() }.Write();
     private void RestoreState(string? line)
     {
-        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way); Alarm.Restore(kept.Alarm); Producers.RestoreStocks(kept.Stocks); Rebuild.Restore(kept.Lost);
+        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way); Alarm.Restore(kept.Alarm); Producers.RestoreStocks(kept.Stocks); Rebuild.Restore(kept.Lost); Left.Restore(kept.Left);
     }
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
@@ -291,7 +294,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") game.Battle.SetAbsence(RemakeSettings.Absence); TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") game.Battle.SetAbsence(RemakeSettings.Absence); TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
         {   // Shift with a building: the same tool once more. A refused place keeps the tool by itself.

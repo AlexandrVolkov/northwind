@@ -23,6 +23,8 @@ public interface IWalkWorld
 public sealed class OriginalUnitWalk(IWalkWorld world)
 {
     public byte Flags { get; private set; }
+    /// <summary>NOT in the original: the greatest speed of the step that begins now (<see cref="SkirmishRules.PaceTogether"/>); 0, always in the port: none.</summary>
+    [field: ImageDefault] public byte Cap { get; set; }
     public byte Request0 { get; private set; }
     public byte Request1 { get; private set; }
 
@@ -78,6 +80,7 @@ public sealed class OriginalUnitWalk(IWalkWorld world)
         speed &= 0x3f;
         r[0x26] = (byte)((r[0x26] & 0xc0) | speed);
         r[0x26] = (byte)(r[0x26] + (r[0x16] >> 5));
+        if (Cap != 0 && (r[0x26] & 0x3f) > Cap) r[0x26] = (byte)((r[0x26] & 0xc0) | Cap);
         Move(r, t);
     }
 
