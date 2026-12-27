@@ -238,7 +238,7 @@ public sealed partial class Skirmish
         if (!SkillReady(actor, kind) || !(actor.SkillAsked || !actor.SkillByOrder && worth())) return false;
         actor.SkillAsked = false; actor.SkillWait = SkillPause(kind, SkillRank(actor)); return true;
     }
-    private bool Foe(int owner, SkirmishActor? other) => other is { Alive: true, Scenery: false } && Diplomacy.AtWar(owner, other.Record[3]);
+    private bool Foe(int owner, SkirmishActor? foe) => foe is { Alive: true, Scenery: false } && Diplomacy.AtWar(owner, foe.Record[3]);
     private List<SkirmishActor> MenNear(Vector2I cell, int reach) => Actors.Where(a => a is { Alive: true, Structure: false, Scenery: false } && Far(a.Cell, cell) <= reach).ToList();
 
     // ---- the blows ----
