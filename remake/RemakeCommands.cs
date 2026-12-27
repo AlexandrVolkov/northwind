@@ -4,7 +4,7 @@ namespace Northwind.Remake;
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
 public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None);
 /// <summary>What the remake itself does with the selected units.</summary>
-public enum UnitAct { None, Heal, Veterans, Wounded, Trek }
+public enum UnitAct { None, Heal, Veterans, Wounded, Trek, Stay, Walk, Home, Strike }
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
 public sealed partial class RemakeCommands(SkirmishMain game, Producers producers)
@@ -26,7 +26,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
 
     public List<RemakeCommand> Card()
     {
-        var card = new List<RemakeCommand>();
+        var card = new List<RemakeCommand>(); if (Turncoats().Count > 0) return TurncoatCard();
         foreach (var slot in game.Hud.Commands())
             if (slot is { Present: true, Button: not null, Mode: not 7 } && !(slot.Mode == 9 && Single is { Smithy: true }) && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
                 card.Add(new(at.Cell, at.Key, slot.Label, slot, null, true, (game.PendingOrder, slot.Mode) is (2, 1) or (3, 2) or (4, 4) or (6, 6) or (8, 8) && !(slot.Mode == 1 && PatrolArmed) || slot.Mode == 5 && game.PlacingLeader));
@@ -68,6 +68,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     /// <summary>The hurt ones of the selection go home and rest beside the castle, where they mend.</summary>
     private bool Do(UnitAct act)
     {
+        if (act >= UnitAct.Stay) return Lead(act);
         if (act == UnitAct.Trek) { OpenTrek?.Invoke(); return true; }
         var own = Own(); var some = act == UnitAct.Veterans ? own.Where(Veteran).ToList() : own.Where(Hurt).ToList(); if (some.Count == 0) return false;
         if (act is UnitAct.Veterans or UnitAct.Wounded) { ControlGroups.SelectUnits(game, [.. some.Select(a => a.Id)]); return true; }

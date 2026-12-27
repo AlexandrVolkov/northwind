@@ -12,7 +12,7 @@ public partial class RemakeDirector : Node
     public override void _EnterTree() { GetTree().NodeAdded += Attach; SkirmishMain.ExtraRules = Rules; SkirmishMain.SoftPanorama = true; SkirmishMain.TowerLook = (TowerTops.Frame, TowerTops.Draw); SkirmishMain.SmithyLook = SmithyLook.Draw; DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); }
     public override void _ExitTree() { GetTree().NodeAdded -= Attach; SkirmishMain.ExtraRules = null; SkirmishMain.SoftPanorama = false; SkirmishMain.TowerLook = null; SkirmishMain.SmithyLook = null; DisplaySettingsWindow.Extra = null; }
     /// <summary>The rules of the remake (docs/remake.md, «Новые правила»): all of them are off in the port.</summary>
-    public static void Rules(SkirmishRules rules) { rules.HeroReturns = true; rules.AutoRepair = true; rules.TowerKinds = true; rules.Smithy = true; rules.WoundedHome = true; rules.CarefulAxes = true; rules.AiLevel = DisplaySettings.OriginalAi ? 0 : Math.Min(10, 1 + SkirmishMain.MapsBehind); }
+    public static void Rules(SkirmishRules rules) { rules.HeroReturns = true; rules.AutoRepair = true; rules.TowerKinds = true; rules.Smithy = true; rules.Bribes = true; rules.WoundedHome = true; rules.CarefulAxes = true; rules.AiLevel = DisplaySettings.OriginalAi ? 0 : Math.Min(10, 1 + SkirmishMain.MapsBehind); }
     private static void Attach(Node node)
     {
         if (node is not SkirmishMain game) return;
