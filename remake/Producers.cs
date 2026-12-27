@@ -30,6 +30,8 @@ public sealed class Producers(SkirmishMain game)
     }
     private void Start(SkirmishActor p) { if ((p.Record[0x14] & 7) != 4 && (p.Record[0x14] & 0x40) == 0) game.Battle.StartProduction(p); }   // the original waits for «Построить»
 
+    public List<RemakeState.Row> Keep() { Forget(); return [.. _repeats.Select(r => new RemakeState.Row(r.Key, [.. r.Value]))]; }
+    public void Restore(List<RemakeState.Row> kept) { Forget(); foreach (var r in kept) _repeats[r.Id] = [.. r.Items]; }
     public bool Repeats(uint producer) => _battle == game.Battle && _repeats.ContainsKey(producer);
     /// <summary>The whole team makes what stands in its queues again and again; pressed once more it stops after the queue.</summary>
     public bool ToggleRepeat()

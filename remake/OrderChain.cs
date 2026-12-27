@@ -23,6 +23,12 @@ public sealed class OrderChain(SkirmishMain game, AttackMove marches)
     public List<Step> Ahead(uint id) => _battle == game.Battle && _chains.Find(c => c.Units.Contains(id)) is { } chain ? [.. chain.Steps] : [];
 
     private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; _chains.Clear(); _last.Clear(); _read = 0; ReadOrders(); }
+    public List<RemakeState.Chain> Keep()
+    { Forget(); return [.. _chains.Select(c => new RemakeState.Chain([.. c.Units], [.. c.Steps.Select(s => new RemakeState.Step((int)s.Kind, s.Cell.X, s.Cell.Y, s.Target))], c.Now == null ? -1 : c.Steps.IndexOf(c.Now), c.Loop))]; }
+    public void Restore(List<RemakeState.Chain> kept)
+    {
+        Forget(); foreach (var c in kept) { var steps = c.Steps.Select(s => new Step((Kind)s.Kind, new(s.X, s.Y), s.Target)).ToList(); _chains.Add(new() { Units = [.. c.Units], Steps = steps, Now = c.Now >= 0 && c.Now < steps.Count ? steps[c.Now] : null, Loop = c.Loop, Since = game.Battle.UpdatesRun }); }
+    }
     private List<SkirmishActor> Own(IEnumerable<uint> ids) => ids.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false }).ToList();
     /// <summary>What a click of the right button there means for these units (the same choice as the port makes).</summary>
     public Step Meaning(IEnumerable<uint> ids, Vector2 world, Vector2I cell)

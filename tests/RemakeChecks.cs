@@ -65,7 +65,7 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
-        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay); await SettingsChecks(game, overlay); await MotionChecks(game, overlay);
+        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay); await SettingsChecks(game, overlay); await MotionChecks(game, overlay); await JournalChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -278,6 +278,40 @@ public partial class TestRunner
         var data = SkirmishSave.Capture(b, "check", 1, image: true); var again = SkirmishMain.RestoreSkirmish(data); Check(again.Find(keeper.Id)!.Holding && !again.Find(rover.Id)!.Holding, "The save remembers it"); again.Dispose();
         b.Move([keeper.Id], corner + new Vector2I(4, 4)); Check(!keeper.Holding, "The next order lets him go"); Run(300, () => keeper.Cell != place); Check(keeper.Cell != place, "and he walks");
     }
+    /// <summary>The window «Журнал», what the remake adds to a save.</summary>
+    private async System.Threading.Tasks.Task JournalChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async System.Threading.Tasks.Task Key_(Key code) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true }); await Frames(2); }
+        game.Restart(); await Frames(2); var b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; var journal = overlay.Journal; journal.Restore(null); int me = b.Rules.PlayerSlot; var panel = overlay.Panel; journal.Tick();
+        void Say(byte type, int other, int owner) { b.SendMessage(type, (byte)other, (byte)owner); b.Advance(1.5 / b.Rules.TicksPerSecond); journal.Tick(); }
+        Check(!journal.Peoples.Any() && journal.NameOf(3) == "Илья", $"Nobody is known at first ({string.Join(", ", journal.Peoples.Select(p => p + journal.NameOf(p)))})"); await Key_(Key.J); Check(overlay.JournalPage == 0 && game.TimeStopped, "J opens the journal, the time stands"); await Key_(Key.Escape); Check(overlay.JournalPage == null, "Esc closes it");
+        Say(3, me, 3); Check(journal.Knows(3) && journal.Peoples.SequenceEqual([3]) && journal.Relation(3) == (1, "Мир") && journal.Events.Count(e => e.Text == "Встречен народ: Илья") == 1, $"A people is met once ({string.Join("; ", journal.Entries.Select(e => e.Text))})");
+        Say(3, me, 4); Say(6, 3, me); Check(journal.Talks.Last() is { Mine: true, Who: 3, Text: "Предлагаю тебе союз Илья" }, $"The player's offer ({journal.Entries.Last().Text})"); Say(33, me, 4); Check(journal.Tasks.Last() is { Who: 4, Mine: false } task && task.Text.StartsWith("Где-то в лесу, у холодного ключа, в сундуке лежит") && journal.Waits(task), $"An errand waits ({journal.Entries.Last().Text})");
+        Check(!b.Diplomacy.AtWar(3, 4), $"Илья and Теймур are at peace so far ({b.Diplomacy.Hostile[3]:x}, {b.Diplomacy.Hostile[4]:x})"); Say(5, 4, 3); Check(b.Diplomacy.AtWar(3, 4) && journal.Foes(3).SequenceEqual([4]) && journal.Events.Any(e => e.Text is "Илья и Теймур начали войну"), $"A war of two others is told ({b.Diplomacy.AtWar(3, 4)}, {string.Join("; ", journal.Entries.TakeLast(5).Select(e => e.Text))})"); Say(5, me, 4); Check(journal.Relation(4) == (0, "Война") && journal.Talks.Last(e => e.Who == 4).Type == 5 && !journal.Waits(journal.Tasks.Last()), "A declared war takes the errand off");
+        var place = b.PlayerCastle.Position; journal.Note("Построено: проверка", place); for (int k = 0; k < 14; k++) journal.Note($"Событие {k}", place + new Vector2(k * 8, 0));
+        for (int page = 0; page < 4; page++) { panel.Press(panel.SheetRect(page).GetCenter(), MouseButton.Left); if (page == 0) overlay.ShowJournal(0); Check(overlay.JournalPage == page, $"The page {page}"); await RemakeShot($"remake-journal{page}"); }
+        if (DisplayServer.GetName() != "headless")
+        {
+            overlay.ShowJournal(2); await RemakeShot("remake-journal"); Check(panel.JournalLines.Count > 8 && panel.JournalLines.All(l => l.Row.End.Y < 768), "The events fit into the window"); overlay.JournalScroll = 14; await RemakeShot("remake-journal"); Check(panel.JournalLines.Count > 0 && panel.JournalLines[0].Entry.Text == "Построено: проверка", "The wheel goes to the older ones");
+            game.FocusWorld(new(3500, 3500)); panel.Press(panel.JournalLines[0].Row.GetCenter(), MouseButton.Left); Check(overlay.JournalPage == null && game.VisibleWorld().HasPoint(place), "A click on an event shows its place");
+        }
+        overlay.ShowJournal(null);
+
+        // A save keeps the journal, the groups, the rally point, the repeat, the march and the chain.
+        var men = Enumerable.Range(0, 3).Select(k => b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(k, 6), 0)).ToList(); game.SelectOne(men[0].Id); overlay.Groups.Assign(game, 4); overlay.Rally.Set(b.PlayerCastle, b.PlayerCastle.Cell + new Vector2I(6, 6));
+        Check(overlay.Marches.Order([men[1].Id], men[1].Cell + new Vector2I(8, 4)) && overlay.Chain.Patrol([men[2].Id], men[2].Cell + new Vector2I(6, 5)) && overlay.Chain.Add([men[0].Id], new(OrderChain.Kind.Walk, men[0].Cell + new Vector2I(0, 5))) && overlay.Chain.Add([men[0].Id], new(OrderChain.Kind.Walk, men[0].Cell + new Vector2I(4, 5))), "Orders before the save"); overlay.TickOrders();
+        var lines = journal.Entries.ToList(); var goal = overlay.Rally.Of(b.PlayerCastle.Id); var steps = overlay.Chain.Ahead(men[0].Id); string file = SkirmishMain.SlotFile("remakecheck");
+        try
+        {
+            Check(game.SaveGame(file, "Место") && game.LoadGame(file) && game.Battle != b, "Saved and loaded"); var now = game.Battle; now.FrameBudgetMs = 0;
+            Check(overlay.Journal.Entries.SequenceEqual(lines), "The journal is back"); Check(overlay.Groups.Members(now, 4).Select(a => a.Id).SequenceEqual([men[0].Id]) && overlay.Rally.Of(now.PlayerCastle.Id) == goal && goal != null, "the group and the rally point too");
+            Check(overlay.Marches.Marches(men[1].Id) && overlay.Chain.Patrols(men[2].Id) && overlay.Chain.Ahead(men[0].Id).SequenceEqual(steps) && steps.Count == 2, $"the march, the patrol and the chain ({steps.Count}, {overlay.Chain.Ahead(men[0].Id).Count})"); await Frames(3); Check(overlay.Journal.Entries.Count == lines.Count, "Nothing is told twice after the load");
+            var man = now.Find(men[0].Id)!; for (int k = 0; k < 600 && overlay.Chain.Has(man.Id); k++) { now.Advance(2 / now.Rules.TicksPerSecond); overlay.TickOrders(); } Check((man.Cell - steps[1].Cell).Length() < 3, $"The chain goes on to its end ({man.Cell}, {steps[1].Cell})");
+            var plain = SkirmishSave.Read(file) with { Extra = null }; SkirmishSave.Write(file, plain, now); Check(SkirmishSave.Read(file).Extra == null && game.LoadGame(file) && overlay.Journal.Entries.Count == 0 | overlay.Rally.Of(game.Battle.PlayerCastle.Id) == null, "A save of the port is loaded with an empty journal");
+        }
+        finally { System.IO.File.Delete(file); }
+    }
     /// <summary>The pictures between the updates of the world, the even scroll.</summary>
     private async System.Threading.Tasks.Task MotionChecks(SkirmishMain game, RemakeOverlay overlay)
     {
@@ -309,15 +343,15 @@ public partial class TestRunner
         try
         {
             var windows = Enumerable.Range(0, KeySettings.All.Length).Select(panel.BindRect).ToList(); Check(windows.All(r => windows.Count(o => o.Intersects(r)) == 1), "The rows of the keys do not overlap");
-            panel.Press(new Vector2(400, 20), MouseButton.Left); await Frames(2); Check(overlay.SettingsPage == 0 && game.TimeStopped, "«Настройки» of the menu opens the window, the time stands"); await Key_(Key.Escape); Check(overlay.SettingsPage == null, "Esc closes it"); await Key_(Key.F7); Check(overlay.SettingsPage == 0, "F7 opens it");
-            Left(Row("army")); Check(overlay.Binding == "army", "A row waits for a key"); await RemakeShot("remake-keys"); await Key_(Key.J); Check(overlay.Binding == null && KeySettings.Of("army") == Key.J, "The whole army is on J");
-            Left(Row("hero")); await Key_(Key.J); Check(KeySettings.Of("hero") == Key.J && KeySettings.Of("army") == Key.F1, "A taken key changes places");
-            Left(Row("hero")); await Key_(Key.Q); Check(overlay.Binding == "hero" && KeySettings.Of("hero") == Key.J, "A letter of the grid of the buildings is refused"); await Key_(Key.F9); Check(KeySettings.Of("hero") == Key.J, "and a key of the port"); await Key_(Key.Escape); Check(overlay.Binding == null && overlay.SettingsPage == 0, "Esc leaves the key alone");
+            panel.Press(new Vector2(470, 20), MouseButton.Left); await Frames(2); Check(overlay.SettingsPage == 0 && game.TimeStopped, "«Настройки» of the menu opens the window, the time stands"); await Key_(Key.Escape); Check(overlay.SettingsPage == null, "Esc closes it"); await Key_(Key.F7); Check(overlay.SettingsPage == 0, "F7 opens it");
+            Left(Row("army")); Check(overlay.Binding == "army", "A row waits for a key"); await RemakeShot("remake-keys"); await Key_(Key.L); Check(overlay.Binding == null && KeySettings.Of("army") == Key.L, "The whole army is on L");
+            Left(Row("hero")); await Key_(Key.L); Check(KeySettings.Of("hero") == Key.L && KeySettings.Of("army") == Key.F1, "A taken key changes places");
+            Left(Row("hero")); await Key_(Key.Q); Check(overlay.Binding == "hero" && KeySettings.Of("hero") == Key.L, "A letter of the grid of the buildings is refused"); await Key_(Key.F9); Check(KeySettings.Of("hero") == Key.L, "and a key of the port"); await Key_(Key.Escape); Check(overlay.Binding == null && overlay.SettingsPage == 0, "Esc leaves the key alone");
             Left(Row("M")); await Key_(Key.N); Check(KeySettings.Of("M") == Key.M, "An order does not take the key of the map"); await Key_(Key.R); Check(KeySettings.Of("M") == Key.R, "but takes a free letter"); await Key_(Key.F7);
-            game.SelectOne(b.PlayerCastle.Id); await Key_(Key.J); Check(game.Selection.SetEquals([b.Hero.Id]), "J selects the leader now"); await Key_(Key.R); Check(game.PendingOrder == 2, "R orders to walk"); game.CancelOrder(); await Key_(Key.M); Check(game.PendingOrder == 0, "M does not any more");
+            game.SelectOne(b.PlayerCastle.Id); await Key_(Key.L); Check(game.Selection.SetEquals([b.Hero.Id]), "L selects the leader now"); await Key_(Key.R); Check(game.PendingOrder == 2, "R orders to walk"); game.CancelOrder(); await Key_(Key.M); Check(game.PendingOrder == 0, "M does not any more");
             game.SelectOne(b.PlayerCastle.Id); double at = b.Elapsed; await Key_(Key.F2); Check(game.Selection.Contains(b.PlayerCastle.Id) && game.Battle == b && b.Elapsed >= at, "A key without an action does not reach the port"); await Key_(Key.R); Check(game.PendingOrder == 0, "The grid of the buildings stays"); await Key_(Key.Escape); game.CancelOrder();
             await Key_(Key.F7); Left(panel.SetRect(1)); Check(KeySettings.ByGrid && KeySettings.Letter("M") == "Q" && KeySettings.Of("hero") == Key.F1, "The set QWERT"); await Key_(Key.F7); game.SelectOne(b.Hero.Id); await Key_(Key.Q); Check(game.PendingOrder == 2, "Q orders to walk"); game.CancelOrder();
-            await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "J", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.J && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
+            await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "L", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.L && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
 
             Left(panel.PageRect(1)); Check(overlay.SettingsPage == 1, "The page «Вид»"); float unit = panel.Unit;
             foreach (int size in RemakeSettings.Sizes)

@@ -322,6 +322,11 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_NN.sav.</summary>
     public void SaveGame() { if (SaveGame(SavePath, "Игра")) Notice("Игра сохранена. F9: загрузить."); }
+    /// <summary>A line kept in every save of F5, F8 and the autosaves, and the same line after a load (null: the save has none). Both are null in the port.</summary>
+    public Func<string>? KeepExtra { get; set; }
+    public Action<string?>? ExtraLoaded { get; set; }
+    /// <summary>The line of the last load: the scene may load a save before anybody listens.</summary>
+    public string? LoadedExtra { get; private set; }
     /// <summary>False: the file could not be written, and the player is told why.</summary>
     public bool SaveGame(string path, string kind)
     {
@@ -331,7 +336,7 @@ public partial class SkirmishMain : Node2D
             string campaignFile = ProjectSettings.GlobalizePath(CampaignSavePath);
             var table = new FileSaveDos(CampaignSavePath); Campaign.Write(table); table.Close();   // FEC6 writes the table of the regions and the time as they are now, not as they were at the arrival
             var data = SkirmishSave.Capture(Battle, $"{GameSession.HeroName} к.{MapAssets.Current} {(int)Battle.Elapsed / 60}:{(int)Battle.Elapsed % 60:00}{(kind == "Игра" ? "" : " авто")}", image: true) with
-                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)] };
+                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)], Extra = KeepExtra?.Invoke() };
             SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена."); return true;
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); Notice($"Сохранить не удалось: {e.Message}", 10); return false; }
@@ -360,7 +365,7 @@ public partial class SkirmishMain : Node2D
         {   // the record 0x11 does not agree with the image: the journal is the source of truth
             loaded.Dispose(); loaded = RestoreSkirmish(data with { Image = null }); differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
         }
-        Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
+        Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); LoadedExtra = data.Extra; ExtraLoaded?.Invoke(data.Extra); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
         if (!Battle.LoadedFromImage) Battle.Log("Образ мира в сохранении не подошёл этой версии игры: партия повторена по журналу.");
         Battle.Log(differ == null ? "Запись состояния 0x11 в файле не найдена или не сошлись размеры." : differ.Length == 0 ? "Состояние 0x11 сошлось с сохранённым побайтно." : $"Состояние 0x11 расходится в областях: {string.Join(", ", differ)}.");
         return true;

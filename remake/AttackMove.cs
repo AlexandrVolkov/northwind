@@ -17,6 +17,9 @@ public sealed class AttackMove(SkirmishMain game)
     private Skirmish? _battle; private int _read; private long _next;
     public bool Marches(uint id) => _marches.ContainsKey(id);
 
+    public List<RemakeState.March> Keep() { Forget(); return [.. _marches.Select(m => new RemakeState.March(m.Key, m.Value.Goal.X, m.Value.Goal.Y, m.Value.From.X, m.Value.From.Y))]; }
+    public void Restore(List<RemakeState.March> kept)
+    { Forget(); foreach (var m in kept) if (game.Battle.Find(m.Id) is { } a) _marches[m.Id] = new() { Goal = new(m.X, m.Y), From = new(m.FromX, m.FromY), Cell = a.Cell, Since = game.Battle.UpdatesRun }; }
     /// <summary>The order for the units; false when none of them can walk there.</summary>
     public bool Order(IEnumerable<uint> ids, Vector2I cell)
     {

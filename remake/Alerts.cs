@@ -18,7 +18,9 @@ public sealed class Alerts(SkirmishMain game)
     /// <summary>The player's people are struck after half a minute of peace.</summary>
     public bool PeaceBroken { get; private set; }
     private ulong _struck;
-    private void Add(string text, Vector2 at, bool bad) { _alerts.Add(new(text, at, Time.GetTicksMsec(), bad)); if (_alerts.Count > 40) _alerts.RemoveAt(0); _jump = 0; }
+    /// <summary>Every new one, for the journal.</summary>
+    public Action<string, Vector2>? Heard { get; set; }
+    private void Add(string text, Vector2 at, bool bad) { Heard?.Invoke(text, at); _alerts.Add(new(text, at, Time.GetTicksMsec(), bad)); if (_alerts.Count > 40) _alerts.RemoveAt(0); _jump = 0; }
     public void Tick()
     {
         PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
