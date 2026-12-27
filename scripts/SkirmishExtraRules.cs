@@ -84,13 +84,20 @@ public sealed partial class Skirmish
         if (!on && building.Repairing) { building.Repairing = false; building.Record[0x0f] = building.RepairFlags; }
         return true;
     }
+    /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12), off in the port: a building is mended by itself only from the half of its condition down (then up to the whole), and a tower under repair does not shoot.
+    /// The towers of the AI wait for the half too, or a scratch would silence them.</summary>
+    [field: ImageDefault] public bool LateRepair { get; private set; }
+    /// <summary>The late repair from now on. An order of the journal and not a rule, like <see cref="SetSlowMood"/>: it also works in the maps begun before it.</summary>
+    public void SetLateRepair(bool on) { if (LateRepair == on) return; LogOrder("LateRepair", null, on ? 1 : 0); LateRepair = on; }
+    /// <summary>The building is still too sound to be mended by itself.</summary>
+    private bool TooSound(SkirmishActor building) => LateRepair && 2 * (sbyte)building.Record[0x19] > building.Template.InitialCondition;
     /// <summary>The same «Ремонт» as by the button, started for every damaged building of the player while his stores hold ten steps of it.</summary>
     private void StartAutoRepairs()
     {
         if (!Rules.AutoRepair || (_globalTick & 7) != 0 || PlayerLed && Absence == AbsenceOrder.SpendNothing) return;
         foreach (var b in Actors)
         {
-            if (b.Team != 0 || !b.Structure || b.NoAutoRepair || b.Repairing || !b.Alive || b.Ruined || b.ConstructionRemaining > 0 || (sbyte)b.Record[0x19] >= b.Template.InitialCondition) continue;
+            if (b.Team != 0 || !b.Structure || b.NoAutoRepair || b.Repairing || !b.Alive || b.Ruined || b.ConstructionRemaining > 0 || (sbyte)b.Record[0x19] >= b.Template.InitialCondition || TooSound(b)) continue;
             uint Price(int at) => 10 * BinaryPrimitives.ReadUInt32LittleEndian(b.Parameters.AsSpan(at));
             if (Metal < Price(0x8c) || Wood < Price(0x90) || Gold < Price(0x94)) continue;
             StartRepair(b, byAi: true);

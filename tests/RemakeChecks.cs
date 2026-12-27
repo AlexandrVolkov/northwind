@@ -533,9 +533,9 @@ public partial class TestRunner
         game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Grades: true, Skills: true, Bribes: true }, "The remake has its rules");
         void Run(Skirmish w, double seconds) { w.FrameBudgetMs = 0; for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
         // The repair by itself.
-        var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");
+        var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); Check(b.LateRepair, "The remake mends from the half down"); castle.Health = full / 2 + 1; Run(b, 20); Check(castle.Health == full / 2 + 1 && !castle.Repairing, $"Above the half nothing is mended ({castle.Health} of {full})"); castle.Health = full / 2; Run(b, 60); int mended = castle.Health; Check(mended > full / 2 + 1, $"From the half the castle mends itself, also past it ({full / 2} -> {mended} of {full})");
         game.SelectOne(castle.Id); var card = overlay.Panel.Commands.Card(); Check(card.Single(c => c.Mending) is { Armed: true, Key: "V" } && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The card shows the repair by itself on");
-        overlay.Panel.Commands.PressKey("V", false); Check(castle.NoAutoRepair && !castle.Repairing, "V switches it off here"); castle.Health = full - 20; Run(b, 20); Check(castle.Health <= full - 20, "The castle is not mended any more");
+        overlay.Panel.Commands.PressKey("V", false); Check(castle.NoAutoRepair && !castle.Repairing, "V switches it off here"); castle.Health = full / 2 - 5; Run(b, 20); Check(castle.Health <= full / 2 - 5, "The castle is not mended any more");
         await RemakeShot("remake-repair");
         overlay.Panel.Commands.PressKey("V", false); Check(!castle.NoAutoRepair, "V switches it on again");
         // The leader falls and comes back at the castle.

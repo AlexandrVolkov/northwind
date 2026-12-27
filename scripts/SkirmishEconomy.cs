@@ -204,7 +204,7 @@ public sealed partial class Skirmish
     {
         if (ImprovedAi && (_globalTick & 3) == 0)
             foreach (var b in Actors)
-                if (b.Team != 0 && b.Alive && b.Structure && !b.Repairing && b.ConstructionRemaining <= 0 && !b.Ruined && (sbyte)b.Record[0x19] < b.Template.InitialCondition && b.Record[0x19] > 0)
+                if (b.Team != 0 && b.Alive && b.Structure && !b.Repairing && b.ConstructionRemaining <= 0 && !b.Ruined && (sbyte)b.Record[0x19] < b.Template.InitialCondition && b.Record[0x19] > 0 && !(b.Index02 == TowerIndex && TooSound(b)))
                     StartRepair(b, byAi: true);
         StartAutoRepairs();
         foreach (var b in Actors.Where(a => a.Repairing).ToArray())
