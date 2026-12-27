@@ -9,7 +9,7 @@ public sealed class Rebuild(SkirmishMain game)
         public Vector2I Cell => new(X, Y);
     }
     /// <summary>The barracks, the sawmill, the mine, the farm, the laboratory, the tower, the gate, the factory, the stable, the windmill, the church; no castle, bridges and fences.</summary>
-    private static readonly HashSet<int> Kinds = [3, 4, 6, 9, 12, 13, 14, 15, 22, 23, 24];
+    public static readonly HashSet<int> Kinds = [3, 4, 6, 9, 12, 13, 14, 15, 22, 23, 24];
     private readonly Dictionary<uint, Lost> _standing = []; private readonly HashSet<uint> _pulled = [];
     private Skirmish? _battle; private int _read; private long _next;
     public List<Lost> Places { get; private set; } = [];
