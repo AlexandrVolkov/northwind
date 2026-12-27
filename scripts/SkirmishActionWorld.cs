@@ -376,7 +376,7 @@ public sealed partial class Skirmish
                 case 0xd101:   // the class of the cell (CL, CH): the descriptor of its tile & F07h (the timber is 1)
                 {
                     int cell = g.Ch * battle.Map.Width + g.Cl;
-                    g.Eax = cell < battle.Map.Cells.Length ? OriginalForestryRules.Property(battle._properties, battle.Map.Cells[cell]) & 0xf07 : 0; return;
+                    g.Eax = cell < battle.Map.Cells.Length ? OriginalForestryRules.Property(battle._properties, battle.Map.Cells[cell]) & 0xf07 : 0; if (g.Eax == 0x801 && battle.Rules.ClearBushes && actor.Worker) g.Eax = 1; return;
                 }
                 case 0xc35f:   // the search for a tile of the class AL around the unit: the map of the skirmish stands in the data segment [18DE] width, [18E2] height, [18EE] the table of the cells
                 {
@@ -387,12 +387,14 @@ public sealed partial class Skirmish
                 case 0xcfac:   // AX = 201h, CX = 101h: the timber of the cell (DL, DH) is felled (the forest tile becomes ground); other stamps are not driven
                 {
                     if ((g.Eax & 0xffff) != 0x201 || (g.Ecx & 0xffff) != 0x101) throw new ActionNotDriven($"CFAC {g.Eax & 0xffff:X}/{g.Ecx & 0xffff:X}");
+                    if (battle.Bush(new Vector2I(g.Dl, g.Dh))) return;   // 123D3 follows and clears it
                     if (battle._terrainCatalog.ClearTimber(battle.Map.Cells, battle.Occupancy.Width, battle.Occupancy.Height, g.Dl, g.Dh) > 0) battle.TerrainRevision++;
                     battle.TreeFelled(new Vector2I(g.Dl, g.Dh)); return;
                 }
                 case 0x123d3:   // the worker takes the cargo AL: 3 is timber (the script 7F5 of ARMY__02: +0E = 0Bh, the carrier; A77 of ARMY__01: +0E = 10h)
                 {
                     if (g.Al != 3) throw new ActionNotDriven($"123D3 cargo {g.Al}");
+                    if (battle.ClearBush(actor)) { g.Zf = true; return; }
                     battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33]));   // every load: the falling tree may strike a worker in its cell (the flow adapter, user 22.11)
                     if (battle.WorkerScript(actor).Horde)
                     {

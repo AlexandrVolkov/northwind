@@ -14,6 +14,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public OrderChain Chain { get; private set; } = null!;
     public Trek Trek { get; } = new(game);
     public LeftNotes Left { get; } = new(game);
+    public Plans Plans => _plans ??= new(game, Rebuild);
+    private Plans? _plans;
     public MapMarks Marks { get; } = new(game);
     public Alarm Alarm { get; } = new(game);
     public Rebuild Rebuild { get; } = new(game);
@@ -82,7 +84,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     {
         ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book); game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
-        var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Trek.Tell = Tell;
+        var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Trek.Tell = Tell; Plans.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
     }
 
@@ -228,14 +230,14 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public int JournalScroll { get; set; }
     public void ShowJournal(int? page) { SettingsPage = null; ReturnList = null; TrekOpen = false; JournalPage = page; JournalScroll = 0; }
     public void ToggleJournal() => ShowJournal(JournalPage == null ? 0 : null);
-    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep(), Left = Left.Keep() }.Write();
+    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep(), Left = Left.Keep(), Plans = Plans.Keep() }.Write();
     private void RestoreState(string? line)
     {
-        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way); Alarm.Restore(kept.Alarm); Producers.RestoreStocks(kept.Stocks); Rebuild.Restore(kept.Lost); Left.Restore(kept.Left);
+        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way); Alarm.Restore(kept.Alarm); Producers.RestoreStocks(kept.Stocks); Rebuild.Restore(kept.Lost); Left.Restore(kept.Left); Plans.Restore(kept.Plans);
     }
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
-    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Trek.Tick(); Alarm.Tick(); Foreman.Rest = Alarm.On; Foreman.Tick(); Rebuild.Tick(); Chain.Tick(); Producers.Tick(); }
+    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Trek.Tick(); Alarm.Tick(); Foreman.Rest = Alarm.On; Foreman.Tick(); Rebuild.Tick(); Plans.Rest = Alarm.On; Plans.Tick(); Chain.Tick(); Producers.Tick(); }
     private static Vector2I CellOf(Vector2 world) => new((int)MathF.Floor(world.X / 32), (int)MathF.Floor(world.Y / 32));
     /// <summary>The clicks the port has no order for: «Атаковать» on the ground goes there fighting, the right button with a producer selected sets its rally point, the far end of a patrol, and with Shift every order that comes after the others.
     /// <paramref name="ground"/> takes the place for ground whoever stands there (Ctrl, the small map).</summary>
@@ -248,6 +250,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             if (button == MouseButton.Left) { if (Rebuild.Order(lost) is { } why) Tell(why); else { game.InterfaceSound(SkirmishMain.SiteSound); Tell($"Строится снова: {lost.Title}"); } return true; }
             if (!game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Structure: false })) { Rebuild.Drop(lost); return true; }
         }
+        if (button == MouseButton.Left && game.PlacingBuilding && !game.PlacementClear(CellOf(world)) && Plans.Take(CellOf(world))) { game.InterfaceSound(SkirmishMain.SiteSound); if (!queue) game.EndPlacement(); return true; }
+        if (button == MouseButton.Right && !ToolArmed && !ground && Plans.At(world) is { } plan && game.Pick(world) == null && !game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Structure: false })) { Plans.Drop(plan); return true; }
         if (button == MouseButton.Left && queue && game.PlacingBuilding && !game.PlacingLeader) { _placeAgain = Panel.Commands.LastPlacement; return false; }   // the port places it
         if (button == MouseButton.Left && Panel.Commands.PatrolArmed)
         {
@@ -313,7 +317,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
-        DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawSkillMarks();
+        DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawSkillMarks();
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
@@ -362,14 +366,39 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     {
         if (!game.PlacingBuilding || game.PlacingTemplate is not { } template || Panel.Covers(GetViewport().GetMousePosition())) return;
         var b = game.Battle; var cell = CellOf(GetGlobalMousePosition()); var size = new Vector2I(template.Construction.FootprintWidth, template.Construction.FootprintHeight); var first = cell - size / 2;
-        bool clear = game.PlacementClear(cell), free = SiteCells(cell, template).TrueForAll(c => c.Free); string why = WhyNot(cell, template, free);
+        bool clear = game.PlacementClear(cell), free = SiteCells(cell, template).TrueForAll(c => c.Free); bool clearing = !game.PlacingLeader && b.WantsClearing(template, cell, out _) && Rebuild.Kinds.Contains(template.TemplateIndex), waits = Waiting(cell, template, free); string why = clearing ? "Рабочие расчистят место" : WhyNot(cell, template, free) + (waits ? " · щелчок: построить, когда хватит" : "");
         foreach (var (at, ok) in SiteCells(cell, template))
         {
-            var color = ok && (clear || !free) ? RemakeSettings.Good : RemakeSettings.Bad; var r = new Rect2((Vector2)at * 32, new Vector2(32, 32)).Grow(-1); DrawRect(r, new Color(color, .34f)); DrawRect(r, new Color(color, .85f), false, 1);
+            bool later = clearing || waits; var color = b.Bush(at) && clearing ? RemakeSettings.Warn : ok && (clear || !free || later) ? RemakeSettings.Good : RemakeSettings.Bad; var r = new Rect2((Vector2)at * 32, new Vector2(32, 32)).Grow(-1); DrawRect(r, new Color(color, .34f)); DrawRect(r, new Color(color, .85f), false, 1);
         }
-        if (b.NearCastleOnly(template) && !game.PlacingLeader) DrawArc(b.PlayerCastle.Position, (float)b.Rules.Economy.BuildRadius, 0, Mathf.Tau, 96, new Color("ffd36b", .45f), 1.5f, true);
+        if (b.NearCastleOnly(template) && !game.PlacingLeader) DrawBuildReach([.. b.ReachCentres()], b.Rules.Economy.BuildRadius);
         if (clear || why == "") return;
-        var place = new Vector2(first.X + size.X / 2f, first.Y) * 32 - new Vector2(150, 8); DrawStringOutline(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, 4, Colors.Black); DrawString(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, RemakeSettings.Bad.Lightened(.35f));
+        var place = new Vector2(first.X + size.X / 2f, first.Y) * 32 - new Vector2(150, 8); DrawStringOutline(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, 4, Colors.Black); DrawString(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, clearing || waits ? RemakeSettings.Warn.Lightened(.3f) : RemakeSettings.Bad.Lightened(.35f));
+    }
+    /// <summary>Only the stores are missing: the place can be marked for later.</summary>
+    private bool Waiting(Vector2I cell, TemplateEntry template, bool free) => free && !game.PlacingLeader && Rebuild.Kinds.Contains(template.TemplateIndex) && !game.PlacementClear(cell) && game.Battle.ProbeIndex(template.TemplateIndex, cell).Status == ConstructionPlacementStatus.Clear;
+    /// <summary>The border of the settlement: the circles around the castle and the buildings joined into one line.</summary>
+    private void DrawBuildReach(Vector2[] centres, float radius)
+    {
+        const int Parts = 120; var color = new Color("ffd36b", .45f);
+        foreach (var c in centres)
+            for (int k = 0; k < Parts; k++)
+            {
+                var from = c + Vector2.Right.Rotated(k * Mathf.Tau / Parts) * radius; var to = c + Vector2.Right.Rotated((k + 1) * Mathf.Tau / Parts) * radius; var middle = (from + to) / 2;
+                if (!centres.Any(o => o != c && o.DistanceTo(middle) < radius - 1)) DrawLine(from, to, color, 1.5f, true);
+            }
+    }
+    /// <summary>The marked places and what they wait for.</summary>
+    private void DrawPlans()
+    {
+        var tone = new Color("ffd36b");
+        foreach (var plan in Plans.Places)
+        {
+            var r = Rebuild.Bounds(plan); bool over = !Panel.Covers(GetViewport().GetMousePosition()) && r.HasPoint(GetGlobalMousePosition()); DrawRect(r, new Color(tone, over ? .2f : .1f));
+            Vector2[] corners = [r.Position, new(r.End.X, r.Position.Y), r.End, new(r.Position.X, r.End.Y)]; for (int k = 0; k < 4; k++) DrawDashedLine(corners[k], corners[(k + 1) % 4], new Color(tone, over ? 1 : .75f), 1.5f, 6);
+            var at = new Vector2(r.GetCenter().X - 150, r.GetCenter().Y + 1); foreach (string text in over ? new[] { plan.Title, Plans.Waits(plan), "Правая кнопка: отменить" } : [plan.Title, Plans.Waits(plan)])
+            { DrawStringOutline(ThemeDB.FallbackFont, at, text, HorizontalAlignment.Center, 300, 11, 4, new Color(0, 0, 0, .85f)); DrawString(ThemeDB.FallbackFont, at, text, HorizontalAlignment.Center, 300, 11, tone.Lightened(.4f)); at.Y += 14; }
+        }
     }
     /// <summary>The cells of the building; like the port, it asks the fog only about the middle one.</summary>
     public List<(Vector2I At, bool Free)> SiteCells(Vector2I cell, TemplateEntry template)

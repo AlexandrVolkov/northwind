@@ -726,6 +726,8 @@ public partial class SkirmishMain : Node2D
     public int PendingOrder { get; private set; }
     private uint _orderUnit;   // [1969]: the object whose slot armed the pending mode
     public void CancelOrder() => PendingOrder = 0;
+    /// <summary>The building in the hand is put away, as with the right button.</summary>
+    public void EndPlacement() { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); }
     /// <summary>Use the decoded DAT mode/group pair, shared by differently drawn worker and soldier buttons.</summary>
     public void OrderSlot(SkirmishActor unit, InterfaceSlot slot)
     {
@@ -915,7 +917,7 @@ public partial class SkirmishMain : Node2D
     private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
     private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
     /// <summary>50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the original has no such button for it: B72D leaves the buttons all have).</summary>
-    private bool OrderTimber(Vector2I cell) => WorkerSquad is not 0 and var squad ? Battle.SquadTimber(squad, cell) : Each(() => Battle.GatherTimber(Selection, cell) > 0);
+    private bool OrderTimber(Vector2I cell) => WorkerSquad is not 0 and var squad && !Battle.Bush(cell) ? Battle.SquadTimber(squad, cell) : Each(() => Battle.GatherTimber(Selection, cell) > 0);
     private bool OrderMine(SkirmishActor mine) => WorkerSquad is not 0 and var squad ? Battle.SquadMine(squad, mine.Id) : Each(() => Battle.WorkMine(Selection, mine.Id));
     /// <summary>ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click gives it «Стоять» (B8A2) before the mine. The button of the panel (53D3) gives the bare order, as the original.</summary>
     private bool StopAndMine(SkirmishActor mine) { if (WorkerSquad != 0) Battle.Stop(Selection); return OrderMine(mine); }
@@ -943,7 +945,7 @@ public partial class SkirmishMain : Node2D
         else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { bool taken = OrderCapture(target); if (taken || (Battle.PlayerObjectClass(target) & 3) != 2) InterfaceSound(OrderSound); if (!taken) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
         else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
         else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
-        else if (target == null && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
+        else if (target == null && Battle.Fellable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else { bool went = OrderMove(cell); if (went || HasButton(1, 1)) InterfaceSound(OrderSound); }   // 4DA1: the click is confirmed whatever comes of the walk; without the button «Идти» 4CA2 gives nothing
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
@@ -1147,10 +1149,10 @@ public partial class SkirmishMain : Node2D
         if (_ui.Visible && !PlacingBuilding && Selection.Any(id => Battle.Find(id)?.Worker == true))
         {
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-            if (Battle.Harvestable(cell))
+            if (Battle.Fellable(cell))
             {
                 DrawRect(new Rect2((Vector2)(cell * 32), Vector2.One * 32), new Color("a0dfa0"), false, 2);
-                DrawString(ThemeDB.FallbackFont, (Vector2)(cell * 32) - new Vector2(0, 4), "Лес · ПКМ — рубить", HorizontalAlignment.Left, -1, 12, new Color("d9e8b5"));
+                DrawString(ThemeDB.FallbackFont, (Vector2)(cell * 32) - new Vector2(0, 4), Battle.Bush(cell) ? "Кусты · ПКМ — расчистить" : "Лес · ПКМ — рубить", HorizontalAlignment.Left, -1, 12, new Color("d9e8b5"));
             }
         }
         if (PlacingBridge)
