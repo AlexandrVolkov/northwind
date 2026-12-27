@@ -119,7 +119,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     /// <summary>The map takes orders: no window, pause, tool or campaign map in front of it.</summary>
     public bool MapActive => game.ReadyToPlay && !game.Battle.Paused && game.Battle.Outcome == "" && !game.CampaignMapOpen && !game.Hud.MenuOpen
         && !game.ManuscriptOpen && !game.InventoryActive && game.LabDialog == null && game.Messages is not { Open: true };
-    private bool ToolArmed => game.PlacingBuilding || game.PlacingBridge || game.PendingOrder != 0;
+    private bool ToolArmed => game.PlacingBuilding || game.PlacingBridge || game.PendingOrder != 0 || Panel.Commands.Aiming != null;
 
     /// <summary>The empty workers without a job, in the order of the world.</summary>
     public List<SkirmishActor> IdleWorkers() => Alarm.On ? [] : game.Battle.Actors.Where(a => Foreman.Idle(a)).ToList();
@@ -184,6 +184,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             else if (place is >= 0 and < 4 && (key.CtrlPressed || key.ShiftPressed)) { UsePlace(place, key.CtrlPressed); taken = true; }
             else if (key.CtrlPressed) { }
             else if (key.PhysicalKeycode == Key.Escape && (ReturnList != null || JournalPage != null || TrekOpen || BribeOpen)) { ReturnList = null; JournalPage = null; TrekOpen = BribeOpen = false; taken = true; }
+            else if (key.PhysicalKeycode == Key.Escape && Panel.Commands.Aiming != null) { Panel.Commands.Aiming = null; taken = true; }
             else if (KeySettings.Everywhere(key.PhysicalKeycode) is { } act) taken = Do(act);
             else if (key.PhysicalKeycode == Key.F4 || KeySettings.Moved(key.PhysicalKeycode)) taken = true;   // F4: the port opens the map with it, here that is one of the cheats; a key the player has moved must not reach the port
             else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { if (!Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed) && key.PhysicalKeycode == Key.B) OpenBuildings(); taken = true; }   // the letters belong to the card: R does not restart the mission here
@@ -262,6 +263,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public bool OrderAt(Vector2 world, MouseButton button, bool ground = false, bool queue = false)
     {
         if (!MapActive) return false;
+        if (AimSkill(world, button)) return true;
         if (!ToolArmed && !ground && Rebuild.At(world) is { } lost && game.Pick(world) == null)
         {
             if (button == MouseButton.Left) { if (Rebuild.Order(lost) is { } why) Tell(why); else { game.InterfaceSound(SkirmishMain.SiteSound); Tell($"Строится снова: {lost.Title}"); } return true; }
@@ -345,7 +347,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
-        DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawFormation();
+        DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawSkillMarks(); DrawFormation();
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64); DrawMasks(view);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {

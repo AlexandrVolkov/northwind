@@ -179,12 +179,12 @@ public sealed partial class Skirmish
     // ---- the blows ----
     /// <summary>After a blow of <paramref name="owner"/> with the weapon of <paramref name="by"/> on somebody who had the health <paramref name="before"/>: the attack less the armour is the chance that it counts twice, the armour less the
     /// attack that it does nothing. Equal levels take no random number. The fire that burns on is nobody's blow.</summary>
-    private void ForgedBlow(int owner, UpgradeBranch? by, SkirmishActor? victim, int before)
+    private void ForgedBlow(int owner, UpgradeBranch? by, SkirmishActor? victim, int before, bool through = false)
     {
         if (!Rules.Smithy || _smithy == null || victim == null || before <= 0) return;
         int lost = before - victim.Health; if (lost <= 0) return;
         int attack = by is { } arm ? UpgradeLevel(owner, (UpgradeKind)arm) : 0, foe = victim.Record[3];
-        int armour = victim.Structure ? UpgradeLevel(foe, UpgradeKind.Walls) : BranchOf(victim) is { } branch ? UpgradeLevel(foe, (UpgradeKind)((int)UpgradeKind.ArchersArmour + (int)branch)) : 0;
+        int armour = through ? 0 : victim.Structure ? UpgradeLevel(foe, UpgradeKind.Walls) : BranchOf(victim) is { } branch ? UpgradeLevel(foe, (UpgradeKind)((int)UpgradeKind.ArchersArmour + (int)branch)) : 0;
         int net = attack - armour; if (net == 0 || net > 0 && !victim.Alive) return;
         if (_terrainCatalog.NextRandomByte() * 100 >= (net > 0 ? AttackStep * net : -ArmourStep * net) * 256) return;
         victim.Health = net > 0 ? before - 2 * lost : before;

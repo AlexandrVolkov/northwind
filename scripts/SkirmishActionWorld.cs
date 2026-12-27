@@ -92,7 +92,7 @@ public sealed partial class Skirmish
     {
         if (Rules.OldAiMaps) EmptyCarrier(actor);
         OriginalBrainUpdate(actor);
-        actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
+        actor.JobText = actor.Mending != 0 ? "Чинит машину" : (actor.Record[0x14] & 7, actor.Record[0x31]) switch
         {
             (4, _) when (actor.Record[0x15] & 15) == 3 => "Ждёт и повторит попытку",
             (4, 0) => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту", (4, 3) => "Доставляет древесину", (4, var ore) => $"Несёт {OreName(ore)} в замок",
