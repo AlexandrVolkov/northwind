@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 260 проверок. Для 241 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 261 проверок. Для 242 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -212,6 +212,7 @@
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
 | [verify_player_away_ai](../tools/verify_player_away_ai.py) | [PlayerAwayAiChecks](../tests/PlayerAwayAiChecks.cs) | Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py) |
+| [verify_player_maps](../tools/verify_player_maps.py) | [PlayerMapsChecks](../tests/PlayerMapsChecks.cs) | Unicorn: 2 валидные поломки (ссылка на павшую цель остаётся 436E, здоровье 912E не убывает); карты 2–9, отряд и войско игрока у замка врага, до 9000 обновлений; [test_player_maps](../tests/test_player_maps.py) |
 | [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | Unicorn 1B594, 01 → 00 |
 | [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
 | [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | Unicorn D42D, 05 → 06 |

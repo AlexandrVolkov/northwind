@@ -168,7 +168,7 @@ public partial class TestRunner
           }
           else Check(false, "An AI building led by its script for the struck-down check"); }
         Run(2);
-        Check(battle.Ruins.Count > 0 && battle.Stones.Count > 0, "The falling building raises dust");
+        Check(battle.Ruins.Count > 0 && battle.Dust.Count > 0, "The falling building raises dust");
         Run(Skirmish.CollapseTicks / 18.2 + 1);
         Check(battle.Ruins.Count == 0 && battle.PoolRuins.Count == 3, $"After the port's collapse the ruins of the pool stay ({battle.PoolRuins.Count} of the factory, the barracks and the struck building)");
         { // 1A65..: the ruin counts +18 down from 1388h by one at every step of the pool, two steps per update

@@ -1239,7 +1239,7 @@ public partial class SkirmishMain : Node2D
             var velocity = new Vector2(BinaryPrimitives.ReadInt32LittleEndian(arrow.AsSpan(0x18)), BinaryPrimitives.ReadInt32LittleEndian(arrow.AsSpan(0x1c))).Normalized();
             if (!DrawEffectSprite(2, arrow)) DrawLine(at - velocity * 9 - new Vector2(0, 16), at - new Vector2(0, 16), new Color("e8dcc0"), 2);
         }
-        foreach (var stone in Battle.Stones)
+        foreach (var stone in Battle.Stones.Concat(Battle.Dust))
         {
             if (Battle.IsPoolDrawn(stone) || (stone[0] == Skirmish.ArrowType && stone[1] == 0) || stone[0] == Skirmish.RockType || stone[1] == 3) continue; Shift(stone);   // the rocks and the remains of the jugs (army 3) are drawn below
             var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(stone.AsSpan(0x10)) / 256f);

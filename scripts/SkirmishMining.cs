@@ -98,7 +98,8 @@ public sealed partial class Skirmish
         public ReadOnlySpan<byte> Record(uint reference) => battle.Find(reference) is { } actor ? actor.Record : default;
         public OreApproach Approach()
         {
-            var target = battle.Find(BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)));
+            uint reference = BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
+            var target = battle.Find(reference) ?? (battle.Rules.OldPlayerMaps || reference == 0 ? null : battle.ActorOf(reference));   // 8A7F asks only the script of the target (the kind of the visitor): a mine that fell in this very pass still lets him in, the tail 4360 takes the reference away
             if (target == null || battle.Rules.OldOwners && target.Team != worker.Team) { worker.Record[0x17] &= 0xbf; return OreApproach.Failed; }
             bool accepts = target.Source.TemplateName switch
             {
