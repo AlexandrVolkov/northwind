@@ -363,7 +363,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetLateRepair(true); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetLateRepair(true); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
         if (game.Battle.CanChooseGift != _gift && (_gift = !_gift)) Tell($"Предводитель может выбрать умение: {KeySettings.Name("hero")} и кнопки над приказами");
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
@@ -440,19 +440,19 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         }
     }
     /// <summary>The reach of the chosen towers (not of the men: the user, 27.12), and of a tower while its place is sought.</summary>
-    public List<Rect2I> Reaches()
+    public List<Reach.Circle> Reaches()
     {
         if (!RemakeSettings.Reach) return [];
         if (game.PlacingBuilding && game.PlacingTemplate is { TemplateIndex: 13 } tower && game.PlacingFactory)
         {
             var cell = CellOf(GetGlobalMousePosition()); if (Panel.Covers(GetViewport().GetMousePosition())) return [];
-            var raw = Convert.FromHexString(tower.RawRecordHex); return [game.PlacingTower == TowerKind.Scout ? Reach.Sight(cell) : Reach.Area(cell, raw, raw[0x72])];
+            var raw = Convert.FromHexString(tower.RawRecordHex); return [game.PlacingTower == TowerKind.Scout ? Reach.Sight(cell) : Reach.Area(new Vector2(cell.X, cell.Y) * 32 + Skirmish.TowerMiddle, raw, raw[0x72])];
         }
-        return [.. game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Structure: true }).Select(Reach.Of).OfType<Rect2I>()];
+        return [.. game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Structure: true }).Select(Reach.Of).OfType<Reach.Circle>()];
     }
     private void DrawReach()
     {
-        foreach (var (from, to) in Reach.Border(Reaches())) { DrawLine((Vector2)from * 32, (Vector2)to * 32, new Color(0, 0, 0, .3f), 3); DrawLine((Vector2)from * 32, (Vector2)to * 32, new Color("ffd36b", .6f), 1.5f); }
+        foreach (var line in Reach.Border(Reaches())) { DrawPolyline(line, new Color(0, 0, 0, .3f), 3, true); DrawPolyline(line, new Color("ffd36b", .6f), 1.5f, true); }
     }
     /// <summary>The ground under a building that is being placed: the cells it may and may not stand on, the reach of the castle and what is missing.</summary>
     private void DrawSite()

@@ -80,7 +80,7 @@ public partial class TestRunner
             Check(all[1].Shots / (float)all[0].Shots is > 1.15f and < 1.35f && all[2].Shots / (float)all[0].Shots is > 1.4f and < 1.6f && all[3].Shots / (float)all[0].Shots is > 1.9f and < 2.1f, "The speed"); if (kind != TowerKind.Plain) Check(all[1].Lost > all[0].Lost && all[3].Lost > all[1].Lost && all[3].Lost > all[0].Lost * 2.5, "The damage");
         }
         b = Fresh(); var guard0 = b.SpawnForTest(13, Site(13), 0); foreach (int g in new[] { 1, 2, 3 }) { b.SetGradeForTest(guard0, g); Check(guard0.Parameters[0x72] == 9 + g && guard0.Parameters[0x47] == Convert.FromHexString(guard0.Template.RawRecordHex)[0x47] + g, "A cell more for a level"); }
-        b = Fresh(); var second = b.SpawnForTest(13, Site(13), 0); second.TowerKind = TowerKind.Scout; second.NoAutoGrade = true; b.SetGradeForTest(second, 1); Check(Skirmish.ScoutSight(second) == 15 && Reach.Of(second)!.Value.Size.X == 31, "The scout sees further");
+        b = Fresh(); var second = b.SpawnForTest(13, Site(13), 0); second.TowerKind = TowerKind.Scout; second.NoAutoGrade = true; b.SetGradeForTest(second, 1); Check(Skirmish.ScoutSight(second) == 15 && Reach.Of(second)!.Value.Radius == 15.5f * 32, "The scout sees further");
         for (int far = 13; far <= 24; far += 11) { b.SetGradeForTest(second, far == 13 ? 1 : 3); Run(b, 1); Check(b.Scouted(second.Cell + new Vector2I(0, far), me) && !b.Scouted(second.Cell + new Vector2I(0, far == 13 ? 16 : 25), me), $"The sight of the scout to {far}"); }
 
         // The improving by itself: the order of the user, ten prices in the stores, no third level while a building is below the second.

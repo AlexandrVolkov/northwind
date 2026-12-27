@@ -93,6 +93,7 @@ public sealed partial class Skirmish
                     case "CancelImprove": For(b => CancelImprove(b)); break;
                     case "AutoGrades": SetAutoGrades(e.Ints[0]); break;
                     case "LateRepair": SetLateRepair(e.Ints[0] != 0); break;
+                    case "RoundShots": SetRoundShots(e.Ints[0] != 0); break;
                     case "SlowMood": SetSlowMood(e.Ints[0] != 0); break;
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;

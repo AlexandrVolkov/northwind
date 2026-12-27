@@ -2107,8 +2107,9 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>World inputs of D895 for one searching settlement: war mask and relations from the diplomacy state.</summary>
     internal IEnemySearchWorld SearchWorldForTest(byte owner) => new SearchWorld(this, owner);
-    private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false) : IEnemySearchWorld
+    private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false, bool gate = false) : IEnemySearchWorld
     {
+        public bool Round => battle.RoundShots && !gate;
         public byte MapWidth => (byte)battle.Map.Width;
         public byte MapHeight => (byte)battle.Map.Height;
         public uint Occupant(int plane, int cell) => battle.Occupancy.Cells[plane * battle.Occupancy.Width * battle.Occupancy.Height + cell];
