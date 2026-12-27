@@ -256,15 +256,20 @@ public partial class TestRunner
             GD.Print($"SCOUT {scout.Cell} {tree} {b.Scouted(foe.Cell, b.Rules.PlayerSlot)}"); if (b.Scouted(foe.Cell, b.Rules.PlayerSlot) && b.Scouted(inside.Cell, b.Rules.PlayerSlot)) { hidden = overlay.Shades.Hidden(); Check(!b.HiddenFrom(foe, b.Rules.PlayerSlot) && b.UnderTrees(foe) && b.UnderTrees(inside) && hidden.Contains(foe) && hidden.Contains(inside), "Shown by the scout they are outlines, not whole figures over the trees"); } else Check(false, "The scout tower has the wood in its sight");
             game.FocusWorld(inside.Position); await Frames(2); await Shot("remake-scouted-forest");
             Check(overlay.Pointer.Shown && !overlay.Pointer.Plain && game.Hud.PointerElsewhere, "The pointer over the battle");
-            async System.Threading.Tasks.Task Cursor((ushort First, ushort Last) family)
+            async System.Threading.Tasks.Task Cursor((ushort First, ushort Last) family, Vector2? over = null)
             {
-                await Frames(2); if (!drawn) return; Input.WarpMouse(game.GetCanvasTransform() * (open.Position + new Vector2(60, 60))); await Frames(2); game.ScrollMap(.001); game.Hud._Process(.1);
+                await Frames(2); if (!drawn) return; Input.WarpMouse(game.GetCanvasTransform() * (over ?? open.Position + new Vector2(60, 60))); await Frames(2); game.ScrollMap(.001); game.Hud._Process(.1);
                 Check(game.CursorFamily == family && game.Hud.CursorFrame >= family.First && game.Hud.CursorFrame <= family.Last, $"The pointer itself has the sign ({game.CursorFamily}, {game.Hud.CursorFrame}, wanted {family})");
             }
             // The right button: the cursor and the ring of the tools of the panel, the arrows for a walk and the skull over a foe.
             game.Selection.Clear(); game.Selection.Add(open.Id); game.FocusWorld(open.Position); await Frames(2); var field = open.Position + new Vector2(0, 40); overlay._Process(.9);
             Check(overlay.SignAt(field) == null, "The plain arrow over the ground"); game.IssueOrder(field); Check(overlay.SignAt(field) == OriginalOrderCursor.Move, "The right button on the ground: the arrows of a walk"); await Cursor(OriginalOrderCursor.Move); await Shot("remake-right-walk");
             overlay._Process(.9); Check(overlay.SignAt(field) == null, "and the arrow again");
+            // A worker sent into the forest: the chips of the tool «Рубить лес».
+            var axe = b.SpawnForTest(b.WorkerTemplate.TemplateIndex, open.Cell + new Vector2I(1, 0), 0); game.Selection.Clear(); game.Selection.Add(axe.Id);
+            var wood = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(c => b.Harvestable(c) && b.At((Vector2)c * 32 + Vector2.One * 16) == null).OrderBy(c => c.DistanceSquaredTo(axe.Cell)).First(); var trunk = (Vector2)wood * 32 + Vector2.One * 16; overlay._Process(.9);
+            game.FocusWorld(trunk); await Frames(2); game.IssueOrder(trunk); Check(overlay.SignAt(trunk) == OriginalOrderCursor.Timber, $"The worker is sent to fell: the chips ({axe.Title}, {overlay.SignAt(trunk)})"); await Cursor(OriginalOrderCursor.Timber, trunk); await Shot("remake-right-timber");
+            overlay._Process(.9); game.Selection.Clear(); game.Selection.Add(open.Id); game.IssueOrder(trunk); Check(overlay.SignAt(trunk) == OriginalOrderCursor.Move, "A soldier only goes there"); overlay._Process(.9); game.FocusWorld(open.Position); await Frames(2);
             var prey = (from y in Enumerable.Range(-4, 9) from x in Enumerable.Range(-4, 9) let c = open.Cell + new Vector2I(x, y) where !b.InForestCell(c) && b.CanStand(open, c) && c.DistanceTo(open.Cell) > 2 orderby c.DistanceSquaredTo(open.Cell) select b.SpawnForTest(0, c, 1)).First();
             Check(overlay.SignAt(prey.Position) == null, "A peaceful neighbour is no prey"); game.IssueOrder(prey.Position); game.IssueOrder(prey.Position); overlay._Process(.9); Check(b.AtWar(open, prey), "Two clicks begin the war");
             Check(b.Attackable(prey) && overlay.SignAt(prey.Position) is { } skull && skull == OriginalOrderCursor.For(2, b.PlayerObjectClass(prey)) && skull != OriginalOrderCursor.Target, $"The skull over a foe ({overlay.RightClick(prey)}, {overlay.SignAt(prey.Position)})");

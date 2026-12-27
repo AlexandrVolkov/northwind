@@ -312,7 +312,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
                 3 => target != null && game.Battle.Attackable(target) ? new(OrderChain.Kind.Strike, cell, target.Id) : new(OrderChain.Kind.March, cell),
                 _ => ground ? new(OrderChain.Kind.Walk, cell) : Chain.Meaning(game.Selection, world, cell),
             };
-            if (Chain.Add(game.Selection, step)) { game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color(step.Kind is OrderChain.Kind.March or OrderChain.Kind.Strike ? "ff6a4a" : "7fe08a")); } else Tell("Этот приказ в цепочку не добавить");
+            if (Chain.Add(game.Selection, step)) { game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color(step.Kind is OrderChain.Kind.March or OrderChain.Kind.Strike ? "ff6a4a" : "7fe08a"), step.Kind == OrderChain.Kind.Timber); } else Tell("Этот приказ в цепочку не добавить");
             if (button == MouseButton.Left) _chaining = true; return true;
         }
         if (button == MouseButton.Left && game.PendingOrder == 3)
@@ -337,15 +337,15 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     }
     private bool _gift;
     private static readonly Color Strike = new("ff6a4a"), Walk = new("7fe08a");
-    private void Mark(Vector2 at, Color color)
+    private void Mark(Vector2 at, Color color, bool timber = false)
     {
         _mark = (at, color, .6);
-        if (color != Strike) { _sign = (OriginalOrderCursor.Move, .7); return; }
+        if (color != Strike) { _sign = timber ? (OriginalOrderCursor.Timber, .9) : (OriginalOrderCursor.Move, .7);   // two blows of the axe return; }
         var target = game.Pick(at); _sign = (OriginalOrderCursor.For(2, target == null ? null : game.Battle.PlayerObjectClass(target)), .7);
     }
     /// <summary>The cursor of the order just given, the same as the tools of the panel have: the arrows of a walk, the skull of a strike.</summary>
     private ((ushort First, ushort Last) Family, double Left) _sign;
-    private void NoteOrder(Vector2 at, bool strike) { if (game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Alive: true, Structure: false })) Mark(at, strike ? Strike : Walk); }
+    private void NoteOrder(Vector2 at, int mode) { if (game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Alive: true, Structure: false })) Mark(at, mode == 2 ? Strike : Walk, mode == 4); }
     /// <summary>The cursor in place of the arrow: the order just given, then what the right button would strike.</summary>
     public (ushort First, ushort Last)? SignAt(Vector2 world)
     {

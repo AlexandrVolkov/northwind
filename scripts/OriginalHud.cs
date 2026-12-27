@@ -135,6 +135,8 @@ public partial class OriginalHud : Node2D
     }
     /// <summary>For a game with windows of its own (docs/remake.md): the pointer is drawn by it, over everything. Off in the port.</summary>
     public bool PointerElsewhere { get; set; }
+    /// <summary>One frame of the cursors of the game, its corner at the place.</summary>
+    public void DrawCursorFrame(CanvasItem on, Vector2 at, int frame) { if (_cursor != null && _cursorTexture != null) on.DrawTextureRectRegion(_cursorTexture, new Rect2(at, new Vector2(32, 32)), _cursor.Region(frame - _cursor.FirstSprite)); }
     public void DrawPointer(CanvasItem on, Vector2 at, bool arrow = false)
     {
         if (_cursor == null || _cursorTexture == null) return;
