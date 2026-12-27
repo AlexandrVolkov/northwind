@@ -65,7 +65,7 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
-        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay);
+        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay); await SettingsChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -277,6 +277,53 @@ public partial class TestRunner
         var another = Foe(1); Run(6, () => false); var close = b.SpawnForTest(10, place + Vector2I.Right, 1); close.Record[3] = (byte)b.Rules.EnemySlot; int health = close.Health; Run(600, () => close.Health < health || !close.Alive); Check(close.Health < health && keeper.Cell == place, $"and strikes who stands beside him ({health} → {close.Health}, {keeper.Cell})");
         var data = SkirmishSave.Capture(b, "check", 1, image: true); var again = SkirmishMain.RestoreSkirmish(data); Check(again.Find(keeper.Id)!.Holding && !again.Find(rover.Id)!.Holding, "The save remembers it"); again.Dispose();
         b.Move([keeper.Id], corner + new Vector2I(4, 4)); Check(!keeper.Holding, "The next order lets him go"); Run(300, () => keeper.Cell != place); Check(keeper.Cell != place, "and he walks");
+    }
+    /// <summary>The window «Настройки»: own keys, the size of the panel, the colours; the ground under a building that is placed.</summary>
+    private async System.Threading.Tasks.Task SettingsChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async System.Threading.Tasks.Task Key_(Key code) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true }); await Frames(2); }
+        game.Restart(); await Frames(2); var b = game.Battle; b.FrameBudgetMs = 0; var panel = overlay.Panel; bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false; void Left(Rect2 r) => panel.Press(r.GetCenter(), MouseButton.Left);
+        Rect2 Row(string id) => panel.BindRect(Array.FindIndex(KeySettings.All, a => a.Id == id));
+        try
+        {
+            var windows = Enumerable.Range(0, KeySettings.All.Length).Select(panel.BindRect).ToList(); Check(windows.All(r => windows.Count(o => o.Intersects(r)) == 1), "The rows of the keys do not overlap");
+            panel.Press(new Vector2(400, 20), MouseButton.Left); await Frames(2); Check(overlay.SettingsPage == 0 && game.TimeStopped, "«Настройки» of the menu opens the window, the time stands"); await Key_(Key.Escape); Check(overlay.SettingsPage == null, "Esc closes it"); await Key_(Key.F7); Check(overlay.SettingsPage == 0, "F7 opens it");
+            Left(Row("army")); Check(overlay.Binding == "army", "A row waits for a key"); await RemakeShot("remake-keys"); await Key_(Key.J); Check(overlay.Binding == null && KeySettings.Of("army") == Key.J, "The whole army is on J");
+            Left(Row("hero")); await Key_(Key.J); Check(KeySettings.Of("hero") == Key.J && KeySettings.Of("army") == Key.F1, "A taken key changes places");
+            Left(Row("hero")); await Key_(Key.Q); Check(overlay.Binding == "hero" && KeySettings.Of("hero") == Key.J, "A letter of the grid of the buildings is refused"); await Key_(Key.F9); Check(KeySettings.Of("hero") == Key.J, "and a key of the port"); await Key_(Key.Escape); Check(overlay.Binding == null && overlay.SettingsPage == 0, "Esc leaves the key alone");
+            Left(Row("M")); await Key_(Key.N); Check(KeySettings.Of("M") == Key.M, "An order does not take the key of the map"); await Key_(Key.R); Check(KeySettings.Of("M") == Key.R, "but takes a free letter"); await Key_(Key.F7);
+            game.SelectOne(b.PlayerCastle.Id); await Key_(Key.J); Check(game.Selection.SetEquals([b.Hero.Id]), "J selects the leader now"); await Key_(Key.R); Check(game.PendingOrder == 2, "R orders to walk"); game.CancelOrder(); await Key_(Key.M); Check(game.PendingOrder == 0, "M does not any more");
+            game.SelectOne(b.PlayerCastle.Id); double at = b.Elapsed; await Key_(Key.F2); Check(game.Selection.Contains(b.PlayerCastle.Id) && game.Battle == b && b.Elapsed >= at, "A key without an action does not reach the port"); await Key_(Key.R); Check(game.PendingOrder == 0, "The grid of the buildings stays"); await Key_(Key.Escape); game.CancelOrder();
+            await Key_(Key.F7); Left(panel.SetRect(1)); Check(KeySettings.ByGrid && KeySettings.Letter("M") == "Q" && KeySettings.Of("hero") == Key.F1, "The set QWERT"); await Key_(Key.F7); game.SelectOne(b.Hero.Id); await Key_(Key.Q); Check(game.PendingOrder == 2, "Q orders to walk"); game.CancelOrder();
+            await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "J", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.J && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
+
+            Left(panel.PageRect(1)); Check(overlay.SettingsPage == 1, "The page «Вид»"); float unit = panel.Unit;
+            foreach (int size in RemakeSettings.Sizes)
+            {
+                Left(panel.SizeRect(Array.IndexOf(RemakeSettings.Sizes, size))); await Frames(2); var view = game.GetViewportRect();
+                Check(Mathf.IsEqualApprox(panel.Unit, unit * size / 100, .002f) || panel.Wide <= 1401, $"The panel of {size} % ({panel.Unit:0.###})"); var shown = new[] { panel.MiniRect, panel.CardRect, panel.InfoRect, panel.PageRect(0), panel.SizeRect(4), panel.BindRect(11), panel.HeroRect, panel.MenuRect };
+                Check(shown.All(r => view.Grow(1).Encloses(new Rect2(panel.ToScreen(r.Position), r.Size * panel.Unit))), "stands inside the window"); Check(!panel.MenuRect.Intersects(panel.GoodsRect), "The upper planks do not meet");
+                if (size is 80 or 120) await RemakeShot($"remake-size{size}");
+            }
+            Left(panel.SizeRect(2)); Left(panel.ColorRect(1)); Check(RemakeSettings.ColorBlind && RemakePanel.HealthColor(1) == RemakeSettings.Good && RemakeSettings.Good.B > RemakeSettings.Good.R, "The colours for the colour-blind"); await RemakeShot("remake-colors"); Left(panel.ColorRect(0));
+            Left(panel.PageRect(2)); var before = CheatSettings.Chosen; try { Left(panel.CheatRect(5)); Check(CheatSettings.Chosen == (before ^ SkirmishCheats.OpenMap), "A cheat is switched in the window"); await RemakeShot("remake-cheatpage"); } finally { CheatSettings.Set(before); }
+            await Key_(Key.F7); Check(overlay.SettingsPage == null, "F7 closes the window");
+        }
+        finally { KeySettings.Use(false); RemakeSettings.Set(size: 100, colorBlind: false); RemakeSettings.Keep = kept; overlay.SettingsPage = null; }
+
+        // The ground under a farm.
+        game.SelectOne(b.PlayerCastle.Id); var farm = panel.Commands.Card().First(c => c.Item?.Template.Name == "Ферма"); panel.Commands.Press(farm); var template = game.PlacingTemplate!; var home = b.PlayerCastle.Cell;
+        var cells = (from y in Enumerable.Range(-16, 33) from x in Enumerable.Range(-16, 33) select home + new Vector2I(x, y)).Where(b.Inside).ToList(); bool Free(Vector2I c) => overlay.SiteCells(c, template).TrueForAll(k => k.Free);
+        Check(overlay.SiteCells(home, template).Count == template.Construction.FootprintWidth * template.Construction.FootprintHeight && !Free(home) && overlay.WhyNot(home, template, false) == "Место занято или не подходит", "On the castle the cells are red");
+        Check(cells.All(c => !game.PlacementClear(c) || Free(c) && overlay.WhyNot(c, template, true) == ""), "A place that is allowed has only green cells"); Check(cells.All(c => (b.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear && game.Explored(c)) == game.PlacementClear(c)), "and the check is that of the port");
+        var spot = cells.Where(game.PlacementClear).MinBy(c => (c - home).LengthSquared()); game.FocusWorld((Vector2)spot * 32);
+        if (DisplayServer.GetName() != "headless")
+        {
+            await Frames(2); async System.Threading.Tasks.Task Point(Vector2I c) { Input.WarpMouse(game.GetViewportRect().Size.Min(GetViewport().GetCanvasTransform() * ((Vector2)c * 32 + Vector2.One * 16))); await Frames(3); }
+            await Point(spot); await RemakeShot("remake-site"); await Point(home + new Vector2I(2, 1)); await RemakeShot("remake-site-bad");
+        }
+        for (int k = 0; k < 40 && b.CanAfford(template) && cells.Where(game.PlacementClear).Select(c => (Vector2I?)c).FirstOrDefault(c => c != spot) is { } next; k++) b.BuildFarm(next); spot = cells.First(c => Free(c) && c != spot); Check(!b.CanAfford(template) && !game.PlacementClear(spot) && overlay.WhyNot(spot, template, true) is { Length: > 0 } missing && !missing.StartsWith("Слишком"), $"Without money it says what is missing ({overlay.WhyNot(spot, template, true)})"); game.CancelOrder(); await Key_(Key.Escape);
     }
     /// <summary>The speed, the places of the camera, Tab in a squad.</summary>
     private async System.Threading.Tasks.Task ViewChecks(SkirmishMain game, RemakeOverlay overlay)

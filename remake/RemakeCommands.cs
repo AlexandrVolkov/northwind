@@ -43,6 +43,7 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
             card.Add(new(9, "G", producers.Repeats(maker.Id) ? "Повтор заказов включён" : "Повторять заказы", null, null, true, producers.Repeats(maker.Id), Repeat: true));
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true));
+        if (First is { Structure: false }) for (int k = 0; k < card.Count; k++) card[k] = card[k] with { Key = KeySettings.Letter(card[k].Key) };   // the player's own letters
         return card;
     }
     private List<SkirmishActor> Soldiers() => game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList();
@@ -52,7 +53,7 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
 
     private static (int Cell, string Key)? Place(InterfaceSlot slot) => (slot.Mode, slot.RawGroup) switch
     {
-        (0, 1) => (1, "S"), (1, 2) => (0, "M"), (2, 3) => (4, "A"), (4, 4) => (5, "G"), (8, 7) => (6, "V"), (0, 5) => (7, "C"), (6, 6) => (5, "C"), (5, _) => (10, "B"), (11, _) => (11, "I"),
+        (0, 1) => (1, "S"), (1, 2) => (0, "M"), (2, 3) => (4, "A"), (4, 4) => (5, "G"), (8, 7) => (6, "V"), (0, 5) => (7, "K"), (6, 6) => (5, "C"), (5, _) => (10, "B"), (11, _) => (11, "I"),
         (9, _) => (0, "Q"),
         _ => slot.Label switch
         {
