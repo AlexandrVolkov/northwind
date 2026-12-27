@@ -85,6 +85,19 @@ public partial class TestRunner
         var overlay = game.GetChildren().OfType<RemakeOverlay>().Single(); await AlertChecks(game, overlay); await RuleChecks(game, overlay);
         director.QueueFree(); game.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); if (drawn) RenderingServer.RenderLoopEnabled = true;
     }
+    /// <summary>The mode <c>remake-look</c>: every map in high resolution, for the eye (LOOK_MAP=2,10; LOOK_AT=x,y in cells; build/remake-map-N.png).</summary>
+    private async System.Threading.Tasks.Task RemakeLook()
+    {
+        string Env(string name) => System.Environment.GetEnvironmentVariable(name) ?? ""; if (DisplayServer.GetName() != "headless") RenderingServer.RenderLoopEnabled = false; int before = MapAssets.Current;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); var director = RemakeDirector.Install(GetTree());
+        foreach (int map in (Env("LOOK_MAP") is { Length: > 0 } maps ? maps : "2,3,4,5,6,7,8,9,10").Split(',').Select(int.Parse))
+        {
+            MapAssets.Current = map; var game = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(game); for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            game.Battle.SetCheats(SkirmishCheats.OpenMap); game.ShowFog = false; if (Env("LOOK_AT") is { Length: > 0 } at) { var c = at.Split(',').Select(int.Parse).ToArray(); game.FocusWorld(new(c[0] * 32, c[1] * 32)); } else game.FocusWorld((game.Battle.Actors.FirstOrDefault(a => a.Team != 0 && a.Structure && a.Index02 == 2) ?? game.Battle.Actors.First(a => a.Team != 0 && a.Alive)).Position);
+            await RemakeShot($"remake-map-{map}"); game.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        MapAssets.Current = before; director.QueueFree();
+    }
     /// <summary>A picture of the window. Nothing is drawn between the pictures (<c>RenderLoopEnabled</c>): the software renderer of the cloud is slow.</summary>
     private async System.Threading.Tasks.Task RemakeShot(string name)
     {
@@ -298,6 +311,13 @@ public partial class TestRunner
         }
         overlay.ShowJournal(null);
 
+        // The statistics.
+        var counts = overlay.Statistics; counts.Restore(null); b.SetResources(new(5000, 5000, 5000, 40)); var fallen = b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(3, 7), 0); int stood = counts.Now(-1).Units["Ополченец"];
+        Check(b.QueueWorker(), "A worker is ordered"); for (int k = 0; k < 900 && !counts.Sum(-1, false).Units.ContainsKey("Рабочий"); k++) b.Advance(1.01 / b.Rules.TicksPerSecond); fallen.Record[0x19] = 0; for (int k = 0; k < 20; k++) b.Advance(1.01 / b.Rules.TicksPerSecond);
+        counts.Tick(1); var sum = counts.Sum(-1, false); Check(sum.Units["Рабочий"][0] == 1 && sum.Units["Ополченец"][1] == 1 && counts.Now(-1).Units["Ополченец"] == stood - 1, $"One is made, one has died ({string.Join("; ", sum.Units.Select(u => u.Key + " " + string.Join(" ", u.Value)))})");
+        Check(sum.Of(Statistics.Row.Army)[2] < 0 && sum.Of(Statistics.Row.Dead)[2] < 0 && sum.Seconds > 5, $"They have their price ({sum.Of(Statistics.Row.Army)[2]}, {sum.Of(Statistics.Row.Dead)[2]}, {sum.Seconds})");
+        overlay.ShowJournal(4); for (int k = 0; k < 200; k++) b.Advance(1.01 / b.Rules.TicksPerSecond); await RemakeShot("remake-counts"); panel.Press(panel.CountScope(true).GetCenter(), MouseButton.Left); Check(overlay.CountsAll, "The whole campaign"); panel.Press(panel.CountRect(1).GetCenter(), MouseButton.Left); Check(overlay.CountsOf == 3, "The page of Илья"); await RemakeShot("remake-counts-foe"); panel.Press(panel.CountRect(0).GetCenter(), MouseButton.Left); overlay.CountsAll = false; overlay.ShowJournal(null);
+
         // A save keeps the journal, the groups, the rally point, the repeat, the march and the chain.
         var men = Enumerable.Range(0, 3).Select(k => b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(k, 6), 0)).ToList(); game.SelectOne(men[0].Id); overlay.Groups.Assign(game, 4); overlay.Rally.Set(b.PlayerCastle, b.PlayerCastle.Cell + new Vector2I(6, 6));
         Check(overlay.Marches.Order([men[1].Id], men[1].Cell + new Vector2I(8, 4)) && overlay.Chain.Patrol([men[2].Id], men[2].Cell + new Vector2I(6, 5)) && overlay.Chain.Add([men[0].Id], new(OrderChain.Kind.Walk, men[0].Cell + new Vector2I(0, 5))) && overlay.Chain.Add([men[0].Id], new(OrderChain.Kind.Walk, men[0].Cell + new Vector2I(4, 5))), "Orders before the save"); overlay.TickOrders();
@@ -305,7 +325,7 @@ public partial class TestRunner
         try
         {
             Check(game.SaveGame(file, "Место") && game.LoadGame(file) && game.Battle != b, "Saved and loaded"); var now = game.Battle; now.FrameBudgetMs = 0;
-            Check(overlay.Journal.Entries.SequenceEqual(lines), "The journal is back"); Check(overlay.Groups.Members(now, 4).Select(a => a.Id).SequenceEqual([men[0].Id]) && overlay.Rally.Of(now.PlayerCastle.Id) == goal && goal != null, "the group and the rally point too");
+            Check(overlay.Journal.Entries.SequenceEqual(lines), "The journal is back"); Check(overlay.Statistics.Sum(-1, false).Units["Ополченец"][1] == 1 && now.Booked != null, "The statistics too, and they go on"); Check(overlay.Groups.Members(now, 4).Select(a => a.Id).SequenceEqual([men[0].Id]) && overlay.Rally.Of(now.PlayerCastle.Id) == goal && goal != null, "the group and the rally point too");
             Check(overlay.Marches.Marches(men[1].Id) && overlay.Chain.Patrols(men[2].Id) && overlay.Chain.Ahead(men[0].Id).SequenceEqual(steps) && steps.Count == 2, $"the march, the patrol and the chain ({steps.Count}, {overlay.Chain.Ahead(men[0].Id).Count})"); await Frames(3); Check(overlay.Journal.Entries.Count == lines.Count, "Nothing is told twice after the load");
             var man = now.Find(men[0].Id)!; for (int k = 0; k < 600 && overlay.Chain.Has(man.Id); k++) { now.Advance(2 / now.Rules.TicksPerSecond); overlay.TickOrders(); } Check((man.Cell - steps[1].Cell).Length() < 3, $"The chain goes on to its end ({man.Cell}, {steps[1].Cell})");
             var plain = SkirmishSave.Read(file) with { Extra = null }; SkirmishSave.Write(file, plain, now); Check(SkirmishSave.Read(file).Extra == null && game.LoadGame(file) && overlay.Journal.Entries.Count == 0 | overlay.Rally.Of(game.Battle.PlayerCastle.Id) == null, "A save of the port is loaded with an empty journal");

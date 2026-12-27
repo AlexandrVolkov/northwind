@@ -2,7 +2,7 @@ using System.Text.Json;
 using Godot;
 namespace Northwind.Remake;
 
-/// <summary>What the remake adds to a save of the port (<see cref="SkirmishReplay"/> keeps it as a line it does not read): the journal, the groups, the rally points, the repeated orders, the marches and the chains.</summary>
+/// <summary>What the remake adds to a save of the port (<see cref="SkirmishReplay"/> keeps it as a line it does not read): the journal, the groups, the rally points, the repeated orders, the marches, the chains and the statistics.</summary>
 public sealed class RemakeState
 {
     public sealed record Point(uint Id, int X, int Y);
@@ -17,6 +17,7 @@ public sealed class RemakeState
     public List<Row> Repeats { get; set; } = [];
     public List<March> Marches { get; set; } = [];
     public List<Chain> Chains { get; set; } = [];
+    public Statistics.Kept Counts { get; set; } = new();
 
     public string Write() => JsonSerializer.Serialize(this);
     /// <summary>A line that cannot be read, or none (a save of the port): an empty state.</summary>

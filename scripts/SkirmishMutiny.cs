@@ -46,6 +46,7 @@ public sealed partial class Skirmish
         var mine = StoresOf(rebel); var half = new ResourceQuad(mine.First >> 1, mine.Second >> 1, mine.Third >> 1, mine.Fourth >> 1); var theirs = StoresOf(recipient);
         if (rebel == Rules.PlayerSlot) SetResources(half); else SetAiResources(rebel, half);
         SetAiResources(recipient, new ResourceQuad(theirs.First + half.First, theirs.Second + half.Second, theirs.Third + half.Third, theirs.Fourth + half.Fourth));
+        Booked?.Invoke(new(LedgerKind.MutinyBegins, rebel, half.First, half.Second, half.Third, null, recipient));
         uint budget = U32(_aiBlocks[rebel], 0x19e9) >> 1;
         SyncObjectPool();
         var actors = Actors.Where(a => a.Record[3] == rebel && a.PoolRecord >= 0).GroupBy(a => a.PoolRecord).ToDictionary(g => g.Key, g => g.First()); uint start = ObjectPool.Hint(rebel);
@@ -59,7 +60,7 @@ public sealed partial class Skirmish
             if (actor != null) HandOver(actor, recipient);   // a record without an actor (what a hand-over has left behind, for a moment) only costs its price: ADAPTER
         }
         _diplomacyRules.Send(Diplomacy, 0x0f, rebel, recipient, 0, 0); SyncParticipants();
-        Mutinied?.Invoke(rebel, recipient);
+        Booked?.Invoke(new(LedgerKind.MutinyEnds, rebel, 0, 0, 0, null, recipient)); Mutinied?.Invoke(rebel, recipient);
     }
 
     /// <summary>116BA: the first participant from the number 3 on with the strength +19F1 of at most 1999 takes the character <paramref name="character"/>, 1000 of each store, 50 people and the strength 2000, and begins a castle of his army at a
