@@ -733,7 +733,7 @@ public partial class SkirmishMain : Node2D
             case (11, _) when unit.Hero: OpenInventory(); break;   // «Выбор» of the leader (ARMY__02 template 20): 61C7 dispatches the mode 0Bh to 5593   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
             case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): if (Battle.StartProduction(unit)) BuildMenuOpen = false; break;   // slot 4: 622F → 4938 closes the list, 623D the next action 4, the script produces (FS:49)
-            case (0, _) when slot.Label == "Отмена" && Skirmish.ScriptProducer(unit): Battle.StopProduction(unit); break;   // slot 0: the next action 0, A879 gives the price back (AA65) and keeps the queue
+            case (0, _) when slot.Label == "Отмена" && unit.Structure: Battle.StopProduction(unit); break;   // slot 0: the next action 0, A879 gives the price back (AA65) and keeps the queue
             case var _ when slot.Label is "Открыть" or "Закрыть" or "Автомат" && unit.Source.TemplateName == "Ворота": Battle.SetGateMode(unit, slot.Label == "Открыть" ? 1 : slot.Label == "Закрыть" ? 0 : 2); break;
             case var _ when slot.Label == "Разрушить" && unit.Structure: Battle.Demolish(unit); break;
             default: Battle.Log($"Приказ «{slot.Label}» ещё не перенесён."); break;

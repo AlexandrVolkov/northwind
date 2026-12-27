@@ -88,9 +88,11 @@ public sealed partial class Skirmish
     public bool StopProduction(SkirmishActor producer)
     {
         LogOrder("Halt", [producer.Id]);
-        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || (producer.Record[0x14] & 7) != 4) return false;
+        if (Paused || Outcome != "" || !producer.Alive || !(ScriptProducer(producer) && (producer.Record[0x14] & 7) == 4 || producer.Team == 0 && Mending(producer))) return false;
         producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 0); return true;
     }
+    /// <summary>The script mends the building: the state 1 with +0F = 1 (while it is raised +0F is 0). «Отмена» ends it (C80D).</summary>
+    public bool Mending(SkirmishActor building) => building.Structure && ScriptOrders(building) && (building.Record[0x14] & 7) == 1 && building.Record[0x0f] == 1;
     /// <summary>A producer led by its WRK script: the player's (<see cref="ScriptProducer"/>) or an AI's (<see cref="AiScriptProducer"/>).</summary>
     internal bool ScriptLed(SkirmishActor actor) => ScriptProducer(actor) || AiScriptProducer(actor);
     /// <summary>The template is a line of the producer's WRK table (the legacy QueueMilitia puts the militia, which the castle's table lacks, into the castle's queue: the adapter TickProduction makes it).

@@ -126,10 +126,12 @@ public partial class TestRunner
         int full = factory.Template.InitialCondition;
         factory.Record[0x19] = (byte)(full - 30);
         var before = battle.Resources;
-        Check(battle.StartRepair(factory) && factory.Repairing, "The repair of a damaged building starts");
+        Check(battle.StartRepair(factory) && factory.Record[0x14] == 0x48, "«Ремонт» gives the script the next action 1"); battle.Advance(1 / 18.2);
+        Check(battle.Mending(factory), "The script mends the building with +0F = 1: the panel holds only «Отмена»");
+        Check(battle.StopProduction(factory), "«Отмена» stops the repair"); battle.Advance(1 / 18.2); battle.Advance(1 / 18.2); Check(!battle.Mending(factory) && battle.StartRepair(factory), "The repair stops and starts again");
         Run(120);
         var after = battle.Resources;
-        Check(factory.Record[0x19] >= full && !factory.Repairing, $"The repair restores the condition ({factory.Record[0x19]} of {full})");
+        Check(factory.Record[0x19] >= full && !battle.Mending(factory), $"The repair restores the condition ({factory.Record[0x19]} of {full})");
         Check(after.First < before.First || after.Second < before.Second || after.Third < before.Third, "The repair is paid from the stores");
         Check(!battle.StartRepair(factory), "A sound building needs no repair");
         // The AI repairs its damaged buildings by itself, paying from its stores.
@@ -142,7 +144,7 @@ public partial class TestRunner
         Check(aiAfter.First != aiBefore.First || aiAfter.Second != aiBefore.Second || aiAfter.Third != aiBefore.Third, "The AI's repair is paid from its stores");
         // Collapse: the construction frames run backwards, the building then vanishes for good.
         // «Разрушить»: the script's state 5 ends in FS:12D = CCC4 (condition 1), the frame tail C8E0 makes the condition negative and lets it fall to FAh, then removes the building (98CC).
-        Check(battle.Demolish(factory) && factory.Alive && factory.Record[0x14] == 5, "The order «Разрушить» puts the factory script into the state 5");
+        Check(battle.Demolish(factory) && factory.Alive && factory.Record[0x14] == 0x68, "The order «Разрушить» gives the factory script the next action 5"); battle.Advance(1 / 18.2); Check(factory.Alive && factory.Record[0x14] == 5, "The script takes the state 5 at the end of its turn");
         int updates = 0;
         for (; updates < 10 && factory.Alive; updates++) battle.Advance(1 / 18.2);
         Check(!factory.Alive && factory.Record[0x19] == 0xff && factory.Collapsing && battle.Ruins.Count == 0 && battle.PoolRuins.Count == 0, $"A demolished building is not removed at once: CCC4 leaves the condition 1, the frame tail C8E0 turns the drop into FFh and the building stays ({updates} updates, +19 {factory.Record[0x19]:X})");

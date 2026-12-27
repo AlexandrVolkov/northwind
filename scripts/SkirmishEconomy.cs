@@ -177,6 +177,8 @@ public sealed partial class Skirmish
         Actors.Add(mill); Occupancy.WriteFootprint(mill.Parameters[3], mill.Parameters[4], 1, (uint)mill.Position.X, (uint)mill.Position.Y, mill.Id); BuildingLaid(mill);
         Log("Лесопилка строится. Рабочий сможет сдавать сюда древесину после завершения."); return mill;
     }
+    /// <summary>The buttons of the panel of a finished building lead its script. The repair by itself (<see cref="SkirmishRules.AutoRepair"/>, the remake) keeps the one beside the work.</summary>
+    private bool ScriptOrders(SkirmishActor building) => !Rules.OldPanelOrders && !Rules.AutoRepair && building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15;
     /// <summary>The «Ремонт» button (command slot 1, state 48h → 1 with WorkFlags = 1, docs/building-command-lifecycle.md): the building's condition rises by one
     /// every DAT[57] updates and each step pays DAT[8C, 90, 94] from the player's stores (the maintenance step C80D); it stops when the stores run dry or the condition
     /// reaches DAT[45].</summary>
@@ -185,6 +187,11 @@ public sealed partial class Skirmish
         LogOrder("Repair", [building.Id], byAi ? 1 : 0);
         if (Paused || Outcome != "" || (building.Team != 0 && !byAi) || !building.Structure || !building.Alive || building.Ruined || building.ConstructionRemaining > 0 || building.Repairing) return false;
         if ((sbyte)building.Record[0x19] >= building.Template.InitialCondition) { if (!byAi) Log($"{building.Source.TemplateName}: ремонт не нужен."); return false; }
+        if (ScriptOrders(building) && !byAi)
+        {
+            // 61C7 → 623D: the next action 1; the script ends what it does (A879 gives the price of the unit in work back), then mends with the +0F = 1: nothing else goes on meanwhile and the panel holds only «Отмена».
+            building.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(building.Record[0x14], 1); Log($"{building.Source.TemplateName}: идёт ремонт."); return true;
+        }
         building.Repairing = true; building.RepairFlags = building.Record[0x0f]; building.Record[0x16] = 0;
         if (!byAi) Log($"{building.Source.TemplateName}: идёт ремонт.");
         return true;
@@ -217,11 +224,11 @@ public sealed partial class Skirmish
     public bool Demolish(SkirmishActor building)
     {
         LogOrder("Demolish", [building.Id]);
-        if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle) return false;
+        if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle && !ScriptOrders(building)) return false;   // the castle of the original has the button too (+0F = 24h, WRK 25D)
         building.Repairing = false;
         // The order «Разрушить» (slot 5: 25D) puts the script into the state 5, whose handler ends in FS:12D = CCC4 (the condition 1); the frame tail C8E0 then turns the drop into a negative condition
         // and the building collapses (the skirmish's collapse, see ObjectUpdated). Setting +14 = 5 stands in for the order handlers of the panel (adapter); the buildings without a script, the gates and those under construction keep the direct removal.
-        if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = 5; building.Demolished = true; return true; }
+        if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = ScriptOrders(building) ? OriginalBuildingLifecycle.QueueDirectCommand(building.Record[0x14], 5) : (byte)5; building.Demolished = true; return true; }
         building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true); return true;
     }
     public TemplateEntry FactoryTemplate => _templates.Armies["ARMY__02.DAT"].Templates[15];
