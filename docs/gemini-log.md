@@ -1621,3 +1621,15 @@
 - `C08` (`scripts/SkirmishBribe.cs:Overlooked`): учитывает только `Rules.PlayerSlot`, поэтому союзники игрока бьют его оборотня, а сам оборотень по `HostileMask` прежнего народа бьёт союзников и мирных соседей игрока.
 - `C09` (`remake/OrderChain.cs:Give` и `scripts/SkirmishBribe.cs:StepTurncoats`): отложенная атака `Shift` и ведение оборотня не проверяют `HiddenFrom` при уходе цели в лес.
 Проверки: `python3 tools/target_choice_audit.py --check` OK, `python3 -W default -m unittest tests/test_target_choice.py -v` (5/5 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок по 348 документам).
+
+## G167: Клавиши: занятые дважды и молчащие — 2026-12-27
+Коммиты: см. git log (`G167:`)
+Сделано: создан инструмент `tools/remake_keys_audit.py` (`--write` / `--check`, без хрупких хешей), сгенерирован отчёт `docs/remake-keys.md` и добавлен тест на двойную клавишу `tests/test_remake_keys.py` (5 тестов, включая 3 поломки — дубль в `ByNames`, дубль ячейки в `ByGrid`, конфликт глобальной клавиши с сеткой зданий). Игровой код не менялся.
+Доказательства: разобраны все **37** действий `KeySettings.All` (19 глобальных + 18 приказов), сетка зданий `QWERTASDFGZXCVB`, переназначение `KeySettings.Bind` и обработка ввода во всех 10 положениях. Найдено **10** ошибок и пробелов (`K01`–`K10`):
+- `K01` (`ByNames`): `C` занята одновременно «Захватить» (яч. 5) и «Отнести груз» (яч. 7) — в смешанном отряде вторая кнопка не срабатывает.
+- `K02` (`ByGrid`): 3 конфликта в смешанном отряде — `A` (яч. 5: «Захватить» и «Рубить лес» перекрываются), `S` (яч. 6: «Шахта» вытесняет «Построиться»), `D` (яч. 7: «Отнести груз» вытесняет «Идти вместе»).
+- `K03`: открытые окна `F8` (Сохранения), `J` (Журнал), `U` (Поход) и Подкуп (`WindowOpen`, кроме `SettingsPage`) не блокируют клавиатуру в `RemakeOverlay._UnhandledInput` и щелчки мимо `ReturnBox` — клавиши и мышь утекают прямо в игру.
+- `K04`: пустая ветка `else if (key.CtrlPressed) { }` в `RemakeOverlay.cs:185` пропускает `Ctrl+F4` (туман в обход читов), `Ctrl+F1` (отладка), `Ctrl+Space` (жёсткая пауза порта), `Ctrl+F2/F3/C/F/T/M/X` в `SkirmishMain._UnhandledInput`.
+- `K05`: `Tab` (`NextKind()`) при 0–1 типе в выделении возвращает `false` и падает в порт (открывая карту похода), а `Home` и `Enter` не перехвачены ремейком.
+- `K06`–`K10`: `Key.F12` забыт в `KeySettings.Free` (после переназначения «Графика» вернуть `F12` нельзя); 8 частых кнопок без клавиши (Дипломатия, Осторожный герой, Оборотни, Подкупить, Все ворота в автомат, Автоприменение умения, Отмена очереди, Целевой запас); жёстко вшитые `Key.B` (`OpenBuildings`), `Key.Period` и резерв `"F","L","T"` в `SkillCommands`; пробелы памятки `KeyBoard.cs`; жёсткое снятие паузы порта по `Space`/`Esc`.
+Проверки: `python3 tools/remake_keys_audit.py --check` OK, `python3 -W default -m unittest tests/test_remake_keys.py -v` (5/5 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок по 349 документам).
