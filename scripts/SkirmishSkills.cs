@@ -132,7 +132,7 @@ public sealed partial class Skirmish
         for (int i = 0; i < Actors.Count; i++)
         {
             var house = Actors[i]; if (house.Lesson == 0) continue; int owner = house.LessonOwner; if (!house.Standing || house.Record[3] != owner) { house.Lesson = 0; continue; }
-            house.LessonDone += dt; if (house.LessonDone < LessonSeconds && !(house.Team == 0 && Cheat(SkirmishCheats.FastUnits))) continue;
+            house.LessonDone += dt * MillSpeed(house.Record[3]); if (house.LessonDone < LessonSeconds && !(house.Team == 0 && Cheat(SkirmishCheats.FastUnits))) continue;
             var kind = (SkillKind)(house.Lesson - 1); house.Lesson = 0; Teach(owner, kind); if (house.Team == 0) Log($"Изучено умение «{SkillName(kind)}».");
         }
     }

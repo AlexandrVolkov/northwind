@@ -71,7 +71,7 @@ public sealed partial class Skirmish
     {
         LogOrder(press ? "Queue" : "Order", [producer.Id], template);
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0) return false;
-        if (!OriginalProductionRules.Enqueue(producer.Record, template)) { Log("Очередь здания заполнена: пять заказов."); return false; }
+        if (!Enqueue(producer, template)) { Log(QueueLimit(producer) is > 5 and var most ? $"Очередь здания заполнена: заказов {most}." : "Очередь здания заполнена: пять заказов."); return false; }
         if (press) PressProduce(producer);
         Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " добавлен в очередь. Оплата — при начале подготовки."); return true;
     }
@@ -89,6 +89,7 @@ public sealed partial class Skirmish
     {
         LogOrder("Halt", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || !(ScriptProducer(producer) && (producer.Record[0x14] & 7) == 4 || producer.Team == 0 && Mending(producer))) return false;
+        StopLines(producer, true);
         producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 0); return true;
     }
     /// <summary>The script mends the building: the state 1 with +0F = 1 (while it is raised +0F is 0). «Отмена» ends it (C80D).</summary>
@@ -129,10 +130,11 @@ public sealed partial class Skirmish
     public bool CancelRecruitment() => CancelRecruitment(PlayerCastle);
     public bool CancelBarracksRecruitment() => PlayerBarracks is { } b && CancelRecruitment(b);
     public bool CancelBarracksRecruitment(SkirmishActor barracks) => IsBarracks(barracks) && CancelRecruitment(barracks);
-    internal bool CancelRecruitment(SkirmishActor producer, bool log = true)
+    internal bool CancelRecruitment(SkirmishActor producer, bool log = true, bool lines = true)
     {
         if (log) LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
+        if (lines) StopLines(producer, false);
         if (producer.Record[0x15] != 0)
             { var back = OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
         producer.Record.AsSpan(0x22, 5).Fill(0xff); producer.Record[0x15] = producer.Record[0x27] = 0;
@@ -144,14 +146,15 @@ public sealed partial class Skirmish
     public bool CancelOrderAt(SkirmishActor producer, int place)
     {
         LogOrder("CancelOne", [producer.Id], place);
-        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || place is < 0 or > 4 || producer.Record[0x22 + place] == 0xff) return false;
-        if (CountQueue(producer) == 1) return CancelRecruitment(producer, false);
+        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || place < 0) return false; if (place > 4) return CancelBehind(producer, place);
+        if (producer.Record[0x22 + place] == 0xff) return false;
+        if (CountQueue(producer) == 1 && producer.Waiting == null) return CancelRecruitment(producer, false, false);
         if (place == 0)
         {
             var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) { var back = OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
-            OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); return true;
+            OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); Refill(producer); return true;
         }
-        producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; return true;
+        producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; Refill(producer); return true;
     }
     private void SetBlocked(SkirmishActor producer, bool blocked)
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
@@ -309,6 +312,7 @@ public sealed partial class Skirmish
         var purse = Resources; bool free = UnpaidOrder(producer); if (free) SetResources(new(EndlessGoods, EndlessGoods, EndlessGoods, EndlessPeople));
         var world = new ProductionWorld(this, producer);
         bool zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
+        for (int n = MillSteps(producer.Record[3]); n > 0 && !zf && producer.Record[0x15] != 0 && producer.Record[0x22] != 0xff; n--) zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
         world.Commit(); if (free) SetResources(purse); return zf;
     }
 }

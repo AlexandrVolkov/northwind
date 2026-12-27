@@ -44,6 +44,7 @@ public partial class TestRunner : Node
                 case "remake-look": await RemakeLook(); break;
                 case "remake-towers": await RemakeTowerChecks(); break;
                 case "remake-smithy": await RemakeSmithyChecks(); break;
+                case "remake-grades": await RemakeGradeChecks(); break;
                 case "remake-skills": await RemakeSkillsChecks(); break;
                 case "remake-bribe": await RemakeBribeChecks(); break;
                 case "remake-balance": RemakeBalance(); break;

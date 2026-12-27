@@ -71,7 +71,7 @@ public partial class TestRunner
     {
         try
         {
-            using var twin = WorldImage.Read(WorldImage.Write(battle), GameData.Read<TemplatesData>("res://assets/imported/templates.json"))!; string file = twin.CampaignFile is { } name && System.IO.File.Exists(name) ? Skirmish.TempFile() : "";
+            using var twin = WorldImage.Read(WorldImage.Write(battle), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), battle.Rules)!; string file = twin.CampaignFile is { } name && System.IO.File.Exists(name) ? Skirmish.TempFile() : "";
             if (file != "") { System.IO.File.Copy(twin.CampaignFile!, file, true); twin.CampaignFile = file; }   // the scripts write into the file of the campaign: each world its own
             string way = WorldImage.Differ(battle, twin, "<CampaignFile>k__BackingField"); if (way != "") return $"at once: {way}";
             for (int t = 0; t < on; t++) { battle.Advance(1 / 18.2); twin.Advance(1 / 18.2); }

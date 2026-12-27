@@ -14,7 +14,7 @@ public partial class TestRunner
         var alone = packed.Instantiate<SkirmishMain>(); AddChild(alone); await Frames(2);
         Check(!alone.GetChildren().OfType<RemakeOverlay>().Any(), "The port alone has no overlay of the remake");
         Check(!alone.Hud.PanelHidden && alone.MapArea == null && alone.LetterScrolling, "The port alone keeps its panel, its map window and its keys");
-        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false, Smithy: false, Skills: false, Bribes: false }, "The port alone has none of the new rules");
+        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false, Smithy: false, Grades: false, Skills: false, Bribes: false }, "The port alone has none of the new rules");
         alone.QueueFree(); await Frames(2);
 
         var director = RemakeDirector.Install(GetTree());
@@ -423,7 +423,7 @@ public partial class TestRunner
             game.SelectOne(b.PlayerCastle.Id); await Key_(Key.Y); Check(game.Selection.SetEquals([b.Hero.Id]), "Y selects the leader now"); await Key_(Key.X); Check(game.PendingOrder == 2, "X orders to walk"); game.CancelOrder(); await Key_(Key.M); Check(game.PendingOrder == 0, "M does not any more");
             game.SelectOne(b.PlayerCastle.Id); double at = b.Elapsed; await Key_(Key.F2); Check(game.Selection.Contains(b.PlayerCastle.Id) && game.Battle == b && b.Elapsed >= at, "A key without an action does not reach the port"); await Key_(Key.R); Check(game.PendingOrder == 0, "The grid of the buildings stays"); await Key_(Key.Escape); game.CancelOrder();
             await Key_(Key.F7); Left(panel.SetRect(1)); Check(KeySettings.ByGrid && KeySettings.Letter("M") == "Q" && KeySettings.Of("hero") == Key.F1, "The set QWERT"); await Key_(Key.F7); game.SelectOne(b.Hero.Id); await Key_(Key.Q); Check(game.PendingOrder == 2, "Q orders to walk"); game.CancelOrder();
-            await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "Y", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.Y && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
+            await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "K", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.K && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
 
             Left(panel.PageRect(1)); Check(overlay.SettingsPage == 1, "The page «Вид»"); float unit = panel.Unit;
             foreach (int size in RemakeSettings.Sizes)
@@ -507,7 +507,7 @@ public partial class TestRunner
             var written = System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)); overlay.Panel.Press(overlay.Panel.SaveRect(4).GetCenter(), MouseButton.Left); Check(overlay.Replacing == 4 && System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)) == written, "A filled place asks first"); await RemakeShot("remake-returns");
             overlay.Panel.Press(overlay.Panel.SaveRect(4).GetCenter(), MouseButton.Left); Check(overlay.Replacing == -1 && System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)) > written, "and is replaced by the second press");
             overlay.Panel.Press(overlay.Panel.ReturnRect(1).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - times[2]) < 1, $"The second row goes back to the second newest ({game.Battle.Elapsed:0.0}, {times[2]:0.0})");
-            await Frames(2); overlay.ToggleReturns(); overlay.Panel.Press(overlay.Panel.ReturnRect(4).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - here) < 1, $"The place of the player is loaded ({game.Battle.Elapsed:0.0}, {here:0.0})"); overlay.ShowSummary(false); await Frames(2); Check(game.Hud.Visible && !game.TimeStopped, "and the time goes on");
+            overlay.ShowSummary(false); await Frames(2); overlay.ToggleReturns(); overlay.Panel.Press(overlay.Panel.ReturnRect(4).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - here) < 1, $"The place of the player is loaded ({game.Battle.Elapsed:0.0}, {here:0.0})"); overlay.ShowSummary(false); await Frames(2); Check(game.Hud.Visible && !game.TimeStopped, "and the time goes on");
         }
         finally { foreach (var p in files) if (mine.TryGetValue(p, out var bytes)) System.IO.File.WriteAllBytes(p, bytes); else System.IO.File.Delete(p); }
     }
@@ -516,7 +516,7 @@ public partial class TestRunner
     {
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         string file = game.CampaignSavePath; game.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-remake-{System.Environment.ProcessId}.sav"); game.SetProcess(false);
-        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Skills: true, Bribes: true }, "The remake has its rules");
+        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Grades: true, Skills: true, Bribes: true }, "The remake has its rules");
         void Run(Skirmish w, double seconds) { w.FrameBudgetMs = 0; for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
         // The repair by itself.
         var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");

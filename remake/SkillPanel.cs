@@ -83,12 +83,12 @@ public partial class RemakePanel
         float width = Math.Max(360, Math.Max(TextWidth(_bold, title, 21) + 90, lines.Max(l => TextWidth(_font, l.Text, 18)) + 32)), height = 42 + 25 * lines.Count + (gold > 0 ? 30 : 0);
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2); Write(title, r.Position + new Vector2(16, 7), 21, Ink, true); if (key != "") Write($"[{key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true); float y = r.Position.Y + 36;
         foreach (var (text, color) in lines) { Write(text, new(r.Position.X + 16, y), 18, color); y += 25; }
-        if (gold == 0) return; DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(r.Position.X + 16, y + 4, 34, 19)), new Rect2(0, 0, 117, 64)); Write(gold.ToString(), new(r.Position.X + 54, y + 1), 19, Ink, true); Write($"{Skirmish.LessonSeconds} с", new(r.End.X - 16, y + 1), 19, Ink, true, true);
+        if (gold == 0) return; DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(r.Position.X + 16, y + 4, 34, 19)), new Rect2(0, 0, 117, 64)); Write(gold.ToString(), new(r.Position.X + 54, y + 1), 19, Ink, true); Write($"{Skirmish.LessonSeconds / game.Battle.MillSpeed(game.Battle.Rules.PlayerSlot):0} с", new(r.End.X - 16, y + 1), 19, Ink, true, true);
     }
     private void LessonPicture(RemakeCommand command, SkillKind kind, Rect2 r, Color light)
     {
         bool done = game.Battle.HasLearned(game.Battle.Rules.PlayerSlot, kind); SkillPicture(kind, r, done || command.Armed ? Colors.White : light);
-        if (command.Armed && game.Battle.Find(game.Selection.Single()) is { } house) { string left = $"{Math.Max(0, Math.Ceiling(Skirmish.LessonSeconds - house.LessonDone)):0}"; Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), (float)(house.LessonDone / Skirmish.LessonSeconds), new Color("e0a63c")); Write(left, new(r.End.X - 5, r.Position.Y), 19, Gold, true, true, true); }
+        if (command.Armed && game.Battle.Find(game.Selection.Single()) is { } house) { string left = $"{Math.Max(0, Math.Ceiling((Skirmish.LessonSeconds - house.LessonDone) / game.Battle.MillSpeed(house.Record[3]))):0}"; Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), (float)(house.LessonDone / Skirmish.LessonSeconds), new Color("e0a63c")); Write(left, new(r.End.X - 5, r.Position.Y), 19, Gold, true, true, true); }
         if (!done) return; var c = ToScreen(r.End - new Vector2(18, 16)); float u = Unit; Vector2[] tick = [c + new Vector2(-9, 0) * u, c + new Vector2(-3, 7) * u, c + new Vector2(9, -8) * u]; DrawPolyline(tick, new Color(0, 0, 0, .85f), 8 * u, true); DrawPolyline(tick, Calm, 4 * u, true);
     }
     private void LessonHint(RemakeCommand command, SkillKind kind)

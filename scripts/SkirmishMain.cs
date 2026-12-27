@@ -524,6 +524,8 @@ public partial class SkirmishMain : Node2D
     internal void EndPlacingForTest() => PlacingFactory = false;
     /// <summary>The picture of a smithy in the place of the laboratory's; null in the port, which has none. False: the frame of the laboratory is drawn.</summary>
     public static Func<SkirmishMain, SkirmishActor, bool>? SmithyLook { get; set; }
+    /// <summary>Drawn over a building with a level (<see cref="SkirmishActor.Grade"/>, never in the port): the picture of the building and its left upper corner.</summary>
+    public static Action<SkirmishMain, SkirmishActor, BattleFrame, Vector2>? GradeLook { get; set; }
     /// <summary>A finished barracks, stable or factory of the player is selected: its list hires the units of its production row.</summary>
     public SkirmishActor? SelectedProducer => Selection.Count == 1 && Battle.Find(Selection.Single()) is { } p && Skirmish.IsPlayerProducer(p) ? p : null;
     /// <summary>A finished factory of the player is selected: its list offers the line buildings (the bridge; fence, gate, tower and the siege engines are not offered yet).</summary>
@@ -1398,6 +1400,7 @@ public partial class SkirmishMain : Node2D
             DrawFrame(frame, OriginalAnchor(actor, frame.Width, frame.Height), actor.Record[3]);
         }
         else if (!actor.Dying) DrawCircle(point - Vector2.Down * 12, 9, color);
+        if (actor.Grade > 0 && frame != null) GradeLook?.Invoke(this, actor, frame, OriginalAnchor(actor, frame.Width, frame.Height));
         if (actor.TowerKind != TowerKind.Plain) TowerLook?.Draw(this, actor);
         if (actor.Dying) return; // death frames only, no ring or health bar
         if (Selection.Contains(actor.Id)) DrawCorners(actor.Structure ? Battle.Bounds(actor) : new Rect2(point - Vector2.One * 16, Vector2.One * 32));

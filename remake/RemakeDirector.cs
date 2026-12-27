@@ -9,10 +9,10 @@ public partial class RemakeDirector : Node
         if (tree.Root.GetNodeOrNull<RemakeDirector>("Remake") is { } running) return running;
         var director = new RemakeDirector { Name = "Remake" }; tree.Root.AddChild(director); return director;
     }
-    public override void _EnterTree() { GetTree().NodeAdded += Attach; SkirmishMain.ExtraRules = Rules; SkirmishMain.SoftPanorama = true; SkirmishMain.TowerLook = (TowerTops.Frame, TowerTops.Draw); SkirmishMain.SmithyLook = SmithyLook.Draw; DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); }
-    public override void _ExitTree() { GetTree().NodeAdded -= Attach; SkirmishMain.ExtraRules = null; SkirmishMain.SoftPanorama = false; SkirmishMain.TowerLook = null; SkirmishMain.SmithyLook = null; DisplaySettingsWindow.Extra = null; }
+    public override void _EnterTree() { GetTree().NodeAdded += Attach; SkirmishMain.ExtraRules = Rules; SkirmishMain.SoftPanorama = true; SkirmishMain.TowerLook = (TowerTops.Frame, TowerTops.Draw); SkirmishMain.SmithyLook = SmithyLook.Draw; SkirmishMain.GradeLook = GradeLook.Draw; DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); }
+    public override void _ExitTree() { GetTree().NodeAdded -= Attach; SkirmishMain.ExtraRules = null; SkirmishMain.SoftPanorama = false; SkirmishMain.TowerLook = null; SkirmishMain.SmithyLook = null; SkirmishMain.GradeLook = null; DisplaySettingsWindow.Extra = null; }
     /// <summary>The rules of the remake (docs/remake.md, «Новые правила»): all of them are off in the port.</summary>
-    public static void Rules(SkirmishRules rules) { rules.HeroReturns = true; rules.AutoRepair = true; rules.TowerKinds = true; rules.Smithy = true; rules.Skills = true; rules.Bribes = true; rules.Balance = 1; rules.WoundedHome = true; rules.CarefulAxes = true; rules.PaceTogether = true; rules.Retreats = true; rules.ExtraTribute = true; rules.ClearBushes = true; rules.GrowingReach = true; rules.ChooseResearch = true; rules.AiLevel = DisplaySettings.OriginalAi ? 0 : Math.Min(10, 1 + SkirmishMain.MapsBehind); }
+    public static void Rules(SkirmishRules rules) { rules.HeroReturns = true; rules.AutoRepair = true; rules.TowerKinds = true; rules.Smithy = true; rules.Grades = true; rules.Skills = true; rules.Bribes = true; rules.Balance = 1; rules.WoundedHome = true; rules.CarefulAxes = true; rules.PaceTogether = true; rules.Retreats = true; rules.ExtraTribute = true; rules.ClearBushes = true; rules.GrowingReach = true; rules.ChooseResearch = true; rules.AiLevel = DisplaySettings.OriginalAi ? 0 : Math.Min(10, 1 + SkirmishMain.MapsBehind); }
     private static void Attach(Node node)
     {
         if (node is not SkirmishMain game) return;

@@ -11,7 +11,7 @@ public partial class TestRunner
     {
         bool drawn = DisplayServer.GetName() != "headless";
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
-        bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false; await Frames(2); var director = RemakeDirector.Install(GetTree()); var game = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); string campaign = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"northwind-{Guid.NewGuid():N}.sav"); game.CampaignSavePath = campaign; int map = MapAssets.Current; AddChild(game);
+        bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false; RemakeSettings.ImproveAlone(false); await Frames(2); var director = RemakeDirector.Install(GetTree()); var game = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); string campaign = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"northwind-{Guid.NewGuid():N}.sav"); game.CampaignSavePath = campaign; int map = MapAssets.Current; AddChild(game);
         await Frames(3); var overlay = game.GetChildren().OfType<RemakeOverlay>().Single(); game.SetProcess(false); overlay.SetProcess(false);
         Skirmish b = null!;
         async System.Threading.Tasks.Task Fresh() { game.Restart(); b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; b.Rules.TestMode = false; b.SetResources(new(9000, 9000, 9000, 60)); overlay._Process(.01); await Frames(1); foreach (var beast in b.Actors.Where(a => a is { Team: not 0, Structure: false } && (a.Cell - b.PlayerCastle.Cell).Length() < 40)) beast.Health = 0; }

@@ -749,6 +749,7 @@ public sealed partial class Skirmish
     {
         public void Taxed(byte participant, uint goods, uint gold, uint wages)
         { if (participant == battle.Rules.PlayerSlot && battle.TributeWait > 0) battle.TributeWait--; if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
+        public uint Tithe(byte participant, uint gold) => battle.Tithe(participant, gold);
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant, true) : battle.AiChain(participant, true);   // the turncoats of the player take no orders of their people
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);

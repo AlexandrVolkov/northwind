@@ -187,6 +187,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             else if (place is >= 0 and < 4 && (key.CtrlPressed || key.ShiftPressed)) { UsePlace(place, key.CtrlPressed); taken = true; }
             else if (key.CtrlPressed) { }
             else if (key.PhysicalKeycode == Key.Escape && (ReturnList != null || JournalPage != null || TrekOpen || BribeOpen)) { ReturnList = null; JournalPage = null; TrekOpen = BribeOpen = false; taken = true; }
+            else if (key.PhysicalKeycode == Key.Escape && Panel.HousesOpen && !ToolArmed) { Panel.HousesOpen = false; taken = true; }
             else if (key.PhysicalKeycode == Key.Escape && Panel.Commands.Aiming != null) { Panel.Commands.Aiming = null; taken = true; }
             else if (KeySettings.Everywhere(key.PhysicalKeycode) is { } act) taken = Do(act);
             else if (key.PhysicalKeycode == Key.F4 || KeySettings.Moved(key.PhysicalKeycode)) taken = true;   // F4: the port opens the map with it, here that is one of the cheats; a key the player has moved must not reach the port
@@ -218,6 +219,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             case "castle": game.SelectCastle(); break;
             case "event": if (!Alerts.Jump()) Tell("Событий пока не было"); break;
             case "alarm": RingAlarm(); break;
+            case "houses": Panel.HousesOpen = !Panel.HousesOpen; break;
             case "gates": TurnGates(false); break;
             case "tribute": Panel.TakeTribute(); break;
             case "swap": Smash = !Smash; Tell(Smash ? "Правая кнопка ломает здания" : "Правая кнопка захватывает здания"); break;
@@ -332,7 +334,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") game.Battle.SetAbsence(RemakeSettings.Absence); TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
         {   // Shift with a building: the same tool once more. A refused place keeps the tool by itself.
@@ -352,7 +354,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
         DrawLands(); DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawSkillMarks(); DrawFormation();
-        bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64); DrawMasks(view);
+        bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64); DrawGrades(view); DrawMasks(view);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
             float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);
@@ -360,6 +362,17 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             top += Motion.Of(a);
             DrawRect(new Rect2(top - new Vector2(width / 2 + 1, 1), new Vector2(width + 2, 5)), new Color(0, 0, 0, .75f));
             DrawRect(new Rect2(top - new Vector2(width / 2, 0), new Vector2(width * share, 3)), RemakePanel.HealthColor(share));
+        }
+    }
+    /// <summary>The levels of the buildings: up to three golden studs under the wall, and a ring that closes while the next one is made.</summary>
+    private void DrawGrades(Rect2 view)
+    {
+        foreach (var a in game.DrawnObjects.Where(a => a.Structure && a.Alive && (a.Grade > 0 || a.GradeLeft > 0) && view.HasPoint(a.Position) && game.Explored(a.Cell)))
+        {
+            var box = game.Battle.Bounds(a); var at = new Vector2(a.Position.X - (Skirmish.MaxGrade - 1) * 4.5f, box.End.Y + 1);
+            if (a.Grade > 0) for (int k = 0; k < Skirmish.MaxGrade; k++) { DrawCircle(at + new Vector2(9 * k, 0), 3.8f, new Color(0, 0, 0, .8f), true, -1, true); DrawCircle(at + new Vector2(9 * k, 0), 2.6f, k < a.Grade ? new Color("ffd36b") : new Color("5a4630"), true, -1, true); }
+            if (a.Team != 0 || a.GradeLeft <= 0) continue;
+            var ring = at + new Vector2(32, -1); DrawCircle(ring, 6, new Color(0, 0, 0, .75f), true, -1, true); DrawArc(ring, 4.5f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * (float)game.Battle.GradeWork(a).Share, 20, new Color("ffd36b"), 2, true);
         }
     }
     /// <summary>Tests: a point of the world in place of the pointer.</summary>
@@ -419,7 +432,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         {
             bool later = clearing || waits; var color = b.Bush(at) && clearing ? RemakeSettings.Warn : ok && (clear || !free || later) ? RemakeSettings.Good : RemakeSettings.Bad; var r = new Rect2((Vector2)at * 32, new Vector2(32, 32)).Grow(-1); DrawRect(r, new Color(color, .34f)); DrawRect(r, new Color(color, .85f), false, 1);
         }
-        if (b.NearCastleOnly(template) && !game.PlacingLeader) DrawBuildReach([.. b.ReachCentres()], b.Rules.Economy.BuildRadius);
+        if (b.NearCastleOnly(template) && !game.PlacingLeader) DrawBuildReach([.. b.ReachCentres()]);
         if (Lands.Building(cell) is { Length: > 0 } land && (clear || waits || clearing)) (why, waits, clear) = (why == "" ? land : $"{why} · {land}", true, false);
         if (clear || why == "") return;
         var place = new Vector2(first.X + size.X / 2f, first.Y) * 32 - new Vector2(150, 8); DrawStringOutline(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, 4, Colors.Black); DrawString(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, clearing || waits ? RemakeSettings.Warn.Lightened(.3f) : RemakeSettings.Bad.Lightened(.35f));
@@ -438,14 +451,14 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     /// <summary>Only the stores are missing: the place can be marked for later.</summary>
     private bool Waiting(Vector2I cell, TemplateEntry template, bool free) => free && !game.PlacingLeader && Rebuild.Kinds.Contains(template.TemplateIndex) && !game.PlacementClear(cell) && game.Battle.ProbeIndex(template.TemplateIndex, cell).Status == ConstructionPlacementStatus.Clear;
     /// <summary>The border of the settlement: the circles around the castle and the buildings joined into one line.</summary>
-    private void DrawBuildReach(Vector2[] centres, float radius)
+    private void DrawBuildReach((Vector2 Centre, float Radius)[] circles)
     {
         const int Parts = 120; var color = new Color("ffd36b", .45f);
-        foreach (var c in centres)
+        foreach (var (c, radius) in circles)
             for (int k = 0; k < Parts; k++)
             {
                 var from = c + Vector2.Right.Rotated(k * Mathf.Tau / Parts) * radius; var to = c + Vector2.Right.Rotated((k + 1) * Mathf.Tau / Parts) * radius; var middle = (from + to) / 2;
-                if (!centres.Any(o => o != c && o.DistanceTo(middle) < radius - 1)) DrawLine(from, to, color, 1.5f, true);
+                if (!circles.Any(o => (o.Centre != c || o.Radius != radius) && o.Centre.DistanceTo(middle) < o.Radius - 1)) DrawLine(from, to, color, 1.5f, true);
             }
     }
     /// <summary>The marked places and what they wait for.</summary>

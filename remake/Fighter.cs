@@ -8,7 +8,7 @@ public static class Fighter
     public static int Blow(SkirmishActor a)
     {
         if (a.Parameters.Length < 0x76 || a.Parameters[0x70] == 0 && !Skirmish.IsMageUnit(a) || a.Parameters[0x71] is 0 or 255) return 0;
-        return a.Parameters[0x70] is 0x80 or 0x86 ? OriginalCombatRules.StrikeAttack(a.Record[0x16]) : a.Parameters[0x71];
+        return a.Parameters[0x70] is 0x80 or 0x86 ? OriginalCombatRules.StrikeAttack(a.Record[0x16]) : a.Index02 == 13 ? a.Parameters[0x71] * (100 + Skirmish.TowerShare(a.Grade)) / 100 : a.Parameters[0x71];
     }
     public static int Armour(SkirmishActor a) => a.Parameters[0x44];
     public static int Range(SkirmishActor a) => a.Parameters[0x72];
@@ -19,7 +19,7 @@ public static class Fighter
         bool dead = (BitConverter.ToUInt32(target.Parameters, 0x40) & 0x10) != 0; return Math.Max(1, wound - (dead ? 0 : target.Record[0x16] >> 5));
     }
     /// <summary>A building falls at its threshold DAT[46], a man at nought.</summary>
-    public static int Life(SkirmishActor a) => Math.Max(1, a.Health - (a.Structure ? (sbyte)a.Parameters[0x46] : 0));
+    public static int Life(SkirmishActor a) => Math.Max(1, (a.Health - (a.Structure ? (sbyte)a.Parameters[0x46] : 0)) * (100 + (a.Structure ? Skirmish.GradeShare(a.Grade) : 0)) / 100);
     /// <summary>The blows of one fighter, or the volleys of all of them together; null: none of them can wound him.</summary>
     public static int? Blows(IEnumerable<SkirmishActor> by, SkirmishActor target)
     {

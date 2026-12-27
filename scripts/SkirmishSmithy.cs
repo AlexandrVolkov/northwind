@@ -159,7 +159,7 @@ public sealed partial class Skirmish
             if (!a.Alive) continue; int owner = a.Record[3];
             if (a.Forge != null && a.Forge[0] != 0xff && a.Standing)
             {
-                var kind = (UpgradeKind)a.Forge[0]; a.ForgeDone += dt;
+                var kind = (UpgradeKind)a.Forge[0]; a.ForgeDone += dt * WorkSpeed(a);
                 if (a.ForgeDone < UpgradeCost(kind, UpgradeLevel(owner, kind) + 1).Seconds && !(a.Team == 0 && Cheat(SkirmishCheats.FastUnits))) continue;
                 SetUpgrade(owner, kind, UpgradeLevel(owner, kind) + 1); DropForge(a, 0);
                 if (a.Team == 0) Log($"Кузница: {UpgradeName(kind)}{(MaxLevel(kind) > 1 ? $", уровень {UpgradeLevel(owner, kind)}" : "")}.");
@@ -185,7 +185,7 @@ public sealed partial class Skirmish
     /// attack that it does nothing. Equal levels take no random number. The fire that burns on is nobody's blow.</summary>
     private void ForgedBlow(int owner, UpgradeBranch? by, SkirmishActor? victim, int before, bool through = false)
     {
-        if (!Rules.Smithy || _smithy == null || victim == null || before <= 0) return;
+        GradedBlow(victim, before); if (!Rules.Smithy || _smithy == null || victim == null || before <= 0) return;
         int lost = before - victim.Health; if (lost <= 0) return;
         int attack = by is { } arm ? UpgradeLevel(owner, (UpgradeKind)arm) : 0, foe = victim.Record[3];
         int armour = through ? 0 : victim.Structure ? UpgradeLevel(foe, UpgradeKind.Walls) : BranchOf(victim) is { } branch ? UpgradeLevel(foe, (UpgradeKind)((int)UpgradeKind.ArchersArmour + (int)branch)) : 0;
