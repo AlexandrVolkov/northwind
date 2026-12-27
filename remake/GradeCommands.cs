@@ -8,7 +8,7 @@ public sealed partial class RemakeCommands
     private void AddGrade(List<RemakeCommand> card)
     {
         var b = game.Battle; if (!b.Rules.Grades || Single is not { Alive: true, Team: 0, ConstructionRemaining: <= 0 } house || !Skirmish.Gradable(house)) return;
-        if (house.Index02 == 13) card.Add(new(9, "G", house.NoAutoGrade ? "Автоулучшение выключено" : "Автоулучшение включено", null, null, true, !house.NoAutoGrade, Grade: GradeAct.Auto, Why: "Башни улучшаются по очереди. Shift: все башни сразу"));
+        if (house.Index02 == 13) card.Add(new(9, "G", house.NoAutoGrade ? "Автоулучшение выключено" : "Автоулучшение включено", null, null, true, !house.NoAutoGrade, Grade: GradeAct.Auto, Why: "Башня улучшается сама, когда хватает запасов. Shift: для всех башен"));
         if (house.Grade >= Skirmish.MaxGrade) return;
         int[] places = [8, 7, 6, 5, 9, 4, 3, 2, 1, 0, 11]; int cell = places.FirstOrDefault(k => card.TrueForAll(c => c.Cell != k), -1);
         if (cell < 0) { cell = 12; card.RemoveAll(c => c.Cell == cell); }   // the full list of the castle: the repair by hand gives way, the one by itself has its own button
