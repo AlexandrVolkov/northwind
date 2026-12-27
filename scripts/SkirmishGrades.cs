@@ -117,26 +117,32 @@ public sealed partial class Skirmish
     public const int AutoGradeTimes = 10;
     /// <summary>The player has switched the improving by itself off for all buildings.</summary>
     [field: ImageDefault] public bool NoAutoGrades { get; private set; }
-    public void SetAutoGrades(bool on) { if (NoAutoGrades == !on) return; LogOrder("AutoGrades", null, on ? 1 : 0); NoAutoGrades = !on; }
+    /// <summary>All the buildings the stores are enough for improve at the same time (the wish of the user, 27.12.2026). False: one after another, as the journals of older saves repeat it.</summary>
+    [field: ImageDefault] public bool GradesAtOnce { get; private set; }
+    public void SetAutoGrades(bool on) => SetAutoGrades(on ? 2 : 0);
+    /// <summary>0: off, 1: one after another (older journals only), 2: all at once.</summary>
+    private void SetAutoGrades(int way) { if (NoAutoGrades == (way == 0) && (way == 0 || GradesAtOnce == (way == 2))) return; LogOrder("AutoGrades", null, way); NoAutoGrades = way == 0; GradesAtOnce = way == 2; }
     /// <summary>Whose turn comes first, in the words of the user: the farms, the church, the sawmills, the mines, the towers, the mills, the barracks, the factory, the stables, then the rest.</summary>
     public static int GradeRank(SkirmishActor a) => a.Index02 switch { FarmIndex => 0, ChurchIndex => 1, SawmillIndex => 2, MineIndex => 3, TowerIndex => 4, MillIndex => 5, 3 => 6, 15 => 7, 22 => 8, _ => 9 };
-    /// <summary>The next building of the improving by itself: nothing goes from the second level to the third while there is a building below the second. Null: all are done, or one is being improved.</summary>
-    public SkirmishActor? NextAutoGrade()
+    /// <summary>The buildings that wait for the improving by itself, the first in turn first: nothing goes from the second level to the third while there is a building below the second, also one that is being improved.</summary>
+    public List<SkirmishActor> AutoGradeTurns()
     {
-        SkirmishActor? next = null; if (!Rules.Grades || NoAutoGrades) return null;
-        foreach (var a in Actors)
-        {
-            if (a.Team != 0 || !a.Structure || !a.Alive) continue; if (a.GradeLeft > 0) return null;
-            if (!a.NoAutoGrade && CanImprove(a) && (next == null || Turn(a).CompareTo(Turn(next)) < 0)) next = a;
-        }
-        return next; static (bool, int, int, uint) Turn(SkirmishActor a) => (a.Grade >= 2, GradeRank(a), a.Grade, a.Id);
+        if (!Rules.Grades || NoAutoGrades) return []; var own = Actors.Where(a => a is { Team: 0, Structure: true, Alive: true }).ToList(); if (!GradesAtOnce && own.Exists(a => a.GradeLeft > 0)) return [];
+        var turns = own.Where(a => !a.NoAutoGrade && CanImprove(a)).OrderBy(a => a.Grade >= 2).ThenBy(GradeRank).ThenBy(a => a.Grade).ThenBy(a => a.Id).ToList();
+        if (turns.Exists(a => a.Grade < 2) || own.Exists(a => a is { GradeLeft: > 0, Grade: < 2 })) turns.RemoveAll(a => a.Grade >= 2); return turns;
     }
+    /// <summary>The first in turn. Null: nothing waits.</summary>
+    public SkirmishActor? NextAutoGrade() => AutoGradeTurns().FirstOrDefault();
     /// <summary>What the stores must hold before this building is improved by itself.</summary>
     public ResourceQuad AutoGradeNeeds(SkirmishActor a) { var price = GradePrice(a, a.Grade + 1); return new(price.First * AutoGradeTimes, price.Second * AutoGradeTimes, price.Third * AutoGradeTimes, 0); }
     private void AutoGrade()
     {
         if (PlayerLed && Absence == AbsenceOrder.SpendNothing) return;
-        if (NextAutoGrade() is { } next && Leaves(Resources, AutoGradeNeeds(next), default)) BeginGrade(next);
+        foreach (var next in AutoGradeTurns())
+        {
+            if (Leaves(Resources, AutoGradeNeeds(next), default)) BeginGrade(next);
+            if (!GradesAtOnce) return;   // who is too dear now does not hold up the others otherwise
+        }
     }
     private static bool Leaves(ResourceQuad have, ResourceQuad price, ResourceQuad rest) => have.First >= price.First + rest.First && have.Second >= price.Second + rest.Second && have.Third >= price.Third + rest.Third;
 

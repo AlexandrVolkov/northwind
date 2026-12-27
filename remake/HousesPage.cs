@@ -57,7 +57,7 @@ public partial class RemakePanel
         var box = S(HousesRect); DrawTextureRectRegion(Picture("wood"), box, new Rect2(0, 0, 480, 520), new Color(.7f, .7f, .7f)); DrawRect(box, Dark, false, 9 * u); DrawRect(box, Bronze, false, 4 * u);
         var at = HousesRect.Position; Write("Уровни зданий", at + new Vector2(16, 10), 25, Gold, true); Write(KeySettings.Name("houses"), new(HousesRect.End.X - 16, at.Y + 13), 20, Dim, false, true);
         Choice(AutoRect, auto ? "Автоулучшение включено" : "Автоулучшение выключено", auto); Arrow(new(AutoRect.Position.X + 24, AutoRect.GetCenter().Y + 1), .9f, auto ? Ready : new Color("8a7a66"));
-        string line = !auto ? "Здания улучшаются только по вашему приказу" : "Начинается, когда запасов в 10 раз больше цены";
+        string line = !auto ? "Здания улучшаются только по вашему приказу" : "Улучшаются все сразу, пока запасов в 10 раз больше цены";
         if (auto && b.NextAutoGrade() is { } next) { var need = b.AutoGradeNeeds(next); var have = b.Resources; if (have.First < need.First || have.Second < need.Second || have.Third < need.Third) line = $"Ждёт запасов ({string.Join(", ", new[] { ("металл", need.First, have.First), ("дерево", need.Second, have.Second), ("золото", need.Third, have.Third) }.Where(n => n.Item3 < n.Item2).Select(n => $"{n.Item1} {n.Item2.ToString("N0", Numbers)}"))}): {next.Title}"; }
         Write(line, at + new Vector2(16, 94), Fit(_font, line, 18, 448), Dim);
         for (int k = 0; k < 4; k++) Choice(LevelRect(k), k == 0 ? $"Все: {low}" : $"{(k == 1 ? "Без" : RemakeCommands.Roman(k - 1))}: {LowHouses().Count(a => a.Grade == k - 1)}", HouseLevel == k - 1);
