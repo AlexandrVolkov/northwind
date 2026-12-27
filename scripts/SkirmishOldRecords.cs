@@ -47,6 +47,9 @@ public sealed partial class Skirmish
         // Who had the object in +1C keeps the address of the old record: he finds it without health and leaves it with the experience of a victory (8ABF), or his tail finds its 200h (4360).
         if (!Rules.OldPlayerMaps)
             foreach (var other in Actors) if (other != of && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == of.Id) BinaryPrimitives.WriteUInt32LittleEndian(other.Record.AsSpan(0x1c), source.RuntimeReference);
+        // CE3: the fire holds the address too, finds no health there and dies down; the copy does not burn.
+        if (!Rules.OldFallenBlows)
+            foreach (var fire in Stones) if (fire[0] is OriginalBurnRules.Small or OriginalBurnRules.Medium or OriginalBurnRules.Large && BinaryPrimitives.ReadUInt32LittleEndian(fire.AsSpan(0x18)) == of.Id) BinaryPrimitives.WriteUInt32LittleEndian(fire.AsSpan(0x18), source.RuntimeReference);
     }
     private void StepOldRecord(SkirmishActor old)
     {

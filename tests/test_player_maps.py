@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-TOWNS = "town", "city", "village"
+TOWNS = "gang", "town", "city", "village"
 PART = 600  # the whole run takes minutes; the tool writes it
 
 
@@ -16,14 +16,16 @@ class PlayerMapsTests(unittest.TestCase):
         self.rows = {(r["map"], r["scene"]): r for r in self.fixture["rows"]}
 
     def test_coverage(self):
-        self.assertEqual(set(self.rows), {(m, s) for m in range(2, 10) for s in ("stand", "attack", "army")} | {(3, "ore"), (10, "cave")} | {(1, s) for s in TOWNS})
+        self.assertEqual(set(self.rows), {(m, s) for m in range(2, 10) for s in ("stand", "attack", "army", "squads")} | {(3, "ore"), (10, "cave")} | {(1, s) for s in TOWNS})
         for row in self.rows.values():
             self.assertEqual(len(row["rng"]), row["updates"] * 6)
             self.assertEqual(len(row["digests"]), row["updates"] // self.fixture["digest_every"])
             if row["scene"] in TOWNS:
                 self.assertEqual(len(row["stores"]), len(row["digests"]))
-                self.assertLessEqual({"build", "hire", "repair", "pull"}, {o[1] for o in row["orders"]})
+                self.assertLessEqual({"box", "wood", "ore", "halt", "march"} if row["scene"] == "gang" else {"build", "hire", "repair", "pull"}, {o[1] for o in row["orders"]})
                 continue
+            if row["scene"] == "squads":
+                self.assertLessEqual({"box", "march", "halt", "strike"}, {o[1] for o in row["orders"]})
             self.assertIn(15 if row["scene"] == "ore" else 20, [a["k"] for a in row["actors"]])  # the horde's worker, the leader
 
     @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "needs original files")
@@ -35,8 +37,9 @@ class PlayerMapsTests(unittest.TestCase):
                 got = v.trace(Path(os.environ["NORTHWIND_GAME"]), mission, scene, PART)
                 self.assertEqual(got["actors"], row["actors"])
                 self.assertEqual(got["rng"], row["rng"][: PART * 6])
-                if scene in TOWNS:
+                if "orders" in row:
                     self.assertEqual(got["orders"], [o for o in row["orders"] if o[0] <= PART])
+                if scene in TOWNS:
                     self.assertEqual(got["stores"], row["stores"][: len(got["stores"])])
                 self.assertEqual(got["digests"], row["digests"][: PART // self.fixture["digest_every"]])
 

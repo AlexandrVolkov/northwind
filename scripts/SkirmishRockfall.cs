@@ -195,7 +195,7 @@ public sealed partial class Skirmish
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit((byte)eax, (byte)(eax >> 8), bl, (byte)cx, (byte)(cx >> 8), (byte)edx, (byte)(edx >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+                r => battle.StruckRecord(r, struck));
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
         /// <summary>FS:1D = 81D9: the fog opens (<see cref="RevealRecord"/>) and the cells of the footprint in the plane +0D get the reference. The port has them there from the start in the object's own plane; the stone wall writes them in the next one as well (ARMY__03.WRK 429..442), where

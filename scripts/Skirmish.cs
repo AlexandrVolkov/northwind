@@ -86,6 +86,8 @@ public sealed class SkirmishRules
     public bool OldHordeOre { get; set; }
     /// <summary>Saves before the version 33: «Ремонт» of the player went on beside the work of the building, «Разрушить» began at once (docs/player-maps.md).</summary>
     public bool OldPanelOrders { get; set; }
+    /// <summary>Saves before the version 34: a blow on a cell passed a fallen unit by, the fire of a building went over to its new owner (docs/squad-orders.md).</summary>
+    public bool OldFallenBlows { get; set; }
     /// <summary>The journals before the version 31: the troop of the player and its battle with the AI had the differences of docs/player-maps.md.</summary>
     public bool OldPlayerMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>
@@ -1608,6 +1610,12 @@ public sealed partial class Skirmish : IDisposable
         public override void Sound35(uint id) => battle.EffectSound(record, (int)id);
         public override void EffectAt(byte army, byte type, byte layer, uint x, uint y) => battle.Fx.Create(army, type, layer, x, y, record, 0);
     }
+    /// <summary>BDCF takes the object of the plane whether it has health or not: a fallen unit that waits for its turn gets the mark of the blow (+17), and dies by it (95D3).</summary>
+    private (byte[] Record, byte[] Template) StruckRecord(uint reference, List<SkirmishActor> struck)
+    {
+        if (Find(reference) is { } standing) { struck.Add(standing); return (standing.Record, standing.Parameters); }
+        return !Rules.OldFallenBlows && ActorOf(reference) is { } fallen ? (fallen.Record, fallen.Parameters) : (new byte[0x40], new byte[171]);
+    }
     private void StepStone(byte[] stone)
     {
         if (IsOwnScript(stone)) { StepRock(stone, _poolStep); return; }
@@ -1633,7 +1641,7 @@ public sealed partial class Skirmish : IDisposable
                     var struck = new List<SkirmishActor>();
                     OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 3, 3, bx, by, 1, 1, (byte)Map.Width, (byte)Map.Height,
                         (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0,
-                        r => { if (Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+                        r => StruckRecord(r, struck));
                     foreach (var victim in struck) { OneBlow(stone[2], victim, victim.Health); if (!victim.Alive) Kill(victim); }
                     EffectSound(stone, OriginalCatapultRules.CreateBigExplosion(stone));
                 }
@@ -1688,7 +1696,7 @@ public sealed partial class Skirmish : IDisposable
             var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+                r => battle.StruckRecord(r, struck));
             foreach (var victim in struck) { battle.OneBlow(owner, victim, victim.Health); if (!victim.Alive) battle.Kill(victim); }
         }
         public void Crater(byte x, byte y)
@@ -1708,7 +1716,7 @@ public sealed partial class Skirmish : IDisposable
         private int Plane => battle.Occupancy.Width * battle.Occupancy.Height;
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
-            var actor = battle.Actors.FirstOrDefault(a => a.Id == reference);
+            var actor = reference >= OldRecordIds ? battle.ActorOf(reference) : battle.Actors.FirstOrDefault(a => a.Id == reference);
             if (actor == null) return (new byte[0x40], new byte[171]);   // gone: reads as dead
             Touched.Add(actor); return (actor.Record, actor.Parameters);
         }
