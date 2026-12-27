@@ -48,6 +48,22 @@ Check(b.BuildTower(TowerKind.Scout, tower.Cell + new Vector2I(6, 0)) == null, "W
         Check(found[TowerKind.Plain].Damage == 0 && found[TowerKind.Catapult].Damage > 0 && found[TowerKind.Ballista].Damage > 0, "The machines break buildings, the arrows do not");
         Check(found[TowerKind.Catapult].Kills > 0 && found[TowerKind.Ballista].Kills > 0, "The machines kill men");
 
+        // The stone of a tower breaks up over the enemies around the place, but not over the friends; not in a match with the first numbers.
+        (int Near, int Friend) Splinters(int balance)
+        {
+            int near = 0, friend = 0;
+            for (byte seed = 0; seed < 4; seed++)
+            {
+                b = Fresh(); b.Rules.Balance = balance; tower = b.SpawnForTest(13, Field(b), 0); tower.TowerKind = TowerKind.Catapult; Run(b, 6); b.SeedForTest((byte)(seed * 40), seed); var spot = tower.Cell + new Vector2I(6, 0);
+                var foes = Enumerable.Range(0, 6).Select(k => b.SpawnForTest(0, spot + new Vector2I(k % 3, k / 3), 1)).ToArray(); var own = Enumerable.Range(0, 3).Select(k => b.SpawnForTest(0, spot + new Vector2I(k, 2), 0)).ToArray();
+                foreach (var a in foes.Concat(own)) { a.Parameters = (byte[])a.Parameters.Clone(); a.Parameters[0x45] = 120; a.Parameters[0x71] = 0; a.Health = 120; }
+                int blows = 0, was = foes.Sum(a => a.Health); for (int k = 0; k < 20 * 18; k++) { foreach (var a in foes.Concat(own)) { a.Target = 0; a.Goal = null; a.Route.Clear(); a.Record[0x2d] = 0; a.Record[0x14] &= 0xb8; a.Record.AsSpan(0x1c, 4).Clear(); } int[] each = [.. foes.Select(a => a.Health)], mine = [.. own.Select(a => a.Health)]; b.Advance(1 / b.Rules.TicksPerSecond); if (foes.Zip(each).Count(p => p.Second - p.First.Health >= 5) > 1) blows++; if (blows > 0 || balance == 0) friend += own.Zip(mine).Count(p => p.Second - p.First.Health == 5); }
+                near += blows;
+            }
+            return (near, friend);
+        }
+        var first = Splinters(0); var now = Splinters(1); GD.Print($"Stones of a tower that hit two or more: {first.Near} with the first numbers, {now.Near} now; friends hit by splinters {now.Friend}"); Check(first.Near == 0 && now is { Near: > 3, Friend: 0 }, "The splinters strike the enemies around");
+
         // The order: the list of the factory, the price, the work; the save keeps it.
         b = Fresh(); Vector2I Site(int index) { for (int r = 4; r < 24; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { var c = b.PlayerCastle.Cell + new Vector2I(x, y); if (b.ProbeIndex(index, c).Status == ConstructionPlacementStatus.Clear) return c; } throw new InvalidOperationException("no site"); }
         void Finish(SkirmishActor a) { for (int k = 0; k < 600 && a.ConstructionRemaining > 0; k++) Run(b, 1); Run(b, 1); }
@@ -56,7 +72,7 @@ Check(b.BuildTower(TowerKind.Scout, tower.Cell + new Vector2I(6, 0)) == null, "W
         overlay.Panel.Pointer = overlay.Panel.CellRect(towers[^1].Cell).GetCenter(); game.FocusWorld(factory.Position); await RemakeShot("remake-tower-card"); overlay.Panel.Pointer = null;
         overlay.Panel.Commands.PressKey(towers[^1].Key, false); Check(game is { PlacingFactory: true, PlacingTower: TowerKind.Scout }, "Its key begins the placing");
         long gold = b.Gold, folk = b.FreePeople; var plainSite = Site(13); var usual = b.BuildIndex(13, plainSite)!; Check(gold - b.Gold == 200 && usual.TowerKind == TowerKind.Plain, "The plain tower costs what it did"); gold = b.Gold; folk = b.FreePeople;
-        tower = b.BuildTower(TowerKind.Scout, Site(13))!; Check(tower is { TowerKind: TowerKind.Scout } && gold - b.Gold == 170 && folk - b.FreePeople == 4, $"The tower with a scout: 170 gold and 4 men ({gold - b.Gold}, {folk - b.FreePeople})");
+        tower = b.BuildTower(TowerKind.Scout, Site(13))!; Check(tower is { TowerKind: TowerKind.Scout } && gold - b.Gold == 85 && folk - b.FreePeople == 4, $"The tower with a scout does not shoot and costs a half: 85 gold and 4 men ({gold - b.Gold}, {folk - b.FreePeople})");
         { var (plainPrice, archer, stone) = (b.TowerPrice(TowerKind.Plain), Skirmish.Price(b.TemplateOf(1)), Skirmish.Price(b.TemplateOf(16))); var price = b.TowerPrice(TowerKind.Catapult);
           Check(price.First == plainPrice.First - Math.Min(plainPrice.First, archer.First) + stone.First / 2 && new[] { TowerKind.Catapult, TowerKind.Ballista, TowerKind.Scout }.All(k => b.TowerPrice(k).Fourth == 4), $"A machine adds half of its price, all take 4 men: {string.Join(", ", Enum.GetValues<TowerKind>().Select(k => $"{k} {b.TowerPrice(k)}"))}; archer {archer}"); }
         Check(!b.Scouted(tower.Cell, b.Rules.PlayerSlot), "He sees nothing until it is ready"); Finish(tower); Check(b.Scouted(tower.Cell, b.Rules.PlayerSlot) && tower.Health == tower.MaxHealth, "The scout looks out");

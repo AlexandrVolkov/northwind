@@ -68,8 +68,8 @@ public partial class RemakePanel
     private void SkillHint(SkillButton button)
     {
         var kind = button.Kind; var ranks = button.Men.Select(Skirmish.SkillRank).Distinct().Order().ToList(); int best = ranks[^1]; string rank = ranks.Count == 1 ? $"ступень {best}" : $"ступени {ranks[0]}–{best}";
-        var lines = new List<(string, Color)> { (Skirmish.SkillText(kind, best), Dim) };
-        if (Skirmish.SkillPause(kind, best) is > 0 and var pause) lines.Add(($"Перезарядка {pause:0} с", Dim));
+        var lines = new List<(string, Color)> { (game.Battle.SkillText(kind, best), Dim) };
+        if (game.Battle.SkillPause(kind, best) is > 0 and var pause) lines.Add(($"Перезарядка {pause:0} с", Dim));
         if (best < 3) lines.Add(($"Ступень {best + 1}: {(best == 1 ? Skirmish.SecondRank : Skirmish.ThirdRank)} опыта у бойца", Dim));
         if (!button.Known) lines.Add(($"Не изучено: {Where(kind)}, {Skirmish.SkillPrice(kind).Third} золота", new Color("ff8f6a")));
         else if (Skirmish.SkillPassive(kind)) lines.Add(("Действует само", Calm));
@@ -94,7 +94,7 @@ public partial class RemakePanel
     private void LessonHint(RemakeCommand command, SkillKind kind)
     {
         bool done = game.Battle.HasLearned(game.Battle.Rules.PlayerSlot, kind); var lines = new List<(string, Color)> { ($"Кто умеет: {Skirmish.SkillOwner(kind).ToLower()}", Dim) };
-        for (int rank = 1; rank <= 3; rank++) { string pause = Skirmish.SkillPause(kind, rank) is > 0 and var s ? $"; перезарядка {s:0} с" : ""; lines.Add(($"{new string('I', rank)}. {Skirmish.SkillText(kind, rank)}{pause}", Ink)); }
+        for (int rank = 1; rank <= 3; rank++) { string pause = game.Battle.SkillPause(kind, rank) is > 0 and var s ? $"; перезарядка {s:0} с" : ""; lines.Add(($"{new string('I', rank)}. {game.Battle.SkillText(kind, rank)}{pause}", Ink)); }
         lines.Add(($"Ступень растёт с опытом бойца: {Skirmish.SecondRank} и {Skirmish.ThirdRank}", Dim)); if (command.Why != "") lines.Add((command.Why, done ? new Color("a9dc7a") : new Color("ff8f6a")));
         HintBox(command.Label, command.Key, lines, done ? 0 : Skirmish.SkillPrice(kind).Third);
     }

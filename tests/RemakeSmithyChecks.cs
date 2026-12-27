@@ -101,8 +101,8 @@ public partial class TestRunner
             return lost;
         }
         int bare = Wall(0, 0), thick = Wall(3, 0), aimed = Wall(0, 1); GD.Print($"Five catapults in 18 s, four times: {bare}, against walls 3 {thick}, with the aim {aimed}"); Check(thick < bare * .8 && aimed > bare * 1.1, "The walls stand longer, the aim hits more");
-        b = Fresh(); b.SetUpgradeForTest(me, UpgradeKind.FootBandage, 1); var hurt = b.SpawnForTest(0, Field(b), 0); hurt.Health = 3; Run(b, 12); Check(hurt.Health is >= 5 and <= 8, $"The wounds close ({hurt.Health})");
-        b.SetUpgradeForTest(me, UpgradeKind.Training, 1); barracks = b.BuildBarracks(Site(3))!; Finish(barracks); b.QueueBarracksMilitia(barracks); for (int k = 0; k < 60 && b.Actors.All(a => a.Id != b.LastRecruitId); k++) Run(b, 1); Check(b.Find(b.LastRecruitId)?.Record[0x16] >= Skirmish.TrainedExperience, "The recruit knows something");
+        b = Fresh(); b.SetUpgradeForTest(me, UpgradeKind.FootBandage, 1); var hurt = b.SpawnForTest(0, Field(b), 0); hurt.Health = 3; Run(b, 7); Check(hurt.Health is >= 6 and <= 8, $"The wounds close ({hurt.Health})");
+        b.SetUpgradeForTest(me, UpgradeKind.Training, 1); barracks = b.BuildBarracks(Site(3))!; Finish(barracks); b.QueueBarracksMilitia(barracks); for (int k = 0; k < 60 && b.Actors.All(a => a.Id != b.LastRecruitId); k++) Run(b, 1); Check(b.Find(b.LastRecruitId)?.Record[0x16] >= b.TrainedExperience, "The recruit knows something");
 
         // The AI.
         b = Fresh(level: 9); Run(b, 1); Check(b.UpgradeLevel(he, UpgradeKind.SiegeArmour) == 2 && b.UpgradeLevel(me, UpgradeKind.SiegeArmour) == 0, "The settlements of the late maps are armed");

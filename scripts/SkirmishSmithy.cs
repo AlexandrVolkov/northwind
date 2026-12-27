@@ -19,8 +19,10 @@ public sealed partial class Skirmish
     private const int SmithyOwners = 32, SmithyTemplate = 12;
     /// <summary>Per cent for each level: of a double blow by the attack, of a blow stopped by the armour.</summary>
     public const int AttackStep = 20, ArmourStep = 15;
-    /// <summary>«Обучение»: the experience of a new soldier.</summary>
-    public const byte TrainedExperience = 0x28;
+    /// <summary>«Каменная кладка»: per cent for each level; less than the armour of the men, because the levels of the buildings come on top of it.</summary>
+    public int WallsStep => Rules.Balance > 0 ? 10 : ArmourStep;
+    /// <summary>«Обучение»: the experience of a new soldier. A man of 32 is a veteran who loses a point less by every blow, one of 40 has the second rank of his skill; the first enemy he beats gives 5.</summary>
+    public byte TrainedExperience => Rules.Balance > 0 ? (byte)28 : (byte)0x28;
     private const byte AimExperience = 0x60;
 
     /// <summary>The levels: 32 participants by <see cref="UpgradeKinds"/>; null until the first update with the rule.</summary>
@@ -51,23 +53,25 @@ public sealed partial class Skirmish
         UpgradeKind.Walls => "Каменная кладка", UpgradeKind.ArchersReach => "Дальний выстрел", UpgradeKind.FootBandage => "Перевязка", UpgradeKind.HorseSpeed => "Боевые кони", UpgradeKind.SiegeAim => "Точная наводка", _ => "Обучение",
     };
     /// <summary>What the next level gives, in a line.</summary>
-    public static string UpgradeText(UpgradeKind kind, int level)
+    public string UpgradeText(UpgradeKind kind, int level)
     {
         string who = BranchOf(kind) switch { UpgradeBranch.Archers => "Лучники и поджигатели", UpgradeBranch.Foot => "Пехота", UpgradeBranch.Horse => "Конница", UpgradeBranch.Siege => "Катапульты и баллисты", _ => "Здания и стены" };
         return kind switch
         {
             <= UpgradeKind.SiegeAttack => $"{who}: {AttackStep * level} % ударов наносят двойной урон",
-            <= UpgradeKind.Walls => $"{who}: {ArmourStep * level} % ударов не причиняют вреда",
+            UpgradeKind.Walls => $"{who}: {WallsStep * level} % ударов не причиняют вреда",
+            <= UpgradeKind.SiegeArmour => $"{who}: {ArmourStep * level} % ударов не причиняют вреда",
             UpgradeKind.ArchersReach => $"{who}: стреляют на клетку дальше", UpgradeKind.FootBandage => $"{who}: раны заживают вне боя",
             UpgradeKind.HorseSpeed => $"{who}: на четверть быстрее", UpgradeKind.SiegeAim => $"{who}: бьют заметно точнее",
-            _ => "Новые воины приходят с опытом",
+            _ => Rules.Balance > 0 ? "Новые воины становятся ветеранами после первой победы" : "Новые воины приходят с опытом",
         };
     }
 
     public static ResourceQuad SmithyPrice => new(60, 100, 200, 3);
     /// <summary>The price of a level (1..3) and the seconds of work.</summary>
-    public static (ResourceQuad Price, int Seconds) UpgradeCost(UpgradeKind kind, int level)
+    public (ResourceQuad Price, int Seconds) UpgradeCost(UpgradeKind kind, int level)
     {
+        if (kind == UpgradeKind.HorseSpeed && Rules.Balance > 0) return (new(50, 50, 150, 0), 90);
         if (MaxLevel(kind) == 1) return (new(100, 100, 300, 0), 90);
         var (metal, gold, seconds) = level switch { 1 => (80u, 150u, 60), 2 => (140u, 250u, 90), _ => (200u, 400u, 120) };
         // The archers and the walls take half of the metal as wood.
@@ -164,7 +168,7 @@ public sealed partial class Skirmish
             if (a.Structure || BranchOf(a) is not { } branch) continue;
             byte tuned = (byte)(branch == UpgradeBranch.Archers ? UpgradeLevel(owner, UpgradeKind.ArchersReach) : branch == UpgradeBranch.Horse ? 2 * UpgradeLevel(owner, UpgradeKind.HorseSpeed) : 0);
             if (tuned != a.Tuned) Tune(a, tuned);
-            if (branch == UpgradeBranch.Foot && a.Target == 0 && a.Health < a.MaxHealth && ((_globalTick + a.Id) & 63) == 0 && UpgradeLevel(owner, UpgradeKind.FootBandage) > 0) a.Health++;
+            if (branch == UpgradeBranch.Foot && a.Target == 0 && a.Health < a.MaxHealth && ((_globalTick + a.Id) & (Rules.Balance > 0 ? 31u : 63u)) == 0 && UpgradeLevel(owner, UpgradeKind.FootBandage) > 0) a.Health++;
         }
     }
     /// <summary>The template of a unit with the bow or the horse of its people: the reach DAT[72], the speeds DAT[58..5F].</summary>
@@ -186,7 +190,7 @@ public sealed partial class Skirmish
         int attack = by is { } arm ? UpgradeLevel(owner, (UpgradeKind)arm) : 0, foe = victim.Record[3];
         int armour = through ? 0 : victim.Structure ? UpgradeLevel(foe, UpgradeKind.Walls) : BranchOf(victim) is { } branch ? UpgradeLevel(foe, (UpgradeKind)((int)UpgradeKind.ArchersArmour + (int)branch)) : 0;
         int net = attack - armour; if (net == 0 || net > 0 && !victim.Alive) return;
-        if (_terrainCatalog.NextRandomByte() * 100 >= (net > 0 ? AttackStep * net : -ArmourStep * net) * 256) return;
+        if (_terrainCatalog.NextRandomByte() * 100 >= (net > 0 ? AttackStep * net : -(victim.Structure ? WallsStep : ArmourStep) * net) * 256) return;
         victim.Health = net > 0 ? before - 2 * lost : before;
     }
     /// <summary>The shooter for the scatter of 9A1B: with «Точная наводка» the machine aims like one of a much greater experience.</summary>

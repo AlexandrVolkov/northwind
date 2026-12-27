@@ -48,8 +48,8 @@ public partial class RemakePanel
 
     private void UpgradeHint(RemakeCommand command, UpgradeKind kind)
     {
-        int whole = Skirmish.MaxLevel(kind), level = game.Battle.UpgradeLevel(game.Battle.Rules.PlayerSlot, kind); bool done = level >= whole; var (price, seconds) = Skirmish.UpgradeCost(kind, Math.Min(level + 1, whole));
-        string text = Skirmish.UpgradeText(kind, done ? whole : level + 1); float height = 66 + (done ? 0 : 32) + (command.Why != "" ? 26 : 0), width = Math.Max(400, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, text, 18) + 32));
+        int whole = Skirmish.MaxLevel(kind), level = game.Battle.UpgradeLevel(game.Battle.Rules.PlayerSlot, kind); bool done = level >= whole; var (price, seconds) = game.Battle.UpgradeCost(kind, Math.Min(level + 1, whole));
+        string text = game.Battle.UpgradeText(kind, done ? whole : level + 1); float height = 66 + (done ? 0 : 32) + (command.Why != "" ? 26 : 0), width = Math.Max(400, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, text, 18) + 32));
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2); float x = r.Position.X + 16, y = r.Position.Y + 64;
         Write(command.Label, r.Position + new Vector2(16, 7), 21, Ink, true); Write($"[{command.Key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true); Write(text, r.Position + new Vector2(16, 36), 18, Dim);
         if (!done)
