@@ -217,6 +217,9 @@ public sealed class SkirmishActor
     [field: ImageDefault] public int TowerFacing { get; set; }
     /// <summary>The strong AI has thought about what stands on this tower of its own.</summary>
     [field: ImageDefault] internal bool TowerThought { get; set; }
+    /// <summary>Where the men before the door of this building stood at the last look, and how many looks they have stood there (<see cref="Skirmish.OpenDoors"/>).</summary>
+    [field: ImageDefault] internal uint DoorQueue { get; set; }
+    [field: ImageDefault] internal int DoorLooks { get; set; }
     /// <summary>This laboratory is a smithy (<see cref="SkirmishRules.Smithy"/>).</summary>
     [field: ImageDefault] public bool Smithy { get; set; }
     /// <summary>What the smithy has to forge (<see cref="UpgradeKind"/>, FFh: nothing) and the seconds spent on the first of them.</summary>

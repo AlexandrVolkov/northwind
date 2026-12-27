@@ -476,6 +476,7 @@ public sealed partial class Skirmish
         if (index >= templates.Count()) { builder.Record[0x22] = 0xff; return; }
         int slot = builder.Record[3];
         var template = templates[index];
+        if (DoorsRefuse(builder, Convert.FromHexString(template.RawRecordHex))) { builder.Record[0x22] = 0xff; builder.Record[0x14] &= 0xf8; return; }
         // The builder engine AFDB (ported): pays per segment, probes, creates the segments and steps along a line (bridges, fences).
         var engine = new OriginalBuilder(_arctangent) { Toggle = _builderToggle };
         // The player's stock is the port's wallet (Resources), not the participant's +18..+24: it is handed over for the payment and taken back, as ProductionWorld does.
@@ -641,6 +642,7 @@ public sealed partial class Skirmish
         /// <summary>WRK AH=4 of the mine (template 6): ore of type 1 or 2 must lie under the site (FS:59, as the deposit at its completion);
         /// the pit (template 19) asks DE0C for 4 × 4 flat and empty cells (<see cref="PitGround"/>); the other templates answer «allowed» (the entry returns at once, ZF=0).</summary>
         public BuilderProbe CreationProbe(byte template, byte army, byte plane, uint x, uint y) =>
+            battle.OpenDoors && !battle.LeavesDoors(battle.SiteTemplate(army, template), slot, new Vector2I((int)(x >> 5), (int)(y >> 5))) ? BuilderProbe.Rejected :
             OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min(plane, (byte)2),
                 battle.SiteTemplate(army, template), x, y,
                 reference => (battle.Actors.First(a => a.Id == reference).Record, battle.Actors.First(a => a.Id == reference).Parameters)).Status;
@@ -674,7 +676,7 @@ public sealed partial class Skirmish
                 blocker = battle.Actors.FirstOrDefault(a => a.Alive && a.Id == result.BlockingObjectOffset)?.Record;
                 return blocker == null ? BuilderProbe.Rejected : BuilderProbe.Blocked;
             }
-            return BuilderProbe.Clear;
+            return !battle.OpenDoors || battle.LeavesDoors(battle.ArmyTemplate(army, template), slot, cell) ? BuilderProbe.Clear : BuilderProbe.Rejected;
         }
         public byte[]? Create(byte army, byte owner, byte template, byte variant, uint x, uint y) =>
             battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), slot).Record;

@@ -4,7 +4,7 @@ using Godot;
 using Northwind;
 using Northwind.Remake;
 
-/// <summary>The strong AI of the remake (docs/remake.md). AI_MAP=1 AI_LEVEL=0,1,5 AI_TICKS=20000 measures: a line for every settlement (level 0: the improved AI of the port).</summary>
+/// <summary>The strong AI of the remake (docs/remake.md). AI_MAP=1 AI_LEVEL=0,1,5 AI_TICKS=20000 measures (AI_DOORS=1: the doors are kept free from this update on; AI_SEED=3: another run of the random numbers): a line for every settlement (level 0: the improved AI of the port).</summary>
 public partial class TestRunner
 {
     private Skirmish StrongBattle(int map, int level)
@@ -18,6 +18,28 @@ public partial class TestRunner
         var own = b.Actors.Where(a => a.Alive && a.Record[3] == slot).ToList(); int Of(int index) => own.Count(a => a.Index02 == index && a.ConstructionRemaining <= 0); var r = b.AiResources(slot);
         return $"slot {slot}: farms {Of(9)}, mines {Of(6)}, sawmills {Of(4)}, mills {Of(23)}, towers {Of(13)} ({string.Join(" ", own.Where(a => a.Index02 == 13).GroupBy(a => a.TowerKind).Select(g => $"{g.Key} {g.Count()}"))}), fence {own.Count(a => a.Index02 is 5 or 25)} in {b.FenceLines(slot)} lines, buildings {own.Count(a => a.Structure)}, soldiers {own.Count(a => !a.Structure && !a.Worker)}, workers {own.Count(a => a.Worker)}, stores {r.First}/{r.Second}/{r.Third}, people {r.Fourth}, barracks {Of(3)}, laboratory {own.Count(a => a.Index02 == 12 && !a.Smithy)}, smithy {own.Count(a => a.Smithy)} [{string.Join(" ", Enumerable.Range(0, Skirmish.UpgradeKinds).Where(k => b.UpgradeLevel(slot, (UpgradeKind)k) > 0).Select(k => $"{(UpgradeKind)k} {b.UpgradeLevel(slot, (UpgradeKind)k)}"))}], orders [{string.Join(" ", Enumerable.Range(0, 20).Select(k => b.AiBlock(slot).Slice(0x34f + k * 0x15, 0x15).ToArray()).Where(o => o[0] != 0xff).Select(o => $"{o[0]}/{o[1]:x2}/{o[3]:x2}/{o[8]}"))}], needs [{string.Join(" ", Enumerable.Range(0, 20).Select(k => b.AiBlock(slot).Slice(0x4f3 + k * 0x15, 0x15).ToArray()).Where(o => o[0] != 0xff).Select(o => $"{o[0]}/{o[1]:x2}/{o[3]:x2}/{o[8]}"))}], strength {BitConverter.ToUInt32(b.AiBlock(slot)[0x19f1..])}, waves {b.WavesLaunched}";
     }
+    /// <summary>Men with a load who stand still before a door of their settlement, and the buildings right beside it.</summary>
+    private sealed class DoorWatch(Skirmish b)
+    {
+        private readonly System.Collections.Generic.Dictionary<uint, (Vector2 At, int Since)> _still = []; public readonly System.Collections.Generic.SortedDictionary<string, int> Jams = [];
+        public static Vector2I Door(SkirmishActor a) => (Vector2I)((a.Position + new Vector2((sbyte)a.Parameters[0x53], (sbyte)a.Parameters[0x54])) / 32).Floor();
+        public static bool Loads(SkirmishActor a) => a is { Alive: true, Structure: true } && a.Index02 is 2 or 4 or 6 && a.Source.TemplateFile == "ARMY__02.DAT";
+        public static int Gap(Vector2I c, SkirmishActor a) { int x = a.Cell.X - a.Parameters[3] / 2, y = a.Cell.Y - a.Parameters[4] / 2; return Math.Max(Math.Max(x - c.X, c.X - x - a.Parameters[3] + 1), Math.Max(y - c.Y, c.Y - y - a.Parameters[4] + 1)); }
+        public static SkirmishActor[] Near(Skirmish b, SkirmishActor house) => b.Actors.Where(a => a is { Alive: true, Structure: true } && a != house && (a.Parameters[0x77] & 3) != 0 && Gap(Door(house), a) <= 1).ToArray();
+        public void Step(int tick)
+        {
+            if (tick % 91 != 0) return;
+            foreach (var w in b.Actors) if (w is { Alive: true, Worker: true } && b.AiSlots.Contains(w.Record[3])) { if (!_still.TryGetValue(w.Id, out var s) || s.At != w.Position) _still[w.Id] = (w.Position, tick); }
+            foreach (var h in b.Actors.Where(a => Loads(a) && b.AiSlots.Contains(a.Record[3])))
+            {
+                var men = b.Actors.Where(w => w is { Alive: true, Worker: true } && w.Record[0x31] != 0 && w.Record[3] == h.Record[3] && Math.Max(Math.Abs(w.Cell.X - Door(h).X), Math.Abs(w.Cell.Y - Door(h).Y)) <= 3).ToArray();
+                if (men.Length < 2 || men.Any(w => tick - _still[w.Id].Since < 910)) continue;
+                if (System.Environment.GetEnvironmentVariable("AI_JAM") != null && !Jams.Any(j => j.Key.Contains($"{h.Id:X} "))) { GD.Print($"JAM at {tick}, door {Door(h)}, slot {h.Record[3]}"); foreach (var a in b.Actors.Where(a => a.Alive && Math.Max(Math.Abs(a.Cell.X - Door(h).X), Math.Abs(a.Cell.Y - Door(h).Y)) <= 5)) GD.Print($"  {a.Source.TemplateName} {a.Id:X} of {a.Record[3]} {a.Cell - Door(h)} +14 {a.Record[0x14]:X2} +15 {a.Record[0x15]:X2} +17 {a.Record[0x17]:X2} +1C {(a.Record.Length > 0x31 ? BitConverter.ToUInt32(a.Record, 0x1c) : 0):X} +31 {(a.Record.Length > 0x31 ? a.Record[0x31] : 0)} goal {a.Goal} route {a.Route.Count}"); }
+                string key = $"{h.Source.TemplateName} {h.Id:X} {h.Cell} men {string.Join(" ", men.Select(w => $"{w.Cell - Door(h)}:{w.Record[0x31]}/{w.Record[0x14]:X2}"))} near {string.Join(" ", Near(b, h).Select(a => a.Source.TemplateName))}"; Jams[key] = Jams.GetValueOrDefault(key) + 91;
+            }
+        }
+    }
+    private static string DoorLine(Skirmish b, DoorWatch watch) => $"cramped {string.Join("; ", b.Actors.Where(a => DoorWatch.Loads(a) && b.AiSlots.Contains(a.Record[3]) && DoorWatch.Near(b, a).Length > 0).Select(a => $"{a.Record[3]} {a.Source.TemplateName} {a.Cell} by {string.Join(",", DoorWatch.Near(b, a).Select(n => $"{n.Source.TemplateName}{(n.Smithy ? "*" : "")} {n.Cell}"))}"))} | jams {string.Join("; ", watch.Jams.Select(j => $"{j.Key} for {j.Value}"))}";
     private void StrongAiChecks()
     {
         using (var port = StrongBattle(1, 0)) Check(port is { TowersWanted: 0, FencesWanted: 0, SoldiersWanted: 0 }, "Without the level the settlement is that of the port");
@@ -39,18 +61,35 @@ public partial class TestRunner
             string twin = ImageTwin(b); Check(twin == "", $"Map {map}: the world of a save goes on in the same way ({twin})");
         }
     }
+    /// <summary>The complaint of 27.12: a smithy on the door of the sawmill. The strong AI does not put it there, and gets out of it in a mission begun before.</summary>
+    private void OpenDoorChecks()
+    {
+        using var b = StrongBattle(1, 1); int slot = b.Rules.EnemySlot; var watch = new DoorWatch(b); SkirmishActor? mill = null; int tick = 0;
+        void Run(int most, Func<bool> done) { for (int k = 0; k < most && !done(); k++) { b.Advance(1 / 18.2); watch.Step(++tick); } }
+        Run(6000, () => (mill = b.Actors.Find(a => a.Alive && a.Record[3] == slot && a.Index02 == 4 && a.ConstructionRemaining <= 0 && b.Actors.Count(w => w.Alive && w.Worker && w.Record[3] == slot && w.Record[0x31] == 3) >= 3 && Clear(a.Cell + new Vector2I(-4, 1)))) != null);
+        bool Clear(Vector2I c) => Enumerable.Range(-2, 4).All(x => Enumerable.Range(-1, 2).All(y => b.Occupancy.Cells[(c.Y + y) * b.Map.Width + c.X + x] == 0 && b.Occupancy.Cells[b.Map.Width * b.Map.Height + (c.Y + y) * b.Map.Width + c.X + x] == 0));
+        Check(mill != null, "Map 1: a sawmill with room before its door"); var door = DoorWatch.Door(mill!);
+        var smithy = b.SpawnForTest(12, mill!.Cell + new Vector2I(-4, 1), mill.Team); smithy.Record[3] = (byte)slot; smithy.Smithy = true;
+        Run(1500, () => false); Check(!smithy.Removed && !mill.Removed, "Without the order both stay");
+        string image = ImageTwin(b); b.TakeOpenDoors(); Run(400, () => smithy.Removed || mill.Removed); Check(smithy.Removed || mill.Removed, "With it one of the two is pulled down");
+        watch.Jams.Clear(); Run(2500, () => false); Check(watch.Jams.Count == 0, $"The men go on: {DoorLine(b, watch)}"); image += ImageTwin(b); Check(image == "", $"The world of a save goes on in the same way ({image})");
+        using var fresh = StrongBattle(1, 1); fresh.TakeOpenDoors(); var guard = new DoorWatch(fresh); for (int k = 1; k <= 7000; k++) { fresh.Advance(1 / 18.2); guard.Step(k); }
+        string line = DoorLine(fresh, guard); GD.Print($"open doors: {line}"); Check(!line.Split('|')[0].Contains("Лесопилка (") && guard.Jams.Count == 0 && fresh.Actors.Any(a => a.Alive && a.Smithy), $"A new settlement has a smithy and no crowded door: {line}");
+    }
     private void RemakeAiChecks()
     {
         string Env(string name) => System.Environment.GetEnvironmentVariable(name) ?? ""; int before = MapAssets.Current;
         int[] List(string name, int[] other) => Env(name) is { Length: > 0 } text ? text.Split(',').Select(int.Parse).ToArray() : other;
         try
         {
-            if (Env("AI_TICKS") == "") { StrongAiChecks(); return; }
+            if (Env("AI_TICKS") == "") { if (Env("AI_PART") != "doors") StrongAiChecks(); if (Env("AI_PART") != "strong") OpenDoorChecks(); return; }
             int ticks = List("AI_TICKS", [20000])[0];
             foreach (int map in List("AI_MAP", [1])) foreach (int level in List("AI_LEVEL", [0, 1, 5, 10]))
             {
                 using var b = StrongBattle(map, level); var clock = System.Diagnostics.Stopwatch.StartNew();
-                uint gold = b.AiResources(3).Third; for (int k = 1; k <= ticks; k++) { b.Advance(1 / 18.2); if (Env("AI_GOLD") != "") { uint now = b.AiResources(3).Third; if (now != gold) GD.Print($"GOLD {k}: {gold} -> {now} ({string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Structure && a.Repairing).Select(a => a.Source.TemplateName))}) queues {string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Index02 is 2 or 3 or 12 or 22).Select(a => $"{a.Index02}:{a.Record[0x14]:x2}/{a.Record[0x22]}"))}"); gold = now; } if (k % (ticks / 8) == 0) foreach (int slot in b.AiSlots) GD.Print($"AI map {map} level {level} at {k}: {StrongLine(b, slot)}"); }
+                foreach (int _ in Enumerable.Range(0, List("AI_SEED", [0])[0])) b.StirForTest(); int doors = List("AI_DOORS", [0])[0]; var watch = new DoorWatch(b);
+                uint gold = b.AiResources(3).Third; for (int k = 1; k <= ticks; k++) { if (k == doors) b.TakeOpenDoors(); b.Advance(1 / 18.2); watch.Step(k); if (Env("AI_GOLD") != "") { uint now = b.AiResources(3).Third; if (now != gold) GD.Print($"GOLD {k}: {gold} -> {now} ({string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Structure && a.Repairing).Select(a => a.Source.TemplateName))}) queues {string.Join(" ", b.Actors.Where(a => a.Alive && a.Record[3] == 3 && a.Index02 is 2 or 3 or 12 or 22).Select(a => $"{a.Index02}:{a.Record[0x14]:x2}/{a.Record[0x22]}"))}"); gold = now; } if (k % (ticks / 8) == 0) foreach (int slot in b.AiSlots) GD.Print($"AI map {map} level {level} at {k}: {StrongLine(b, slot)}"); }
+                GD.Print($"DOORS map {map} level {level} open {b.OpenDoors}: {DoorLine(b, watch)}");
                 GD.Print($"AI map {map} level {level}: {clock.ElapsedMilliseconds / (double)ticks:0.00} ms an update");
             }
         }

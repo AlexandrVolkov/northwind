@@ -227,11 +227,15 @@ public sealed partial class Skirmish
     {
         LogOrder("Demolish", [building.Id]);
         if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle && !ScriptOrders(building)) return false;   // the castle of the original has the button too (+0F = 24h, WRK 25D)
+        PullDown(building); return true;
+    }
+    private void PullDown(SkirmishActor building)
+    {
         building.Repairing = false;
         // The order «Разрушить» (slot 5: 25D) puts the script into the state 5, whose handler ends in FS:12D = CCC4 (the condition 1); the frame tail C8E0 then turns the drop into a negative condition
         // and the building collapses (the skirmish's collapse, see ObjectUpdated). Setting +14 = 5 stands in for the order handlers of the panel (adapter); the buildings without a script, the gates and those under construction keep the direct removal.
-        if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = ScriptOrders(building) ? OriginalBuildingLifecycle.QueueDirectCommand(building.Record[0x14], 5) : (byte)5; building.Demolished = true; return true; }
-        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true, ordered: true); return true;
+        if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = ScriptOrders(building) ? OriginalBuildingLifecycle.QueueDirectCommand(building.Record[0x14], 5) : (byte)5; building.Demolished = true; return; }
+        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true, ordered: true);
     }
     public TemplateEntry FactoryTemplate => _templates.Armies["ARMY__02.DAT"].Templates[15];
     public static bool IsFactory(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Source.TemplateName == "Завод" && actor.ConstructionRemaining <= 0;
