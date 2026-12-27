@@ -90,7 +90,7 @@ public sealed partial class Skirmish
     /// <summary>One update of such a worker: ARMY__02.WRK 948..954 / A37..A43, ARMY__01.WRK B93..BA4 / C60..C71 (a carrier without cargo becomes the empty worker), then 8227.</summary>
     private void RecordWorkerStep(SkirmishActor actor)
     {
-        EmptyCarrier(actor);
+        if (Rules.OldAiMaps) EmptyCarrier(actor);
         OriginalBrainUpdate(actor);
         actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
         {
@@ -598,9 +598,9 @@ public sealed partial class Skirmish
             public uint RandomA() => world.Battle._terrainCatalog.NextRandomByte();
             public void Redraw() { }
             /// <summary>EBX goes on into the tail (82C3 keeps BL in [1C9F] and asks its bit 40h at the end: set, the state +14/+15 is moved on). It is no longer the bit of the step 8227: the mask 7FFh of FS:129
-            /// (BL = FFh), after the search the others of D895 (DA3B), after FS:71 = 68BD the row of the army 6CAh + 56h · army.</summary>
+            /// (BL = FFh; 100h when the voice sounds, A437: a new order then waits for the next update, docs/ai-maps.md), after the search the others of D895 (DA3B), after FS:71 = 68BD the row of the army 6CAh + 56h · army.</summary>
             private void Leaves(uint ebx) { if (!world.Battle.Rules.OldBeastState) g.Ebx = ebx; }
-            public void Wounded(uint effect, uint mask) { world.Battle.FaunaVoice(world.Actor, effect, mask); Leaves(mask); }   // A444 (FS:129)
+            public void Wounded(uint effect, uint mask) { bool heard = world.Battle.FaunaVoice(world.Actor, effect, mask); Leaves(heard && !world.Battle.Rules.OldAiMaps ? 0x100 : mask); }   // A444 (FS:129)
             public void Vitals() { }                           // 90E9 runs before the brain in UpdateUnit (TickVitals)
             public void UnitStep() => throw new ActionNotDriven("fauna UnitStep");
             public void Tail(int kind)

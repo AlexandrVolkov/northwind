@@ -8,7 +8,7 @@ using System.Text.Json;
 public partial class TestRunner
 {
     /// <summary>The records of the pool as tools/verify_build_events.py digests them: without the links of the pool, the references and, for the castle, the second corner of the order of building.</summary>
-    private static string BuildEventsDigest(Skirmish battle)
+    private static string BuildEventsDigest(Skirmish battle, bool fog = false)
     {
         battle.SyncObjectPool(); var all = new SortedDictionary<int, byte[]>();
         foreach (var a in battle.Actors) if (a.PoolRecord >= 0) all[a.PoolRecord] = a.Record[..a.Parameters[0]];
@@ -16,10 +16,12 @@ public partial class TestRunner
         using var bytes = new MemoryStream(); Span<byte> at = stackalloc byte[4];
         foreach (var (place, r) in all)
         {
-            foreach (int link in new[] { 0x10, 0x1c, 0x28 }) if (r.Length > link) r.AsSpan(link, Math.Min(4, r.Length - link)).Clear();
-            if ((r[0], r[14]) == (2, 2)) r.AsSpan(0x2d, 4).Clear();
+            foreach (int link in new[] { 0x10, 0x1c, 0x28 }) if (r.Length > link && !(link == 0x28 && r.Length == 41)) r.AsSpan(link, Math.Min(4, r.Length - link)).Clear();
+            if ((r[0], r[14]) is (1, 2) or (2, 2)) r.AsSpan(0x2d, 4).Clear();
+            if ((r[0], r[14]) is (1, 15) or (2, 10) or (2, 8)) r.AsSpan(0x32, 4).Clear();
             BinaryPrimitives.WriteInt32LittleEndian(at, place); bytes.Write(at); bytes.Write(r);
         }
+        if (fog) bytes.Write(battle.FogMap);
         return Convert.ToHexStringLower(SHA256.HashData(bytes.ToArray()))[..16];
     }
 

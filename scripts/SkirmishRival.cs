@@ -50,7 +50,7 @@ public sealed partial class Skirmish
                 BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(4), (uint)(place.X * 32 + 16));
                 BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(8), (uint)(place.Y * 32 + 16));
                 unit.Source.RawX = (uint)(place.X * 32 + 16); unit.Source.RawY = (uint)(place.Y * 32 + 16);
-                if (worker) OriginalWorkerDelivery.InitializeEmpty(unit.Record, unit.Parameters, _terrainCatalog.NextRandomByte());
+                if (worker) { OriginalWorkerDelivery.InitializeEmpty(unit.Record, unit.Parameters, _terrainCatalog.NextRandomByte()); if (unit.Record[0] == 1 && !Rules.OldAiMaps) unit.Record[0x0f] = 0x1f; }   // ARMY__01.WRK A92
                 unit.Record[0x14] = 0;
                 unit.Route.Attach(_routes, unit.Record); Actors.Add(unit);
                 Occupancy.WriteFootprint(unit.Parameters[3], unit.Parameters[4], unit.Record[0x0d], (uint)(place.X * 32 + 16), (uint)(place.Y * 32 + 16), unit.Id);

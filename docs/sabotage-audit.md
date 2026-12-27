@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 259 проверок. Для 240 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 260 проверок. Для 241 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -28,6 +28,7 @@
 | [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
 | [verify_ai_garrison](../tools/verify_ai_garrison.py) | [OriginalAiGarrisonChecks](../tests/OriginalAiGarrisonChecks.cs) | Unicorn 209B6, 01 → 00 |
 | [verify_ai_init](../tools/verify_ai_init.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | Unicorn 1E554, 00 → 01 |
+| [verify_ai_maps](../tools/verify_ai_maps.py) | [AiMapsChecks](../tests/AiMapsChecks.cs) | Unicorn: 2 валидные поломки (туман не открывается в конце шага 72B3 и на первом ходу 81D9); карты 2–9 по 15000 обновлений; [test_ai_maps](../tests/test_ai_maps.py) |
 | [verify_ai_military](../tools/verify_ai_military.py) | [OriginalAiMilitaryChecks](../tests/OriginalAiMilitaryChecks.cs) | C# random XOR 1 |
 | [verify_ai_orders](../tools/verify_ai_orders.py) | [OriginalAiOrderChecks](../tests/OriginalAiOrderChecks.cs) | C# seed XOR 1 |
 | [verify_ai_plans](../tools/verify_ai_plans.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# flags XOR 1 (первые 100) |

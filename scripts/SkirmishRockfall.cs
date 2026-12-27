@@ -198,7 +198,14 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
-        public void Redraw() { }   // FS:1D: the redraw of the object (the port draws every frame)
+        /// <summary>FS:1D = 81D9: the fog opens (<see cref="RevealRecord"/>) and the cells of the footprint in the plane +0D get the reference. The port has them there from the start in the object's own plane; the stone wall writes them in the next one as well (ARMY__03.WRK 429..442), where
+        /// the units walk, on its first turn. The journals before the version 30 let the units through the wall until it sank and rose.</summary>
+        public void Redraw()
+        {
+            if (Rock != null) return; battle.RevealRecord(record); if (battle.Rules.OldAiMaps || _trap != 5) return; var template = battle._rockfallTemplates[record];
+            battle.Occupancy.WriteFootprint(template[3], template[4], record[0x0d], U32(record, 4), U32(record, 8), Reference(record));
+        }
+        private readonly int _trap = battle._trapKinds.GetValueOrDefault(record);
         /// <summary>FS:15 = 98CC: the object leaves (the chest with the birds after its health ran out): its actor of the decorations goes, as a broken jug's (SkirmishContainers).</summary>
         public void Remove(byte[] r)
         {

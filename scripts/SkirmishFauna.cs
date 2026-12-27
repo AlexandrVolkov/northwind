@@ -45,7 +45,7 @@ public sealed partial class Skirmish
     /// <summary>A444 (FS:129, <see cref="OriginalUnitActions.FA444"/>) for an animal in the state 0 of its script: a creature not below 3/4 of the health DAT[45] (signed) plays the object's own sound EFFECT (A416; 0 = none) when
     /// the low byte of (its pointer + the update counter [19EA]) has no bit of the mask (BL = FFh) and the random byte [19EB] has none of the high byte (BH = 7): about once in 2048 updates of an animal. The pointer is the
     /// place of the object in the pool (<see cref="SkirmishObjectPool"/>).</summary>
-    internal void FaunaVoice(SkirmishActor animal, uint effect, uint mask) { FaunaVoiceCalls++; ObjectVoice(animal, effect, mask); }
+    internal bool FaunaVoice(SkirmishActor animal, uint effect, uint mask) { FaunaVoiceCalls++; return ObjectVoice(animal, effect, mask); }
 
     /// <summary>The body of A444 for any object of the skirmish (the animals' state 0, the idle stable 12DA and factory F02 through FS:129 of their scripts): see <see cref="FaunaVoice"/>.</summary>
     /// <summary>The low byte of [6AA] − the table of the army (A45B..A463), by the place of the army in the list of GAME.EPI (+0 of a record). Both blocks of DPMI begin on a page (measured in the running game, docs/voice-phase.md), so only the
@@ -53,16 +53,17 @@ public sealed partial class Skirmish
     internal static readonly byte[] VoiceWithSound = [0xf2, 0x4a, 0x7f, 0x0d, 0x39, 0, 0, 0], VoiceWithoutSound = [0xf2, 0x6b, 0x21, 0xef, 0x73, 0, 0, 0];
     /// <summary>The game with a sound card; the checks put the numbers of their x86 run, a journal before the version 19 zeros (<see cref="SkirmishRules.OldVoice"/>).</summary>
     internal readonly byte[] VoicePhase = new byte[8];
-    internal void ObjectVoice(SkirmishActor animal, uint effect, uint mask)
+    internal bool ObjectVoice(SkirmishActor animal, uint effect, uint mask)
     {
         if (VoiceAsked.Count < 4096) VoiceAsked.Add(animal.Id);
         byte max = animal.Parameters[0x45]; sbyte threshold = (sbyte)(max - (max >> 2));
-        if ((sbyte)animal.Record[0x19] < threshold) return;
+        if ((sbyte)animal.Record[0x19] < threshold) return false;
         // A45B..A463: ESI − [1C49] + [19EA]. The places in the pool and in the DAT are those of the original, the distance of the two DPMI blocks is <see cref="VoicePhase"/>.
         byte key = (byte)((animal.PoolRecord >= 0 ? animal.PoolRecord : (int)animal.Id) - animal.Source.TemplateIndex * 0xab + _globalTick + VoicePhase[animal.Record[0] & 7]);
-        if ((mask & 0xff & key) != 0) return;
-        if ((((mask >> 8) & 0xff) & _terrainCatalog.NextRandomByte()) != 0) return;
-        if (effect != 0) ObjectSound(animal, effect);
+        if ((mask & 0xff & key) != 0) return false;
+        if ((((mask >> 8) & 0xff) & _terrainCatalog.NextRandomByte()) != 0) return false;
+        if (effect == 0) return false;
+        ObjectSound(animal, effect); return true;
     }
 
     /// <summary>The death of a bear opens «Находка медвежих жил» (event 200, kind 3, A6AE) in the development tree of the settlement that stood nearest.</summary>

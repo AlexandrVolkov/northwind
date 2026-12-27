@@ -221,7 +221,7 @@ public sealed partial class Skirmish
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
         }
         recruit.Source.RawX = exit.X; recruit.Source.RawY = exit.Y; recruit.Source.RawLayer = exit.Layer;
-        if (worker) OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte());
+        if (worker) { OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte()); if (recruit.Record[0] == 1 && !Rules.OldAiMaps) recruit.Record[0x0f] = 0x1f; }   // ARMY__01.WRK A92
         Face(recruit, producer.Parameters[0x70]);
         recruit.Record[0x17] |= 0x20;
         if (count) CountProduced(recruit);

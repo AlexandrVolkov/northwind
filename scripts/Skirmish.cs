@@ -80,6 +80,8 @@ public sealed class SkirmishRules
     /// <summary>A journal older than the version 26: a unit leaves its target only when the target has no health at all (it read its own DAT[46]), so it struck an opened chest to pieces, and a fallen target gave it the experience of its own
     /// kind (<see cref="OriginalUnitActions.F8ABF"/>, docs/quest-chests.md).</summary>
     public bool OldBeaten { get; set; }
+    /// <summary>A journal older than the version 30: the horde looks for the sites of its buildings by the templates of ARMY__02, its tent is built from one point of health, the fog opens in the middle of a step and the rest of the table of docs/ai-maps.md.</summary>
+    public bool OldAiMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>
     public bool OldHermitThings { get; set; }
     /// <summary>A journal older than the version 28: the wounded flee to the cell of the update before, a goal off the map has no way, a fallen building stays in the chain of its owner, the objects of a new map see each other in the first pass before
@@ -508,10 +510,16 @@ public sealed partial class Skirmish : IDisposable
     internal void EnsureFog() { if (FogMap.Length != Map.Width * Map.Height) { FogMap = new byte[Map.Width * Map.Height]; Array.Fill(FogMap, (byte)0xff); } }
     /// <summary>813E of one object.</summary>
     private void Reveal(SkirmishActor actor) { EnsureFog(); OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, actor.Record[3], BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), actor.Parameters[0x47], actor.Record[0x16]); }
-    /// <summary>813E for every object that placed or finished a step (72B3, 81D9): opens the square around it for its owner.</summary>
+    /// <summary>813E by the record alone, of an object with an actor or without: at the end of a step (72B3), every fourth update of a flight (12A7B) and in the first instructions of a new object (FS:1D = 81D9).</summary>
+    private void RevealRecord(byte[] r)
+    {
+        if (Rules.OldAiMaps || r[0] == 0) return;   // no script of ARMY__00 (the jug 1Dh, the items) comes to 813E
+        EnsureFog(); OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, r[3], BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)), ArmyTemplate(r[0], r[0xe])[0x47], r[0x16]);
+    }
+    /// <summary>The journals before the version 30: the square round every object opens when its point comes to another cell, in the middle of a step, so a diagonal step opened also a corner it only touched.</summary>
     private void TickFog()
     {
-        EnsureFog();
+        EnsureFog(); if (!Rules.OldAiMaps) return;
         foreach (var actor in Actors)
         {
             if (!actor.Alive || !Rules.OldLoad && actor.Record[0] == 0) continue;   // no script of ARMY__00 (the jug 1Dh, the items) comes to 813E
@@ -1200,7 +1208,8 @@ public sealed partial class Skirmish : IDisposable
     private void VisitLoose(byte[] record)
     {
         if (!_scripts.TryGetValue(record, out var script)) return;
-        VisitedRecord?.Invoke(record); RunScript(record, script); Tail(record, 0);
+        VisitedRecord?.Invoke(record); if ((record[0x14] & 0x80) != 0 && script.Kind is not (ScriptKind.Birds or ScriptKind.Ravens or ScriptKind.Rockfall)) RevealRecord(record);   // the generators do not call FS:1D, the traps call it themselves
+        RunScript(record, script); Tail(record, 0);
     }
     /// <summary>For the checks: the record of every object at its turn of the pass, with an actor or without.</summary>
     internal Action<byte[]>? VisitedRecord;
@@ -1210,6 +1219,7 @@ public sealed partial class Skirmish : IDisposable
     private void VisitObject(SkirmishActor actor, double dt)
     {
         int place = actor.PoolRecord; Visited?.Invoke(actor); VisitedRecord?.Invoke(actor.Record);
+        if ((actor.Record[0x14] & 0x80) != 0 && !_rockfallTemplates.ContainsKey(actor.Record)) RevealRecord(actor.Record);
         _turn = actor; UpdateObject(actor, dt); _turn = null;
         if (_handed != null) { EndSplitTurn(actor); return; }
         if (actor.PoolRecord == place || place < 0) ObjectTail(actor);   // after D1BA the tail works on the old record, the copy has its own turn
@@ -1319,6 +1329,7 @@ public sealed partial class Skirmish : IDisposable
             _returnTable = null;
             if (!Rules.OldFirstTurn) FirstTurn(actor);
             if (actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0) ObjectVoice(actor, 0, 0x7ff);   // ARMY__05.WRK 27..31: FS:129 with no sound before the vitals; its random byte is spent (the raven has no such call)
+            if (!Rules.OldAiMaps && RecordLed(actor)) EmptyCarrier(actor);   // the first instructions of the carriers' scripts, before FS:DD: his random byte comes first
             long t0 = P0(); TickVitals(actor); P1("u.vitals", t0);
             if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
             {
@@ -1382,7 +1393,7 @@ public sealed partial class Skirmish : IDisposable
     private void EnsureMotion()
     {
         if (_motionWorld != null) return;
-        if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = MakeFootstep }; _walkStep = new OriginalUnitWalk(_walkWorld); }
+        if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = MakeFootstep, Fog = Rules.OldAiMaps ? null : RevealRecord }; _walkStep = new OriginalUnitWalk(_walkWorld); }
         _motionWorld = new SkirmishMotionWorld(_walkStep!) { BeforeWalk = _walkWorld!.GiveBackEarlyRoute }; _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
     }
     /// <summary>12930 (state 4 of the motion machine) for the actor: the pixel move along the heading toward the goal cell +22/+23 (the flight of the birds); AC63 (the place is free) is the admission of the cell, 43B0 the footprint.</summary>
@@ -1401,7 +1412,7 @@ public sealed partial class Skirmish : IDisposable
         /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for the pixel (x, y) on the plane of the unit: the plane is empty under the footprint (the unit has taken its own off with 43B0) and the terrain bears it.</summary>
         public bool Free(byte army, byte template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
             battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), actor.Parameters, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
-        public void RevealFog() { }
+        public void RevealFog() => battle.RevealRecord(actor.Record);
         public void Finish() { actor.Record[0x2d] = (byte)((actor.Record[0x2d] & 0x0f) | 0x60); }   // 12BF2: the request 6 (rest)
     }
     private byte WalkOnce(SkirmishActor actor)
@@ -1428,7 +1439,7 @@ public sealed partial class Skirmish : IDisposable
     {
         if (_walkWorld == null)
         {
-            _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = MakeFootstep }; _walkStep = new OriginalUnitWalk(_walkWorld);
+            _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = MakeFootstep, Fog = Rules.OldAiMaps ? null : RevealRecord }; _walkStep = new OriginalUnitWalk(_walkWorld);
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id; var calls = new WalkCalls(this, actor, null);
         world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = calls.Dequeue; world.Release = actor.Route.Clear;
@@ -1515,7 +1526,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>1416B: the byte 9E69 is taken before the free voice is looked for (14188 before 141A1), so the stream [19ED], from which the garrisons of the AI draw too (209B0), goes on also when the sound is not heard. Until 25.12 a full list
     /// took no byte: only the scene empties the list, so a world that ran its journal again came to another [19ED] than the one that was played.
     /// 11087 runs its steps with the sound switched off (1109C: [9091] = 0), and 1416B then returns before it takes the byte: an arrival and the time spent on other maps are silent and leave [19ED] alone.</summary>
-    internal void Raise(string bank, int id, Vector2 at) { if (LeaderAway && !Rules.OldLoad) return; byte variant = SoundRandom(); if (Sounds.Count < 64) Sounds.Add(new(bank, id, variant, at)); }
+    internal void Raise(string bank, int id, Vector2 at) { if (LeaderAway && !Rules.OldLoad || NoSound) return; byte variant = SoundRandom(); if (Sounds.Count < 64) Sounds.Add(new(bank, id, variant, at)); }
     /// <summary>A416: a sound of the object's army bank at its position; number 0 is silent.</summary>
     /// <summary>The army byte of an object (+00) indexes the scenario's list of army files (ARMY__00..03 and ARMY__05 on the first map).</summary>
     private string ArmyBank(byte army) => _armyFiles.Count > army ? _armyFiles[army].Replace(".DAT", ".FX") : $"ARMY__{army:00}.FX";
@@ -1820,6 +1831,8 @@ public sealed partial class Skirmish : IDisposable
     private const byte DebrisAttack = 16;
     /// <summary>For the checks against the original (mode siege): the debris the user asked for hurts nobody.</summary>
     [field: ImageDefault] internal bool NoDebris { get; set; }
+    /// <summary>For the comparison with the original: a game without a sound card, where 1416B returns before it takes a byte of the third stream.</summary>
+    [field: ImageDefault] internal bool NoSound { get; set; }
     /// <summary>Destroyed buildings that are still falling apart (the port's collapse, asked for by the user 22.11): the rest of the destruction frames run, dust rises; Left counts down
     /// from <see cref="CollapseTicks"/>. The ruin that stays after it is the original's: the effect DAT[50] of the pool (<see cref="CollapseEffect"/>).</summary>
     public List<(int Template, ushort Frame, Vector2 Point, byte Owner, int Left)> Ruins { get; } = [];

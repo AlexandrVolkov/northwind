@@ -187,7 +187,7 @@ public sealed partial class Skirmish
     {
         if (x >= Map.Width * 32 || y >= Map.Height * 32) return null;
         var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
-        var phantom = NewEconomyActor(template, cell, false, true, 4, "ARMY__03.DAT");
+        var phantom = NewEconomyActor(template, cell, false, true, 4, "ARMY__03.DAT", Rules.OldAiMaps ? null : owner);   // A758: into the chain of the owner
         var r = phantom.Record; r[3] = owner; r[0x0d] = layer;
         BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(8), y);
         _phantomWorld ??= new PhantomWorld(this);
