@@ -6,7 +6,7 @@ using System.Text.Json;
 
 public partial class TestRunner
 {
-    /// <summary>The mode «ai-maps» (docs/ai-maps.md): the maps 2 to 9 go 15000 updates (14 minutes) without the player as the machine code does (tools/verify_ai_maps.py): the random bytes, all the records of the pool, the fog and the buildings the AI lays.</summary>
+    /// <summary>The mode «ai-maps» (docs/ai-maps.md): the maps 1 to 10 go 15000 updates (14 minutes) without the player as the machine code does (tools/verify_ai_maps.py): the random bytes, all the records of the pool, the fog and the buildings the AI lays.</summary>
     private void AiMapsChecks()
     {
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/ai-maps.json"); var root = fixture.RootElement; int updates = root.GetProperty("updates").GetInt32(), every = root.GetProperty("digest_every").GetInt32(), previous = MapAssets.Current;

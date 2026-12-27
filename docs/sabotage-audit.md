@@ -28,7 +28,7 @@
 | [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
 | [verify_ai_garrison](../tools/verify_ai_garrison.py) | [OriginalAiGarrisonChecks](../tests/OriginalAiGarrisonChecks.cs) | Unicorn 209B6, 01 → 00 |
 | [verify_ai_init](../tools/verify_ai_init.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | Unicorn 1E554, 00 → 01 |
-| [verify_ai_maps](../tools/verify_ai_maps.py) | [AiMapsChecks](../tests/AiMapsChecks.cs) | Unicorn: 2 валидные поломки (туман не открывается в конце шага 72B3 и на первом ходу 81D9); карты 2–9 по 15000 обновлений; [test_ai_maps](../tests/test_ai_maps.py) |
+| [verify_ai_maps](../tools/verify_ai_maps.py) | [AiMapsChecks](../tests/AiMapsChecks.cs) | Unicorn: 2 валидные поломки (туман не открывается в конце шага 72B3 и на первом ходу 81D9); карты 1–10 по 15000 обновлений; [test_ai_maps](../tests/test_ai_maps.py) |
 | [verify_ai_military](../tools/verify_ai_military.py) | [OriginalAiMilitaryChecks](../tests/OriginalAiMilitaryChecks.cs) | C# random XOR 1 |
 | [verify_ai_orders](../tools/verify_ai_orders.py) | [OriginalAiOrderChecks](../tests/OriginalAiOrderChecks.cs) | C# seed XOR 1 |
 | [verify_ai_plans](../tools/verify_ai_plans.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# flags XOR 1 (первые 100) |
@@ -212,7 +212,7 @@
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
 | [verify_player_away_ai](../tools/verify_player_away_ai.py) | [PlayerAwayAiChecks](../tests/PlayerAwayAiChecks.cs) | Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py) |
-| [verify_player_maps](../tools/verify_player_maps.py) | [PlayerMapsChecks](../tests/PlayerMapsChecks.cs) | Unicorn: 2 валидные поломки (ссылка на павшую цель остаётся 436E, здоровье 912E не убывает); карты 2–9, отряд и войско игрока у замка врага, до 9000 обновлений; [test_player_maps](../tests/test_player_maps.py) |
+| [verify_player_maps](../tools/verify_player_maps.py) | [PlayerMapsChecks](../tests/PlayerMapsChecks.cs) | Unicorn: 2 валидные поломки (ссылка на павшую цель остаётся 436E, здоровье 912E не убывает); карты 1–10 с войском игрока, до 9000 обновлений; [test_player_maps](../tests/test_player_maps.py) |
 | [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | Unicorn 1B594, 01 → 00 |
 | [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
 | [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | Unicorn D42D, 05 → 06 |

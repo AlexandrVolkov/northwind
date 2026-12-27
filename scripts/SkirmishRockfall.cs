@@ -96,7 +96,7 @@ public sealed partial class Skirmish
         public byte Random2() => battle._terrainCatalog.NextSecondaryByte();
         public (uint Count, uint Hostile, byte[]? Object) Area(uint center, uint size)
         {
-            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record] };
+            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record], SelfReference = battle.Rules.OldDragonFire ? 0 : battle.ActorOfRecord(record)?.Id ?? 0 };
             var g = new ActionRegs { Ecx = center, Edx = size, Esi = PitActionWorld.SelfPointer };
             BinaryPrimitives.WriteUInt32LittleEndian(world.Ds.AsSpan(0x1c49), PitActionWorld.SelfTemplatePointer);
             world.SetMap();
@@ -137,7 +137,10 @@ public sealed partial class Skirmish
         /// <summary>FS:A5 = D6E6: one flight step; true when the rock has landed.</summary>
         public bool ServiceA5() => !OriginalCatapultRules.Fly(Rock!, WidthPx, HeightPx);
         /// <summary>FS:A9 = D740 with the strength AL and the kind AH: the blow on the object 982B finds at the rock; AL is the terrain class under it.</summary>
-        public byte ServiceA9(ushort ax)
+        public byte ServiceA9(ushort ax) => BlowA9(ax).TerrainClass;
+        /// <summary>D779: the fire of the dragon ends on whom it strikes (docs/last-map.md); the journals before the version 36 looked at the ground there.</summary>
+        public bool StruckA9(ushort ax) => BlowA9(ax) is var found && (battle.Rules.OldDragonFire ? found.TerrainClass != 0 : found.Reference != 0);
+        private StruckObject BlowA9(ushort ax)
         {
             var rock = Rock!; uint x = U32(rock, 7), y = U32(rock, 0xc);
             int plane = battle.Occupancy.Width * battle.Occupancy.Height;
@@ -148,7 +151,7 @@ public sealed partial class Skirmish
                 OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8));
                 if (!victim.Alive) battle.Kill(victim);
             }
-            return found.TerrainClass;
+            return found;
         }
         /// <summary>FS:AD = D77A: a random point around the rock (AL · 16 px, the two random streams), flight towards it with the speed BL.</summary>
         public void ServiceAD(byte al, byte bl)
@@ -268,7 +271,7 @@ public sealed partial class Skirmish
         /// <summary>FS:1BF = 11D34 (<see cref="OriginalUnitActions.F11D34"/>): the nearest object round the object in the square EDX (the template's planes +74, the health above the template's +46, the bit of the owner in +20); ZF = none.</summary>
         public bool Service1BF(uint edx)
         {
-            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record] }; world.SetMap();
+            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record], SelfReference = battle.Rules.OldDragonFire ? 0 : battle.ActorOfRecord(record)?.Id ?? 0 }; world.SetMap();
             var g = new ActionRegs { Edx = edx, Esi = PitActionWorld.SelfPointer };
             OriginalUnitActions.F11D34(world, g, record);
             return g.Zf;

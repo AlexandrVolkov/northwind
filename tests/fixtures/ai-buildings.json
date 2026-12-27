@@ -1,0 +1,1511 @@
+{
+ "format_version": 1,
+ "updates": 3000,
+ "seed": [
+  0,
+  0,
+  0
+ ],
+ "sound_enabled": false,
+ "sources": {
+  "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "GAME.EPI": "274bc2243285061422152759d0f36718aeda196699c486bc07eaa5f14358a5e6",
+  "ARMY__01.DAT": "a8c5aa398ff63219eefcd58e56f89653b1135cd1443fed9d7cedd2cb03c61d6e",
+  "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+  "SCENA_01.SCN": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+  "SCENA_02.SCN": "2c69979a0d9f049b4d82170241006aa7e91bac4dd6caca02442eb7270e164db7",
+  "SCENA_03.SCN": "ee19f68c5fd5fa38005ba12f6390aba007b1a17f1f528b7849d76061ea5e2880",
+  "SCENA_04.SCN": "f514d2de1cc68b0d490f0818e79a19d4f108d26da7bfef8d2e1e7b6e6306155e",
+  "SCENA_05.SCN": "1e2b4c4168ef33f1d2c776f9609a0c39ec8e81af09ebff0ec66744534c2f0a3b",
+  "SCENA_06.SCN": "a54fbde66242e0001778332d88772f0aec0f5c0a3418a43adf40d185623f6652",
+  "SCENA_07.SCN": "3988005f74ac979ac5346dee965ba1c38ec28fb89a905693cb7000f3aa9f1836",
+  "SCENA_08.SCN": "bf9549f255fbb5e93542b0d6431ef9be24db44dfaf8212f3630406ea7c0383c3",
+  "SCENA_09.SCN": "8a129af26d3c67e2ab7600d072e011aa4f0486fe67fbc7e5c462920aa32edb1e",
+  "SCENA_10.SCN": "badce1de60f8c3670e37c69647ae3a23ad186036d33e47cd55c4b9333eb23c7f"
+ },
+ "maps": [
+  {
+   "map": 1,
+   "player": 0,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    178,
+    134,
+    131
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 63,
+     "frame": 124,
+     "army": 2,
+     "template": 15,
+     "name": "Завод",
+     "cell": [
+      61,
+      68
+     ],
+     "stores_before": [
+      10000,
+      10000,
+      20000,
+      45
+     ],
+     "choice_addr": "LE1:23D03",
+     "order_tag": "0x61"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 97,
+     "frame": 192,
+     "army": 2,
+     "template": 3,
+     "name": "Казарма",
+     "cell": [
+      61,
+      58
+     ],
+     "stores_before": [
+      9900,
+      9910,
+      19800,
+      43
+     ],
+     "choice_addr": "LE1:22890",
+     "order_tag": "0x10"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 187,
+     "frame": 372,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      65,
+      73
+     ],
+     "stores_before": [
+      9850,
+      9830,
+      19650,
+      41
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 223,
+     "frame": 444,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      66,
+      58
+     ],
+     "stores_before": [
+      9820,
+      9780,
+      19570,
+      38
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 267,
+     "frame": 532,
+     "army": 2,
+     "template": 9,
+     "name": "Ферма",
+     "cell": [
+      77,
+      55
+     ],
+     "stores_before": [
+      9790,
+      9730,
+      19470,
+      38
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 571,
+     "frame": 1140,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      65,
+      77
+     ],
+     "stores_before": [
+      9785,
+      9700,
+      19130,
+      33
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 2139,
+     "frame": 4276,
+     "army": 2,
+     "template": 9,
+     "name": "Ферма",
+     "cell": [
+      61,
+      51
+     ],
+     "stores_before": [
+      9995,
+      9680,
+      18410,
+      25
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 2155,
+     "frame": 4308,
+     "army": 2,
+     "template": 9,
+     "name": "Ферма",
+     "cell": [
+      69,
+      48
+     ],
+     "stores_before": [
+      9995,
+      9650,
+      18360,
+      25
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 2347,
+     "frame": 4692,
+     "army": 2,
+     "template": 9,
+     "name": "Ферма",
+     "cell": [
+      71,
+      51
+     ],
+     "stores_before": [
+      9965,
+      9570,
+      18210,
+      24
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    },
+    {
+     "map": 1,
+     "participant": 3,
+     "update": 2587,
+     "frame": 5172,
+     "army": 2,
+     "template": 9,
+     "name": "Ферма",
+     "cell": [
+      74,
+      48
+     ],
+     "stores_before": [
+      10165,
+      9560,
+      17910,
+      25
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    }
+   ]
+  },
+  {
+   "map": 2,
+   "player": 0,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    66,
+    44,
+    101
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 2,
+     "participant": 3,
+     "update": 63,
+     "frame": 124,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      37,
+      90
+     ],
+     "stores_before": [
+      3000,
+      3000,
+      5000,
+      28
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 2,
+     "participant": 3,
+     "update": 331,
+     "frame": 660,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      61,
+      104
+     ],
+     "stores_before": [
+      2970,
+      2950,
+      4900,
+      31
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 2,
+     "participant": 3,
+     "update": 555,
+     "frame": 1108,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      42,
+      77
+     ],
+     "stores_before": [
+      2935,
+      2900,
+      4530,
+      29
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 2,
+     "participant": 5,
+     "update": 570,
+     "frame": 1138,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      59,
+      17
+     ],
+     "stores_before": [
+      3000,
+      3000,
+      5000,
+      33
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 2,
+     "participant": 5,
+     "update": 574,
+     "frame": 1146,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      43,
+      32
+     ],
+     "stores_before": [
+      2970,
+      2950,
+      4920,
+      30
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 2,
+     "participant": 5,
+     "update": 1034,
+     "frame": 2066,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      48,
+      3
+     ],
+     "stores_before": [
+      2920,
+      2900,
+      4450,
+      27
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 2,
+     "participant": 3,
+     "update": 1339,
+     "frame": 2676,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      24,
+      82
+     ],
+     "stores_before": [
+      2865,
+      2850,
+      3970,
+      33
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 2,
+     "participant": 5,
+     "update": 1562,
+     "frame": 3122,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      40,
+      6
+     ],
+     "stores_before": [
+      2855,
+      2840,
+      3940,
+      24
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 2,
+     "participant": 5,
+     "update": 2410,
+     "frame": 4818,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      59,
+      14
+     ],
+     "stores_before": [
+      2785,
+      2790,
+      3630,
+      24
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 2,
+     "participant": 5,
+     "update": 2657,
+     "frame": 5312,
+     "army": 2,
+     "template": 7,
+     "name": "Мост",
+     "cell": [
+      54,
+      54
+     ],
+     "stores_before": [
+      2695,
+      2680,
+      3680,
+      24
+     ],
+     "choice_addr": "LE1:1FA9A",
+     "order_tag": "0xF8"
+    }
+   ]
+  },
+  {
+   "map": 3,
+   "player": 0,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    139,
+    111,
+    135
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 3,
+     "participant": 3,
+     "update": 123,
+     "frame": 244,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      23,
+      93
+     ],
+     "stores_before": [
+      10000,
+      10000,
+      10000,
+      38
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 3,
+     "participant": 4,
+     "update": 170,
+     "frame": 338,
+     "army": 1,
+     "template": 13,
+     "name": "Лесопилка",
+     "cell": [
+      61,
+      29
+     ],
+     "stores_before": [
+      10000,
+      10000,
+      10000,
+      48
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 3,
+     "participant": 4,
+     "update": 426,
+     "frame": 850,
+     "army": 1,
+     "template": 13,
+     "name": "Лесопилка",
+     "cell": [
+      67,
+      25
+     ],
+     "stores_before": [
+      10000,
+      9970,
+      9950,
+      46
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 3,
+     "participant": 3,
+     "update": 607,
+     "frame": 1212,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      45,
+      80
+     ],
+     "stores_before": [
+      9940,
+      9950,
+      9680,
+      29
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 3,
+     "participant": 4,
+     "update": 794,
+     "frame": 1586,
+     "army": 1,
+     "template": 13,
+     "name": "Лесопилка",
+     "cell": [
+      67,
+      28
+     ],
+     "stores_before": [
+      10000,
+      9950,
+      9860,
+      43
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 3,
+     "participant": 4,
+     "update": 1114,
+     "frame": 2226,
+     "army": 1,
+     "template": 4,
+     "name": "Ферма",
+     "cell": [
+      83,
+      31
+     ],
+     "stores_before": [
+      10000,
+      9930,
+      9700,
+      40
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    },
+    {
+     "map": 3,
+     "participant": 4,
+     "update": 1537,
+     "frame": 3072,
+     "army": 1,
+     "template": 14,
+     "name": "Конюшня",
+     "cell": [
+      88,
+      31
+     ],
+     "stores_before": [
+      10000,
+      9920,
+      9440,
+      36
+     ],
+     "choice_addr": "LE1:22890",
+     "order_tag": "0x10"
+    }
+   ]
+  },
+  {
+   "map": 4,
+   "player": 0,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    233,
+    153,
+    103
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 4,
+     "participant": 3,
+     "update": 1279,
+     "frame": 2556,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      48,
+      47
+     ],
+     "stores_before": [
+      4970,
+      5000,
+      4760,
+      51
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 4,
+     "participant": 3,
+     "update": 1295,
+     "frame": 2588,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      56,
+      48
+     ],
+     "stores_before": [
+      4940,
+      4950,
+      4660,
+      49
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 4,
+     "participant": 3,
+     "update": 1298,
+     "frame": 2594,
+     "army": 2,
+     "template": 7,
+     "name": "Мост",
+     "cell": [
+      63,
+      43
+     ],
+     "stores_before": [
+      4860,
+      4850,
+      4460,
+      49
+     ],
+     "choice_addr": "LE1:1FA9A",
+     "order_tag": "0xFA"
+    },
+    {
+     "map": 4,
+     "participant": 3,
+     "update": 1298,
+     "frame": 2594,
+     "army": 2,
+     "template": 7,
+     "name": "Мост",
+     "cell": [
+      65,
+      43
+     ],
+     "stores_before": [
+      4810,
+      4800,
+      4360,
+      49
+     ],
+     "choice_addr": "LE1:1FA9A",
+     "order_tag": "0xFA"
+    },
+    {
+     "map": 4,
+     "participant": 3,
+     "update": 1627,
+     "frame": 3252,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      41,
+      47
+     ],
+     "stores_before": [
+      4755,
+      4740,
+      3970,
+      46
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 4,
+     "participant": 3,
+     "update": 2603,
+     "frame": 5204,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      54,
+      54
+     ],
+     "stores_before": [
+      4690,
+      4730,
+      3530,
+      50
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    }
+   ]
+  },
+  {
+   "map": 5,
+   "player": 0,
+   "participants": 9,
+   "updates": 3000,
+   "final_rng": [
+    61,
+    216,
+    91
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 5,
+     "participant": 3,
+     "update": 219,
+     "frame": 436,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      114,
+      67
+     ],
+     "stores_before": [
+      5000,
+      5000,
+      5000,
+      52
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 5,
+     "participant": 5,
+     "update": 330,
+     "frame": 658,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      16,
+      73
+     ],
+     "stores_before": [
+      495,
+      500,
+      460,
+      5
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 5,
+     "participant": 3,
+     "update": 491,
+     "frame": 980,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      120,
+      83
+     ],
+     "stores_before": [
+      4970,
+      4950,
+      4920,
+      54
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 5,
+     "participant": 3,
+     "update": 1375,
+     "frame": 2748,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      109,
+      89
+     ],
+     "stores_before": [
+      4910,
+      4900,
+      4600,
+      59
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 5,
+     "participant": 3,
+     "update": 1394,
+     "frame": 2786,
+     "army": 2,
+     "template": 7,
+     "name": "Мост",
+     "cell": [
+      76,
+      44
+     ],
+     "stores_before": [
+      4830,
+      4850,
+      4410,
+      58
+     ],
+     "choice_addr": "LE1:1FA9A",
+     "order_tag": "0xF7"
+    },
+    {
+     "map": 5,
+     "participant": 3,
+     "update": 1394,
+     "frame": 2786,
+     "army": 2,
+     "template": 7,
+     "name": "Мост",
+     "cell": [
+      78,
+      44
+     ],
+     "stores_before": [
+      4780,
+      4800,
+      4310,
+      58
+     ],
+     "choice_addr": "LE1:1FA9A",
+     "order_tag": "0xF7"
+    },
+    {
+     "map": 5,
+     "participant": 3,
+     "update": 1787,
+     "frame": 3572,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      87,
+      79
+     ],
+     "stores_before": [
+      4715,
+      4780,
+      4090,
+      57
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 5,
+     "participant": 3,
+     "update": 2539,
+     "frame": 5076,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      97,
+      67
+     ],
+     "stores_before": [
+      4650,
+      4780,
+      3320,
+      62
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    }
+   ]
+  },
+  {
+   "map": 6,
+   "player": 0,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    185,
+    180,
+    151
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 6,
+     "participant": 3,
+     "update": 111,
+     "frame": 220,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      83,
+      95
+     ],
+     "stores_before": [
+      3000,
+      3000,
+      5000,
+      18
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 6,
+     "participant": 3,
+     "update": 171,
+     "frame": 340,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      103,
+      73
+     ],
+     "stores_before": [
+      2970,
+      2950,
+      4900,
+      17
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 6,
+     "participant": 3,
+     "update": 347,
+     "frame": 692,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      84,
+      75
+     ],
+     "stores_before": [
+      2930,
+      2900,
+      4740,
+      12
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 6,
+     "participant": 3,
+     "update": 619,
+     "frame": 1236,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      87,
+      82
+     ],
+     "stores_before": [
+      2865,
+      2850,
+      4220,
+      7
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 6,
+     "participant": 3,
+     "update": 1435,
+     "frame": 2868,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      102,
+      88
+     ],
+     "stores_before": [
+      2780,
+      2800,
+      3540,
+      5
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    }
+   ]
+  },
+  {
+   "map": 7,
+   "player": 1,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    128,
+    131,
+    114
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 7,
+     "participant": 3,
+     "update": 63,
+     "frame": 124,
+     "army": 2,
+     "template": 15,
+     "name": "Завод",
+     "cell": [
+      78,
+      30
+     ],
+     "stores_before": [
+      1000,
+      1000,
+      2000,
+      26
+     ],
+     "choice_addr": "LE1:23D03",
+     "order_tag": "0x61"
+    },
+    {
+     "map": 7,
+     "participant": 3,
+     "update": 267,
+     "frame": 532,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      89,
+      44
+     ],
+     "stores_before": [
+      900,
+      910,
+      1800,
+      25
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 7,
+     "participant": 3,
+     "update": 271,
+     "frame": 540,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      83,
+      30
+     ],
+     "stores_before": [
+      870,
+      860,
+      1720,
+      22
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 7,
+     "participant": 3,
+     "update": 283,
+     "frame": 564,
+     "army": 2,
+     "template": 9,
+     "name": "Ферма",
+     "cell": [
+      65,
+      24
+     ],
+     "stores_before": [
+      840,
+      810,
+      1620,
+      22
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    },
+    {
+     "map": 7,
+     "participant": 3,
+     "update": 305,
+     "frame": 608,
+     "army": 2,
+     "template": 3,
+     "name": "Казарма",
+     "cell": [
+      83,
+      35
+     ],
+     "stores_before": [
+      840,
+      780,
+      1570,
+      20
+     ],
+     "choice_addr": "LE1:22890",
+     "order_tag": "0x10"
+    },
+    {
+     "map": 7,
+     "participant": 3,
+     "update": 763,
+     "frame": 1524,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      63,
+      16
+     ],
+     "stores_before": [
+      780,
+      700,
+      1090,
+      15
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    }
+   ]
+  },
+  {
+   "map": 8,
+   "player": 0,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    132,
+    181,
+    160
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 8,
+     "participant": 5,
+     "update": 170,
+     "frame": 338,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      28,
+      39
+     ],
+     "stores_before": [
+      500,
+      500,
+      500,
+      6
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 8,
+     "participant": 5,
+     "update": 218,
+     "frame": 434,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      46,
+      33
+     ],
+     "stores_before": [
+      450,
+      450,
+      350,
+      2
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 8,
+     "participant": 3,
+     "update": 219,
+     "frame": 436,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      111,
+      86
+     ],
+     "stores_before": [
+      5000,
+      5000,
+      5000,
+      20
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 8,
+     "participant": 3,
+     "update": 859,
+     "frame": 1716,
+     "army": 2,
+     "template": 6,
+     "name": "Шахта",
+     "cell": [
+      76,
+      105
+     ],
+     "stores_before": [
+      4940,
+      4950,
+      4180,
+      15
+     ],
+     "choice_addr": "LE1:222D3",
+     "order_tag": "0x32"
+    },
+    {
+     "map": 8,
+     "participant": 3,
+     "update": 1808,
+     "frame": 3614,
+     "army": 2,
+     "template": 24,
+     "name": "Церковь",
+     "cell": [
+      87,
+      98
+     ],
+     "stores_before": [
+      4875,
+      4940,
+      3910,
+      0
+     ],
+     "choice_addr": "LE1:23657",
+     "order_tag": "0x5A"
+    },
+    {
+     "map": 8,
+     "participant": 3,
+     "update": 2059,
+     "frame": 4116,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      113,
+      77
+     ],
+     "stores_before": [
+      4775,
+      4467,
+      3397,
+      0
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 8,
+     "participant": 3,
+     "update": 2331,
+     "frame": 4660,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      86,
+      84
+     ],
+     "stores_before": [
+      4745,
+      4419,
+      3289,
+      0
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    }
+   ]
+  },
+  {
+   "map": 9,
+   "player": 2,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    53,
+    49,
+    130
+   ],
+   "final_time": 6000,
+   "buildings": [
+    {
+     "map": 9,
+     "participant": 3,
+     "update": 219,
+     "frame": 436,
+     "army": 2,
+     "template": 4,
+     "name": "Лесопилка",
+     "cell": [
+      32,
+      69
+     ],
+     "stores_before": [
+      1000,
+      1000,
+      2000,
+      19
+     ],
+     "choice_addr": "LE1:2237F",
+     "order_tag": "0x34"
+    },
+    {
+     "map": 9,
+     "participant": 3,
+     "update": 223,
+     "frame": 444,
+     "army": 2,
+     "template": 15,
+     "name": "Завод",
+     "cell": [
+      29,
+      82
+     ],
+     "stores_before": [
+      970,
+      950,
+      1920,
+      14
+     ],
+     "choice_addr": "LE1:23D03",
+     "order_tag": "0x61"
+    },
+    {
+     "map": 9,
+     "participant": 3,
+     "update": 2575,
+     "frame": 5148,
+     "army": 2,
+     "template": 12,
+     "name": "Лаборатория",
+     "cell": [
+      29,
+      77
+     ],
+     "stores_before": [
+      810,
+      890,
+      1340,
+      9
+     ],
+     "choice_addr": "LE1:23C7B",
+     "order_tag": "0x6A"
+    },
+    {
+     "map": 9,
+     "participant": 3,
+     "update": 2619,
+     "frame": 5236,
+     "army": 2,
+     "template": 9,
+     "name": "Ферма",
+     "cell": [
+      36,
+      100
+     ],
+     "stores_before": [
+      780,
+      840,
+      1240,
+      9
+     ],
+     "choice_addr": "LE1:220B1",
+     "order_tag": "0x3C"
+    },
+    {
+     "map": 9,
+     "participant": 3,
+     "update": 2625,
+     "frame": 5248,
+     "army": 2,
+     "template": 3,
+     "name": "Казарма",
+     "cell": [
+      34,
+      77
+     ],
+     "stores_before": [
+      780,
+      810,
+      1190,
+      7
+     ],
+     "choice_addr": "LE1:22890",
+     "order_tag": "0x10"
+    }
+   ]
+  },
+  {
+   "map": 10,
+   "player": 0,
+   "participants": 8,
+   "updates": 3000,
+   "final_rng": [
+    145,
+    173,
+    0
+   ],
+   "final_time": 6000,
+   "buildings": []
+  }
+ ]
+}
