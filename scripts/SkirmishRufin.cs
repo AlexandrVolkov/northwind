@@ -30,7 +30,7 @@ public sealed partial class Skirmish
     private void MageDischarge(SkirmishActor mage, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return;
-        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
+        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage; _spellWorld.At = new Vector2(impact.X, impact.Y);
         if (!Rules.OldEffectPass) { Fx.Flash(impact.Army, impact.Layer, impact.X, impact.Y, r => OriginalMageSpell.Create(_spellWorld, r, mage.Record, impact.TargetX, impact.TargetY)); return; }
         var flash = new byte[0x22]; flash[1] = impact.Army; flash[5] = impact.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), impact.Y);
@@ -46,6 +46,8 @@ public sealed partial class Skirmish
     private sealed class SkirmishSpellWorld(Skirmish battle) : IMageSpellWorld
     {
         public SkirmishActor Attacker = null!;
+        /// <summary>+07/+0C of the flash: A47E plays its sound there, a cell or two before the mage (until 27.12 the sound came from the mage).</summary>
+        public Vector2 At;
         public void Effect(byte army, byte type, byte layer, uint x, uint y)   // 9727
         {
             if ((type & 0x80) != 0) { army = 0; type &= 0x7f; }
@@ -58,7 +60,7 @@ public sealed partial class Skirmish
                 OriginalMageSpell.BlastStep(this, blast, Attacker.Record);
             }
         }
-        public void Sound(uint id) { var flash = new byte[0x22]; flash[1] = 3; BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), (uint)Attacker.Position.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), (uint)Attacker.Position.Y); battle.EffectSound(flash, (int)id); }
+        public void Sound(uint id) { var flash = new byte[0x22]; flash[1] = 3; BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), (uint)At.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), (uint)At.Y); battle.EffectSound(flash, (int)id); }
         public void Blast(byte attack, byte kind, byte planes, byte cellX, byte cellY, byte width, byte height)   // BD0F
         {
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
