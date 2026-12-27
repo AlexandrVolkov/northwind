@@ -65,7 +65,7 @@ public sealed partial class Skirmish
         bool bolt = type == OriginalCatapultRules.Bolt; BinaryPrimitives.WriteUInt16LittleEndian(shot.AsSpan(3), (ushort)(bolt ? 0x226 : 0xbb));
         OriginalArrowRules.Velocity(shot, tx, ty, (byte)(bolt ? 12 : 9)); if (bolt) OriginalArrowRules.Direction(shot);
         tower.TowerFacing = OriginalTowerFire.Direction((uint)tower.Position.X, (uint)tower.Position.Y, targetX, targetY) & 7;
-        EffectSound(shot, 6); Stones.Add(shot);
+        EffectSound(shot, 6); Shot(shot); Stones.Add(shot);
     }
 
     /// <summary>A scout tower of the people has this point in its sight: the forest hides nothing there from them.</summary>

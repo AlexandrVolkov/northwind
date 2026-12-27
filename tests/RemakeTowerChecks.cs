@@ -34,16 +34,16 @@ Check(b.BuildTower(TowerKind.Scout, tower.Cell + new Vector2I(6, 0)) == null, "W
         var found = new Dictionary<TowerKind, (int Kills, int Damage)>();
         foreach (var kind in new[] { TowerKind.Plain, TowerKind.Catapult, TowerKind.Ballista })
         {
-            int kills = 0, wall = 0; double time = 0;
+            int kills = 0, wall = 0, told = 0; double time = 0;
             for (byte seed = 0; seed < 4; seed++)
             {
                 b = Fresh(); tower = b.SpawnForTest(13, Field(b), 0); tower.TowerKind = kind; Run(b, 6); b.SeedForTest((byte)(seed * 40), seed);
                 var men = Enumerable.Range(0, 12).Select(k => b.SpawnForTest(k % 2 == 0 ? 0 : 18, tower.Cell + new Vector2I(9 + k / 6, k % 6 - 3), 1)).ToArray();   // militia and knights by halves
-                double start = b.Elapsed; b.Attack(men.Select(a => a.Id), tower.Id); foreach (var a in men) a.Target = tower.Id;
+                b.Booked = l => { if (l.Kind == LedgerKind.Slain && l.Other == (int)tower.Id && men.Contains(l.Actor!)) told++; }; double start = b.Elapsed; b.Attack(men.Select(a => a.Id), tower.Id); foreach (var a in men) a.Target = tower.Id;
                 Run(b, 45); kills += men.Count(a => !a.Alive); time += b.Elapsed - start;
                 b = Fresh(); tower = b.SpawnForTest(13, Field(b), 0); tower.TowerKind = kind; Run(b, 6); var house = b.SpawnForTest(3, tower.Cell + new Vector2I(7, 0), 1); int full = house.Health, before = full; for (int k = 0; k < 1092; k++) { b.Advance(1 / b.Rules.TicksPerSecond); wall += Math.Max(0, before - house.Health); before = house.Health; }
             }
-            found[kind] = (kills, wall); GD.Print($"{kind}: {kills} of 48 men in 45 s, {wall / 4} of a barracks in 60 s");
+            found[kind] = (kills, wall); Check(told > 0 && told <= kills && told > kills * .6, $"The kills of the tower are told ({kind}: {told} of {kills}, the others by the castle and the men around)"); GD.Print($"{kind}: {kills} of 48 men in 45 s, {wall / 4} of a barracks in 60 s");
         }
         Check(found[TowerKind.Plain].Damage == 0 && found[TowerKind.Catapult].Damage > 0 && found[TowerKind.Ballista].Damage > 0, "The machines break buildings, the arrows do not");
         Check(found[TowerKind.Catapult].Kills > 0 && found[TowerKind.Ballista].Kills > 0, "The machines kill men");

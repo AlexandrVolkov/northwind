@@ -17,24 +17,40 @@ public sealed class Statistics(SkirmishMain game, Action<LedgerLine> listener)
         public Dictionary<Row, long[]> Goods { get; set; } = [];
         public Dictionary<string, int[]> Units { get; set; } = [];
         public int[] Buildings { get; set; } = new int[3];
+        /// <summary>The foreign men and beasts this people has killed.</summary>
+        public int Slain { get; set; }
         public void Add(Row row, long metal, long wood, long gold)
         { if (!Goods.TryGetValue(row, out var sum)) Goods[row] = sum = new long[3]; sum[0] += metal; sum[1] += wood; sum[2] += gold; }
         public void Count(string unit, int column) { if (!Units.TryGetValue(unit, out var sum)) Units[unit] = sum = new int[4]; sum[column]++; }
         public long[] Of(Row row) => Goods.GetValueOrDefault(row) ?? [0, 0, 0];
     }
     /// <param name="Played">Seconds at the screen with the game open.</param>
-    public sealed class Kept { public double Played { get; set; } public List<Tally> Tallies { get; set; } = []; }
+    public sealed class Kept { public double Played { get; set; } public List<Tally> Tallies { get; set; } = []; /* the map, the id of the object there: how many it has killed */ public Dictionary<int, Dictionary<uint, int>> Kills { get; set; } = []; /* of the fallen leader, until he is back */ public int Hero { get; set; } public List<Traveller> Way { get; set; } = []; }
 
     public Kept Counts { get; private set; } = new();
     private Skirmish? _battle; private int _map, _rebel = -1; private double _elapsed;
 
     public void Restore(Kept? kept) { Counts = kept ?? new(); Attach(game.Battle); }
     /// <summary>The leader comes back to a map: its counts go on, also for the time he was away.</summary>
-    public void Reopen(Skirmish battle) => Attach(battle);
+    public void Reopen(Skirmish battle) { _there = [.. battle.Actors.Select(a => a.Id)]; Attach(battle); }
+    // ---- the kills ----
+    private Dictionary<uint, int> Kills => Counts.Kills.TryGetValue(_map, out var known) ? known : Counts.Kills[_map] = [];
+    /// <summary>How many the unit or the tower has killed, on the maps it was on before too.</summary>
+    public int KillsOf(SkirmishActor actor) => Counts.Kills.GetValueOrDefault(MapAssets.Current)?.GetValueOrDefault(actor.Id) ?? 0;
+    /// <summary>A man on his way to another map: the ids there are others, the kind and the experience tell who he is.</summary>
+    public sealed record Traveller(string File, int Index, int Experience, bool Hero, int Kills);
+    private HashSet<uint>? _there;
+    private void Come()
+    {
+        if (_there == null) return; var fresh = game.Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !_there.Contains(a.Id)).ToList(); _there = null;
+        foreach (var man in Counts.Way.ToList())
+            if (fresh.Find(a => a.Hero == man.Hero && a.Source.TemplateFile == man.File && a.Source.TemplateIndex == man.Index && (man.Hero || a.Record[0x16] == man.Experience)) is { } same) { Kills[same.Id] = man.Kills; fresh.Remove(same); Counts.Way.Remove(man); }
+    }
     private void Attach(Skirmish battle) { _battle = battle; _map = MapAssets.Current; _rebel = -1; _elapsed = battle.Elapsed; battle.Booked = listener; }
     public void Tick(double delta)
     {
-        if (_battle != game.Battle) { Counts.Tallies.RemoveAll(t => t.Map == MapAssets.Current); Attach(game.Battle); }   // a map begun anew
+        if (_battle != game.Battle) { Counts.Tallies.RemoveAll(t => t.Map == MapAssets.Current); Counts.Kills.Remove(MapAssets.Current); _there = []; Attach(game.Battle); }   // a map begun anew
+        Come(); if (Counts.Hero > 0 && _battle is { HasPlayer: true, Hero.Alive: true }) { Kills[_battle.Hero.Id] = KillsOf(_battle.Hero) + Counts.Hero; Counts.Hero = 0; }
         Counts.Played += delta; double now = _battle!.Elapsed; if (now > _elapsed) Of(_battle.Rules.PlayerSlot).Seconds += now - _elapsed; _elapsed = now;
     }
     private Tally Of(int slot)
@@ -64,12 +80,16 @@ public sealed class Statistics(SkirmishMain game, Action<LedgerLine> listener)
             case LedgerKind.MutinyBegins: _rebel = line.Slot; of.Add(Row.Mutiny, -line.Metal, -line.Wood, -line.Gold); Of(line.Other).Add(Row.Gifts, line.Metal, line.Wood, line.Gold); break;
             case LedgerKind.MutinyEnds: _rebel = -1; break;
             case LedgerKind.Made: of.Count(NameOf(line.Actor!), 0); break;
+            case LedgerKind.Left: if (of.Mine && Kills.Remove(line.Actor!.Id, out int done)) { var a = line.Actor; Counts.Way.Add(new(a.Source.TemplateFile, a.Source.TemplateIndex, a.Record[0x16], a.Hero, done)); } break;
+            case LedgerKind.Slain: if (Living(line.Actor!)) { of.Slain++; var kills = Kills; uint by = (uint)line.Other; kills[by] = kills.GetValueOrDefault(by) + 1; } break;
             case LedgerKind.Lost or LedgerKind.Demolished or LedgerKind.Passed: Lose(of, line); break;
         }
     }
+    /// <summary>A man, a machine or a beast; no thing, bird of the sky or phantom.</summary>
+    private static bool Living(SkirmishActor a) => !a.Structure && !a.Scenery && !Skirmish.IsHiddenPhantom(a);
     private void Lose(Tally of, LedgerLine line)
     {
-        var actor = line.Actor!; bool passed = line.Kind == LedgerKind.Passed, rebel = passed && line.Slot == _rebel;
+        var actor = line.Actor!; if (line.Kind != LedgerKind.Passed && Kills.Remove(actor.Id, out int killed) && actor.Hero && of.Mine) Counts.Hero = killed; bool passed = line.Kind == LedgerKind.Passed, rebel = passed && line.Slot == _rebel;
         if (Soldier(actor)) { of.Count(NameOf(actor), rebel ? 2 : passed ? 3 : 1); of.Add(rebel ? Row.Mutiny : passed ? Row.Taken : Row.Dead, -line.Metal, -line.Wood, -line.Gold); return; }
         if (!actor.Structure || !Settled(actor)) return;
         of.Buildings[passed ? 2 : line.Kind == LedgerKind.Demolished ? 1 : 0]++;
@@ -82,7 +102,7 @@ public sealed class Statistics(SkirmishMain game, Action<LedgerLine> listener)
         var battle = game.Battle; int who = slot < 0 ? battle.Rules.PlayerSlot : slot; bool mine = who == battle.Rules.PlayerSlot; var sum = new Tally { Map = MapAssets.Current, Slot = who, Mine = mine };
         foreach (var t in Counts.Tallies.Where(t => mine && all ? t.Mine : t.Map == MapAssets.Current && t.Slot == who))
         {
-            sum.Seconds += t.Seconds; foreach (var (row, g) in t.Goods) sum.Add(row, g[0], g[1], g[2]); for (int k = 0; k < 3; k++) sum.Buildings[k] += t.Buildings[k];
+            sum.Seconds += t.Seconds; sum.Slain += t.Slain; foreach (var (row, g) in t.Goods) sum.Add(row, g[0], g[1], g[2]); for (int k = 0; k < 3; k++) sum.Buildings[k] += t.Buildings[k];
             foreach (var (unit, n) in t.Units) { if (!sum.Units.TryGetValue(unit, out var s)) sum.Units[unit] = s = new int[4]; for (int k = 0; k < 4; k++) s[k] += n[k]; }
         }
         return sum;
