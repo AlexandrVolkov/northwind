@@ -9,7 +9,7 @@ from PIL import Image
 from scipy import ndimage
 
 HD = pathlib.Path(__file__).resolve().parent.parent / "assets/remake/hd"
-THATCH, CHURCH = (2, 3, 4, 6, 9, 12, 13, 15, 22, 23), 24
+THATCH, CHURCH, STANDING = (2, 3, 4, 6, 9, 12, 13, 15, 22, 23), 24, range(2831, 2838)
 ROW, WIDE, SLOPE = 15, 13, -.24      # a row of shingles and a shingle, in points of the large picture; the ridges run up to the right
 
 
@@ -40,7 +40,8 @@ def roof(frame, church):
 def main():
     for template in (*THATCH, CHURCH):
         stem = HD / f"ARMY__02_DAT_{template}"; data = json.loads(stem.with_suffix(".json").read_text()); scale = int(data["scale"]); body = Image.open(stem.with_suffix(".webp")).convert("RGBA"); sheet = Image.new("RGBA", body.size)
-        for x, y, w, h, *_ in data["frames"].values():
+        for number, (x, y, w, h, *_) in data["frames"].items():
+            if template == CHURCH and int(number) not in STANDING: continue   # no planks there yet, or none any more
             box = (x * scale, y * scale, (x + w) * scale, (y + h) * scale); sheet.paste(Image.fromarray(roof(body.crop(box), template == CHURCH)), box[:2])
         sheet.save(HD / f"ARMY__02_DAT_{template}-roof.webp", quality=80, method=6)
 

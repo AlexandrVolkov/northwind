@@ -20,6 +20,8 @@ public partial class TestRunner
         var b = Fresh(); int me = b.Rules.PlayerSlot, he = b.Rules.EnemySlot;
         Vector2I Site(int index) { for (int r = 4; r < 24; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { var c = b.PlayerCastle.Cell + new Vector2I(x, y); if (b.ProbeIndex(index, c).Status == ConstructionPlacementStatus.Clear) return c; } throw new InvalidOperationException($"no site for {index}"); }
         SkirmishActor House(int index) { var a = b.SpawnForTest(index, Site(index), 0); Run(b, .2); return a; }
+        // What is spawned for a check stands as its foundation: the picture of the finished building.
+        void Look(IEnumerable<SkirmishActor> houses) { foreach (var a in houses) BitConverter.TryWriteBytes(a.Record.AsSpan(1), (ushort)(a.Index02 switch { 3 => 903, 4 => 932, 6 => 1030, 9 => 1159, 12 => 1676, 13 => 1616, 15 => 1648, 22 => 2789, 23 => 2808, 24 => 2834, _ => a.Frame })); }
         void Rich() => b.SetResources(new(20000, 20000, 20000, 200));
 
         // The work: the price, the time, the way back, the save.
@@ -62,7 +64,7 @@ public partial class TestRunner
         // The towers.
         (int Shots, int Lost) Shoot(TowerKind kind, int grade)
         {
-            b = Fresh(); var tower = b.SpawnForTest(13, Site(13), 0); tower.TowerKind = kind; b.SetGradeForTest(tower, grade); b.SeedForTest(7, 9); int index = kind == TowerKind.Plain ? 0 : 3; var foe = b.SpawnForTest(index, index == 0 ? Near(tower) : tower.Cell + new Vector2I(7, 0), 1); var at = foe.Position; int shots = 0, lost = 0, load = 0, full = foe.Health;
+            b = Fresh(); var tower = b.SpawnForTest(13, Site(13), 0); tower.TowerKind = kind; b.SetGradeForTest(tower, grade); Run(b, 6); b.SeedForTest(7, 9); int index = kind == TowerKind.Plain ? 0 : 3; var foe = b.SpawnForTest(index, index == 0 ? Near(tower) : tower.Cell + new Vector2I(7, 0), 1); var at = foe.Position; int shots = 0, lost = 0, load = 0, full = foe.Health;
             for (int k = 0; k < 60 * 18; k++)
             {
                 b.Advance(1 / b.Rules.TicksPerSecond); if (tower.Record[0x24] < load) shots++; load = tower.Record[0x24]; if (foe.Health < full) { lost += full - foe.Health; foe.Health = full; }
@@ -104,7 +106,7 @@ public partial class TestRunner
         float radius = (float)b.Rules.Economy.BuildRadius; Check(b.ReachCentres().First().Radius == 2 * radius, "The border is twice as wide");
 
         // The panel.
-        b = Fresh(); Rich(); barracks = House(3); mill = House(23); church = House(24); var guard = b.SpawnForTest(13, Site(13), 0); guard.NoAutoGrade = true; b.SetGradeForTest(mill, 2); b.SetGradeForTest(church, 1); Run(b, 1);
+        b = Fresh(); Rich(); barracks = House(3); mill = House(23); church = House(24); var guard = b.SpawnForTest(13, Site(13), 0); guard.NoAutoGrade = true; b.SetGradeForTest(mill, 2); b.SetGradeForTest(church, 1); Run(b, 1); Look([barracks, mill, church, guard]);
         game.SelectOne(barracks.Id); var card = overlay.Panel.Commands.Card(); var button = card.Find(c => c.Grade == GradeAct.Improve)!; Check(button is { Cell: 8, Key: "F", Enabled: true } && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The button has its own cell");
         overlay.Panel.Pointer = overlay.Panel.CellRect(8).GetCenter(); game.FocusWorld(barracks.Position); game.QueueRedraw(); await RemakeShot("remake-grades-barracks"); Check(overlay.Panel.Commands.PressKey("F", false) && barracks.GradeLeft > 0 && !overlay.Panel.Commands.PressKey("F", false), "F begins the work, F does not end it"); Run(b, 15); overlay.Panel.Pointer = null; await RemakeShot("remake-grades-work");
         overlay.Panel.Press(overlay.Panel.CellRect(8).GetCenter(), MouseButton.Left); Check(barracks.GradeLeft <= 0, "A click takes it back"); b.SetGradeForTest(barracks, 3); for (int k = 0; k < 13; k++) overlay.Producers.Order(k % 3 == 0 ? 1 : 0); Run(b, 10); Check(b.Orders(barracks).Count == 13, "The panel fills the long queue"); await RemakeShot("remake-grades-queue");
@@ -114,11 +116,11 @@ public partial class TestRunner
 
         // The window of the levels, the look.
         b = Fresh(); b.SetResources(new(400, 400, 400, 30)); int[] kinds = [9, 9, 9, 9, 4, 6, 3, 15, 22, 23, 24, 12, 13, 13]; var shown = kinds.Select(House).ToList(); shown[13].TowerKind = TowerKind.Catapult; for (int k = 0; k < shown.Count; k++) b.SetGradeForTest(shown[k], k % 4); b.SetGradeForTest(shown[13], 2);
-        overlay.Panel.Press(overlay.Panel.HousesButton.GetCenter(), MouseButton.Left); Check(overlay.Panel.HousesOpen && !overlay.WindowOpen, "The window opens, the battle goes on"); var houses = overlay.Panel.Houses(); Check(houses.All(a => a.Grade < 3) && houses.Select(a => (int)a.Grade).SequenceEqual(houses.Select(a => (int)a.Grade).Order()) && houses.Count >= 12, $"The lowest first ({houses.Count})");
+        Look(shown); overlay.Panel.Press(overlay.Panel.HousesButton.GetCenter(), MouseButton.Left); Check(overlay.Panel.HousesOpen && !overlay.WindowOpen, "The window opens, the battle goes on"); var houses = overlay.Panel.Houses(); Check(houses.All(a => a.Grade < 3) && houses.Select(a => (int)a.Grade).SequenceEqual(houses.Select(a => (int)a.Grade).Order()) && houses.Count >= 12, $"The lowest first ({houses.Count})");
         var low = houses[0]; overlay.Panel.Press(overlay.Panel.RaiseRect(0).GetCenter(), MouseButton.Left); Check(low.GradeLeft > 0, "The button of a line improves"); Run(b, 12); Check(overlay.Panel.Houses()[0] == low, "What is improved stands first"); overlay.Panel.Press(overlay.Panel.HouseRow(1).Position + new Vector2(20, 20), MouseButton.Left); Check(game.Selection.Single() == overlay.Panel.Houses()[1].Id, "A line shows its building");
         game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake-grades-window"); overlay.Panel.Press(overlay.Panel.LevelRect(2).GetCenter(), MouseButton.Left); Check(overlay.Panel.Houses().All(a => a.Grade == 1) && overlay.Panel.Houses().Count > 0, "The filter of the level"); overlay.Panel.Press(overlay.Panel.LevelRect(0).GetCenter(), MouseButton.Left);
         overlay.Panel.Press(overlay.Panel.AutoRect.GetCenter(), MouseButton.Left); Check(RemakeSettings.AutoGrade, "The switch in the window"); overlay.Panel.Press(overlay.Panel.AutoButton.GetCenter(), MouseButton.Left); Check(!RemakeSettings.AutoGrade, "and at the edge"); overlay.Panel.Press(overlay.Panel.HousesButton.GetCenter(), MouseButton.Left); Check(!overlay.Panel.HousesOpen, "It closes");
-        foreach (int g in new[] { 0, 1, 2, 3 }) { foreach (var a in shown) b.SetGradeForTest(a, g); if (g is 0 or 2 or 3) await RemakeShot($"remake-grades-look-{g}"); }
+        foreach (int g in new[] { 0, 1, 2, 3 }) { foreach (var a in shown) b.SetGradeForTest(a, g); game.QueueRedraw(); if (g is 1 or 2 or 3) await RemakeShot($"remake-grades-look-{g}"); }
 
         // The journal, the AI, the rule off.
         b = Fresh(); farm = House(9); b = Fresh(); Rich(); var laid = b.PlayerCastle; b.GrantPeople(1); var journal = SkirmishSave.Capture(b, "grades"); b = SkirmishMain.RestoreSkirmish(journal); b.Improve(b.PlayerCastle); Run(b, 42); int level = b.PlayerCastle.Grade; again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "grades")); Check(level == 1 && again.PlayerCastle.Grade == 1, "The journal repeats the order"); again.Dispose();

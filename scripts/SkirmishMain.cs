@@ -1392,8 +1392,8 @@ public partial class SkirmishMain : Node2D
             // The owner's colour (COLOR_NN.TAB of the owner's slot) only changes the sprite indices 240..255.
             DrawFrame(frame, OriginalAnchor(actor, frame.Width, frame.Height), actor.Record[3]);
         }
-        if (actor.Grade > 0 && frame != null) GradeLook?.Invoke(this, actor, frame, OriginalAnchor(actor, frame.Width, frame.Height));
         else if (!actor.Dying) DrawCircle(point - Vector2.Down * 12, 9, color);
+        if (actor.Grade > 0 && frame != null) GradeLook?.Invoke(this, actor, frame, OriginalAnchor(actor, frame.Width, frame.Height));
         if (actor.TowerKind != TowerKind.Plain) TowerLook?.Draw(this, actor);
         if (actor.Dying) return; // death frames only, no ring or health bar
         if (Selection.Contains(actor.Id)) DrawCorners(actor.Structure ? Battle.Bounds(actor) : new Rect2(point - Vector2.One * 16, Vector2.One * 32));
