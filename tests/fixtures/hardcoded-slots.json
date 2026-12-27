@@ -823,6 +823,21 @@
   ],
   "findings": [
     {
+      "id": "U01",
+      "priority": "высокая",
+      "kind": "порт",
+      "file": "scripts/SkirmishSkills.cs",
+      "symbol": "Skirmish.Foe",
+      "number": "3",
+      "assumption": "неучтённое сравнение участника: `other is { Alive: true, Scenery: false } && Diplomacy.AtWar(owner, other.Record[3`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5 (`[6C6]=9`, `[1971]=8`: s8=звери (28))",
+      "replacement": "заменить на `_lastSlot`, `_participantCount` или поле сценария (`SCN +13h`)",
+      "code": "private bool Foe(int owner, SkirmishActor? other) => other is { Alive: true, Scenery: false } && Diplomacy.AtWar(owner, other.Record[3]);"
+    },
+    {
       "id": "S05",
       "priority": "средняя",
       "kind": "порт",
