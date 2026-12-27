@@ -75,7 +75,7 @@ TOWNS = {"gang": (6000, GANG, (3000, 3000, 3000, 30)), "town": (6000, TOWN, (300
 MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, bytes.fromhex("fe4e19"), b"\x90" * 3)]
 
 
-def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campaign=None, research=False, diplomacy=False):
+def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campaign=None, research=False, diplomacy=False, on_send=None):
     town = (65000, campaign[1], None) if campaign else TOWNS.get(scene)
     road = scene in ROADS
     cave = scene == "cave" or scene in FALL
@@ -305,6 +305,10 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campa
             """What a click of the player writes. Returns the numbers for the port."""
             if kind in ("box", "one", "out", "march", "halt", "strike", "seize", "wood", "ore"):
                 return group(kind, whom, what)
+            if diplomacy and kind == "shared-war":
+                # Scenario setup: the other settlement declares war via the same sender.
+                call(0xEDD5, EAX=5 | (what << 8), EBX=whom | (what << 8))
+                return [whom, what]
             if diplomacy and kind == "message":
                 call(0xEDD5, EAX=whom | (what << 8), EBX=owner | (what << 8))
                 return [whom, what]
@@ -400,6 +404,14 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None, *, campa
         cpu.mem_write(0x1C89, b"\0")
         cpu.mem_write(L3 + 4, b"\0")
         rng, digests, now = [], [], [0]
+        if on_send:
+            from unicorn import UC_HOOK_CODE
+
+            def sending(uc, *_):
+                on_send(now[0], u(uc.reg_read(UC_X86_REG_ESP)), uc.reg_read(UC_X86_REG_EAX),
+                        uc.reg_read(UC_X86_REG_EBX), uc.reg_read(UC_X86_REG_EBP))
+
+            cpu.hook_add(UC_HOOK_CODE, sending, begin=BASE + 0xEDD5, end=BASE + 0xEDD5)
         script = town[1] if town else SQUADS if scene == "squads" else [(5, "out", 20, 0), (5, "out", 0, 1), (5, "out", 10, 2), (5, "out", 1, -1), (30, "out", 21, -2)] if scene == "leave" else ROAD if road else FALL[scene] if scene in FALL else []
         digest()
 

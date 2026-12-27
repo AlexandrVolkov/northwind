@@ -31,3 +31,24 @@ class TalkWorldTests(unittest.TestCase):
         self.assertEqual(times[0], 50)
         self.assertEqual(next(t for t in self.changes if t > times[-1]), 569)
         self.assertGreaterEqual(self.row["updates"] - 569, 1500)
+
+    def test_report_requires_matching_replay(self):
+        import sys
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+        from talk_world_report import summarize
+
+        log = (
+            'C147 order 10 [10,"message",3,3] accepted=True\n'
+            'C147 order 50 [50,"message",6,3] accepted=True\n'
+            "C147 map=1 updates=2100 rng=2100 records=2100\n"
+            "C# campaign-hour: PASS (171719 checks)\n"
+        )
+        report = summarize(self.row, log)
+        self.assertIsNone(report["answer"])
+        self.assertEqual(report["removed"], 569)
+        self.assertEqual(report["after"], 1531)
+        self.assertEqual(report["relations"], [1, 1])
+        for before, after in (("rng=2100", "rng=2099"), ("PASS", "FAIL"), ("6,3", "6,4"), ("True", "False")):
+            with self.assertRaises(ValueError):
+                summarize(self.row, log.replace(before, after))

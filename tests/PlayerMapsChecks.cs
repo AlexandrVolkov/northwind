@@ -36,6 +36,13 @@ public partial class TestRunner
     private static bool TownOrder(Skirmish battle, JsonElement order)
     {
         battle.SyncObjectPool(); int[] v = [.. order.EnumerateArray().Skip(2).Select(x => x.GetInt32())]; SkirmishActor At(int place) => battle.Actors.First(a => a.PoolRecord == place); string kind = order[1].GetString()!;
+        if (kind == "shared-war")
+        {
+            battle.SendMessage(5, (byte)v[1], (byte)v[0]);
+            if (!battle.Diplomacy.AtWar(v[0], v[1]) || !battle.Diplomacy.AtWar(battle.Rules.PlayerSlot, v[1]))
+                throw new InvalidDataException($"C145 missing common enemy {v[1]}");
+            return true;
+        }
         if (kind == "message")
         {
             battle.SendMessage((byte)v[0], (byte)v[1], (byte)battle.Rules.PlayerSlot);
