@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Northwind;
 
@@ -9,11 +10,12 @@ public partial class TestRunner
         var data = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json");
         foreach (int page in new[] { 0, 1 })
         {
-            var frames = data.Frames.Where(f => f.Page == page).ToList();
+            var frames = data.Frames.Where(f => f.Page == page && Math.Max(f.Width, f.Height) <= 128).ToList(); var large = data.Frames.Where(f => f.Page == page && Math.Max(f.Width, f.Height) > 128).ToList();
             bool ordered = frames.Select((f, i) => f.X == i % 32 * 128 && f.Y == i / 32 * 128).All(ok => ok);
             Check(frames.Count > 0 && ordered, $"Atlas page {page}: {frames.Count} frames in consecutive cells");
+            Check(large.All(f => f.Y >= (frames.Count + 31) / 32 * 128 && f.X + f.Width <= 4096), $"Atlas page {page}: {large.Count} large frames below the cells");   // the dragon and its fire (that none lies on another: tests/test_skirmish_frames.py)
             var image = Image.LoadFromFile(ProjectSettings.GlobalizePath(page == 0 ? "res://assets/imported/battle_frames.png" : "res://assets/imported/battle_frames_horde.png"));
-            Check(image != null && image.GetHeight() >= (frames.Count + 31) / 32 * 128, $"Atlas page {page} image holds its cells");
+            Check(image != null && image.GetHeight() >= (frames.Count + 31) / 32 * 128 && large.All(f => f.Y + f.Height <= image.GetHeight()), $"Atlas page {page} image holds its cells");
         }
         var page0Dust = Image.LoadFromFile(ProjectSettings.GlobalizePath("res://assets/imported/battle_frames.png"));
         var dust = data.Frames.Where(f => f.TemplateFile == "ARMY__02.EFF" && f.TemplateIndex == 0x1a).ToList();

@@ -4,7 +4,8 @@ namespace Northwind.Remake;
 /// <summary>The window «Настройки» of the panel: the keys, the look, the cheats.</summary>
 public partial class RemakePanel
 {
-    private static readonly string[] Pages = ["Клавиши", "Вид", "Помощь", "Читы"];
+    private static readonly string[] Pages = ["Клавиши", "Вид", "Помощь", "Читы", "Звук"];
+    public Rect2 LoudRect(int kind, int step) => new(ReturnBox.Position + new Vector2(24 + step * 100, 108 + kind * 112), new Vector2(92, 38));
     private const int BindRows = 13;
     public Rect2 PageRect(int page) => new(ReturnBox.Position + new Vector2(24 + page * 132, 12), new Vector2(124, 36));
     /// <summary>The two ready sets of the keys.</summary>
@@ -34,6 +35,7 @@ public partial class RemakePanel
             for (int k = 0; k < RemakeSettings.Sizes.Length; k++) if (SizeRect(k).HasPoint(p)) { RemakeSettings.Set(size: RemakeSettings.Sizes[k]); return; }
             for (int k = 0; k < 2; k++) if (ColorRect(k).HasPoint(p)) { RemakeSettings.Set(colorBlind: k == 1); return; } else if (SmoothRect(k).HasPoint(p)) { RemakeSettings.Set(smooth: k == 0); return; } else if (GraphicsRect(k).HasPoint(p)) { RemakeSettings.Set(hd: k == 0); return; } else if (ReachRect(k).HasPoint(p)) { RemakeSettings.Set(reach: k == 0); return; }
         }
+        else if (page == 4) { foreach (var (kind, _, _) in Volume.Kinds) for (int k = 0; k < Volume.Steps.Length; k++) if (LoudRect((int)kind, k).HasPoint(p)) { RemakeSettings.SetLoudness(kind, Volume.Steps[k]); if (kind == Volume.Kind.Signals) game.InterfaceSound(SkirmishMain.OrderSound); return; } }
         else { int line = 0; foreach (var (_, _, act) in page == 2 ? HelpRows() : CheatSettings.Rows()) if ((page == 2 ? HelpRect(line++) : CheatRect(line++)).HasPoint(p)) { act(); return; } }
     }
     private void DrawBox()
@@ -66,10 +68,15 @@ public partial class RemakePanel
             Write("Цвета", ReturnBox.Position + new Vector2(24, 147), 21, Ink); Choice(ColorRect(0), "Обычные", !RemakeSettings.ColorBlind); Choice(ColorRect(1), "Для дальтоников", RemakeSettings.ColorBlind);
             Write("Движение", ReturnBox.Position + new Vector2(24, 251), 21, Ink); Choice(SmoothRect(0), "Плавное", RemakeSettings.Smooth); Choice(SmoothRect(1), "По шагам, как в 1999", !RemakeSettings.Smooth);
             Write("Графика", ReturnBox.Position + new Vector2(24, 311), 21, Ink); Choice(GraphicsRect(0), "Высокое разрешение", RemakeSettings.Hd); Choice(GraphicsRect(1), "Как в 1999", !RemakeSettings.Hd);
-            Write("Дальность стрелков", ReturnBox.Position + new Vector2(24, 371), 21, Ink); Choice(ReachRect(0), "Показывать", RemakeSettings.Reach); Choice(ReachRect(1), "Не показывать", !RemakeSettings.Reach);
+            Write("Дальность башен", ReturnBox.Position + new Vector2(24, 371), 21, Ink); Choice(ReachRect(0), "Показывать", RemakeSettings.Reach); Choice(ReachRect(1), "Не показывать", !RemakeSettings.Reach);
             float x = ReturnBox.Position.X + 240, y = ReturnBox.Position.Y + 196;
             foreach (var (text, color) in new[] { ("здоров, свой", RemakeSettings.Good), ("ранен", RemakeSettings.Warn), ("при смерти, враг", RemakeSettings.Bad) }) { DrawRect(S(new Rect2(x, y + 5, 16, 16)), color); Write(text, new(x + 24, y), 18, Dim); x += TextWidth(_font, text, 18) + 48; }
         }
+        else if (page == 4) foreach (var (kind, title, what) in Volume.Kinds)
+            {
+                var at = LoudRect((int)kind, 0).Position; Write(title, at - new Vector2(0, 34), 21, Ink, true); Write(what, at + new Vector2(TextWidth(_bold, title, 21) + 14, -32), 18, Dim);
+                for (int k = 0; k < Volume.Steps.Length; k++) Choice(LoudRect((int)kind, k), Volume.Steps[k] == 0 ? "Нет" : $"{Volume.Steps[k]} %", RemakeSettings.Loudness(kind) == Volume.Steps[k]);
+            }
         else
         {
             int line = 0; foreach (var (text, on, _) in page == 2 ? HelpRows() : CheatSettings.Rows())

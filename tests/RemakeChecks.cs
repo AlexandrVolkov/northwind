@@ -14,7 +14,7 @@ public partial class TestRunner
         var alone = packed.Instantiate<SkirmishMain>(); AddChild(alone); await Frames(2);
         Check(!alone.GetChildren().OfType<RemakeOverlay>().Any(), "The port alone has no overlay of the remake");
         Check(!alone.Hud.PanelHidden && alone.MapArea == null && alone.LetterScrolling, "The port alone keeps its panel, its map window and its keys");
-        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false, Smithy: false, Skills: false, Bribes: false }, "The port alone has none of the new rules");
+        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false, TowerKinds: false, Smithy: false, Grades: false, Skills: false, Bribes: false }, "The port alone has none of the new rules");
         alone.QueueFree(); await Frames(2);
 
         var director = RemakeDirector.Install(GetTree());
@@ -238,8 +238,22 @@ public partial class TestRunner
             var cell = ground.Where(c => game.Explored(c) && b.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear && game.MapScreenRect.Grow(-20).HasPoint(canvas * Middle(c))).Select(c => (Vector2I?)c).FirstOrDefault(); if (cell is not { } free) return false;
             var at = canvas * Middle(free); var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, ShiftPressed = shift, Position = at, GlobalPosition = at }; overlay._UnhandledInput(click); game._UnhandledInput(click); await Frames(2); return true;
         }
-        Check(await Place(true) && Farms() == before + 1 && game.PlacingBuilding && game.Selection.Contains(castle.Id), $"Shift: the farm is placed and the next one is in hand ({Farms() - before}, {game.PlacingBuilding}, wood {b.Wood}, gold {b.Gold}, {overlay.MapActive})");
-        Check(await Place(false) && Farms() == before + 2 && !game.PlacingBuilding, $"Without Shift the second is the last ({Farms() - before}, {game.PlacingBuilding})");
+        Check(await Place(false) && Farms() == before + 1 && game.PlacingBuilding && game.Selection.Contains(castle.Id), $"The farm is placed and the next one is in hand ({Farms() - before}, {game.PlacingBuilding}, wood {b.Wood}, gold {b.Gold}, {overlay.MapActive})");
+        Check(await Place(true) && Farms() == before + 2 && game.PlacingBuilding, $"and so after the second, with Shift too ({Farms() - before}, {game.PlacingBuilding})"); await RemakeShot("remake-in-a-row");
+        void Send(InputEvent e) { overlay._UnhandledInput(e); game._UnhandledInput(e); }
+        Send(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = game.MapScreenRect.GetCenter() }); await Frames(2); Check(!game.PlacingBuilding && Farms() == before + 2, "The right button ends it");
+        overlay.Panel.Commands.Press(farm); await Frames(2); game.SelectOne(b.Hero.Id); await Frames(2); Check(!game.PlacingBuilding && game.Selection.Contains(b.Hero.Id), "Another choice puts the building away");
+        // The factory: towers and a line of the fence.
+        SkirmishActor? works = null; foreach (var c in ground.Where(c => game.Explored(c) && b.ProbeFactory(c).Status == ConstructionPlacementStatus.Clear)) if ((works = b.BuildFactory(c)) != null) break;
+        b.SetCheats(SkirmishCheats.EndlessStores | SkirmishCheats.FastBuildings); for (int k = 0; k < 6000 && works!.ConstructionRemaining > 0; k++) b.Advance(1 / b.Rules.TicksPerSecond); game.SelectOne(works!.Id); game.FocusWorld(works.Position); await Frames(2); canvas = GetViewport().GetCanvasTransform();
+        async System.Threading.Tasks.Task Put(Vector2I cell) { var at = canvas * Middle(cell); Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at, GlobalPosition = at }); await Frames(2); }
+        Vector2I[] Free(Func<Vector2I, bool> fits) => [.. ground.Where(c => game.Explored(c) && fits(c) && game.MapScreenRect.Grow(-20).HasPoint(canvas * Middle(c)))];
+        int Count(int index) => b.Actors.Count(a => a is { Team: 0, Alive: true } && a.Index02 == index); var list = overlay.Panel.Commands.Card(); var tower = list.FirstOrDefault(c => c.Item?.TemplateIndex == 13); int towers = Count(13);
+        Check(tower != null && overlay.Panel.Commands.Press(tower), "A tower is in hand"); for (int k = 1; k <= 3; k++) { if (Free(c => b.ProbeIndex(13, c).Status == ConstructionPlacementStatus.Clear) is [var c, ..]) await Put(c); Check(Count(13) == towers + k && game.PlacingBuilding && game.Selection.Contains(works.Id), $"Tower {k} in a row ({Count(13) - towers}, {game.PlacingBuilding})"); }
+        Send(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true }); await Frames(2); Check(!game.PlacingBuilding, "Esc ends the towers");
+        var fence = overlay.Panel.Commands.Card().FirstOrDefault(c => c.Item?.TemplateIndex == 5); int fences = Count(5); Check(fence != null && overlay.Panel.Commands.Press(fence), "The fence is in hand");
+        for (int k = 1; k <= 2; k++) { int had = Count(5); if (Free(c => b.BridgeCells(c, c).All(b.BridgeCellFree)) is [var c, ..]) { await Put(c); await Put(c); } Check(Count(5) > had && game.PlacingBridge, $"Line {k} of the fence, and the fence stays in hand ({Count(5) - fences}, {game.PlacingBridge})"); }
+        game.SelectOne(castle.Id); await Frames(2); Check(!game.PlacingBridge, "The castle chosen puts the fence away");
     }
     /// <summary>Several barracks as one, one order taken back, the repeat.</summary>
     private async System.Threading.Tasks.Task ProducerChecks(SkirmishMain game, RemakeOverlay overlay)
@@ -338,13 +352,14 @@ public partial class TestRunner
             Check(overlay.Marches.Marches(men[1].Id) && overlay.Chain.Patrols(men[2].Id) && overlay.Chain.Ahead(men[0].Id).SequenceEqual(steps) && steps.Count == 2, $"the march, the patrol and the chain ({steps.Count}, {overlay.Chain.Ahead(men[0].Id).Count})"); await Frames(3); Check(overlay.Journal.Entries.Count == lines.Count, "Nothing is told twice after the load");
             var man = now.Find(men[0].Id)!; for (int k = 0; k < 600 && overlay.Chain.Has(man.Id); k++) { now.Advance(2 / now.Rules.TicksPerSecond); overlay.TickOrders(); } Check((man.Cell - steps[1].Cell).Length() < 3, $"The chain goes on to its end ({man.Cell}, {steps[1].Cell})");
             var plain = SkirmishSave.Read(file) with { Extra = null }; SkirmishSave.Write(file, plain, now); Check(SkirmishSave.Read(file).Extra == null && game.LoadGame(file) && overlay.Journal.Entries.Count == 0 | overlay.Rally.Of(game.Battle.PlayerCastle.Id) == null, "A save of the port is loaded with an empty journal");
+            Check(overlay.SummaryOpen, "«Где вы остановились» after the load"); overlay.ShowSummary(false);
             // The kills go with the men to the next map and back.
-            now = game.Battle; now.FrameBudgetMs = 0; overlay.Statistics.Tick(0); var hero = now.Hero; SkirmishActor? friend = now.SpawnForTest(1, hero.Cell + new Vector2I(1, 1), 0); friend.Record[0x16] = 60; var own = overlay.Statistics.Counts.Kills; own[1] = new() { [hero.Id] = 3, [friend.Id] = 7 };
+            now = game.Battle; now.FrameBudgetMs = 0; overlay.Statistics.Tick(0); var hero = now.Hero; SkirmishActor? friend = now.SpawnForTest(1, hero.Cell + new Vector2I(1, 1), 0); friend.Record[0x16] = 60; var own = overlay.Statistics.Counts.Kills; own[1] = new() { [hero.Id] = 3, [friend.Id] = 7 }; overlay.Statistics.Counts.Names[1] = new() { [friend.Id] = "Добрыня" };
             foreach (int map in new[] { 2, 1 })
             {
                 if (friend != null) { var to = CampaignEpisode.Load().PlaceOf(map)!.Value; var dos = new FileSaveDos(game.CampaignSavePath); Check(now.SendAheadForTest(friend, (byte)to.X, (byte)to.Y, 900, 900, dos), "A man goes ahead"); dos.Close(); }
                 Check(game.TravelTo(map), $"The leader goes to the map {map}"); overlay.Statistics.Tick(0); now = game.Battle; now.FrameBudgetMs = 0; var with = now.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Record[0x16] == 60 && a.Source.TemplateIndex == 1);
-                Check(overlay.Statistics.KillsOf(now.Hero) == 3 && with != null && overlay.Statistics.KillsOf(with) == 7, $"Their kills are with them on the map {map} ({overlay.Statistics.KillsOf(now.Hero)}, {(with == null ? "nobody" : overlay.Statistics.KillsOf(with))})"); friend = with;
+                Check(overlay.Statistics.KillsOf(now.Hero) == 3 && with != null && overlay.Statistics.KillsOf(with) == 7 && overlay.Statistics.VeteranOf(with) == "Добрыня", $"Their kills are with them on the map {map} ({overlay.Statistics.KillsOf(now.Hero)}, {(with == null ? "nobody" : overlay.Statistics.KillsOf(with))})"); friend = with;
             }
         }
         finally { System.IO.File.Delete(file); }
@@ -378,12 +393,12 @@ public partial class TestRunner
         {
             var at = b.PlayerCastle.Cell + new Vector2I(-2, 7); var archer = b.SpawnForTest(1, at, 0); var other = b.SpawnForTest(1, at + new Vector2I(3, 0), 0); var man = b.SpawnForTest(0, at + new Vector2I(1, 1), 0);
             game.Selection.Clear(); game.Selection.Add(man.Id); Check(overlay.Reaches().Count == 0, "A swordsman has no reach to show");
-            game.Selection.Clear(); game.Selection.Add(archer.Id); var area = overlay.Reaches().Single(); int r = archer.Parameters[0x72];
+            game.Selection.Clear(); game.Selection.Add(archer.Id); Check(overlay.Reaches().Count == 0, "The border is for the towers alone"); var area = Reach.Of(archer)!.Value; int r = archer.Parameters[0x72];
             Check(r > 1 && area == new Rect2I(archer.Cell - Vector2I.One * r, Vector2I.One * (2 * r + 1)), $"An archer reaches {r} cells to every side");
             var clip = OriginalTargetRules.Clip((byte)archer.Cell.X, (byte)archer.Cell.Y, (byte)(archer.Parameters[3] + 2 * r), (byte)(archer.Parameters[4] + 2 * r), (byte)b.Map.Width, (byte)b.Map.Height);
             Check(clip == ((byte)area.Position.X, (byte)area.Position.Y, (byte)(area.End.X - 1), (byte)(area.End.Y - 1)), "the same cells as in the search of the original");
-            Check(Reach.Border([area]).Count == 4 * area.Size.X, "One archer: a square"); game.Selection.Add(other.Id);
-            Check(Reach.Border(overlay.Reaches()).Count == 4 * area.Size.X + 6, "Two of them: one border around both"); game.FocusWorld(archer.Position); await RemakeShot("remake-reach");
+            Check(Reach.Border([area]).Count == 4 * area.Size.X, "One archer: a square"); Check(Reach.Border([area, Reach.Of(other)!.Value]).Count == 4 * area.Size.X + 6, "Two of them: one border around both");
+            var tower = b.SpawnForTest(13, at + new Vector2I(7, 3), 0); game.Selection.Add(other.Id); game.Selection.Add(tower.Id); Check(overlay.Reaches().SequenceEqual([Reach.Of(tower)!.Value]), "A chosen tower shows it"); game.FocusWorld(tower.Position); await RemakeShot("remake-reach");
             RemakeSettings.Set(reach: false); Check(overlay.Reaches().Count == 0, "The switch hides it"); game.Selection.Clear();
         }
         finally { RemakeSettings.Set(reach: true); RemakeSettings.Keep = kept; }
@@ -422,7 +437,7 @@ public partial class TestRunner
             game.SelectOne(b.PlayerCastle.Id); await Key_(Key.Y); Check(game.Selection.SetEquals([b.Hero.Id]), "Y selects the leader now"); await Key_(Key.X); Check(game.PendingOrder == 2, "X orders to walk"); game.CancelOrder(); await Key_(Key.M); Check(game.PendingOrder == 0, "M does not any more");
             game.SelectOne(b.PlayerCastle.Id); double at = b.Elapsed; await Key_(Key.F2); Check(game.Selection.Contains(b.PlayerCastle.Id) && game.Battle == b && b.Elapsed >= at, "A key without an action does not reach the port"); await Key_(Key.R); Check(game.PendingOrder == 0, "The grid of the buildings stays"); await Key_(Key.Escape); game.CancelOrder();
             await Key_(Key.F7); Left(panel.SetRect(1)); Check(KeySettings.ByGrid && KeySettings.Letter("M") == "Q" && KeySettings.Of("hero") == Key.F1, "The set QWERT"); await Key_(Key.F7); game.SelectOne(b.Hero.Id); await Key_(Key.Q); Check(game.PendingOrder == 2, "Q orders to walk"); game.CancelOrder();
-            await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "Y", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.Y && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
+            await Key_(Key.F7); Left(panel.SetRect(0)); Check(KeySettings.ByNames && !KeySettings.ByGrid, "The usual set again"); KeySettings.Read(new() { ["army"] = "F1" }); Check(KeySettings.ByNames, "Two actions on one key in the file: the usual set"); KeySettings.Read(new() { ["army"] = "K", ["M"] = "7" }); Check(KeySettings.Of("army") == Key.K && KeySettings.Of("M") == Key.M, "The file is read"); KeySettings.Use(false);
 
             Left(panel.PageRect(1)); Check(overlay.SettingsPage == 1, "The page «Вид»"); float unit = panel.Unit;
             foreach (int size in RemakeSettings.Sizes)
@@ -506,7 +521,7 @@ public partial class TestRunner
             var written = System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)); overlay.Panel.Press(overlay.Panel.SaveRect(4).GetCenter(), MouseButton.Left); Check(overlay.Replacing == 4 && System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)) == written, "A filled place asks first"); await RemakeShot("remake-returns");
             overlay.Panel.Press(overlay.Panel.SaveRect(4).GetCenter(), MouseButton.Left); Check(overlay.Replacing == -1 && System.IO.File.GetLastWriteTimeUtc(ReturnPoints.PlaceOf(2)) > written, "and is replaced by the second press");
             overlay.Panel.Press(overlay.Panel.ReturnRect(1).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - times[2]) < 1, $"The second row goes back to the second newest ({game.Battle.Elapsed:0.0}, {times[2]:0.0})");
-            await Frames(2); overlay.ToggleReturns(); overlay.Panel.Press(overlay.Panel.ReturnRect(4).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - here) < 1, $"The place of the player is loaded ({game.Battle.Elapsed:0.0}, {here:0.0})"); await Frames(2); Check(game.Hud.Visible && !game.TimeStopped, "and the time goes on");
+            overlay.ShowSummary(false); await Frames(2); overlay.ToggleReturns(); overlay.Panel.Press(overlay.Panel.ReturnRect(4).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - here) < 1, $"The place of the player is loaded ({game.Battle.Elapsed:0.0}, {here:0.0})"); overlay.ShowSummary(false); await Frames(2); Check(game.Hud.Visible && !game.TimeStopped, "and the time goes on");
         }
         finally { foreach (var p in files) if (mine.TryGetValue(p, out var bytes)) System.IO.File.WriteAllBytes(p, bytes); else System.IO.File.Delete(p); }
     }
@@ -515,7 +530,7 @@ public partial class TestRunner
     {
         async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         string file = game.CampaignSavePath; game.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-remake-{System.Environment.ProcessId}.sav"); game.SetProcess(false);
-        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Skills: true, Bribes: true }, "The remake has its rules");
+        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Grades: true, Skills: true, Bribes: true }, "The remake has its rules");
         void Run(Skirmish w, double seconds) { w.FrameBudgetMs = 0; for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
         // The repair by itself.
         var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");

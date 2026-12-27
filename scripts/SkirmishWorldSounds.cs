@@ -10,6 +10,9 @@ public partial class SkirmishMain
 {
     /// <summary>The remake keeps the soft panorama of Godot (<see cref="AudioStreamPlayer2D"/>); in the original a sound of the world comes from one side only.</summary>
     public static bool SoftPanorama { get; set; }
+    /// <summary>The loudness (0…1) of a sound of a bank, with a place on the map or without one; null in the port: as loud as the mixer makes it.</summary>
+    public Func<string, int, bool, float>? Loudness { get; set; }
+    private readonly Dictionary<Node, float> _shares = [];
     /// <summary>70A6: the table of the mixer has 255 voices.</summary>
     public const int WorldVoices = 255;
     private readonly List<(Node Player, string File, Vector2I Cell)> _voices = [];
@@ -27,7 +30,7 @@ public partial class SkirmishMain
         {
             if (_voices[i].Player is AudioStreamPlayer2D { Playing: true }) continue;
             if (_voices[i].Player is AudioStreamPlayer { Playing: true } side) { Place(side, _voices[i].Cell); continue; }
-            _voices[i].Player.QueueFree(); _voices.RemoveAt(i);
+            _shares.Remove(_voices[i].Player); _voices[i].Player.QueueFree(); _voices.RemoveAt(i);
         }
         if (Battle.Sounds.Count == 0) return;
         _soundBank ??= OriginalSoundBank.Load();
@@ -35,10 +38,11 @@ public partial class SkirmishMain
         {
             if (_soundBank.Choose(sound.Bank, sound.Id, sound.Random) is not { } variant) continue;
             if (_voices.Count(v => v.File == variant.File) > 1 || _voices.Count >= (SoftPanorama ? 32 : WorldVoices)) continue;
+            float share = Loudness?.Invoke(sound.Bank, sound.Id, true) ?? 1; if (share <= 0) continue;
             var cell = (Vector2I)(sound.Position / 32).Floor(); var stream = OriginalSoundBank.Stream(variant);
-            if (SoftPanorama) { var soft = new AudioStreamPlayer2D { Stream = stream, Position = sound.Position, MaxDistance = 1600 }; AddChild(soft); soft.Play(); _voices.Add((soft, variant.File, cell)); continue; }
+            if (SoftPanorama) { var soft = new AudioStreamPlayer2D { Stream = stream, Position = sound.Position, MaxDistance = 1600, VolumeLinear = share }; AddChild(soft); soft.Play(); _voices.Add((soft, variant.File, cell)); continue; }
             EnsureBus(AmbientLeftBus, -1); EnsureBus(AmbientRightBus, 1);
-            var player = new AudioStreamPlayer { Stream = stream }; Place(player, cell);
+            var player = new AudioStreamPlayer { Stream = stream }; if (share < 1) _shares[player] = share; Place(player, cell);
             AddChild(player); player.Play(); _voices.Add((player, variant.File, cell));
         }
         Battle.Sounds.Clear();
@@ -52,6 +56,6 @@ public partial class SkirmishMain
     {
         var (left, right) = SoundGains(cell); string bus = left > 0 ? AmbientLeftBus : AmbientRightBus;
         if (player.Bus != bus) player.Bus = bus;
-        player.VolumeLinear = Math.Max(left, right) / 128f;
+        player.VolumeLinear = Math.Max(left, right) / 128f * _shares.GetValueOrDefault(player, 1);
     }
 }

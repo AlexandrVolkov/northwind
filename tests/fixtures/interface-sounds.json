@@ -1,0 +1,953 @@
+{
+  "schema_version": 1,
+  "source_sha256": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "WORK.FX": "eadab5f2c17f12e5b0c937a105d69f2f0134a9f4baca8ca4749444c4194361ee",
+    "MENU.FX": "d7dafe55bae4d16668893593f619fe05f342e632c4431d9ba835a9fffc1a0c3a",
+    "data/message_widgets.json": "ec544e5c2693914fb5b3321e1cd29fbf8d12574773059fe5f86001f2ea993d71"
+  },
+  "banks": {
+    "WORK.FX": {
+      "count": 20,
+      "single_variant_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "multi_variant_ids": [
+        18
+      ]
+    },
+    "MENU.FX": {
+      "count": 6,
+      "single_variant_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "le1_scan": {
+    "direct_calls": {
+      "A4A9": [
+        "0x4AFD",
+        "0x4BA6",
+        "0x4C40",
+        "0x4DA1",
+        "0x4EF4",
+        "0x5089",
+        "0x5128",
+        "0x5315",
+        "0x543E",
+        "0x560B",
+        "0x56D0",
+        "0x595A",
+        "0x5AF0",
+        "0x5CD3",
+        "0xF753",
+        "0xF75D",
+        "0x1249B",
+        "0x12670",
+        "0x12723"
+      ],
+      "1416B": [
+        "0xA43C",
+        "0xA4A1",
+        "0xA4BA",
+        "0xA4D7",
+        "0x148ED",
+        "0x14902",
+        "0x14917",
+        "0x1492C",
+        "0x14941",
+        "0x14956",
+        "0x1CC14",
+        "0x1CC47"
+      ],
+      "A4C2": [
+        "0x1EFAA",
+        "0x2008F"
+      ],
+      "1CBF7": [
+        "0x187A1",
+        "0x19CBD",
+        "0x19D84",
+        "0x1CF45"
+      ],
+      "1CC32": [
+        "0x19284",
+        "0x193F4",
+        "0x1C7F8",
+        "0x1C90D",
+        "0x1C937",
+        "0x1C94C",
+        "0x1C9F7",
+        "0x1CA44"
+      ]
+    },
+    "fs_table_exposes": {
+      "A4A9": false,
+      "1416B": false,
+      "A4C2": false
+    }
+  },
+  "l3_message_table": {
+    "types_checked": 153,
+    "nonzero_first_sounds": []
+  },
+  "port_symbol_checks": [
+    {
+      "file": "scripts/SkirmishInterfaceSounds.cs",
+      "symbol": "InterfaceSound",
+      "ok": true,
+      "line": 29
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "SelectCastle",
+      "ok": true,
+      "line": 398
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "ShowHero",
+      "ok": true,
+      "line": 623
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "BuildPanelPass",
+      "ok": true,
+      "line": 429
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "ApplyPanelOrder",
+      "ok": true,
+      "line": 785
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "IssueOrder",
+      "ok": true,
+      "line": 785
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "SelectOne",
+      "ok": true,
+      "line": 398
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "PlacingBridge",
+      "ok": true,
+      "line": 1058
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "PlacingLeader",
+      "ok": true,
+      "line": 1070
+    },
+    {
+      "file": "scripts/SkirmishMainSquads.cs",
+      "symbol": "Take",
+      "ok": true,
+      "line": 42
+    },
+    {
+      "file": "scripts/SkirmishMainSquads.cs",
+      "symbol": "SelectAlso",
+      "ok": true,
+      "line": 39
+    },
+    {
+      "file": "scripts/SkirmishInventory.cs",
+      "symbol": "OpenPickedItem",
+      "ok": true,
+      "line": 26
+    },
+    {
+      "file": "scripts/SkirmishInventory.cs",
+      "symbol": "InventoryPass",
+      "ok": true,
+      "line": 41
+    },
+    {
+      "file": "scripts/SkirmishMessageWindow.cs",
+      "symbol": "PlayMessageSounds",
+      "ok": true,
+      "line": 59
+    },
+    {
+      "file": "scripts/SkirmishLab.cs",
+      "symbol": "LabScreenPass",
+      "ok": true,
+      "line": 16
+    },
+    {
+      "file": "scripts/SkirmishMainMinimap.cs",
+      "symbol": "ClickMinimap",
+      "ok": true,
+      "line": 24
+    },
+    {
+      "file": "scripts/OriginalMenus.cs",
+      "symbol": "PlayMusic",
+      "ok": true,
+      "line": 73
+    },
+    {
+      "file": "scripts/OriginalMenus.cs",
+      "symbol": "PlayClick",
+      "ok": true,
+      "line": 82
+    },
+    {
+      "file": "scripts/OriginalMenus.cs",
+      "symbol": "SignAuthors",
+      "ok": true,
+      "line": 353
+    },
+    {
+      "file": "scripts/OriginalMenuMusic.cs",
+      "symbol": "Track",
+      "ok": true,
+      "line": 21
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "symbol": "WorkSound",
+      "ok": true,
+      "line": 809
+    },
+    {
+      "file": "remake/RemakeCommands.cs",
+      "symbol": "Hold",
+      "ok": true,
+      "line": 87
+    },
+    {
+      "file": "remake/RemakeOverlay.cs",
+      "symbol": "OrderChain",
+      "ok": true,
+      "line": 28
+    }
+  ],
+  "action_matrix": [
+    {
+      "action": "Выбор одного объекта (клик ЛКМ по юниту/зданию)",
+      "orig_addr": "4AFD (`4965`)",
+      "orig_sound": "WORK.FX 4",
+      "orig_cond": "`[5]!=0`, `L3[4]&8`, `(L3[0D]&4)==0`",
+      "port_symbol": "`SkirmishMain._Input` (`scripts/SkirmishMain.cs:961`)",
+      "port_sound": "WORK.FX 4 (`SelectSound`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Центр на предводителе (Пробел в оригинале; F / End в порте)",
+      "orig_addr": "4AFD (`49F5..4A27`)",
+      "orig_sound": "WORK.FX 4",
+      "orig_cond": "Пробел (`39h`), `[1974]!=0`, `[1974]!=[1969]` (выделяет и играет 4)",
+      "port_symbol": "`SkirmishMain.ShowHero` (`scripts/SkirmishMain.cs`, клавиши и строка «ПРЕДВОДИТЕЛЬ»)",
+      "port_sound": "WORK.FX 4 (выделяет предводителя; тихо, если выделен уже только он)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Выделение одного юнита рамкой или `Enter`",
+      "orig_addr": "4BA6 (`4B12`/`4A2C`)",
+      "orig_sound": "WORK.FX 4",
+      "orig_cond": "`EAX == 1` после сбора отряда",
+      "port_symbol": "`SkirmishMain.Take` (`scripts/SkirmishMainSquads.cs:39`, `SkirmishMain.cs:968, 995`)",
+      "port_sound": "WORK.FX 4 (`SelectSound`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Создание отряда рамкой или `Enter` (≥2 юнитов)",
+      "orig_addr": "4C40 (`4B12`/`4A2C`)",
+      "orig_sound": "WORK.FX 5 (тихо при 15 флагах)",
+      "orig_cond": "`EAX > 1` и счётчик флагов `[4C] < 0Fh` (при `[4C] >= 15` — тихо)",
+      "port_symbol": "`SkirmishMain.Take` (`scripts/SkirmishMainSquads.cs:41–42`)",
+      "port_sound": "WORK.FX 5 (`SquadSound`, тихо при `FlagLimit = 15`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Приказ «Идти» на карте (ПКМ или вооружённая кнопка)",
+      "orig_addr": "4DA1 (`4D50`)",
+      "orig_sound": "WORK.FX 4 (перезапись 7→4)",
+      "orig_cond": "`L3[4]&1` и `L3[4]&8` на любой клетке поля",
+      "port_symbol": "`SkirmishMain.IssueOrder` (`:938`), `ApplyPanelOrder` (`:752, 761`)",
+      "port_sound": "WORK.FX 4 (ПКМ и вооружённая кнопка на любой клетке поля)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Приказ «Атаковать» / разговор на карте",
+      "orig_addr": "4EF4 (`4E40`)",
+      "orig_sound": "WORK.FX 4 (перезапись 8→4)",
+      "orig_cond": "валидная цель `[5]`, `(L3[0D]&8)==0`, не сам себе / не свой отряд, до вопроса о войне `4F04`",
+      "port_symbol": "`SkirmishMain.IssueOrder` (`:935`), `ApplyPanelOrder` (`:753, 761`)",
+      "port_sound": "WORK.FX 4 (`OrderSound`, до вопроса о войне)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Выбор места постройки и второй точки моста",
+      "orig_addr": "5089 (`500D`)",
+      "orig_sound": "WORK.FX 6 (1-я точка моста тихо)",
+      "orig_cond": "`[27F4]!=0`, `L3[4]&8`, и (`[4F0]!=0` или `(DAT[40]&80h)==0`)",
+      "port_symbol": "`SkirmishMain._UnhandledInput` (`scripts/SkirmishMain.cs:1033–1035, 1053`)",
+      "port_sound": "WORK.FX 6 (`SiteSound`; 1-я точка моста тихо)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Основание замка предводителем / рытьё ямы рабочим",
+      "orig_addr": "520B (`51AC`)",
+      "orig_sound": "тихо (нет вызова `A4A9`)",
+      "orig_cond": "запись `+32/+33` и `jmp 4938` без звука",
+      "port_symbol": "`SkirmishMain._UnhandledInput` (`scripts/SkirmishMain.cs:1043–1048`)",
+      "port_sound": "тихо (`PlacingLeader`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Приказ «Идти и выполнить» (рубка леса)",
+      "orig_addr": "5128 (`50F4`)",
+      "orig_sound": "WORK.FX 4 (перезапись 7→4)",
+      "orig_cond": "`L3[4]&1` и `L3[4]&8` на любой клетке поля",
+      "port_symbol": "`SkirmishMain.IssueOrder` (`:937`), `ApplyPanelOrder` (`:754, 761`)",
+      "port_sound": "WORK.FX 4 (вооружённая кнопка на любой клетке поля)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Приказ «Захватить» / заклинание на союзника",
+      "orig_addr": "5315 (`52A6`)",
+      "orig_sound": "WORK.FX 4 (перезапись 9→4)",
+      "orig_cond": "`[5]!=0`, `(L3[0D]&10h)!=0`, `(L3[0D]&3)!=2` (не мирный сосед)",
+      "port_symbol": "`SkirmishMain.IssueOrder` (`:934`), `ApplyPanelOrder` (`:756–757, 761`)",
+      "port_sound": "WORK.FX 4 (условие оригинала по классу цели, что бы ни ответил `OrderCapture`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Приказ «Добывать» (шахта / предмет класса 4)",
+      "orig_addr": "543E (`53D3`)",
+      "orig_sound": "WORK.FX 4 (перезапись 7→4)",
+      "orig_cond": "`[5]!=0`, `(DAT[40]&F00h)==400h`, `L3[4]&8`",
+      "port_symbol": "`SkirmishMain.IssueOrder` (`:933`), `ApplyPanelOrder` (`:755, 761`)",
+      "port_sound": "WORK.FX 4 (`OrderSound` при принятом приказе)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Приказ по миникарте (ПКМ / вооружённое «Идти»)",
+      "orig_addr": "4580 (`4658..46F7`)",
+      "orig_sound": "тихо (нет вызова `A4A9`)",
+      "orig_cond": "приказ по малой карте не вызывает `A4A9`",
+      "port_symbol": "`SkirmishMain.ClickMinimap` (`scripts/SkirmishMainMinimap.cs:10–26`)",
+      "port_sound": "тихо",
+      "status": "совпадает"
+    },
+    {
+      "action": "Применение предмета на земле",
+      "orig_addr": "560B (`55E0`)",
+      "orig_sound": "WORK.FX 4",
+      "orig_cond": "`L3[4]&1` и `L3[4]&8`",
+      "port_symbol": "`SkirmishMain.InventoryPass` (`scripts/SkirmishInventory.cs:41`)",
+      "port_sound": "WORK.FX 4 (из `OriginalInventoryWindow.Sounds`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Передача предмета / подарок объекту",
+      "orig_addr": "56D0 (`5679`)",
+      "orig_sound": "WORK.FX 4 (перезапись 8→4)",
+      "orig_cond": "`[5]!=0`, `(L3[0D]&8)==0`, `L3[4]&8`",
+      "port_symbol": "`SkirmishMain.InventoryPass` (`scripts/SkirmishInventory.cs:41`)",
+      "port_sound": "WORK.FX 4 (из `OriginalInventoryWindow.Sounds`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Открытие списка команд «Выбор» / панели группы / инвентаря",
+      "orig_addr": "595A, 5AF0, 12670",
+      "orig_sound": "тихо (`A4A9(0)` отсекается)",
+      "orig_cond": "передаётся `EAX = 0`, `A4A9` выходит до `1416B`",
+      "port_symbol": "`SkirmishMain.BuildPanelPass`, `GroupPanelPass`, `OpenInventory`",
+      "port_sound": "тихо",
+      "status": "совпадает"
+    },
+    {
+      "action": "Закрытие списка «Выбор» (постройка / найм)",
+      "orig_addr": "5CD3 (`5C2E → 5CC2`)",
+      "orig_sound": "WORK.FX 2",
+      "orig_cond": "состояние `L3[2] != 7` на проходе виджета",
+      "port_symbol": "`SkirmishMain.BuildPanelPass` (`scripts/SkirmishMain.cs:427`)",
+      "port_sound": "WORK.FX 2 (`CloseSound`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Подбор предмета героем в инвентарь",
+      "orig_addr": "1249B (`1243A`)",
+      "orig_sound": "WORK.FX 19 (`0x13`)",
+      "orig_cond": "`BH == [1972]` (игрок) и найдена свободная ячейка в `+CD` (20 слотов)",
+      "port_symbol": "`SkirmishMain.OpenPickedItem` (`scripts/SkirmishInventory.cs:26`)",
+      "port_sound": "WORK.FX 19 (`PickupSound = 0x13`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Закрытие окна инвентаря",
+      "orig_addr": "12723 (`12676 → 12712`)",
+      "orig_sound": "WORK.FX 2",
+      "orig_cond": "состояние `L3[2] != 0Bh` на проходе списка",
+      "port_symbol": "`SkirmishMain.InventoryPass` (`scripts/SkirmishInventory.cs:41`)",
+      "port_sound": "WORK.FX 2 (из `OriginalInventoryWindow.Sounds`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Появление сообщения / окна дипломатии",
+      "orig_addr": "F753 + F75D (`F629`)",
+      "orig_sound": "WORK.FX 1 (`[edx+4]=0` для всех 153 типов)",
+      "orig_cond": "`[19E9]&0Fh=0`, новое сообщение игрока (`+9==[1972]`, `+1>L3[3CDA]`)",
+      "port_symbol": "`SkirmishMain.PlayMessageSounds` (`scripts/SkirmishMessageWindow.cs:58–68`)",
+      "port_sound": "WORK.FX 1 (у каждого звука свой плеер)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Экран лаборатории «Вход»",
+      "orig_addr": "54B4 / 5DA5",
+      "orig_sound": "тихо (нет вызовов `A4A9`/`1416B`)",
+      "orig_cond": "лаборатория не запрашивает звуки интерфейса",
+      "port_symbol": "`Skirmish.LabScreenPass` (`scripts/SkirmishLab.cs:13–20`)",
+      "port_sound": "тихо",
+      "status": "совпадает"
+    },
+    {
+      "action": "Карта похода в миссии (`Tab`) и экран карты похода",
+      "orig_addr": "9D4A / экран похода",
+      "orig_sound": "тихо (музыка `MENU.FX 5` продолжается)",
+      "orig_cond": "нет `A4A9`/`1CC32`; на экране похода `1CBF7` не вызывается",
+      "port_symbol": "`OriginalMenus.Click` (`:363–364`), `OriginalMenuMusic.Track` (`:22`)",
+      "port_sound": "тихо (музыка продолжается; кроме порт-кнопок Тест/Карта)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Музыка экранов: история, главное меню, поражение, победа",
+      "orig_addr": "19D84, 187A1, 19CBD, 1CF45 (`1CBF7`)",
+      "orig_sound": "MENU.FX 0, 5, 3, 4 (повтор `BX=0001h`)",
+      "orig_cond": "смена `[9FC9]`; на победе — после проявления палитры (`1CF40`)",
+      "port_symbol": "`OriginalMenus.PlayMusic` (`scripts/OriginalMenus.cs:71–76`), `OriginalMenuMusic.Track` (`:15–23`)",
+      "port_sound": "MENU.FX 0, 5, 3, 4 (повтор, на победе после проявления)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Щелчки в главном меню («Игра», «От авторов»)",
+      "orig_addr": "19284, 193F4 (`1CC32`)",
+      "orig_sound": "MENU.FX 1 (`BX=0101h`)",
+      "orig_cond": "переход в сундук (`19284`) или «От авторов» при `[4168]!=1` (`193F4`)",
+      "port_symbol": "`OriginalMenus.Click` (`scripts/OriginalMenus.cs:342, 344`)",
+      "port_sound": "MENU.FX 1 (`PlayClick()`)",
+      "status": "совпадает"
+    },
+    {
+      "action": "Щелчки внутри экрана «От авторов» (прокрутка и разделы)",
+      "orig_addr": "1C7F8, 1C90D, 1C937, 1C94C, 1C9F7, 1CA44 (`1CC32`)",
+      "orig_sound": "MENU.FX 1 (`BX=0101h`)",
+      "orig_cond": "перелистывание и переключение вкладок `[DDC6]` = 0..3 на экране «От авторов»",
+      "port_symbol": "`OriginalMenus.Click` (`scripts/OriginalMenus.cs:344–345`: экран не перенесён)",
+      "port_sound": "в порте нет (экран «От авторов» ещё не перенесён)",
+      "status": "в порте нет"
+    },
+    {
+      "action": "Реплики отрядов ИИ на карте (`A4C2` → `1416B` с `WORK.FX`)",
+      "orig_addr": "1EFAA (11), 2008F (`F02E`)",
+      "orig_sound": "WORK.FX 11 и таблица `F02E` (`BX=0100h`, с координатами)",
+      "orig_cond": "звук мира в центре отряда `+20/+21` (не интерфейс, сверено в `world-sounds.md`)",
+      "port_symbol": "`SkirmishAi.Message` (`scripts/SkirmishAi.cs:799–800` → `battle.WorkSound`)",
+      "port_sound": "WORK.FX (через `SkirmishWorldSounds`)",
+      "status": "совпадает"
+    }
+  ],
+  "port_only_sounds": [
+    {
+      "place": "Выбор замка клавишами `Home` / `C`",
+      "symbol": "`SkirmishMain.SelectCastle` (`scripts/SkirmishMain.cs:396, 999–1000`)",
+      "sound": "WORK.FX 4 (`SelectSound`)",
+      "note": "В оригинале нет клавиши выбора замка."
+    },
+    {
+      "place": "Выбор всей армии `Ctrl+A` и добавление/снятие юнитов с `Shift`",
+      "symbol": "`SkirmishMain.SelectArmy` (`:390`), `SelectAlso` (`scripts/SkirmishMainSquads.cs:58`)",
+      "sound": "WORK.FX 4 или 5 (`SelectSound` / `SquadSound`)",
+      "note": "В оригинале нет `Ctrl+A` и `Shift`-добавления в выделение."
+    },
+    {
+      "place": "Загрузка сохранения по правой половине строки сундука",
+      "symbol": "`OriginalMenus.Click` (`scripts/OriginalMenus.cs:352`)",
+      "sound": "MENU.FX 1 (`PlayClick()`)",
+      "note": "Добавление порта; в оригинале сундук не загружает сохранения напрямую щелчком по половине строки."
+    },
+    {
+      "place": "Кнопки «Тест» и выбор стартовой карты на экране похода",
+      "symbol": "`OriginalMenus.Click` (`scripts/OriginalMenus.cs:357, 360`)",
+      "sound": "MENU.FX 1 (`PlayClick()`)",
+      "note": "Тестовые кнопки порта; в оригинале их нет."
+    },
+    {
+      "place": "Новые приказы ремейка: «Держать позицию», патруль, цепочка приказов, атака-движение, точка сбора",
+      "symbol": "`RemakeCommands` (`remake/RemakeCommands.cs:71`), `RemakeOverlay` (`remake/RemakeOverlay.cs:230, 243, 249, 257`)",
+      "sound": "WORK.FX 4 (`OrderSound`)",
+      "note": "Новые команды ремейка; в оригинале отсутствуют."
+    }
+  ],
+  "unicorn_cases": [
+    {
+      "id": "a4a9_zero_filtered",
+      "entry": "0xA4A9",
+      "setup": "A4A9(EAX=0)",
+      "calls": []
+    },
+    {
+      "id": "a4a9_nonzero_plays",
+      "entry": "0xA4A9",
+      "setup": "A4A9(EAX=4)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "1416b_muted_9091_zero",
+      "entry": "0x1416B",
+      "setup": "[9091]=0 (звук выключен), WORK.FX 4",
+      "calls": []
+    },
+    {
+      "id": "1416b_oob_sound_id",
+      "entry": "0x1416B",
+      "setup": "[9091]=1, EAX=20 (>= 20 записей WORK.FX)",
+      "calls": []
+    },
+    {
+      "id": "1416b_channel_limit_exceeded",
+      "entry": "0x1416B",
+      "setup": "[9091]=1, WORK.FX 4, 1414D вернула 2 (>1)",
+      "calls": []
+    },
+    {
+      "id": "1416b_valid_reaches_mixer",
+      "entry": "0x1416B",
+      "setup": "[9091]=1, WORK.FX 4, 1414D вернула 1 (<=1)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "4965_space_selects_leader",
+      "entry": "0x4965",
+      "setup": "Space (39h), предводитель != [1969]",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "4965_space_leader_already_selected",
+      "entry": "0x4965",
+      "setup": "Space (39h), предводитель уже выбран",
+      "calls": []
+    },
+    {
+      "id": "4965_click_object_ok",
+      "entry": "0x4965",
+      "setup": "клик по объекту [5]!=0, L3[4]=8, L3[0D]=0",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "4965_click_object_flag4_silent",
+      "entry": "0x4965",
+      "setup": "клик по объекту с битом 4 в L3[0D]",
+      "calls": []
+    },
+    {
+      "id": "4b12_box_empty_silent",
+      "entry": "0x4B12",
+      "setup": "рамка/Enter: EAX=0 юнитов",
+      "calls": []
+    },
+    {
+      "id": "4b12_box_single_unit",
+      "entry": "0x4B12",
+      "setup": "рамка/Enter: EAX=1 юнит",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "4b12_squad_under_15_flags",
+      "entry": "0x4B12",
+      "setup": "рамка/Enter: EAX=3 юнита, [4C]=5 (<15 флагов)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 5,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "4b12_squad_15_flags_silent",
+      "entry": "0x4B12",
+      "setup": "рамка/Enter: EAX=3 юнита, [4C]=15 (лимит флагов)",
+      "calls": []
+    },
+    {
+      "id": "4d50_move_confirm",
+      "entry": "0x4D50",
+      "setup": "инструмент «Идти», L3[4]=9 (в карте + клик)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "4d50_move_hover_only",
+      "entry": "0x4D50",
+      "setup": "инструмент «Идти», L3[4]=1 (только наведение)",
+      "calls": []
+    },
+    {
+      "id": "4e40_attack_valid_target",
+      "entry": "0x4E40",
+      "setup": "атака/разговор, L3[4]=9, L3[0D]=2, валидная цель",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "4e40_attack_bit8_blocked",
+      "entry": "0x4E40",
+      "setup": "атака, бит 8 в L3[0D] (нельзя атаковать)",
+      "calls": []
+    },
+    {
+      "id": "4e40_attack_own_squad_member",
+      "entry": "0x4E40",
+      "setup": "атака по члену своего же отряда ([1C89]=1)",
+      "calls": []
+    },
+    {
+      "id": "500d_building_valid_site",
+      "entry": "0x500D",
+      "setup": "место постройки [27F4]=1, обычное здание (DAT[40]&80h=0)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 6,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "500d_building_invalid_site",
+      "entry": "0x500D",
+      "setup": "место постройки занято ([27F4]=0)",
+      "calls": []
+    },
+    {
+      "id": "500d_bridge_first_point_silent",
+      "entry": "0x500D",
+      "setup": "первая точка моста ([4F0]=0, DAT[40]&80h!=0)",
+      "calls": []
+    },
+    {
+      "id": "500d_bridge_second_point_plays",
+      "entry": "0x500D",
+      "setup": "вторая точка моста ([4F0]!=0, [27F4]=1)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 6,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "50f4_timber_confirm",
+      "entry": "0x50F4",
+      "setup": "«Идти и выполнить» (рубка), L3[4]=9",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "50f4_timber_outside_map",
+      "entry": "0x50F4",
+      "setup": "«Идти и выполнить», вне поля карты (L3[4]&1=0)",
+      "calls": []
+    },
+    {
+      "id": "52a6_capture_valid_target",
+      "entry": "0x52A6",
+      "setup": "захват/заклинание, L3[4]=9, L3[0D]=11h (не мирный сосед)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "52a6_capture_peaceful_blocked",
+      "entry": "0x52A6",
+      "setup": "захват/заклинание, L3[0D]=12h (мирный сосед)",
+      "calls": []
+    },
+    {
+      "id": "53d3_mine_class4_ok",
+      "entry": "0x53D3",
+      "setup": "добыча/предмет, DAT[40]&F00h=400h (шахта/предмет)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "53d3_wrong_class_silent",
+      "entry": "0x53D3",
+      "setup": "добыча/предмет, DAT[40]&F00h=200h (не класс 4)",
+      "calls": []
+    },
+    {
+      "id": "55e0_use_item_ground",
+      "entry": "0x55E0",
+      "setup": "применение предмета на земле, L3[4]=9",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "5679_gift_valid_target",
+      "entry": "0x5679",
+      "setup": "передача/подарок предмета, L3[4]=9, L3[0D]=0",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 4,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "5679_gift_bit8_blocked",
+      "entry": "0x5679",
+      "setup": "передача предмета цели с битом 8 в L3[0D]",
+      "calls": []
+    },
+    {
+      "id": "5c2e_build_panel_stays_open",
+      "entry": "0x5C2E",
+      "setup": "L3[2]=7 (список «Выбор» открыт)",
+      "calls": []
+    },
+    {
+      "id": "5c2e_build_panel_closes",
+      "entry": "0x5C2E",
+      "setup": "L3[2]=0 (список «Выбор» закрывается через 5CC2)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 2,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "12676_inventory_stays_open",
+      "entry": "0x12676",
+      "setup": "L3[2]=0Bh (окно инвентаря открыто)",
+      "calls": []
+    },
+    {
+      "id": "12676_inventory_closes",
+      "entry": "0x12676",
+      "setup": "L3[2]=0 (окно инвентаря закрывается через 12712)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 2,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "1243a_pickup_player_free_slot",
+      "entry": "0x1243A",
+      "setup": "подбор предмета игроком (BH=[1972]=0), есть пустая ячейка (0..19)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 19,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "1243a_pickup_other_participant",
+      "entry": "0x1243A",
+      "setup": "подбор предмета другим участником (BH=1 != [1972]=0)",
+      "calls": []
+    },
+    {
+      "id": "1243a_pickup_inventory_full",
+      "entry": "0x1243A",
+      "setup": "подбор предмета игроком при полном инвентаре (20/20)",
+      "calls": []
+    },
+    {
+      "id": "f750_message_zero_kind_plays_1",
+      "entry": "0xF629",
+      "setup": "F629: [edx+4]=0 (как во всех 153 типах L3:0EFB) → F753 отсечён, F75D играет 1",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 1,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "f750_message_nonzero_kind_plays_both",
+      "entry": "0xF629",
+      "setup": "F629: гипотетический [edx+4]=7 → оба вызова F753 (7) и F75D (1)",
+      "calls": [
+        {
+          "bank": "WORK.FX",
+          "sound": 7,
+          "bx": "0x0101"
+        },
+        {
+          "bank": "WORK.FX",
+          "sound": 1,
+          "bx": "0x0101"
+        }
+      ]
+    },
+    {
+      "id": "58ca_command_panel_open_zero",
+      "entry": "0x58CA",
+      "setup": "595A: открытие списка команд (EAX=0 отсекается в A4A9)",
+      "calls": []
+    },
+    {
+      "id": "59de_group_panel_open_zero",
+      "entry": "0x59DE",
+      "setup": "5AF0: открытие панели группы (EAX=0 отсекается в A4A9)",
+      "calls": []
+    },
+    {
+      "id": "125ce_inventory_open_zero",
+      "entry": "0x125CE",
+      "setup": "12670: открытие окна инвентаря (EAX=0 отсекается в A4A9)",
+      "calls": []
+    },
+    {
+      "id": "1cbf7_menu_music_start",
+      "entry": "0x1CBF7",
+      "setup": "1CBF7(5): старт темы главного меню MENU.FX 5 (BX=0001h)",
+      "calls": [
+        {
+          "bank": "MENU.FX",
+          "sound": 5,
+          "bx": "0x0001"
+        }
+      ]
+    },
+    {
+      "id": "1cbf7_menu_music_repeat_dedup",
+      "entry": "0x1CBF7",
+      "setup": "1CBF7(5) повторно при [9FC9]=5 (не перезапускается)",
+      "calls": []
+    },
+    {
+      "id": "1cc32_menu_click",
+      "entry": "0x1CC32",
+      "setup": "1CC32: щелчок кнопки меню MENU.FX 1 (BX=0101h)",
+      "calls": [
+        {
+          "bank": "MENU.FX",
+          "sound": 1,
+          "bx": "0x0101"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "a4a9_call_sites": 19,
+    "f1416b_call_sites": 12,
+    "a4c2_call_sites": 2,
+    "menu_music_call_sites": 4,
+    "menu_click_call_sites": 8,
+    "wrk_work_fx_ui_calls": 0,
+    "l3_message_types_checked": 153,
+    "l3_nonzero_first_sounds": 0,
+    "unicorn_cases_executed": 47,
+    "port_symbols_verified": 23,
+    "port_symbols_total": 23,
+    "missing_in_port_actions": 1,
+    "partial_in_port_actions": 0,
+    "port_only_entries": 5
+  }
+}

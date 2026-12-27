@@ -21,6 +21,13 @@ public sealed partial class Skirmish
         W32(block, 0x73, (uint)Math.Max(0, (int)U32(block, 0x73) - 2500));
     }
 
+    /// <summary>What a strong participant without neighbours gains in a step of 1188F: 156 in the original.</summary>
+    public const uint MoodStep = 0x9c, SlowMoodStep = 8;
+    /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12), off in the port: the discontent grows by <see cref="SlowMoodStep"/> instead of 156, about twenty times slower, for everybody. Unpaid wages still raise it at once.</summary>
+    [field: ImageDefault] public bool SlowMood { get; private set; }
+    /// <summary>The slow discontent from now on. An order of the journal and not a rule, so that it also works in the maps begun before it, and their saves repeat what was played.</summary>
+    public void SetSlowMood(bool on) { if (SlowMood == on) return; LogOrder("SlowMood", null, on ? 1 : 0); SlowMood = on; }
+
     /// <summary>1188F, the last call of D3E5: only in the steps with [19EA] = 0. The discontent of a participant with the strength +19F1 of 25000 and more grows by 156 when no living settlement (strength over 1999, character byte +5 = 0)
     /// is in contact with him, at war or in the relation 4; above 10000 it breaks out with the chance 1/64.</summary>
     private void Discontent()
@@ -31,7 +38,7 @@ public sealed partial class Skirmish
         {
             var block = _aiBlocks[p]; if (p == Rules.PlayerSlot && Cheat(SkirmishCheats.NoMutiny)) { W32(block, 0x73, 0); continue; }
             if (U32(block, 0x19f1) >= 0x61a8 && !Enumerable.Range(0, count).Any(q => U32(_aiBlocks[q], 0x19f1) > 0x7cf && _aiBlocks[q][5] == 0 && Diplomacy.Relations[p, q] is 1 or 2 or 4))
-                W32(block, 0x73, U32(block, 0x73) + 0x9c);
+                W32(block, 0x73, U32(block, 0x73) + (SlowMood ? SlowMoodStep : MoodStep));
             if ((int)U32(block, 0x73) <= 0x2710 || (_terrainCatalog.NextRandomByte() & 0x3f) != 0) continue;
             W32(block, 0x73, 0); Mutiny(p);
         }

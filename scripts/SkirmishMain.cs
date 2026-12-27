@@ -29,6 +29,9 @@ public partial class SkirmishMain : Node2D
     public byte Pan { get; private set; } = OriginalScrollRules.DefaultPan;
     public (ushort First, ushort Last) CursorFamily { get; private set; } = OriginalScrollRules.Arrow;
     public int CursorHotSpot { get; private set; }
+    /// <summary>For a game with signs of its own (docs/remake.md): the cursor in place of the plain arrow, and a note of every order given on the map (the place, whether it is a strike). Null in the port.</summary>
+    public Func<(ushort First, ushort Last)?>? CursorHint { get; set; }
+    public Action<Vector2, bool>? OrderNoted { get; set; }
     /// <summary>WASD scrolling speed in original pixels per second (port convenience).</summary>
     public const float WasdSpeed = 560;
     /// <summary>Wheel zoom limits relative to one original pixel per interface pixel (port convenience).</summary>
@@ -149,7 +152,7 @@ public partial class SkirmishMain : Node2D
         bool sent = gone || Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
-        int map = MapAssets.Current; var items = Battle.ItemState(); var forged = Battle.SmithyState(); var taught = Battle.SkillState(); int tribute = Battle.TributeWait;   // the item table is one for all maps
+        int map = MapAssets.Current; var items = Battle.ItemState(); var forged = Battle.SmithyState(); var taught = Battle.SkillState(); int tribute = Battle.TributeWait; byte gift = Battle.GiftChosen;   // the item table is one for all maps
         var clock = Battle.Clock; bool simulated = _left.TryGetValue((nx, ny), out var parked) && (parked.World == null || clock.Time > parked.World.Clock.Time);   // 3361: time has passed there
         void Arrive()
         {
@@ -157,11 +160,11 @@ public partial class SkirmishMain : Node2D
             bool newClock = Battle.ArrivalClock != null || Battle.ArrivalFile == null;   // false: a save of the version 5, the map he leaves began its time anew
             _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map, image: true)))); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
-            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, forged, taught, tribute, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
+            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, forged, taught, tribute, gift, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute);
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute); Battle.TakeGift(gift);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
@@ -183,12 +186,12 @@ public partial class SkirmishMain : Node2D
     public Skirmish? LeftWorldAt((int X, int Y) place) => _left.TryGetValue(place, out var left) ? left.World : null;
     private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
-    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, byte[] forged, byte[] taught, int tribute, uint? now)
+    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, byte[] forged, byte[] taught, int tribute, byte gift, uint? now)
     {
         Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false; WorldReopened?.Invoke(Battle);
         Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
-        Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute);
+        Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute); Battle.TakeGift(gift);
         // 335B..3361: [1CA9] kept over the loading less the one of the map; nothing when it is not above it. A save of the version 5 has no common clock: there the campaign counts the updates, two world steps each.
         uint saved = Battle.Clock.Time, away = now is { } time ? time > saved ? time - saved : 0 : 2 * unchecked(Campaign.Counter - left.Save.Counter);
         int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
@@ -524,6 +527,8 @@ public partial class SkirmishMain : Node2D
     internal void EndPlacingForTest() => PlacingFactory = false;
     /// <summary>The picture of a smithy in the place of the laboratory's; null in the port, which has none. False: the frame of the laboratory is drawn.</summary>
     public static Func<SkirmishMain, SkirmishActor, bool>? SmithyLook { get; set; }
+    /// <summary>Drawn over a building with a level (<see cref="SkirmishActor.Grade"/>, never in the port): the picture of the building and its left upper corner.</summary>
+    public static Action<SkirmishMain, SkirmishActor, BattleFrame, Vector2>? GradeLook { get; set; }
     /// <summary>A finished barracks, stable or factory of the player is selected: its list hires the units of its production row.</summary>
     public SkirmishActor? SelectedProducer => Selection.Count == 1 && Battle.Find(Selection.Single()) is { } p && Skirmish.IsPlayerProducer(p) ? p : null;
     /// <summary>A finished factory of the player is selected: its list offers the line buildings (the bridge; fence, gate, tower and the siege engines are not offered yet).</summary>
@@ -614,6 +619,12 @@ public partial class SkirmishMain : Node2D
     /// <summary>A speed the button does not have; the port never asks for one.</summary>
     public void TakeSpeed(float speed) { Speed = speed; RefreshUi(); }
     public void FocusHero() => Focus(Battle.Hero.Position - new Vector2(0, 100));
+    /// <summary>49F5..4A27, the space bar of the original (F and End here, the space pauses): the leader is selected with the sound 4 and shown; nothing more if he is the one selected already.</summary>
+    public void ShowHero()
+    {
+        FocusHero(); if (!Battle.Hero.Alive || SelectedSquad == 0 && Selection.Count == 1 && Selection.Contains(Battle.Hero.Id)) return;
+        SelectOne(Battle.Hero.Id); InterfaceSound(SelectSound);
+    }
     public void FocusObjective()
     {
         var target = Battle.Objective.Standing ? Battle.Objective : Battle.Actors.FirstOrDefault(a => a.Team == 1 && a.Alive && !a.Structure);
@@ -731,7 +742,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>The next click on the map gives this order (2 move, 3 attack) to the selection, as after a button of the panel.</summary>
     public void ArmOrder(int order) { if (!Battle.Paused && Battle.Outcome == "" && Selection.Count > 0) PendingOrder = order; }
     /// <summary>The building in the hand is put away, as with the right button.</summary>
-    public void EndPlacement() { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); }
+    public void EndPlacement() { PlacingBridge = false; _bridgeStart = null; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); }
     /// <summary>Use the decoded DAT mode/group pair, shared by differently drawn worker and soldier buttons.</summary>
     public void OrderSlot(SkirmishActor unit, InterfaceSlot slot)
     {
@@ -772,9 +783,10 @@ public partial class SkirmishMain : Node2D
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
-        // 4DA1, 4EF4, 5128, 5315, 543E: the confirmed click, for the strike before the question about the war 4F04. ADAPTER: a place the port refuses keeps the tool armed and silent (the original takes any place for «Идти» and the forest).
+        // 4DA1, 4EF4, 5128, 5315, 543E: the confirmed click, for the strike before the question about the war 4F04. 4D50 and 50F4 take any place of the map and end the tool (4938), whatever comes of the walk.
+        accepted |= PendingOrder is 2 or 4 && Battle.Inside(cell) || PendingOrder == 6 && target != null && Battle.PlayerObjectClass(target) is var cl && (cl & 0x10) != 0 && (cl & 3) != 2;
         if (accepted || PendingOrder == 3 && target != null && Battle.Attackable(target)) InterfaceSound(OrderSound);
-        if (accepted) { PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
+        if (accepted) { OrderNoted?.Invoke(point, PendingOrder == 3); PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
     }
     /// <summary>LE:1 3FA1 (OriginalScrollRules): whole-cell steps at the screen edge or with the arrow keys.</summary>
     public void ScrollMap(double delta)
@@ -800,6 +812,7 @@ public partial class SkirmishMain : Node2D
             CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
         }
         if (_flagCursor && CursorFamily == OriginalScrollRules.Arrow) CursorFamily = OriginalOrderCursor.Select;
+        if (CursorFamily == OriginalScrollRules.Arrow && MapScreenRect.HasPoint(GetViewport().GetMousePosition()) && CursorHint?.Invoke() is { } hint) { CursorFamily = hint; CursorHotSpot = OriginalOrderCursor.HotSpot; }
         if (MessagesShown && Messages!.Cursor != 0) { CursorFamily = ((ushort)Messages.Cursor, (ushort)(Messages.Cursor >> 16)); CursorHotSpot = 0; }   // E5AB over a line: [1946], [1965] = 0
         if (InventoryWindow is { } inventory && inventory.Cursor != 0)   // E5AB over a row, 55E0 / 5679 over the map: [1946] = the frames, [1965] = the hot spot
         {
@@ -941,17 +954,17 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
-        var target = Pick(point);
+        var target = Pick(point); bool strike = false;
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         // 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать».
         // ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
         if (target != null && Skirmish.IsMine(target) && (HasButton(4, 8) || target.Team == 0 && Selection.Any(id => Battle.Find(id)?.Worker == true)) && StopAndMine(target)) InterfaceSound(OrderSound);   // 543E
         else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { bool taken = OrderCapture(target); if (taken || (Battle.PlayerObjectClass(target) & 3) != 2) InterfaceSound(OrderSound); if (!taken) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
-        else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
+        else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); strike = true; if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
         else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
         else if (target == null && Battle.Fellable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else { bool went = OrderMove(cell); if (went || HasButton(1, 1)) InterfaceSound(OrderSound); }   // 4DA1: the click is confirmed whatever comes of the walk; without the button «Идти» 4CA2 gives nothing
-        _orderMark = point; _markUntil = Battle.Elapsed + 2;
+        _orderMark = point; _markUntil = Battle.Elapsed + 2; OrderNoted?.Invoke(point, strike);
     }
     public override void _Input(InputEvent e)
     {
@@ -1008,8 +1021,7 @@ public partial class SkirmishMain : Node2D
                 case Key.Enter or Key.End or Key.Home or Key.F or Key.T or Key.C when ManuscriptOpen: break;   // 49EC: the keys of the map (39h, 1Ch) are read only while L3[0] = 0
                 case Key.Space: TogglePause(); break;
                 case Key.Enter: { var view = VisibleWorld(); SelectBox(view.Position, view.End - Vector2.One); break; }   // 4A2C: Enter boxes the whole view
-                case Key.F: FocusHero(); break;
-                case Key.End: FocusHero(); break;
+                case Key.F or Key.End: ShowHero(); break;
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
@@ -1351,6 +1363,9 @@ public partial class SkirmishMain : Node2D
         => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
     /// <summary>The objects on the layer of the units. One whose health a blow has taken stands until his next turn of the pass, where he lies down (<see cref="Skirmish.StruckDown"/>).</summary>
     internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
+    /// <summary>The frame an object is drawn with and its corner; null when it has none.</summary>
+    internal (BattleFrame Frame, Vector2 At)? PictureOf(SkirmishActor actor) => _frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out var frame) || FrameOfArmy(actor.Source.TemplateFile, actor.Frame, out frame) ? (frame, OriginalAnchor(actor, frame.Width, frame.Height)) : null;
+    internal Texture2D SheetOf(BattleFrame frame) => frame.Page == 1 ? _spritesHorde : _sprites;
     /// <summary>How far from its place an object or the record of a missile is drawn; null in the port, where everything stands where the last update has put it. The remake shows the way between two updates.</summary>
     public Func<object, Vector2>? Drift { get; set; }
     private void Shift(object? thing) { if (Drift != null) DrawSetTransform(thing == null ? Vector2.Zero : Drift(thing)); }
@@ -1371,10 +1386,11 @@ public partial class SkirmishMain : Node2D
             DrawSetTransform(Vector2.Zero);
         }
         // 1D4BD..1D4E8: under the air layer an object on a tile of the class 1 (the forest), or without the bit of the player in +20, is not drawn; the player's own living one leaves the mark 1DD88 there.
-        if (Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot))
+        bool unseen = Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot);
+        if (unseen || Battle.UnderTrees(actor))
         {
             if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));   // 1D455: the mark of the selection comes before the test
-            if (actor.Record[3] == Battle.Rules.PlayerSlot && (sbyte)actor.Record[0x19] > 0)
+            if ((actor.Record[3] == Battle.Rules.PlayerSlot || !unseen) && (sbyte)actor.Record[0x19] > 0)
             {   // the contour 1C22 around the point of the object; the colour goes by its health
                 int health = actor.Record[0x19], full = actor.Parameters[0x45]; int c = health > full / 2 ? 0xb0 : health > full / 4 ? 0x31 : 0xfe;
                 var colour = PaletteColour(c); var t = point + Vector2.One * .5f;
@@ -1395,6 +1411,7 @@ public partial class SkirmishMain : Node2D
             DrawFrame(frame, OriginalAnchor(actor, frame.Width, frame.Height), actor.Record[3]);
         }
         else if (!actor.Dying) DrawCircle(point - Vector2.Down * 12, 9, color);
+        if (actor.Grade > 0 && frame != null) GradeLook?.Invoke(this, actor, frame, OriginalAnchor(actor, frame.Width, frame.Height));
         if (actor.TowerKind != TowerKind.Plain) TowerLook?.Draw(this, actor);
         if (actor.Dying) return; // death frames only, no ring or health bar
         if (Selection.Contains(actor.Id)) DrawCorners(actor.Structure ? Battle.Bounds(actor) : new Rect2(point - Vector2.One * 16, Vector2.One * 32));
@@ -1453,7 +1470,7 @@ public partial class SkirmishMain : Node2D
             if (!_ready || e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } b) return;
             var rect = MiniRect(); if (rect.HasPoint(b.Position)) ClickMinimap((b.Position - rect.Position) / rect.Size * new Vector2(Battle.Map.Width, Battle.Map.Height) * 32, b.ButtonIndex == MouseButton.Right);
         };
-        Row("ПРЕДВОДИТЕЛЬ [End]", FocusHero, "ЦЕЛЬ [T]", FocusObjective);
+        Row("ПРЕДВОДИТЕЛЬ [End]", ShowHero, "ЦЕЛЬ [T]", FocusObjective);
         _status = Text("Загрузка…", 16); _selection = Text("", 13);
         _economy = Text("", 13);
         (_hire, _hireMilitia) = Row("", HireWorker, "", HireMilitia);

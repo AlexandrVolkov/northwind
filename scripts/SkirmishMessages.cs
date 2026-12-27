@@ -127,16 +127,19 @@ public sealed partial class Skirmish
     /// purse, the people, the items that fit and the objects (D1BA: health above DAT +46, neither class 0Fh, which keeps the leader, nor the flags C8024h) — and 23A6E runs with EDX = 0: [giver][0] = the taker, [0][giver] = 0.
     /// Otherwise the offer only waits in the queue for the answer (types 1 and 2). ADAPTER: written over the actors of the battle by the instructions of F154 (the port of the function itself,
     /// <see cref="OriginalUnitActions.F154"/>, runs over flat memory); the objects without an actor (pits, rockfalls, camps, generators) all carry a flag of C8024h, so F1F8 leaves them with the giver as well (docs/pool-without-actors.md).</summary>
+    /// <remarks>The purse and the items are lost: 1EAD8 at F172 leaves in EAX 1A35h · taker, the offset of his block, and F181 makes of it the address of his record, so everything is added beside the record of any taker but the
+    /// participant 0, whose offset is zero (docs/tribute-surrender.md). ADAPTER: what lies there is not touched. The journals before the version 38 gave it all to the taker (<see cref="SkirmishRules.OldSurrender"/>).</remarks>
     internal void Surrender(byte giver, byte taker)
     {
         if (_participants[taker][0xcb] != 0 || _aiBlocks[taker] is not { } block || block[5] != 0) return;
         ResourceQuad Purse(int p) => p == Rules.PlayerSlot ? Resources : AiResources(p);
         void Put(int p, ResourceQuad r) { if (p == Rules.PlayerSlot) SetResources(r); else SetAiResources(p, r); }
         var a = Purse(giver); var b = Purse(taker);
-        Put(taker, new(unchecked(a.First + b.First), unchecked(a.Second + b.Second), unchecked(a.Third + b.Third), unchecked(a.Fourth + b.Fourth))); Put(giver, new(0, 0, 0, 0));
-        Booked?.Invoke(new(LedgerKind.Tribute, giver, -(long)a.First, -(long)a.Second, -(long)a.Third)); Booked?.Invoke(new(LedgerKind.Tribute, taker, a.First, a.Second, a.Third));
+        bool given = taker == 0 || Rules.OldSurrender;
+        if (given) Put(taker, new(unchecked(a.First + b.First), unchecked(a.Second + b.Second), unchecked(a.Third + b.Third), unchecked(a.Fourth + b.Fourth))); Put(giver, new(0, 0, 0, 0));
+        Booked?.Invoke(new(LedgerKind.Tribute, giver, -(long)a.First, -(long)a.Second, -(long)a.Third)); if (given) Booked?.Invoke(new(LedgerKind.Tribute, taker, a.First, a.Second, a.Third));
         var from = ItemWorld.Inventory(giver); var to = ItemWorld.Inventory(taker);   // the items stay with the giver too (F1CA..F1F6 never clears them)
-        for (int k = 0; k < InventorySlots; k++) if (from[k] != 0 && Array.IndexOf(to, (byte)0, 0, InventorySlots) is >= 0 and var free) to[free] = from[k];
+        for (int k = 0; k < InventorySlots && given; k++) if (from[k] != 0 && Array.IndexOf(to, (byte)0, 0, InventorySlots) is >= 0 and var free) to[free] = from[k];
         foreach (var actor in Actors.Where(x => x.Alive && x.Record[3] == giver).OrderBy(PoolOrder).ToArray())
         {
             uint flags = BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40));

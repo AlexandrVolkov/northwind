@@ -48,7 +48,18 @@ public partial class TestRunner
         Check(menus.Current == OriginalMenus.Screen.Slots, "«Игра» opens the save chest");
         Check(menus.Music.Playing == 5, "The chest of saves starts no track: the menu music goes on (1CBF7 not called, [9FC9] kept)");
         { var m = new OriginalMenuMusic(); Check(m.Request(5) && !m.Request(5) && m.Request(0), "1CBF7 restarts only on a new number"); }
-        if (DisplayServer.GetName() != "headless") { await Shot(menus, "menus-slots"); Compare("menus-slots", "original-save-slots", 12); }
+        if (DisplayServer.GetName() != "headless") { await Shot(menus, "menus-slots"); Compare("menus-slots", "original-save-slots", 12);
+            var titles = (Dictionary<int, string>)typeof(OriginalMenus).GetField("_slotTitles", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(menus)!; var had = titles.ToArray();
+            titles[0] = "Олег к.1 0:07"; titles[1] = "Игорь к.10 120:00 авто"; titles[2] = "Владимир Мономах к.10 120:00 авто"; await Shot(menus, "menus-slots-saves"); titles.Clear(); foreach (var (k, t) in had) titles[k] = t; }
+        {
+            var small = OriginalFont.Load(InterfaceData.Load(), "FONT_01.FNT");
+            foreach (string title in new[] { "Олег к.1 0:00", "Игорь к.10 120:00 авто", "Владимир Мономах к.10 120:00 авто", "без карты" })
+            {
+                var (above, below) = OriginalMenus.SlotLines(title, small.Width);
+                Check(small.Width(above) <= 160 && small.Width(below) <= 160, $"The two lines of a save fit in the slot: {above} | {below}");
+            }
+            Check(OriginalMenus.SlotLines("Игорь к.10 120:00 авто", small.Width) == ("Загрузить: Игорь", "к.10 120:00 авто"), "The name stands in the upper line, the map and the time in the lower one");
+        }
         menus.Click(OriginalMenus.SlotRow(0).GetCenter());
         foreach (char c in "Алекс") menus.Key(Key.None, c);
         menus.Key(Key.Enter, '\0');

@@ -131,9 +131,15 @@ public partial class OriginalHud : Node2D
             DrawRect(new Rect2(at, 158, 24), new Color(0, 0, 0, .85f));
             _font.Draw(this, at + new Vector2(8, 4), "ПАУЗА (Esc)");
         }
-        if (!DisplaySettings.WindowOpen && _cursor != null && _cursorTexture != null && GetViewport().GetVisibleRect().HasPoint(GetViewport().GetMousePosition()))
-            DrawTextureRectRegion(_cursorTexture, new Rect2(GetLocalMousePosition() - Vector2.One * (Game?.CursorHotSpot ?? 0), new Vector2(32, 32)),
-                _cursor.Region((int)CursorFrame - _cursor.FirstSprite));
+        if (!PointerElsewhere && !DisplaySettings.WindowOpen && GetViewport().GetVisibleRect().HasPoint(GetViewport().GetMousePosition())) DrawPointer(this, GetLocalMousePosition());
+    }
+    /// <summary>For a game with windows of its own (docs/remake.md): the pointer is drawn by it, over everything. Off in the port.</summary>
+    public bool PointerElsewhere { get; set; }
+    public void DrawPointer(CanvasItem on, Vector2 at, bool arrow = false)
+    {
+        if (_cursor == null || _cursorTexture == null) return;
+        on.DrawTextureRectRegion(_cursorTexture, new Rect2(at - Vector2.One * (arrow ? 0 : Game?.CursorHotSpot ?? 0), new Vector2(32, 32)),
+            _cursor.Region((arrow ? OriginalScrollRules.Arrow.First : (int)CursorFrame) - _cursor.FirstSprite));
     }
 
     /// <summary>Frame SCREENS.SCR #0: its left part 0..463, the right part 464..639 at the right edge, and for wider screens the
@@ -174,7 +180,11 @@ public partial class OriginalHud : Node2D
     }
 
     /// <summary>The laboratory's research list: a status row, then one row per researchable item (text of the TRE record and its cost).</summary>
-    public Rect2 LabRowRect(int k) => new(262 + Shift, 105 + 22 * k, 198, 20);
+    public Rect2 LabRowRect(int k) => new(460 + Shift - LabWidth, 105 + 22 * k, LabWidth, 20);
+    /// <summary>The list of the laboratory (the port's own) is as wide as its longest line and grows to the left, away from the small map.</summary>
+    private float LabWidth => Math.Max(198, 8 + LabLines().Max(_font.Width));
+    internal IEnumerable<string> LabLines() => Game.LabRows().Select(row => $"{row.Text} {row.Cost}").Prepend(LabTitle);
+    private string LabTitle => Game.SelectedLab is { } lab && Game.Battle.Researching(lab) is { } r ? $"{r.Text}: {r.Remaining}" : "Лаборатория: выберите исследование";
     public Skirmish.ResearchRow? LabRowAt(Vector2 logical)
     {
         if (Game?.Battle == null || Game.SelectedLab == null || Game.LabDialog != null || MenuOpen || PanelHidden) return null;
@@ -236,7 +246,7 @@ public partial class OriginalHud : Node2D
     {
         var running = Game.Battle.Researching(lab);
         DrawRect(LabRowRect(0), new Color(.12f, .07f, .03f, .9f));
-        _font.Draw(this, LabRowRect(0).Position + new Vector2(4, 3), running is { } r ? $"{r.Text}: {r.Remaining}" : "Лаборатория: выберите исследование");
+        _font.Draw(this, LabRowRect(0).Position + new Vector2(4, 3), LabTitle);
         var rows = Game.LabRows();
         for (int k = 0; k < rows.Count; k++)
         {
@@ -259,19 +269,22 @@ public partial class OriginalHud : Node2D
             int index = Array.IndexOf(pictures.Sprites, (int)BinaryPrimitives.ReadUInt16LittleEndian(w.AsSpan(0x15)));
             if (index < 0 || pictures.Region(index, w[0x10]) is not { } cell) continue;
             _itemPictures ??= GD.Load<Texture2D>(InterfaceData.Root + pictures.Atlas);
-            DrawTextureRectRegion(_itemPictures, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
+            DrawTextureRectRegion(_itemPictures, InventoryRowRect(r), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
         }
-        if (window.Shown is { } code) _font.Draw(this, new Vector2(OriginalInventoryWindow.NameX - Shift, OriginalInventoryWindow.NameY), Game.Battle.ItemName(code));
+        if (window.Shown is { } code && !PanelHidden) _font.Draw(this, new Vector2(OriginalInventoryWindow.NameX, OriginalInventoryWindow.NameY), Game.Battle.ItemName(code));   // the line under the map; a foreign panel stands there and writes the name itself
+    }
+    /// <summary>Where a visible part of a row stands: at the right edge of the map window, which a wide screen moves by <see cref="Shift"/>. The picture and the mouse go by the same place.</summary>
+    private Rect2 InventoryRowRect((int X, int Y, int Width, int Height, int SourceX, int SourceY) r) => new(r.X + Shift, r.Y, r.Width, r.Height);
+    /// <summary>The visible rows of the inventory window with their codes.</summary>
+    public IEnumerable<(byte Code, Rect2 Rect)> InventoryRows()
+    {
+        if (Game?.InventoryWindow is not { } window) yield break;
+        foreach (var w in window.Widgets())
+            if ((w[0] & 0x7f) == 5 && OriginalInventoryWindow.Visible(w) is { } r) yield return (w[2], InventoryRowRect(r));
     }
     private Texture2D? _itemPictures; private InterfaceFadedAtlas? _pictures;
     /// <summary>A row of the inventory window under the point.</summary>
-    public bool InventoryRowAt(Vector2 point)
-    {
-        if (Game?.InventoryWindow is not { } window) return false;
-        foreach (var w in window.Widgets())
-            if ((w[0] & 0x7f) == 5 && OriginalInventoryWindow.Visible(w) is { } r && new Rect2(r.X + Shift, r.Y, r.Width, r.Height).HasPoint(point)) return true;
-        return false;
-    }
+    public bool InventoryRowAt(Vector2 point) => InventoryRows().Any(r => r.Rect.HasPoint(point));
 
     private void DrawBuildList()
     {

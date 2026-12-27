@@ -71,9 +71,9 @@ public sealed partial class Skirmish
     {
         LogOrder(press ? "Queue" : "Order", [producer.Id], template);
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0) return false;
-        if (!OriginalProductionRules.Enqueue(producer.Record, template)) { Log("Очередь здания заполнена: пять заказов."); return false; }
+        if (!Enqueue(producer, template)) { Log(QueueLimit(producer) is > 5 and var most ? $"Очередь здания заполнена: заказов {most}." : "Очередь здания заполнена: пять заказов."); return false; }
         if (press) PressProduce(producer);
-        Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " добавлен в очередь. Оплата — при начале подготовки."); return true;
+        Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " " + Gender(_templates.Armies["ARMY__02.DAT"].Templates[template].Name, ("добавлен", "добавлена", "добавлены")) + " в очередь. Оплата — при начале подготовки."); return true;
     }
     /// <summary>The player's castle, barracks, stable and factory produce through their WRK script: the state 4 calls FS:49 = A879 (<see cref="OriginalProductionStep"/>; ARMY__02.WRK 251, 32A, 1300, F74); the AI keeps <see cref="TickProduction"/>.</summary>
     internal static bool ScriptProducer(SkirmishActor actor) => actor.Team == 0 && actor.Structure && actor.Source.TemplateName is "Замок" or "Казарма" or "Конюшня" or "Завод" && actor.Record.Length >= 0x29;
@@ -89,6 +89,7 @@ public sealed partial class Skirmish
     {
         LogOrder("Halt", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || !(ScriptProducer(producer) && (producer.Record[0x14] & 7) == 4 || producer.Team == 0 && Mending(producer))) return false;
+        StopLines(producer, true);
         producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 0); return true;
     }
     /// <summary>The script mends the building: the state 1 with +0F = 1 (while it is raised +0F is 0). «Отмена» ends it (C80D).</summary>
@@ -129,12 +130,13 @@ public sealed partial class Skirmish
     public bool CancelRecruitment() => CancelRecruitment(PlayerCastle);
     public bool CancelBarracksRecruitment() => PlayerBarracks is { } b && CancelRecruitment(b);
     public bool CancelBarracksRecruitment(SkirmishActor barracks) => IsBarracks(barracks) && CancelRecruitment(barracks);
-    internal bool CancelRecruitment(SkirmishActor producer, bool log = true)
+    internal bool CancelRecruitment(SkirmishActor producer, bool log = true, bool lines = true)
     {
         if (log) LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
+        if (lines) StopLines(producer, false);
         if (producer.Record[0x15] != 0)
-            { var back = OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
+            { var back = OriginalProductionRules.Refund(Resources, PaidPrice(producer, template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
         producer.Record.AsSpan(0x22, 5).Fill(0xff); producer.Record[0x15] = producer.Record[0x27] = 0;
         producer.Record[0x0f] = 0x24; producer.Record[0x14] &= 0xf8;
         SetBlocked(producer, false); Log("Очередь найма очищена. Люди текущего заказа возвращены; материалы — по исходной формуле прогресса."); return true;
@@ -144,14 +146,15 @@ public sealed partial class Skirmish
     public bool CancelOrderAt(SkirmishActor producer, int place)
     {
         LogOrder("CancelOne", [producer.Id], place);
-        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || place is < 0 or > 4 || producer.Record[0x22 + place] == 0xff) return false;
-        if (CountQueue(producer) == 1) return CancelRecruitment(producer, false);
+        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || place < 0) return false; if (place > 4) return CancelBehind(producer, place);
+        if (producer.Record[0x22 + place] == 0xff) return false;
+        if (CountQueue(producer) == 1 && producer.Waiting == null) return CancelRecruitment(producer, false, false);
         if (place == 0)
         {
-            var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) { var back = OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
-            OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); return true;
+            var template = QueuedTemplate(producer)!; if (producer.Record[0x15] != 0) { var back = OriginalProductionRules.Refund(Resources, PaidPrice(producer, template), producer.Record[0x27], template.InitialCondition); Book(LedgerKind.Army, producer.Record[3], Resources, back); SetResources(back); }
+            OriginalProductionRules.Complete(producer.Record); producer.Record[0x27] = producer.Record[0x28] = 0; SetBlocked(producer, false); Refill(producer); return true;
         }
-        producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; return true;
+        producer.Record.AsSpan(0x23 + place, 4 - place).CopyTo(producer.Record.AsSpan(0x22 + place)); producer.Record[0x26] = 0xff; Refill(producer); return true;
     }
     private void SetBlocked(SkirmishActor producer, bool blocked)
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
@@ -231,7 +234,7 @@ public sealed partial class Skirmish
         Occupancy.WriteFootprint(recruit.Parameters[3], recruit.Parameters[4], exit.Layer, exit.X, exit.Y, recruit.Id);
         if (producer.Team != 0) return recruit;   // the recruit of the AI stays at the exit: its squad orders move it (A879 does nothing more; the former EnemyRecruitLeaves walk to the home is gone)
         RecruitStepsAway(recruit, producer);
-        LastRecruitId = recruit.Id; RecountPopulation(); Log(template.Name + " готов у выхода из " + producer.Source.TemplateName + "."); return recruit;
+        LastRecruitId = recruit.Id; RecountPopulation(); Log(template.Name + " " + Gender(template.Name, ("готов", "готова", "готовы")) + " у выхода из " + producer.Source.TemplateName + "."); return recruit;
     }
 
     /// <summary>FS:49 = A879 of the player's castle and barracks (<see cref="OriginalProductionStep.Step"/>) over the skirmish. Adapters: the participant is the wallet of the team (+18..+24, written back),
@@ -297,6 +300,12 @@ public sealed partial class Skirmish
     }
     /// <summary>The cheat «Бесплатные бойцы».</summary>
     private bool UnpaidOrder(SkirmishActor producer) => producer.Team == 0 && Cheat(SkirmishCheats.FreeUnits);
+    /// <summary>What a cancelled order has cost.</summary>
+    private ResourceQuad PaidPrice(SkirmishActor producer, TemplateEntry template) => Rules.FreeOrdersReturnNothing && UnpaidOrder(producer) ? default : Price(template);
+    /// <summary>What the stores lack for a unit; "": enough, or the units are free.</summary>
+    public string MissingForUnit(TemplateEntry unit) => Cheat(SkirmishCheats.FreeUnits) ? "" : MissingResources(unit);
+    /// <summary>The word that goes with the name of a unit or a building: «готов», «готова», «готовы».</summary>
+    public static string Gender(string name, (string He, string She, string They) word) => name.Split(' ')[0] switch { "Ворота" => word.They, var first when first.EndsWith('а') || first.EndsWith('я') => word.She, _ => word.He };
     internal bool ProduceByScript(SkirmishActor producer, byte bl)
     {
         // A head that is not in the table (empty queue, or the legacy castle militia of the adapter) is not a case of the original's interface: TickProduction makes it (adapter).
@@ -309,6 +318,7 @@ public sealed partial class Skirmish
         var purse = Resources; bool free = UnpaidOrder(producer); if (free) SetResources(new(EndlessGoods, EndlessGoods, EndlessGoods, EndlessPeople));
         var world = new ProductionWorld(this, producer);
         bool zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
+        for (int n = MillSteps(producer.Record[3]); n > 0 && !zf && producer.Record[0x15] != 0 && producer.Record[0x22] != 0xff; n--) zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
         world.Commit(); if (free) SetResources(purse); return zf;
     }
 }

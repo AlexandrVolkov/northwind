@@ -33,7 +33,7 @@ public partial class SkirmishMain
         if (_soundBank.Choose("WORK.FX", id, 0) is not { } variant) return;
         foreach (var (player, _) in _interfaceVoices.Where(v => !v.Player.Playing).ToArray()) { _interfaceVoices.RemoveAll(v => v.Player == player); player.QueueFree(); }
         if (_interfaceVoices.Count(v => v.File == variant.File) > 1) return;
-        var voice = new AudioStreamPlayer { Stream = OriginalSoundBank.Stream(variant) };
+        var voice = new AudioStreamPlayer { Stream = OriginalSoundBank.Stream(variant), VolumeLinear = Loudness?.Invoke("WORK.FX", id, false) ?? 1 };
         AddChild(voice); voice.Play(); _interfaceVoices.Add((voice, variant.File));
         InterfaceSoundStarted?.Invoke(id);
     }

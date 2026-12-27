@@ -19,11 +19,11 @@ public static class Reach
     public static Rect2I? Of(SkirmishActor a)
     {
         if (!a.Alive || a.ConstructionRemaining > 0) return null;
-        if (a.TowerKind == TowerKind.Scout) return Sight(a.Cell);
+        if (a.TowerKind == TowerKind.Scout) return Sight(a.Cell, Skirmish.ScoutSight(a));
         return Shoots(a.Parameters) ? Area(a.Cell, a.Parameters, a.Parameters[0x72]) : null;
     }
     /// <summary>The scout tower looks the same number of cells to every side of its middle.</summary>
-    public static Rect2I Sight(Vector2I cell) => new(cell - Vector2I.One * Skirmish.ScoutRadius, Vector2I.One * (2 * Skirmish.ScoutRadius + 1));
+    public static Rect2I Sight(Vector2I cell, int radius = Skirmish.ScoutRadius) => new(cell - Vector2I.One * radius, Vector2I.One * (2 * radius + 1));
 
     /// <summary>The border of the areas together: the sides of cells with an area on one hand only.</summary>
     public static List<(Vector2I From, Vector2I To)> Border(IReadOnlyCollection<Rect2I> areas)

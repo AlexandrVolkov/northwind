@@ -139,6 +139,7 @@ public static class WorldImage
     /// <summary>The world of the image, or null when a build with other fields or tables has written it (<see cref="Refused"/>). <paramref name="rules"/>: the rules of the save, for those that are newer than the image.</summary>
     public static Skirmish? Read(byte[] image, TemplatesData templates, SkirmishRules? rules = null)
     {
+        if (rules?.Grades == true) Skirmish.LightenChurch(templates);   // the tables as the world of these rules has them
         Refused = ""; try { return new Reader(image, templates, rules).Run(); } catch (RefusedException e) { Refused = e.Message; return null; }
     }
 

@@ -63,7 +63,7 @@ public partial class TestRunner
             }
             return (dealt, taken);
         }
-        var plain = Duel(false); var closed = Duel(true); GD.Print($"Shields: dealt and taken {plain} without, {closed} with"); Check(closed.Dealt < plain.Dealt * .7 && closed.Dealt > plain.Dealt * .3 && closed.Taken < plain.Taken * .72 && closed.Taken > plain.Taken * .25, "Half of the harm either way");
+        var plain = Duel(false); var closed = Duel(true); GD.Print($"Shields: dealt and taken {plain} without, {closed} with"); Check(closed.Dealt < plain.Dealt * .88 && closed.Dealt > plain.Dealt * .6 && closed.Taken < plain.Taken * .72 && closed.Taken > plain.Taken * .25, "A quarter less harm done, a half less taken");
 
         Fresh(true, 0, SkillKind.Shields); var loyal = Man(0, 3, 0, 1); var bribed = Man(0, 6, 0, 1); bribed.Turncoat = true; loyal.Health = bribed.Health = 4; loyal.Target = bribed.Target = b.Hero.Id; Run(1); Check(loyal.SkillLeft > 0 && bribed.SkillLeft == 0, "A bribed man lies low");
         // 84, the volley.
@@ -83,10 +83,10 @@ public partial class TestRunner
         GD.Print($"Ambush: first {one}, second {two}"); Check(two > 0 && one >= two * 2.5, "Three times, only the first");
 
         // 86, the heavy blow.
-        foreach (var (exp, times, pause) in new[] { (0, 2, 10), (40, 3, 8), (80, 4, 5) })
+        foreach (var (exp, times, pause) in new[] { (0, 1.5, 10), (40, 2, 8), (80, 3, 5) })
         {
             Fresh(true, 0, SkillKind.HeavyBlow); var knight = Strong(18, 2, 0, 0, exp); var mark = Dummy(3); mark.Parameters[0x44] = 4; b.Attack([knight.Id], mark.Id); int lost = First(mark, 8); double wait = knight.SkillWait;
-            Check(lost >= 5 * times && lost <= 7 * times && Math.Abs(wait - pause) < .2, $"×{times} through the armour, {pause} s ({lost}, {wait:0.0})"); int next = First(mark, 3); Check(next < lost, $"The next one is plain ({next})");
+            Check(lost >= 5 * times && lost <= 7 * times + .5 && Math.Abs(wait - pause) < .2, $"×{times} through the armour, {pause} s ({lost}, {wait:0.0})"); int next = First(mark, 3); Check(next < lost, $"The next one is plain ({next})");
         }
         Fresh(true, 0, SkillKind.HeavyBlow); var kn = Strong(18, 2); var post = Dummy(3); b.SetSkillAuto([kn.Id], SkillKind.HeavyBlow, false); b.Attack([kn.Id], post.Id); First(post, 6); Check(kn.SkillWait == 0, "Not by himself when told so"); Check(b.UseSkill([kn.Id], SkillKind.HeavyBlow) == 1 && kn.SkillAsked, "Ordered"); First(post, 6); Check(kn is { SkillAsked: false, SkillWait: > 0 }, "and used");
 
@@ -96,12 +96,12 @@ public partial class TestRunner
 
         // 88, the burning ground.
         Fresh(true, 0, SkillKind.BurningGround); var torch = Man(17, 2); var fireAt = at + new Vector2I(10, 0); var inside = Pin(Man(0, 10, 0, 1)); var mine = Pin(Man(0, 10, 1)); Check(b.UseSkill([torch.Id], SkillKind.BurningGround, fireAt) == 1 && torch.SkillPoint == fireAt, "He goes to throw");
-        for (int k = 0; k < 12 * 18 && !b.Burns(fireAt); k++) Step(); Check(b.Burns(fireAt) && b.Burns(fireAt + Vector2I.One) && !b.Burns(fireAt + new Vector2I(2, 0)) && torch.SkillWait is > 5 and <= 10, $"Nine cells burn ({torch.SkillWait:0.0})");
+        for (int k = 0; k < 12 * 18 && !b.Burns(fireAt); k++) Step(); Check(b.Burns(fireAt) && b.Burns(fireAt + Vector2I.One) && !b.Burns(fireAt + new Vector2I(2, 0)) && torch.SkillWait is > 15 and <= 20, $"Nine cells burn ({torch.SkillWait:0.0})");
         var outer = Man(0, 13, 0, 1); var friend = Man(0, 13, 2); Check(b.StepAdmission(outer, fireAt + Vector2I.Right) == 0xff && b.StepAdmission(friend, fireAt + Vector2I.One) != 0xff && b.StepAdmission(inside, fireAt + Vector2I.Right) != 0xff, "No enemy steps into the fire, but whoever stands in it may leave"); outer.Health = friend.Health = 0;
         int h1 = inside.Health, h2 = mine.Health; if (drawn) { game.FocusWorld((Vector2)fireAt * 32); await RemakeShot("remake-skill-fire"); }
         var enemy = Man(0, 14, 0, 1); b.Stop([mine.Id]); var path = new HashSet<Vector2I>(); enemy.Target = 0; Run(4); Check(h1 - inside.Health >= 3 && h2 - mine.Health >= 3, $"It burns friend and foe ({h1 - inside.Health}, {h2 - mine.Health})");
         data = SkirmishSave.Capture(b, "", image: true); again = SkirmishMain.RestoreSkirmish(data); Check(again.Burns(fireAt), "The image of the world keeps the fire"); for (int k = 0; k < 90; k++) again.Advance(1 / again.Rules.TicksPerSecond); Check(!again.Burns(fireAt), "and it goes out there"); again.Dispose();
-        Run(4); Check(!b.Burns(fireAt), "Six seconds, no more"); Check(b.UseSkill([torch.Id], SkillKind.BurningGround, fireAt) == 0 || torch.SkillWait == 0, "Ten seconds of rest");
+        Run(4); Check(!b.Burns(fireAt), "Six seconds, no more"); Check(b.UseSkill([torch.Id], SkillKind.BurningGround, fireAt) == 0 || torch.SkillWait == 0, "Twenty seconds of rest");
 
         // 89, the grapeshot.
         (int Men, int House) Stone(bool known, int exp)
@@ -125,7 +125,7 @@ public partial class TestRunner
 
         // 92, the rage.
         Fresh(true, 0, SkillKind.Rage); int Blows(bool rage) { Fresh(true, 0, rage ? [SkillKind.Rage] : []); var moor = b.SpawnForTest(5, at + new Vector2I(3, 0), 1, "ARMY__01.DAT"); moor.Record[0x16] = 80; Tough(moor, 100); moor.Health = 50; var mark = Dummy(4, 0, 120, 0); moor.Target = mark.Id; Step(4); int was = mark.Health, n = 0; for (int k = 0; k < 85; k++) { Step(); if (mark.Health < was) n++; was = mark.Health; mark.Health = was = 120; } if (rage) Check(moor is { SkillSpent: true }, "The rage has come"); return n; }
-        int calm = Blows(false), mad = Blows(true); GD.Print($"Rage: {calm} blows in 4.7 s, {mad} in the rage"); Check(mad >= calm * 1.5 && calm > 0, "More blows");
+        int calm = Blows(false), mad = Blows(true); GD.Print($"Rage: {calm} blows in 4.7 s, {mad} in the rage"); Check(mad >= calm * 1.5 && calm > 0, "More blows"); Check(b.RageSeconds == 8, "Eight seconds");
 
         // The AI: it learns with gold to spare, one skill on the first map and more later, and its men use them.
         int Learned(int level)
@@ -149,6 +149,21 @@ public partial class TestRunner
         Check(page.Find(c => c.Lesson == SkillKind.Shields) is { Enabled: false, Why: "Изучено" }, "A learned one is dark"); panel.Pointer = panel.CellRect(1).GetCenter(); await RemakeShot("remake-skills-lessons"); panel.Pointer = null; commands.PressKey("Z", false); Check(commands.Card().TrueForAll(c => c.Lesson == null), "Back");
         Fresh(); barracks = Barracks(); game.SelectOne(barracks.Id); commands.Press(commands.Card().Find(c => c.Page == 2)!); Check(commands.PressKey("Q", false) && Skirmish.LessonOf(barracks) == SkillKind.Shields, "Q learns"); Run(12); panel.Pointer = panel.CellRect(0).GetCenter(); await RemakeShot("remake-skills-learning"); panel.Pointer = null; Check(commands.PressKey("Q", false) && Skirmish.LessonOf(barracks) == null, "and breaks it off");
         Check(new RemakeCommands(game, overlay.Producers).Card().Count > 0, "A card without a page");
+
+        // The skill of the leader (75).
+        void Lead(int exp) { Fresh(); b.Hero.Record[0x16] = (byte)exp; b.Hero.Health = b.Hero.MaxHealth; }
+        Vector2I Near(int k) { var c = b.Hero.Cell; return (from r in Enumerable.Range(1, 7) from y in Enumerable.Range(-r, 2 * r + 1) from x in Enumerable.Range(-r, 2 * r + 1) where Math.Max(Math.Abs(x), Math.Abs(y)) == r let to = c + new Vector2I(x, y) where b.CanStand(b.Hero, to) && !b.Actors.Any(a => a.Alive && a.Cell == to) select to).ElementAt(k); }
+        SkirmishActor Mate(int unit) { var a = b.SpawnForTest(unit, Near(0), 0); return a; }
+        Lead(19); Check(!b.CanChooseGift && !b.ChooseGift(SkillKind.March) && b.Gift == null, "Too early"); b.Hero.Record[0x16] = 20; Check(b.CanChooseGift && !b.ChooseGift(SkillKind.Shields), "At 20 he may choose, of the three alone"); Check(!new SkirmishRules().HeroSkills, "The port knows nothing of it");
+        game.SelectOne(b.Hero.Id); var choice = commands.Skills(); Check(choice.Count(c => c.Choice) == 3, $"Three buttons ({choice.Count})"); game.FocusWorld(b.Hero.Position); await Frames(2); panel.Pointer = panel.SkillRect(0).GetCenter(); await RemakeShot("remake-gift-choice"); panel.Pointer = null;
+        Check(commands.PressSkill(choice[2]) && b.Gift == SkillKind.Raise && !b.CanChooseGift && !b.ChooseGift(SkillKind.March), "One for the whole campaign"); var leader = b.Hero;
+        var weak1 = Mate(18); Check(b.UseSkill([leader.Id], SkillKind.Raise) == 0 && leader.SkillWait == 0, "Nobody is hurt: it is not spent"); weak1.Health = 1; int due = 1 + Math.Max(1, weak1.MaxHealth * 25 / 100); Check(commands.PressKey("Q", false) && weak1.Health == due && leader.SkillWait is > 100 and <= 120, $"A quarter of the health ({weak1.Health}, {leader.SkillWait:0})"); Check(b.UseSkill([leader.Id], SkillKind.Raise) == 0, "The pause"); Run(60); Check(leader.SkillWait is > 50 and < 70, $"It runs out ({leader.SkillWait:0})");
+        Fresh(); b.TakeGift((byte)(SkillKind.Raise + 1)); data = SkirmishSave.Capture(b, "gift"); again = SkirmishMain.RestoreSkirmish(data); Check(again.Gift == SkillKind.Raise, "The save keeps the choice"); again.Dispose();
+        int Far1(bool swift) { Lead(80); b.ChooseGift(SkillKind.March); var man = Mate(0); var from = man.Position; if (swift) Check(b.UseSkill([b.Hero.Id], SkillKind.March) == 1 && b.Hero.SkillLeft == 40, "40 s on the third rank"); var goal = at; b.Move([man.Id], goal); float gone = 0; var last = man.Position; for (int k = 0; k < 60; k++) { Step(); gone += last.DistanceTo(man.Position); last = man.Position; } return (int)gone; }
+        int slow = Far1(false), quick = Far1(true); GD.Print($"March: {slow} and {quick}"); Check(slow > 60 && quick >= slow * 1.3 && quick <= slow * 1.7, $"Half as fast again ({slow}, {quick})");
+        int Struck(bool brave) { Lead(80); b.ChooseGift(SkillKind.Inspire); var c = Enumerable.Range(0, 60).Select(Near).First(x => b.CanStand(b.Hero, x + Vector2I.Right) && !b.Actors.Any(a => a.Alive && a.Cell == x + Vector2I.Right)); var man = b.SpawnForTest(0, c, 0); Tough(man, 120); var mark = b.SpawnForTest(0, c + Vector2I.Right, 1); Tough(mark, 120); Pin(mark); pins.AddRange(b.Actors.Where(a => a.Team == 0 && !a.Structure && a != man)); man.Target = mark.Id; Step(20); if (brave) Check(b.UseSkill([b.Hero.Id], SkillKind.Inspire) == 1, "He calls"); int n = 0, was = mark.Health; for (int k = 0; k < 300; k++) { Step(); if (mark.Health < was) n++; mark.Health = was = 120; man.Target = mark.Id; } return n; }
+        int usual = Struck(false), keen = Struck(true); GD.Print($"Inspire: {usual} and {keen}"); Check(usual > 2 && keen >= usual * 1.25 && keen <= usual * 1.8, $"More blows ({usual}, {keen})");
+        Lead(20); b.ChooseGift(SkillKind.March); int first = MapAssets.Current; Check(game.TravelTo(2) && game.Battle.Gift == SkillKind.March, "The skill goes with him"); Check(game.TravelTo(first) && game.Battle.Gift == SkillKind.March, "and back"); MapAssets.Current = first;
 
         // To the next map and back.
         Fresh(); b.TeachForTest(me, SkillKind.Volley); int start = MapAssets.Current; Check(game.TravelTo(2) && game.Battle.HasLearned(game.Battle.Rules.PlayerSlot, SkillKind.Volley), "The skills go to the next map"); game.Battle.TeachForTest(game.Battle.Rules.PlayerSlot, SkillKind.Charge);

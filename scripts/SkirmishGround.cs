@@ -33,12 +33,12 @@ public sealed partial class Skirmish
     }
 
     /// <summary>The buildings that carry the border: all but the fences, the gates and the bridges.</summary>
-    public IEnumerable<Vector2> ReachCentres()
+    public IEnumerable<(Vector2 Centre, float Radius)> ReachCentres()
     {
-        yield return PlayerCastle.Position; if (!Rules.GrowingReach) yield break;
-        foreach (var a in Actors) if (a != PlayerCastle && a is { Team: 0, Standing: true, Structure: true, ConstructionRemaining: <= 0 } && a.Index02 is not (-1 or 5 or 7 or 14 or 19 or 25)) yield return a.Position;
+        yield return (PlayerCastle.Position, ReachOf(PlayerCastle)); if (!Rules.GrowingReach) yield break;
+        foreach (var a in Actors) if (a != PlayerCastle && a is { Team: 0, Standing: true, Structure: true, ConstructionRemaining: <= 0 } && a.Index02 is not (-1 or 5 or 7 or 14 or 19 or 25)) yield return (a.Position, ReachOf(a));
     }
-    private bool InReach(Vector2 point) => ReachCentres().Any(c => c.DistanceTo(point) <= Rules.Economy.BuildRadius);
+    private bool InReach(Vector2 point) => ReachCentres().Any(c => c.Centre.DistanceTo(point) <= c.Radius);
     /// <summary>Nothing but men stands on ground that suits the building: they will go away.</summary>
     private bool OnlyMen(TemplateEntry template, Vector2I cell)
     {
