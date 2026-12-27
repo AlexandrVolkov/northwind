@@ -16,6 +16,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter
 Image.MAX_IMAGE_PIXELS = None
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "assets/imported"
+SPECKS = {("ARMY__00.EFF", i) for i in (30, 31, 32)}   # lightning: the darkest colour of the palette stands in the middle of the white
 SCALE, PAD = 4, 8          # PAD: clear pixels around a frame, so the neighbours do not change it
 
 
@@ -51,6 +52,9 @@ def build(name, index, frames, pages, teams, network, out):
         if slot is not None and slot >= 0:
             left, top = slot % 64 * 64, slot // 64 * 64; place = (left + cut[0], top + cut[1], left + cut[2], top + cut[3])
             for sheet in teams: team |= (np.array(sheet.crop(place)) != pixels).any(-1)
+        if (name, index) in SPECKS:
+            body = pixels[..., 3] > 127; inside = distance_transform_edt(np.pad(body, 1))[1:-1, 1:-1] > 2
+            pixels[..., :3] = bleed(pixels[..., :3], body & ~(inside & (pixels[..., :3].max(-1) < 80)))
         key = (pixels.shape, pixels.tobytes(), team.tobytes())
         if key not in unique: unique[key] = len(items); items.append((pixels, team))
         table[f["frame"]] = (unique[key], cut[0], cut[1])
