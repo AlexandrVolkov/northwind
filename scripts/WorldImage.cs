@@ -46,7 +46,7 @@ public static class WorldImage
     {
         if (FieldCache.TryGetValue(type, out var known)) return known;
         var chain = new List<Type>(); for (Type? t = type; t != null && t != typeof(object) && t != typeof(ValueType); t = t.BaseType) chain.Insert(0, t);
-        return FieldCache[type] = [.. chain.SelectMany(t => t.GetFields(Instance).OrderBy(f => f.MetadataToken))];
+        return FieldCache[type] = [.. chain.SelectMany(t => t.GetFields(Instance).Where(f => f.GetCustomAttribute<ImageSkipAttribute>() == null).OrderBy(f => f.MetadataToken))];
     }
     /// <summary>A type as the images name it: without the versions of the libraries.</summary>
     private static string NameOf(Type type) => type.IsArray ? $"{NameOf(type.GetElementType()!)}[{new string(',', type.GetArrayRank() - 1)}]"
@@ -485,6 +485,10 @@ public static class WorldImage
         }
     }
 }
+
+/// <summary>A field no image holds: what a listener needs for a moment, never what the world depends on. It is 0 or null in a loaded world.</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class ImageSkipAttribute : Attribute;
 
 /// <summary>A field newer than the images of the world in the saves of the players (<see cref="WorldImage"/>): in a world of an older image it is 0, false or null, with <see cref="Empty"/> an empty collection. Only for a field whose true
 /// value there IS that one; any other new field makes the build refuse the older images, and the save runs its journal. An auto-property takes it as <c>[field: ImageDefault]</c>.</summary>
