@@ -100,7 +100,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Pointer Pointer { get; private set; } = null!;
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.MapCovered = at => Panel.Covers(at); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         Shades = new Shades(game, this); AddChild(Shades); var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Panel.Commands.Tell = Tell; Trek.Tell = Tell; Plans.Tell = Tell; Careful.Tell = Tell; Lands.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
@@ -336,7 +336,22 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         return false;
     }
     private bool _gift;
-    private void Mark(Vector2 at, Color color) => _mark = (at, color, .6);
+    private static readonly Color Strike = new("ff6a4a"), Walk = new("7fe08a");
+    private void Mark(Vector2 at, Color color)
+    {
+        _mark = (at, color, .6);
+        if (color != Strike) { _sign = (OriginalOrderCursor.Move, .7); return; }
+        var target = game.Pick(at); _sign = (OriginalOrderCursor.For(2, target == null ? null : game.Battle.PlayerObjectClass(target)), .7);
+    }
+    /// <summary>The cursor of the order just given, the same as the tools of the panel have: the arrows of a walk, the skull of a strike.</summary>
+    private ((ushort First, ushort Last) Family, double Left) _sign;
+    private void NoteOrder(Vector2 at, bool strike) { if (game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Alive: true, Structure: false })) Mark(at, strike ? Strike : Walk); }
+    /// <summary>The cursor in place of the arrow: the order just given, then what the right button would strike.</summary>
+    public (ushort First, ushort Last)? SignAt(Vector2 world)
+    {
+        if (!MapActive || WindowOpen) return null; if (_sign.Left > 0) return _sign.Family;
+        return !ToolArmed && game.Pick(world) is { } foe && game.Explored(foe.Cell) && RightClick(foe).Text is "Атаковать" or "Сломать" ? OriginalOrderCursor.For(2, game.Battle.PlayerObjectClass(foe)) : null;
+    }
     private (Vector2 At, Color Color, double Left) _mark;
 
     public override void _Process(double delta)
@@ -347,6 +362,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
+        if (_sign.Left > 0) _sign.Left -= delta;
         game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
         if (game.Battle.CanChooseGift != _gift && (_gift = !_gift)) Tell($"Предводитель может выбрать умение: {KeySettings.Name("hero")} и кнопки над приказами");
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
