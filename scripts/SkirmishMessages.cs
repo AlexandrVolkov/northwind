@@ -33,7 +33,7 @@ public sealed partial class Skirmish
     private void CheckLeader()
     {
         // ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A building may fall to the empty participant 0 there (CC0C).
-        if (LeaderAway || NoDefeat || Outcome != "" || _leaderTaken == null && (Hero == SkirmishActor.Nobody || Hero.Alive)) return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
+        if (LeaderAway || LeaderSent != null || NoDefeat || Outcome != "" || _leaderTaken == null && (Hero == SkirmishActor.Nobody || Hero.Alive)) return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
         if (AwaitHero()) return;
         if (!_leaderGone)
         {

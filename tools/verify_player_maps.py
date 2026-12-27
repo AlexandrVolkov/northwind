@@ -3,7 +3,8 @@
 The stand of verify_ai_maps (real 319F frames, no sound). A troop of the player with a leader is put near the castle of an enemy (A758, and 43E5 as every
 caller of A758 does), the war is declared by F000. "stand": no orders, the enemy comes; "attack": everybody is ordered to attack the castle;
 "army": a big army goes for the buildings around the castle;
-"ore": the workers of the horde at a mine; TOWNS: the settlement of the player on the map 1 with his orders; "squads": the boxes and the orders to the squads (docs/squad-orders.md).
+"ore": the workers of the horde at a mine; TOWNS: the settlement of the player on the map 1 with his orders; "squads": the boxes and the orders to the squads (docs/squad-orders.md);
+"leave": the leader and his men go over the border of the map (docs/campaign-transition.md).
 Recorded: the three random indices of every update and, every 60 updates, a digest of all the records of the pool and of the fog.
 """
 
@@ -57,6 +58,9 @@ SQUADS = [
     (2320, "one", 20, (-6, -6)), (2600, "halt", -1), (2650, "seize", -1, 16), (2900, "box", (10,)), (2910, "wood", -1, "tree"), (3000, "box", FOOT + HORSE), (3010, "strike", -1, "castle"),
 ]
 # scene: updates, orders, the stores (metal, wood, gold, people) or None for those of the map
+# "leave": the leader and his men go over the border of the map (92F1, 10799, 103EC) under the arrows of the enemy; the frame in which the leader leaves ([1EC6] = 1) is the last one.
+LEAVE = [20, 0, 0, 1, 10, 101, 101, 101, 21]
+GRID = [(1, 2, 3, 10), (4, 5, 6, 10), (7, 8, 9, 10)]
 GANG = [  # the map 1: squads of workers
     (10, "build", 9), (40, "build", 4), (100, "build", 6), (130, "hire", (2, 0), [10] * 5), (1300, "box", (10,)), (1310, "wood", -1, "tree"), (2600, "ore", -1), (3200, "halt", -1), (3240, "ore", -1), (4300, "march", -1, (4, 9)), (4700, "wood", -1, "tree"),
 ]
@@ -70,7 +74,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
     cave = scene == "cave"
     owner = 0 if town or cave else OWNERS[mission]
     out = dict(map=mission, owner=owner, scene=scene, actors=[])
-    length, troop = (town[0], []) if town else ORE if scene == "ore" else (4500, SQUADS_ARMY) if scene == "squads" else CAVE if cave else SCENES[scene]
+    length, troop = (town[0], []) if town else ORE if scene == "ore" else (900, LEAVE) if scene == "leave" else (4500, SQUADS_ARMY) if scene == "squads" else CAVE if cave else SCENES[scene]
     updates = out["updates"] = updates or length
     load = initializer(game)
 
@@ -235,11 +239,11 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
                     return min(((i - heart[0]) ** 2 + (j - heart[1]) ** 2, i, j) for i in range(2, width - 2) for j in range(2, rows - 2) if kind(i, j) == TIMBER)[1:]
                 i, j = heart[0] + p[0], heart[1] + p[1]
                 return min(((a - i) ** 2 + (b - j) ** 2, a, b) for a in range(3, width - 3) for b in range(3, rows - 3) if free(0, a, b))[1:]
-            if kind == "one":
-                at = nth(whom, 0)
+            if kind in ("one", "out"):
+                at = nth(whom, 0) if kind == "one" else next(a for a, k, _, _ in actors if k == whom)
                 if not at:
                     return None
-                i, j = place(what)
+                i, j = place(what) if kind == "one" else (gate[0] + (what if gate[3] else 0), gate[1] + (what if gate[2] else 0))
                 cpu.mem_write(at + 0x22, bytes([i, j]))
                 order(at, 1)
                 return [at - pool, i, j]
@@ -280,7 +284,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
 
         def act(kind, whom, what=None):
             """What a click of the player writes. Returns the numbers for the port."""
-            if kind in ("box", "one", "march", "halt", "strike", "seize", "wood", "ore"):
+            if kind in ("box", "one", "out", "march", "halt", "strike", "seize", "wood", "ore"):
                 return group(kind, whom, what)
             if kind == "build":  # 5593: the place into the castle, FS:51 = B030 builds in its next turn
                 i, j = site(whom)
@@ -315,6 +319,19 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             return [at - pool, *(what if kind == "hire" else [what] if what else [])]
 
         order = lambda at, slot: cpu.mem_write(at + 0x14, bytes([read(at + 0x14, 1)[0] & 7 | 0x40 | slot << 3]))
+        if scene == "leave":
+            place = next((a, b) for b, line in enumerate(GRID) for a, q in enumerate(line) if q == mission)
+            cpu.mem_write(0x1CC7, bytes(place))
+            sides = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+            ways = [s for s in sides if 0 <= place[0] + s[0] < 4 and 0 <= place[1] + s[1] < 3]
+            def gates():
+                for a, b in ways:
+                    for q in range(6, (rows if a else width) - 6):
+                        i, j = (width - 1 if a > 0 else 0, q) if a else (q, rows - 1 if b > 0 else 0)
+                        if all(free(0, i - a * d + (b and e), j - b * d + (a and e)) for d in range(9) for e in range(-3, 4)):
+                            yield abs(i - x) + abs(j - y), i, j, a, b
+            _, *gate = min(gates())
+            centre = 0, gate[0] - gate[2] * 6, gate[1] - gate[3] * 6
         actors = []
         for k in troop:
             slot, k = enemy if scene == "ore" or k > 100 else owner, k % 100  # 116: a catapult of the enemy, to be captured
@@ -352,7 +369,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
         cpu.mem_write(0x1C89, b"\0")
         cpu.mem_write(L3 + 4, b"\0")
         rng, digests, now = [], [], [0]
-        script = town[1] if town else SQUADS if scene == "squads" else []
+        script = town[1] if town else SQUADS if scene == "squads" else [(5, "out", 20, 0), (5, "out", 0, 1), (5, "out", 10, 2), (5, "out", 1, -1), (30, "out", 21, -2)] if scene == "leave" else []
         digest()
 
         cpu.ctl_remove_cache(BASE, BASE + 0x40000)
@@ -368,14 +385,18 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             cpu.emu_start(BASE + 0x319F, BASE + 0x3221, count=5_000_000)
             if cpu.reg_read(UC_X86_REG_EIP) != BASE + 0x3221 or cpu.reg_read(UC_X86_REG_ESP) != 0x80000:
                 raise ValueError(("Frame", frame))
-            if frame % 2:
+            last = scene == "leave" and read(0x1EC6, 1)[0] == 1
+            if frame % 2 or last:
                 rng.append(read(0x19EB, 3).hex())
-                if now[0] % DIGEST_EVERY == 0:
+                if now[0] % DIGEST_EVERY == 0 or last:
                     digests.append(digest())
                     if town:
                         out.setdefault("stores", []).append(list(struct.unpack("<5I", read(stores, 20))))
                 if look:
                     look(now[0], {at: read(pool + at, sizes.get((r[0], r[14]), 50)) for at, r in objects()}, [read(u(0x6BA) + o * 0x1A35, 0x1A35) for o in range(read(0x6C6, 1)[0])])
+            if last:
+                out.update(updates=now[0], half=frame % 2 == 0, wallet=list(struct.unpack("<3I", read(stores, 12))))
+                break
         out.update(rng="".join(rng), digests=digests)
         return False
 
@@ -388,7 +409,7 @@ def generate(game):
         format_version=1,
         digest_every=DIGEST_EVERY,
         sources={n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ["NORWIND.EXE", "ARMY__01.WRK", "ARMY__02.WRK", "ARMY__03.WRK"]},
-        rows=[trace(game, m, s) for m in OWNERS for s in SCENES] + [trace(game, m, "ore") for m in ORE_MAPS] + [trace(game, m, "cave") for m in CAVE_MAPS] + [trace(game, m, "squads") for m in OWNERS] + [trace(game, m, s) for m in TOWN_MAPS for s in TOWNS],
+        rows=[trace(game, m, s) for m in OWNERS for s in SCENES] + [trace(game, m, "ore") for m in ORE_MAPS] + [trace(game, m, "cave") for m in CAVE_MAPS] + [trace(game, m, s) for s in ("squads", "leave") for m in OWNERS] + [trace(game, m, s) for m in TOWN_MAPS for s in TOWNS],
     )
 
 
