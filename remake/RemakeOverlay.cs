@@ -21,7 +21,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     private Image? _look;
     public void ToggleReturns()
     {
-        Replacing = -1; if (ReturnList != null) { ReturnList = null; return; }
+        Replacing = -1; SettingsPage = null; if (ReturnList != null) { ReturnList = null; return; }
         _look = Returns.Look(); ReturnList = [.. Returns.List(), .. Returns.Own()];   // the picture before the window covers the map
     }
     /// <summary>The filled place that waits for the second press of «Сохранить».</summary>
@@ -135,8 +135,18 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Pause } && game.ReadyToPlay && (MapActive || game.Battle.Paused)) { if (game.Battle.Paused) game.TogglePause(); else Halted = !Halted; GetViewport().SetInputAsHandled(); return; }
+        if (e is InputEventKey { Pressed: true, Echo: false } stop && Binding == null && KeySettings.Everywhere(stop.PhysicalKeycode) == "pause" && game.ReadyToPlay && (MapActive || game.Battle.Paused)) { if (game.Battle.Paused) game.TogglePause(); else Halted = !Halted; GetViewport().SetInputAsHandled(); return; }
         if (!MapActive) return;
+        if (SettingsPage != null && e is InputEventKey { Pressed: true } pressed)
+        {   // the window has the keyboard: a key for the chosen action, or the way out
+            if (!pressed.Echo && pressed.PhysicalKeycode is not (Key.Shift or Key.Ctrl or Key.Alt or Key.Meta))
+            {
+                if (pressed.PhysicalKeycode == Key.Escape) { if (Binding != null) Binding = null; else SettingsPage = null; }
+                else if (Binding is { } id) { if (KeySettings.Bind(id, pressed.PhysicalKeycode) is { } why) Tell(why); else Binding = null; }
+                else if (KeySettings.Everywhere(pressed.PhysicalKeycode) == "settings") SettingsPage = null;
+            }
+            GetViewport().SetInputAsHandled(); return;
+        }
         bool taken = false;
         if (e is InputEventKey { Pressed: true, Echo: false, AltPressed: false, MetaPressed: false } key)
         {
@@ -144,18 +154,11 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             if (number is >= 1 and <= ControlGroups.Count) taken = key.CtrlPressed ? Groups.Assign(game, number, [.. Producers.Team().Select(a => a.Id)]) : key.ShiftPressed ? Groups.Join(game, number) : UseGroup(number);
             else if (place is >= 0 and < 4 && (key.CtrlPressed || key.ShiftPressed)) { UsePlace(place, key.CtrlPressed); taken = true; }
             else if (key.CtrlPressed) { }
-            else if (key.PhysicalKeycode == Key.Tab) taken = NextKind();   // one kind only: the campaign map, as in the port
-            else if (key.PhysicalKeycode == Key.N) { game.ToggleCampaignMap(); taken = true; }
-            else if (key.PhysicalKeycode is Key.Equal or Key.Minus) { StepSpeed(key.PhysicalKeycode == Key.Equal ? 1 : -1); taken = true; }
-            else if (key.PhysicalKeycode == Key.F4) taken = true;   // the port opens the map with it; here that is one of the cheats
-            else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed); taken = true; }   // the letters belong to the card: R does not restart the mission here
-            else if (key.PhysicalKeycode is Key.Period or Key.F3) { NextIdleWorker(); taken = true; }
-            else if (key.PhysicalKeycode == Key.F1) { SelectHero(); taken = true; }
-            else if (key.PhysicalKeycode == Key.F2) { game.SelectArmy(); taken = true; }
-            else if (key.PhysicalKeycode == Key.Backspace) { game.SelectCastle(); taken = true; }
-            else if (key.PhysicalKeycode == Key.Space) { if (!Alerts.Jump()) Tell("Событий пока не было"); taken = true; }   // the pause is on the key Pause here
-            else if (key.PhysicalKeycode == Key.F8) { ToggleReturns(); taken = true; }
             else if (key.PhysicalKeycode == Key.Escape && ReturnList != null) { ReturnList = null; taken = true; }
+            else if (KeySettings.Everywhere(key.PhysicalKeycode) is { } act) taken = Do(act);
+            else if (key.PhysicalKeycode == Key.F4 || KeySettings.Moved(key.PhysicalKeycode)) taken = true;   // F4: the port opens the map with it, here that is one of the cheats; a key the player has moved must not reach the port
+            else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed); taken = true; }   // the letters belong to the card: R does not restart the mission here
+            else if (key.PhysicalKeycode == Key.Period) { NextIdleWorker(); taken = true; }
             else if (key.PhysicalKeycode == Key.F10) { game.Hud.MenuOpen = true; taken = true; }
         }
         else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click && (click.DoubleClick || click.CtrlPressed) && !ToolArmed && game.MapScreenRect.HasPoint(click.Position)
@@ -165,6 +168,31 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         else if (e is InputEventKey { Pressed: false, PhysicalKeycode: Key.Shift } && _chaining) { _chaining = false; game.CancelOrder(); }   // the tool stays only while Shift is held
         if (taken) GetViewport().SetInputAsHandled();
     }
+    /// <summary>What a key does everywhere (<see cref="KeySettings"/>).</summary>
+    private bool Do(string act)
+    {
+        switch (act)
+        {
+            case "hero": SelectHero(); break;
+            case "army": game.SelectArmy(); break;
+            case "worker": NextIdleWorker(); break;
+            case "castle": game.SelectCastle(); break;
+            case "event": if (!Alerts.Jump()) Tell("Событий пока не было"); break;
+            case "kinds": return NextKind();   // one kind only: the campaign map, as in the port
+            case "faster": StepSpeed(1); break;
+            case "slower": StepSpeed(-1); break;
+            case "map": game.ToggleCampaignMap(); break;
+            case "saves": ToggleReturns(); break;
+            case "settings": ToggleSettings(); break;
+        }
+        return true;
+    }
+    /// <summary>The open page of the window «Настройки»; null: closed. The time stands meanwhile.</summary>
+    public int? SettingsPage { get; set; }
+    /// <summary>The action that waits for its new key.</summary>
+    public string? Binding { get; set; }
+    public void ToggleSettings() { Binding = null; ReturnList = null; SettingsPage = SettingsPage == null ? 0 : null; }
+    public bool WindowOpen => ReturnList != null || SettingsPage != null;
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
     public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Chain.Tick(); Producers.Tick(); }
@@ -214,7 +242,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _Process(double delta)
     {
-        game.TimeStopped = Halted || ReturnList != null; game.Hud.Visible = ReturnList == null || !MapActive;   // the letters of the port are drawn above the panel
+        game.TimeStopped = Halted || WindowOpen; game.Hud.Visible = !WindowOpen || !MapActive;   // the letters of the port are drawn above the panel
         if (!game.ReadyToPlay) return;
         QueueRedraw(); if (DisplayServer.GetName() != "headless" || _diplomacy > 0) GiveMouse(); else game.MessageMouse = null;
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
@@ -227,7 +255,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             _placeAgain = null;
             if (!game.PlacingBuilding && game.Battle.Find(again.Producer) is { Alive: true } producer) { game.SelectOne(producer.Id); again.Start(); }
         }
-        if (MapActive && Returns.Tick()) Tell("Игра сохранена, вернуться: F8");
+        if (MapActive && Returns.Tick()) Tell($"Игра сохранена, вернуться: {KeySettings.Name("saves")}");
     }
 
     /// <summary>The bar of health is shown for the hurt and the selected ones, with Alt for all the player sees.</summary>
@@ -239,7 +267,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
-        DrawChains();
+        DrawChains(); DrawSite();
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
@@ -266,6 +294,34 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
                 DrawString(ThemeDB.FallbackFont, to + new Vector2(-8, 4), number++.ToString(), HorizontalAlignment.Center, 16, 11, Colors.White); from = to;
             }
         }
+    }
+    /// <summary>The ground under a building that is being placed: the cells it may and may not stand on, the reach of the castle and what is missing.</summary>
+    private void DrawSite()
+    {
+        if (!game.PlacingBuilding || game.PlacingTemplate is not { } template || Panel.Covers(GetViewport().GetMousePosition())) return;
+        var b = game.Battle; var cell = CellOf(GetGlobalMousePosition()); var size = new Vector2I(template.Construction.FootprintWidth, template.Construction.FootprintHeight); var first = cell - size / 2;
+        bool clear = game.PlacementClear(cell), free = SiteCells(cell, template).TrueForAll(c => c.Free); string why = WhyNot(cell, template, free);
+        foreach (var (at, ok) in SiteCells(cell, template))
+        {
+            var color = ok && (clear || !free) ? RemakeSettings.Good : RemakeSettings.Bad; var r = new Rect2((Vector2)at * 32, new Vector2(32, 32)).Grow(-1); DrawRect(r, new Color(color, .34f)); DrawRect(r, new Color(color, .85f), false, 1);
+        }
+        if (b.NearCastleOnly(template) && !game.PlacingLeader) DrawArc(b.PlayerCastle.Position, (float)b.Rules.Economy.BuildRadius, 0, Mathf.Tau, 96, new Color("ffd36b", .45f), 1.5f, true);
+        if (clear || why == "") return;
+        var place = new Vector2(first.X + size.X / 2f, first.Y) * 32 - new Vector2(150, 8); DrawStringOutline(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, 4, Colors.Black); DrawString(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, RemakeSettings.Bad.Lightened(.35f));
+    }
+    /// <summary>The cells of the building; like the port, it asks the fog only about the middle one.</summary>
+    public List<(Vector2I At, bool Free)> SiteCells(Vector2I cell, TemplateEntry template)
+    {
+        int w = template.Construction.FootprintWidth, h = template.Construction.FootprintHeight; var first = cell - new Vector2I(w / 2, h / 2);
+        return [.. Enumerable.Range(0, w * h).Select(k => first + new Vector2I(k % w, k / w)).Select(at => (at, game.Battle.Inside(cell) && game.Explored(cell) && game.Battle.BuildCellFree(template, at)))];
+    }
+    /// <summary>Why a building cannot stand at the cell, in a few words.</summary>
+    public string WhyNot(Vector2I cell, TemplateEntry template, bool free)
+    {
+        if (game.PlacementClear(cell)) return "";
+        if (!free) return "Место занято или не подходит";
+        if (!game.PlacingLeader && game.Battle.MissingResources(template.TemplateIndex == 13 ? game.Battle.TowerPrice(game.PlacingTower) : Skirmish.Price(template)) is { Length: > 0 } missing) return missing;
+        return game.Battle.NearCastleOnly(template) && !game.PlacingLeader ? "Слишком далеко от замка" : "Здесь строить нельзя";
     }
     /// <summary>The corners around a building that takes the orders with the selected one.</summary>
     private void DrawFrame(Rect2 r)

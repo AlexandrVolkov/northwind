@@ -144,10 +144,19 @@ public sealed partial class Skirmish
             OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, target[4]), (uint)(Map.Width * 32), (uint)(Map.Height * 32));
     }
     public ConstructionPlacement ProbeMill(Vector2I cell) => ProbeEconomyBuilding(cell, MillTemplate);
+    /// <summary>The building stands only within the reach of the castle (<c>Rules.Economy.BuildRadius</c>).</summary>
+    public bool NearCastleOnly(TemplateEntry template) => template.Name is not ("Лесопилка" or "Шахта");
+    /// <summary>One cell of the check of the ground of <see cref="OriginalConstructionRules.ProbePlacement"/>: nothing stands on it and its terrain suits the building.</summary>
+    public bool BuildCellFree(TemplateEntry template, Vector2I cell)
+    {
+        if (!Inside(cell)) return false;
+        int count = Map.Width * Map.Height, at = cell.Y * Map.Width + cell.X; for (int plane = 0; plane < 3; plane++) if (Occupancy.Cells[plane * count + at] != 0) return false;
+        return template.Construction.TerrainMask[_properties[(int)(Map.Cells[at] & 0xffff) * 8] & 7] != 0;
+    }
     private ConstructionPlacement ProbeEconomyBuilding(Vector2I cell, TemplateEntry template)
     {
         // Sawmills and mines may be raised anywhere on the map (user, 22.11); the other buildings keep the radius around the castle.
-        bool anywhere = template.Name is "Лесопилка" or "Шахта";
+        bool anywhere = !NearCastleOnly(template);
         if (!Inside(cell) || !PlayerCastle.Alive || (!anywhere && (new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16)).DistanceTo(PlayerCastle.Position) > Rules.Economy.BuildRadius))
             return new(ConstructionPlacementStatus.Rejected);
         var parameters = template.Construction;
