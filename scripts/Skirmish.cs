@@ -88,6 +88,8 @@ public sealed class SkirmishRules
     public bool OldPanelOrders { get; set; }
     /// <summary>Saves before the version 34: a blow on a cell passed a fallen unit by, the fire of a building went over to its new owner (docs/squad-orders.md).</summary>
     public bool OldFallenBlows { get; set; }
+    /// <summary>Saves before the version 35: the leader left the map after the last update of it, not inside (docs/campaign-transition.md).</summary>
+    public bool OldLeave { get; set; }
     /// <summary>The journals before the version 31: the troop of the player and its battle with the AI had the differences of docs/player-maps.md.</summary>
     public bool OldPlayerMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>
@@ -1110,11 +1112,12 @@ public sealed partial class Skirmish : IDisposable
     public bool HalfStep { get; private set; }
     private void Tick(double dt)
     {
-        UpdateStart(dt); LeaderExit = false;
+        UpdateStart(dt); LeaderExit = false; LeaderSent = null;
         bool second = HalfStep; if (second) WorldStep(1);
         if (!second || Outcome == "") { ObjectPass(dt); WorldStep(0); }
         HalfStep = second || LeaderExit;   // the loop 319F ends with the step in which the leader left: its second step belongs to the next mission
         if (!HalfStep && Outcome == "") WorldStep(1);
+        if (LeaderSent != null) { LeaderAway = true; HeroGoesHome = false; }
         TestModeStep();
         if (!LeaderAway && !(HasPlayer && !Hero.Alive) && !_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
         // The local victory is a rule of the port's test skirmish, not of the original (docs/campaign-blockers.md B03): the campaign (the game's scene, LocalVictory = false)

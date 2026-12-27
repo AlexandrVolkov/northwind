@@ -131,6 +131,7 @@ public partial class SkirmishMain : Node2D
     }
     public bool CheckBorderCrossing()
     {
+        if (Battle.TakeLeaderSent() is var (tx, ty) && CurrentPlace() is { } left) return Travel(CampaignEpisode.Load().MapAt(tx, ty), tx, ty, 0, 0, (left.X, left.Y), true);
         if (!Battle.HasPlayer || !Battle.Hero.Alive || Battle.Outcome != "") return false;
         var episode = CampaignEpisode.Load(); var here = CurrentPlace(); if (here == null) return false;
         var at = Battle.Hero.Position; float width = Battle.Map.Width * 32, height = Battle.Map.Height * 32;
@@ -142,10 +143,10 @@ public partial class SkirmishMain : Node2D
         return Travel(next, nx, ny, arrival.X, arrival.Y, (here.Value.X, here.Value.Y));
     }
     /// <summary>The leader leaves this map for the place (nx, ny) of the map <paramref name="next"/> at (px, py) (103EC with the record 0x22, then the next mission receives him, 10802).</summary>
-    private bool Travel(int next, int nx, int ny, uint px, uint py, (int X, int Y) here)
+    private bool Travel(int next, int nx, int ny, uint px, uint py, (int X, int Y) here, bool gone = false)
     {
         var dos = new FileSaveDos(CampaignSavePath);
-        bool sent = Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
+        bool sent = gone || Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
         int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps

@@ -141,7 +141,7 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md) with its version inside.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 34, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 35, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
@@ -173,7 +173,8 @@ public static class SkirmishSave
     /// Version 31: the troop of the player goes and fights as in the original, docs/player-maps.md (<see cref="SkirmishRules.OldPlayerMaps"/> is off).
     /// Version 32: the horde's workers carry ore, docs/player-maps.md (<see cref="SkirmishRules.OldHordeOre"/> is off).
     /// Version 33: the player's buildings are mended and pulled down by their scripts, docs/player-maps.md (<see cref="SkirmishRules.OldPanelOrders"/> is off).
-    /// Version 34: a blow marks the fallen too, the fire does not follow a building to its new owner, docs/squad-orders.md (<see cref="SkirmishRules.OldFallenBlows"/> is off).</summary>
+    /// Version 34: a blow marks the fallen too, the fire does not follow a building to its new owner, docs/squad-orders.md (<see cref="SkirmishRules.OldFallenBlows"/> is off).
+    /// Version 35: the leader leaves the map inside the update, docs/campaign-transition.md (<see cref="SkirmishRules.OldLeave"/> is off).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
         byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null, string? Extra = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
@@ -211,7 +212,7 @@ public static class SkirmishSave
         string scratch = battle.CampaignFile ??= Skirmish.TempFile();   // after an arrival: the file it has read, as in the game
         try { battle.Replay(data.Journal, data.SearchCuts, data.HealKept); }
         finally { battle.CampaignFile = null; System.IO.File.Delete(scratch); }
-        battle.TakeLeaderExit();   // an exit the game did not take (or has taken: the order Depart) is not repeated after the load
+        battle.TakeLeaderExit(); battle.TakeLeaderSent();   // an exit the game did not take (or has taken: the order Depart) is not repeated after the load
         battle.ViewRequest = null;   // nor is a jump of the view
         battle.Journal.AddRange(data.Journal); battle.Recording = true;
         return battle;
@@ -225,7 +226,7 @@ public static class SkirmishSave
         try { battle = WorldImage.Read(Inflate(data.Image), templates, System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)); }
         catch (Exception e) when (e is not OutOfMemoryException) { GD.Print($"The image of the world in the save cannot be read, the journal runs again: {e.GetType().Name} {e.Message}"); return null; }
         if (battle == null) { GD.Print($"The image of the world is of another build of the game, the journal runs again: {WorldImage.Refused}"); return null; }
-        battle.CampaignFile = null; battle.TakeLeaderExit(); battle.Journal.AddRange(data.Journal); battle.Recording = true; battle.LoadedFromImage = true;
+        battle.CampaignFile = null; battle.TakeLeaderExit(); battle.TakeLeaderSent(); battle.Journal.AddRange(data.Journal); battle.Recording = true; battle.LoadedFromImage = true;
         return battle;
     }
 
@@ -264,7 +265,7 @@ public static class SkirmishSave
     private static byte[]? ReadBytes(System.IO.BinaryReader r) { int n = r.ReadInt32(); return n < 0 ? null : r.ReadBytes(n);
     }
 
-    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; rules.OldWars |= version < 18; rules.OldVoice |= version < 19; rules.OldAbsence |= version < 20; rules.OldLesserTurns |= version < 21; rules.OldTaxes |= version < 22; rules.OldTurnOrder |= version < 23; rules.OldMutiny |= version < 24; rules.OldMoveCell |= version < 25; rules.OldBeaten |= version < 26; rules.OldBuildEvents |= version < 27; rules.OldSiege |= version < 28; rules.OldHermitThings |= version < 29; rules.OldAiMaps |= version < 30; rules.OldPlayerMaps |= version < 31; rules.OldHordeOre |= version < 32; rules.OldPanelOrders |= version < 33; rules.OldFallenBlows |= version < 34; return System.Text.Json.JsonSerializer.Serialize(rules); }
+    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; rules.OldWars |= version < 18; rules.OldVoice |= version < 19; rules.OldAbsence |= version < 20; rules.OldLesserTurns |= version < 21; rules.OldTaxes |= version < 22; rules.OldTurnOrder |= version < 23; rules.OldMutiny |= version < 24; rules.OldMoveCell |= version < 25; rules.OldBeaten |= version < 26; rules.OldBuildEvents |= version < 27; rules.OldSiege |= version < 28; rules.OldHermitThings |= version < 29; rules.OldAiMaps |= version < 30; rules.OldPlayerMaps |= version < 31; rules.OldHordeOre |= version < 32; rules.OldPanelOrders |= version < 33; rules.OldFallenBlows |= version < 34; rules.OldLeave |= version < 35; return System.Text.Json.JsonSerializer.Serialize(rules); }
     private static Data Decode(byte[] bytes)
     {
         using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);
