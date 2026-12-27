@@ -1,0 +1,610 @@
+{
+  "schema_version": 1,
+  "source_sha256": "e2ad7537cbd933965bd9a4e2ffa8e6d6597c71a61ff1afd97b094f280401dfef",
+  "summary": {
+    "port_entries": 13,
+    "remake_entries": 18,
+    "total_entries": 31,
+    "errors_total": 13,
+    "errors_bug": 8,
+    "errors_discrepancy": 5,
+    "buildings_checked": 26,
+    "mages_checked": 14
+  },
+  "computed": {
+    "fighter_blow": {
+      "fire_rules_attack": 4,
+      "uses_p71_fallback": true,
+      "checks_tower_kind": false,
+      "checks_smithy": false,
+      "checks_one_blow": false,
+      "arsonists": [
+        {
+          "id": "A1:12",
+          "name": "Поджигатель",
+          "shown": 10,
+          "real_base": 4,
+          "fire_rules_attack": 4,
+          "real_text": "4 + огонь (5 / 16 тиков)"
+        },
+        {
+          "id": "A2:17",
+          "name": "Поджигатель",
+          "shown": 10,
+          "real_base": 4,
+          "fire_rules_attack": 4,
+          "real_text": "4 + огонь (5 / 16 тиков)"
+        }
+      ],
+      "mages_count": 14,
+      "mages_sample": [
+        {
+          "id": "A3:0",
+          "name": "Маг",
+          "shown": 10,
+          "real_base": 5,
+          "real_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)"
+        },
+        {
+          "id": "A3:3",
+          "name": "Фантом",
+          "shown": 10,
+          "real_base": 5,
+          "real_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)"
+        },
+        {
+          "id": "A3:13",
+          "name": "Руфин",
+          "shown": 10,
+          "real_base": 5,
+          "real_text": "огонь 5/16 тик. (0-1 предм.) или молния (2+ предм.)"
+        }
+      ],
+      "birds": [
+        {
+          "id": "A3:8",
+          "name": "Ворон",
+          "shown": 4,
+          "real_base": 3,
+          "real_text": "3"
+        },
+        {
+          "id": "A5:0",
+          "name": "Птица",
+          "shown": 4,
+          "real_base": 3,
+          "real_text": "3"
+        }
+      ],
+      "melee_count": 10
+    },
+    "towers": {
+      "formula_ok": true,
+      "scout_radius": 12,
+      "plain": {
+        "metal": 30,
+        "wood": 180,
+        "gold": 200,
+        "people": 4
+      },
+      "scout": {
+        "metal": 25,
+        "wood": 170,
+        "gold": 170,
+        "people": 4
+      },
+      "catapult": {
+        "metal": 35,
+        "wood": 195,
+        "gold": 200,
+        "people": 4
+      },
+      "ballista": {
+        "metal": 35,
+        "wood": 195,
+        "gold": 200,
+        "people": 4
+      },
+      "plain_attack": 4,
+      "plain_range": 9,
+      "catapult_attack": 10,
+      "ballista_attack": 10
+    },
+    "construction_times": {
+      "buildings_checked": 26,
+      "all_plus_one_interval": true,
+      "sample": [
+        {
+          "id": "A2:2",
+          "name": "Замок",
+          "limit": 127,
+          "interval": 4,
+          "unit_numbers_updates": 504,
+          "c80d_finish_updates": 508,
+          "delta_updates": 4,
+          "c80d_seconds": 27.9,
+          "unit_numbers_seconds": 27.68
+        },
+        {
+          "id": "A2:3",
+          "name": "Казарма",
+          "limit": 80,
+          "interval": 4,
+          "unit_numbers_updates": 316,
+          "c80d_finish_updates": 320,
+          "delta_updates": 4,
+          "c80d_seconds": 17.58,
+          "unit_numbers_seconds": 17.36
+        },
+        {
+          "id": "A2:6",
+          "name": "Шахта",
+          "limit": 70,
+          "interval": 10,
+          "unit_numbers_updates": 690,
+          "c80d_finish_updates": 700,
+          "delta_updates": 10,
+          "c80d_seconds": 38.45,
+          "unit_numbers_seconds": 37.9
+        },
+        {
+          "id": "A2:9",
+          "name": "Ферма",
+          "limit": 70,
+          "interval": 3,
+          "unit_numbers_updates": 207,
+          "c80d_finish_updates": 210,
+          "delta_updates": 3,
+          "c80d_seconds": 11.53,
+          "unit_numbers_seconds": 11.37
+        },
+        {
+          "id": "A2:13",
+          "name": "Башня",
+          "limit": 110,
+          "interval": 3,
+          "unit_numbers_updates": 327,
+          "c80d_finish_updates": 330,
+          "delta_updates": 3,
+          "c80d_seconds": 18.13,
+          "unit_numbers_seconds": 17.96
+        },
+        {
+          "id": "A2:25",
+          "name": "Забор",
+          "limit": 50,
+          "interval": 15,
+          "unit_numbers_updates": 735,
+          "c80d_finish_updates": 750,
+          "delta_updates": 15,
+          "c80d_seconds": 41.19,
+          "unit_numbers_seconds": 40.37
+        }
+      ]
+    },
+    "mine_stock": {
+      "per_cell": 2048,
+      "bag_debit": 100,
+      "bag_credit": 100,
+      "examples": [
+        {
+          "ore_cells": 1,
+          "raw_record_24": 2048,
+          "bags": 21,
+          "real_yield": 2100,
+          "diff_vs_shown": 52
+        },
+        {
+          "ore_cells": 2,
+          "raw_record_24": 4096,
+          "bags": 41,
+          "real_yield": 4100,
+          "diff_vs_shown": 4
+        },
+        {
+          "ore_cells": 3,
+          "raw_record_24": 6144,
+          "bags": 62,
+          "real_yield": 6200,
+          "diff_vs_shown": 56
+        },
+        {
+          "ore_cells": 5,
+          "raw_record_24": 10240,
+          "bags": 103,
+          "real_yield": 10300,
+          "diff_vs_shown": 60
+        }
+      ]
+    },
+    "tech_costs": {
+      "records": {
+        "16": {
+          "text": "Изобретение катапульты",
+          "cost": 500
+        },
+        "22": {
+          "text": "Изобретение конюшни",
+          "cost": 1000
+        },
+        "26": {
+          "text": "Изобретение балисты",
+          "cost": 500
+        }
+      },
+      "farm_hint_40": true
+    },
+    "constants": {
+      "hero_return_seconds": 30,
+      "auto_save_seconds": 300,
+      "return_points_every": 300,
+      "tribute_every": 10,
+      "tribute_tooltip_every": 10,
+      "smithy_price": [
+        60,
+        100,
+        200,
+        3
+      ],
+      "smithy_attack_step": 20,
+      "smithy_armour_step": 15,
+      "lesson_seconds": 30,
+      "second_rank": 40,
+      "third_rank": 80,
+      "mend_metal": 3,
+      "mend_wood": 3,
+      "rage_seconds": 5,
+      "bribe_limit": 50,
+      "bribe_times": 3,
+      "bribe_unpaid": -40,
+      "bribe_hurt": -25,
+      "bribe_watched": 50,
+      "bribe_again": 25,
+      "endless_goods": 99999,
+      "endless_people": 999,
+      "mutiny_soldier_threshold": 30,
+      "lab_discontent_drop": 625,
+      "war_discontent_drop": 2500
+    }
+  },
+  "errors": [
+    {
+      "id": "E01",
+      "where": "Ремейк: карточка и всплывающая подсказка Поджигателя",
+      "shown": "Удар 10 (из DAT[0x71]) и расчёт «упадёт за N ударов» от урона 10",
+      "actual": "Прямой удар огненного снаряда — 4 (OriginalFireRules.Attack = 4) + горение 5 ед. / 16 тиков; DAT[0x71]=10 — только фильтр целей 8B5E",
+      "source": "remake/Fighter.cs:11, scripts/OriginalFireRules.cs:12",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E02",
+      "where": "Ремейк: карточка и подсказка башен ремейка (катапульта, баллиста, разведчик)",
+      "shown": "Удар 4, Защита 3, Дальность 9 для всех четырёх видов башен (читается неизменённый Parameters обычной башни A2:13)",
+      "actual": "Башня с катапультой/баллистой стреляет через MachineTemplate с атакой 10; Башня разведчика не стреляет вообще (обзор 12 клеток)",
+      "source": "remake/Fighter.cs:8, scripts/SkirmishTowerKinds.cs:53",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E03",
+      "where": "Ремейк: карточка и подсказка магов/отшельников/фантомов (ARMY__03, 14 шаблонов)",
+      "shown": "Удар 10 (из DAT[0x71])",
+      "actual": "Огонь 5 ед. / 16 тиков (0–1 предмет) или молния (2+ предмета); DAT[0x71]=10 используется только как фильтр целей",
+      "source": "remake/Fighter.cs:10, scripts/SkirmishRufin.cs:14",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E04",
+      "where": "Ремейк: подсказка Ворона (A3:8) и Птицы (A5:0)",
+      "shown": "Удар 4 (из DAT[0x71])",
+      "actual": "Эффект 0x99 бьёт с силой 3 (DAT[0x71]=4 — только фильтр 8B5E)",
+      "source": "remake/Fighter.cs:11, data/unit_numbers.json",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E05",
+      "where": "Ремейк: карточка бойца и прогноз «упадёт за N ударов» (Fighter.Blows / TipLines)",
+      "shown": "Базовый урон/защита без учёта улучшений кузницы, активных умений и чита «Удар с одного попадания»",
+      "actual": "Кузница (ForgedBlow: +20%/ур. шанс ×2, +15%/ур. блок), активные умения (Щиты, Тяжёлый удар, Натиск, Засада) и чит OneBlow (1 удар убивает любого врага) меняют реальное число ударов",
+      "source": "remake/Fighter.cs:24, remake/InfoPages.cs:55, scripts/SkirmishSmithy.cs:182, scripts/SkirmishCheats.cs:44",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E06",
+      "where": "Ремейк: подсказка кнопки найма (DrawHint), очередь найма (DrawQueue) и F1-панель при чите «Бесплатные юниты»",
+      "shown": "Полная цена в ресурсах/людях и красное предупреждение «Не хватает ...»",
+      "actual": "UnpaidOrder делает найм игрока полностью бесплатным (списание 0); более того, отмена бесплатного заказа в CancelRecruitment/CancelOrderAt возвращает ресурсы, которые не списывались",
+      "source": "remake/RemakePanel.cs:497, remake/RemakePanel.cs:411, scripts/SkirmishProduction.cs:255",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E07",
+      "where": "Ремейк: значок «Не хватает на жалованье» (Unrest)",
+      "shown": "«Не хватает на жалованье: N» / «Если его не выплатить, люди взбунтуются.» при любом числе бойцов, когда золото + прогноз < 0",
+      "actual": "В 21E99 (OriginalAiSquads.Collect) мятеж (счётчик +73h = 0x2711) включается только если бойцов строго больше 30 (U32(ai, 0x19ed) > 0x1e); при 1..30 бойцах золото просто обнуляется без мятежа",
+      "source": "remake/Unrest.cs:14, scripts/OriginalAiSquads.cs:1971",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E08",
+      "where": "Ремейк: подсказка значка мятежа при недовольстве > 10000 (Unrest)",
+      "shown": "«Успокоит их только исследование: сразу на 6 %.»",
+      "actual": "Во-первых, не только исследование: объявление войны (WarPenalty, F000) снимает 2500 (25 %), в 4 раза больше исследования; во-вторых, исследование снимает 0x271 = 625 (6.25 %, усечено до 6 %), и при недовольстве > 10625 одного исследования недостаточно",
+      "source": "remake/Unrest.cs:13, scripts/OriginalLabResearch.cs:44, scripts/SkirmishMutiny.cs:17",
+      "severity": "ошибка"
+    },
+    {
+      "id": "E09",
+      "where": "Ремейк: подсказки кузницы (UpgradeHint) и умений (LessonHint) при чите «Мгновенный наём» (FastUnits)",
+      "shown": "Полное время ковки (60 / 90 / 120 с) и изучения умения (30 с)",
+      "actual": "Чит FastUnits мгновенно завершает и улучшения кузницы (StepSmithies), и изучение умений (StepLessons) за 1 обновление",
+      "source": "remake/SmithyPanel.cs:59, remake/SkillPanel.cs:86, scripts/SkirmishSmithy.cs:159, scripts/SkirmishSkills.cs:133",
+      "severity": "расхождение"
+    },
+    {
+      "id": "E10",
+      "where": "Ремейк: подсказка умения смешанного отряда (SkillHint)",
+      "shown": "В заголовке «ступени 1–3», но текст эффекта и перезарядка выводятся только для высшей ступени (best = ranks[^1])",
+      "actual": "Каждый боец применяет умение со своей ступенью (пороги опыта 40 и 80) и своей перезарядкой; бойцы ступени 1–2 слабее и перезаряжаются дольше",
+      "source": "remake/SkillPanel.cs:70, scripts/SkirmishSkills.cs:85",
+      "severity": "расхождение"
+    },
+    {
+      "id": "E11",
+      "where": "Ремейк: описание умения катапульты «Дробь» (SkillText)",
+      "shown": "«Россыпь N×N клеток: по людям, не по зданиям»",
+      "actual": "ScatterStones всё же наносит зданиям в области N×N по 1 ед. урона (victim.Structure ? 1 : ...), а не 0; по бойцам вне центральной клетки урон ограничен 6 ед. (в центре — 10)",
+      "source": "scripts/SkirmishSkills.cs:68, scripts/SkirmishSkills.cs:323",
+      "severity": "расхождение"
+    },
+    {
+      "id": "E12",
+      "where": "Ремейк: карточка шахты «осталось N» (Foreman.Stock)",
+      "shown": "Сырое поле Record[0x24] (2048 на 1 клетку руды, кратно 2048); на последнем остатке <100 показывает, например, «осталось 48»",
+      "actual": "Каждый мешок списывает до 100 (обнуляя остаток <100), но всегда начисляет полные +100 ресурса (OriginalOreRules.Extract/Credit): 1 клетка даёт 21 мешков = 2100 ресурса (+52 к показанному)",
+      "source": "remake/RemakePanel.cs:363, remake/Foreman.cs:23, scripts/OriginalMineRules.cs:15, scripts/OriginalOreRules.cs:80",
+      "severity": "расхождение"
+    },
+    {
+      "id": "E13",
+      "where": "Порт (отладочная панель F1): время стройки здания «Строится: N с»",
+      "shown": "Формат {ConstructionRemaining:0} с округляет < 0,5 с до «Строится: 0 с» на ещё строящемся здании (в отличие от Math.Ceiling в ремейке)",
+      "actual": "Здание ещё строится (до завершения остаётся до 9 обновлений); кроме того, реальный финиш C80D занимает DAT[45] × DAT[57] обновлений, что на 1 шаг DAT[57] дольше формулы (DAT[45]−1)×DAT[57] в unit_numbers.json",
+      "source": "scripts/SkirmishMain.cs:1496, scripts/SkirmishBuildingScripts.cs:110",
+      "severity": "расхождение"
+    }
+  ],
+  "port_rows": [
+    {
+      "place": "Верхняя полоса HUD",
+      "number": "Металл, золото, дерево, свободные люди (красным)",
+      "source": "scripts/OriginalHud.cs:102 (Draw)",
+      "rule": "Текущие поля Skirmish.Metal / Gold / Wood / FreePeople (кошелёк игрока)",
+      "original": "LE:1 64F1 (SCREENS.SCR #0): те же 4 счётчика в том же порядке и цвете",
+      "status": "да"
+    },
+    {
+      "place": "Подсказка цены постройки/найма (нижняя строка)",
+      "number": "Металл, золото, дерево, люди (нули скрываются)",
+      "source": "scripts/OriginalHud.cs:297 (DrawPrice)",
+      "rule": "Skirmish.Price(template) → DAT[0x7C, 0x80, 0x84, 0x88] = data/unit_numbers.json cost_upfront",
+      "original": "LE:1 5CD9: тот же порядок иконок (x=AAh, шаг 46h) и те же DAT[7C..88]",
+      "status": "да"
+    },
+    {
+      "place": "Карточка одиночного объекта: полосы здоровья и опыта",
+      "number": "Здоровье Health/DAT[45] (цвет >½ зел., >¼ жёлт., иначе красн.) и опыт min(127, +16)/127",
+      "source": "scripts/OriginalHud.cs:368, scripts/OriginalStatusBarRules.cs:9",
+      "rule": "OriginalStatusBarRules (6DEF/63D8); у зданий опыт = 0 (поле +16 — счётчик стройки/ремонта)",
+      "original": "LE:1 6383..6422, 6DEF: те же формулы и цвета; для зданий оригинал не заполняет шкалу опыта",
+      "status": "да"
+    },
+    {
+      "place": "Очередь найма на правой панели",
+      "number": "Полоса прогресса Record[0x27] / InitialCondition (DAT[45])",
+      "source": "scripts/OriginalHud.cs:321 (DrawQueue)",
+      "rule": "OriginalProductionRules.Tick: прогресс 0..DAT[45], скрыт до оплаты (+15 == 0)",
+      "original": "LE:1 6423..64AD: та же полоса 80×9 (цвет 94h), скрывается до списания",
+      "status": "да"
+    },
+    {
+      "place": "Выделение нескольких юнитов (правая панель)",
+      "number": "«Выбрано: N»",
+      "source": "scripts/OriginalHud.cs:372",
+      "rule": "Game.Selection.Count — точное число выделенных объектов",
+      "original": "LE:1 59DE: в оригинале числа нет (только сетка портретов)",
+      "status": "да (добавка порта)"
+    },
+    {
+      "place": "Список лаборатории на карте",
+      "number": "Остаток золота текущего исследования (lab.Record[0x24]) и полная стоимость тем (TRE+7: 500 / 1000 / 500)",
+      "source": "scripts/OriginalHud.cs:235, scripts/SkirmishLab.cs:30",
+      "rule": "data/original_tech.json (катапульта 500, конюшня 1000, балиста 500); остаток = lab.Record[0x24]",
+      "original": "LE:1 54B4: в оригинале текстового списка цен нет, только ползунки учёных (+22) и скорости (+23) внутри экрана «Вход»",
+      "status": "да (добавка порта)"
+    },
+    {
+      "place": "Меню миссии (ползунки)",
+      "number": "Панорама (0..16) и скорость игры (GameSpeed − 0xEF, 0..15)",
+      "source": "scripts/OriginalHud.cs:113",
+      "rule": "Диапазоны оригинальных ползунков скорости прокрутки и тиков",
+      "original": "SCREENS.SCR #2: те же ползунки 0..16 и 0xEF..0xFE",
+      "status": "да"
+    },
+    {
+      "place": "Свиток победы (10 строк статистики)",
+      "number": "Золото, лес, металл, потери людей/построек свои и врага, покорено/уничтожено наций и поселений варваров",
+      "source": "scripts/OriginalMenus.cs:263, scripts/OriginalVictoryText.cs:18",
+      "rule": "Сводная запись кампании (+22h: 8 dword + 2 byte), сверено побайтно в Unicorn",
+      "original": "LE:1 1CCCD..1CE99: 100 % совпадение строк, смещений и порядка",
+      "status": "да"
+    },
+    {
+      "place": "Подсказка и строка режима «Тест»",
+      "number": "Автосохранение каждые 5 мин (таймер left/60:left%60), номер карты",
+      "source": "scripts/OriginalMenus.cs:197, scripts/SkirmishMain.cs:300",
+      "rule": "SkirmishMain.AutoSaveSeconds = 300 с; таймер отсчитывает Battle.Elapsed − _lastAutoSave",
+      "original": "В оригинале режима «Тест» нет",
+      "status": "да (добавка порта)"
+    },
+    {
+      "place": "Отладочная панель F1: время, защитники, здоровье, ферма, лесопилка, шахта",
+      "number": "Время mm:ss · ×Speed; защитники; Health/MaxHealth; поддержка фермы (DAT[78]=10); грузы лесопилки (+24); мешки шахты (Record[24]+99)/100",
+      "source": "scripts/SkirmishMain.cs:1483",
+      "rule": "Прямое чтение состояния мира; мешки шахты = ceil(Record[24]/100), точно соответствует числу ходок по +100 (OriginalOreRules)",
+      "original": "В оригинале панели F1 нет",
+      "status": "да (добавка порта)"
+    },
+    {
+      "place": "Отладочная панель F1: стройка здания («Строится: N с»)",
+      "number": "ConstructionRemaining в формате :0 (округление к ближайшему целому)",
+      "source": "scripts/SkirmishMain.cs:1496",
+      "rule": "StepConstructionScript: ((DAT[45]−hp+1)×DAT[57]−ctr)/TicksPerSecond; при <0,5 с показывает «0 с» до завершения (E13)",
+      "original": "В оригинале таймера в секундах нет",
+      "status": "нет (E13)"
+    },
+    {
+      "place": "Отладочная панель F1: население и прирост",
+      "number": "Поддержка ферм, нагрузка, «Пополнение через ceil(s) с»",
+      "source": "scripts/SkirmishMain.cs:1504, scripts/SkirmishPopulation.cs:12",
+      "rule": "OriginalPopulationRules.GrowthPeriod(FarmSupport) / (2 × TicksPerSecond) пока FreePeople + Used < Limit",
+      "original": "В оригинале таймера прироста нет (правило D40C то же)",
+      "status": "да (добавка порта)"
+    },
+    {
+      "place": "Отладочная панель F1: цены кнопок и возврат при отмене очереди",
+      "number": "Цены (PriceText), «Не хватает ...», подсказка возврата («люди целиком, материалы пропорционально прогрессу»)",
+      "source": "scripts/SkirmishMain.cs:1526, scripts/OriginalProductionRules.cs:54",
+      "rule": "В порте (без читов) совпадает с AA76 (люди целиком, (cost&255)*progress/limit); в ремейке с читом FreeUnits показывает цену и нехватку для бесплатных юнитов (E06)",
+      "original": "В оригинале подсказки возврата нет (формула AA76 та же)",
+      "status": "да в порте / нет с FreeUnits (E06)"
+    }
+  ],
+  "remake_rows": [
+    {
+      "place": "Верхняя полоса: скорости и запасы",
+      "number": "Кнопки ×½, ×1, ×2, ×4; металл, дерево, золото, люди",
+      "source": "remake/RemakePanel.cs:261, remake/RemakeOverlay.cs:65",
+      "rule": "RemakeOverlay.Speeds = [.5, 1, 2, 4]; кошелёк игрока Battle.Metal / Wood / Gold / FreePeople",
+      "status": "да"
+    },
+    {
+      "place": "Верхняя полоса: прогноз сбора дани и жалованья",
+      "number": "«Дань M:SS», дельты +2·люди (металл/дерево), ±(8·люди − 16·бойцы) (золото)",
+      "source": "remake/RemakePanel.cs:271, scripts/SkirmishAi.cs:496",
+      "rule": "21E99 (OriginalAiSquads.Collect): каждые 8192 полушага (4096 обновлений ≈ 225 с), +2/+2/+8 за свободного, −16 за бойца (по переписи +19ED раз в 32 хода)",
+      "status": "да"
+    },
+    {
+      "place": "Подсказка дани и кнопка «Собрать дань сейчас»",
+      "number": "Золото +8·люди, металл/дерево +2·люди, жалованье −16·бойцы (men = wages/16), откат 10 обычных сборов",
+      "source": "remake/TributePanel.cs:15, scripts/SkirmishTribute.cs:11",
+      "rule": "Skirmish.TributeNow, WagesNow, CollectTribute (TributeEvery = 10, сбрасывается на каждом обычном сборе 21E99)",
+      "status": "да"
+    },
+    {
+      "place": "Значок «Не хватает на жалованье»",
+      "number": "«Не хватает на жалованье: −(Gold + gold)» и предупреждение о мятеже",
+      "source": "remake/Unrest.cs:12",
+      "rule": "Сумма дефицита верна, но 21E99 поднимает мятеж (+73h = 0x2711) только при > 30 бойцах; при ≤ 30 бойцах мятежа нет (E07)",
+      "status": "нет (E07)"
+    },
+    {
+      "place": "Значок недовольства и мятежа",
+      "number": "Процент min(100, discontent/100) %; «только исследование: сразу на 6 %»",
+      "source": "remake/Unrest.cs:13",
+      "rule": "Порог мятежа > 10000 (100 %); исследование снимает 625 (6.25 %), а война (WarPenalty) — 2500 (25 %) — не «только исследование» (E08)",
+      "status": "нет (E08)"
+    },
+    {
+      "place": "Портрет героя: возврат и «Осторожный герой»",
+      "number": "Таймер возврата ceil(HeroReturnsIn) (старт 30 с); порог «при трети здоровья»",
+      "source": "remake/RemakePanel.cs:296, scripts/SkirmishExtraRules.cs:10, remake/CarefulHero.cs:14",
+      "rule": "HeroReturnSeconds = 30 с; CarefulHero отходит при Health × 3 ≤ MaxHealth (≤ 1/3 здоровья)",
+      "status": "да"
+    },
+    {
+      "place": "Счётчики свободных рабочих, групп, оборотней и отряда",
+      "number": "IdleWorkers.Count, members.Count на вкладках 1–9, Turncoats.Count, «отряд из N», «выбрано таких: N», «раненых/опытных: N»",
+      "source": "remake/RemakePanel.cs:110, remake/BribePage.cs:63, remake/RemakeCommands.cs:72",
+      "rule": "Прямой подсчёт по живым объектам (Hurt: Health*2 < MaxHealth; Veteran: Record[16] >= 32)",
+      "status": "да"
+    },
+    {
+      "place": "Карточка одиночного объекта: здоровье, опыт, убийства, стройка",
+      "number": "Health / MaxHealth (цвет >60 % / >33 %); Опыт min(127,+16) из 127; Убито: N; Строится, ещё ceil(s) с",
+      "source": "remake/RemakePanel.cs:338",
+      "rule": "Прямые поля объекта и Statistics.KillsOf; ConstructionRemaining = ((DAT[45]−hp+1)×DAT[57]−ctr)/TicksPerSecond (точный финиш C80D, на +1 шаг DAT[57] длиннее unit_numbers.json)",
+      "status": "да"
+    },
+    {
+      "place": "Карточка шахты",
+      "number": "«осталось N» (Foreman.Stock = Record[0x24]) и «Рабочих: M» (Foreman.Hands)",
+      "source": "remake/RemakePanel.cs:363, remake/Foreman.cs:23",
+      "rule": "Record[0x24] = cells × 2048; мешок даёт +100 даже за остаток <100, поэтому реальная добыча выше на +4..+56 ед. (напр. 2048 → 2100) (E12)",
+      "status": "нет (E12)"
+    },
+    {
+      "place": "Карточка бойца и подсказка при наведении (Fighter.Line / TipLines)",
+      "number": "«Удар A   Защита D   Дальность R» и «упадёт за N ударов»",
+      "source": "remake/Fighter.cs:8, remake/InfoPages.cs:48",
+      "rule": "Верно для обычных мечников/лучников/катапульт без бафов (дальность учитывает «Дальний выстрел»); неверно для Поджигателя (E01), башен ремейка (E02), магов (E03), птиц (E04), кузницы/умений/чита OneBlow (E05)",
+      "status": "нет (E01–E05)"
+    },
+    {
+      "place": "Очередь найма (DrawQueue) и подсказки кнопок найма/постройки (DrawHint)",
+      "number": "Прогресс % (Record[27]/DAT[45]), цены зданий/юнитов/башен/кузницы, «Держать K, сейчас H», «Не хватает ...»",
+      "source": "remake/RemakePanel.cs:407, remake/RemakePanel.cs:494",
+      "rule": "Цены зданий, башен (30/180/200/4, 25/170/170/4, 35/195/200/4) и кузницы (60/100/200/3) точны; при чите FreeUnits показывает цену и «Не хватает ...» для бесплатных юнитов (E06)",
+      "status": "нет с FreeUnits (E06)"
+    },
+    {
+      "place": "Кузница: подсказки улучшений и очередь ковки",
+      "number": "Цены/время (80/140/200 м, 150/250/400 з, 60/90/120 с; особые 100/100/300, 90 с), +20/40/60 % ×2 удар, 15/30/45 % блок, +1 клетка, +¼ скорости, таймер ceil(whole−done) с",
+      "source": "remake/SmithyPanel.cs:49, scripts/SkirmishSmithy.cs:69",
+      "rule": "Точно совпадает с SkirmishSmithy.UpgradeCost / StepSmithies / ForgedBlow; при чите FastUnits время 60/90/120 с остаётся в подсказке при мгновенной ковке (E09)",
+      "status": "да / расхождение с FastUnits (E09)"
+    },
+    {
+      "place": "Умения войск: кнопки, изучение, подсказки",
+      "number": "Цены 100–300 з, время изучения 30 с, пороги опыта 40/80, таймер перезарядки ceil(Wait), тексты 10 умений (3 ступени)",
+      "source": "remake/SkillPanel.cs:68, scripts/SkirmishSkills.cs:64",
+      "rule": "9 из 10 умений и цены/откаты точны для одного ранга; в смешанном отряде показывается только высшая ступень (E10), «Дробь» наносит зданиям 1 урон вопреки «не по зданиям» (E11), с FastUnits остаётся 30 с (E09)",
+      "status": "нет (E09–E11)"
+    },
+    {
+      "place": "Лаборатория ремейка (карточка и кнопки выбора)",
+      "number": "Прогресс (1−left/cost) %, остаток золота, стоимость 500/1000/500, требование «фермы на 40 жителей»",
+      "source": "remake/InfoPages.cs:34, scripts/SkirmishLab.cs:39",
+      "rule": "Точно совпадает с original_tech.json и SkirmishAi.cs (FarmSupport >= 40, особенность оригинала: верхняя граница 50)",
+      "status": "да"
+    },
+    {
+      "place": "Окно «Подкуп» (BribePage)",
+      "number": "Доли 10–50 %, основа 3× цены найма (металл+дерево+золото), поправки -40 % / +25 %·раз / +50 % / -25 %, итоговое золото",
+      "source": "remake/BribePage.cs:28, scripts/SkirmishBribe.cs:51",
+      "rule": "Все числа берутся напрямую из Skirmish.OfferBribe / BribePrice (металл+дерево+золото суммируются 1:1; CannotPay не учитывает предстоящий налог +8·люди, но совпадает с формулой цены)",
+      "status": "да"
+    },
+    {
+      "place": "Окно «В поход» (TrekPage)",
+      "number": "Номера карт, число бойцов (Fits / останутся), запасы «с собой» и «здесь» = stock / 2",
+      "source": "remake/TrekPage.cs:19, scripts/OriginalCampaignTransfer.cs:126",
+      "rule": "RoomFor и 106F4 (сдвиг >> 1 на обе стороны: при нечётном запасе 1 ед. теряется, как в оригинале)",
+      "status": "да"
+    },
+    {
+      "place": "Журнал: «Статистика» и «События»",
+      "number": "Ресурсы, доходы, траты, потери, бойцы, постройки, время (ч/мин/с), округление ≥ 1 000 000 → «N т»",
+      "source": "remake/CountPages.cs:23, remake/JournalPages.cs:72",
+      "rule": "Прямое чтение Statistics (запись LedgerLine); числа ≥ 1 000 000 усекаются до тысяч («т»)",
+      "status": "да"
+    },
+    {
+      "place": "Окно «Сохранения» и «Настройки» (Вид / Читы)",
+      "number": "Автосохранения каждые 5 минут, возраст сохранения, размер панели 80–120 %, названия 7 читов",
+      "source": "remake/RemakePanel.cs:468, remake/ReturnPoints.cs:8, remake/SettingsPages.cs:34, remake/CheatSettings.cs:11",
+      "rule": "ReturnPoints.Every = 300 с; EndlessStores наполняет до 99999/999; границы дальности Reach = DAT[72] и ScoutRadius = 12",
+      "status": "да"
+    }
+  ]
+}
