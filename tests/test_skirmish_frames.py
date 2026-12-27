@@ -5,6 +5,18 @@ from PIL import Image
 
 
 class SkirmishFramesTests(unittest.TestCase):
+    def test_no_frame_lies_on_another(self):
+        root=Path(__file__).resolve().parents[1]/'assets/imported'
+        data=json.loads((root/'battle_frames.json').read_text(encoding='utf-8'));cells={}
+        for number,f in enumerate(data['frames']):
+            for y in range(f['y']//16,(f['y']+f['height']-1)//16+1):
+                for x in range(f['x']//16,(f['x']+f['width']-1)//16+1):cells.setdefault((f['page'],x,y),[]).append(number)
+        for many in cells.values():
+            for k,a in enumerate(many):
+                for b in many[k+1:]:
+                    p,q=data['frames'][a],data['frames'][b]
+                    self.assertFalse(p['x']<q['x']+q['width'] and q['x']<p['x']+p['width'] and p['y']<q['y']+q['height'] and q['y']<p['y']+p['height'],(p,q))
+
     def test_all_worker_strike_frames_are_bundled(self):
         root=Path(__file__).resolve().parents[1]/'assets/imported'
         data=json.loads((root/'battle_frames.json').read_text(encoding='utf-8'))
