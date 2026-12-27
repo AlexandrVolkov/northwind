@@ -316,6 +316,15 @@ public partial class TestRunner
         Check(b.QueueWorker(), "A worker is ordered"); for (int k = 0; k < 900 && !counts.Sum(-1, false).Units.ContainsKey("Рабочий"); k++) b.Advance(1.01 / b.Rules.TicksPerSecond); fallen.Record[0x19] = 0; for (int k = 0; k < 20; k++) b.Advance(1.01 / b.Rules.TicksPerSecond);
         counts.Tick(1); var sum = counts.Sum(-1, false); Check(sum.Units["Рабочий"][0] == 1 && sum.Units["Ополченец"][1] == 1 && counts.Now(-1).Units["Ополченец"] == stood - 1, $"One is made, one has died ({string.Join("; ", sum.Units.Select(u => u.Key + " " + string.Join(" ", u.Value)))})");
         Check(sum.Of(Statistics.Row.Army)[2] < 0 && sum.Of(Statistics.Row.Dead)[2] < 0 && sum.Seconds > 5, $"They have their price ({sum.Of(Statistics.Row.Army)[2]}, {sum.Of(Statistics.Row.Dead)[2]}, {sum.Seconds})");
+        // Who has killed how many: by the hand, by an arrow (by a stone: remake-towers).
+        var ground = b.PlayerCastle.Cell + new Vector2I(4, 5); var killers = new List<SkirmishActor>(); var relations = b.Diplomacy.Hostile.ToArray(); b.Diplomacy.Hostile[me] |= 1u << b.Rules.EnemySlot; b.Diplomacy.Hostile[b.Rules.EnemySlot] |= 1u << me;
+        foreach (int kind in new[] { 0, 1 })
+        {
+            b.Hold(killers.Select(a => a.Id)); ground += new Vector2I(0, 2); var killer = b.SpawnForTest(kind, ground, 0); var foe = b.SpawnForTest(10, ground + new Vector2I(kind == 1 ? 4 : 1, 0), 1); foe.Record[3] = (byte)b.Rules.EnemySlot; int before = counts.Sum(-1, false).Slain; b.Attack([killer.Id], foe.Id);
+            for (int k = 0; k < 1500 && foe.Alive; k++) { b.Advance(1.01 / b.Rules.TicksPerSecond); killer.Record[0x19] = 100; } for (int k = 0; k < 30; k++) b.Advance(1.01 / b.Rules.TicksPerSecond);
+            Check(!foe.Alive && counts.KillsOf(killer) == 1 && counts.Sum(-1, false).Slain == before + 1, $"{killer.Source.TemplateName} has killed one ({foe.Alive} {foe.Health} {foe.Removed} {foe.Cell} {killer.Cell} {killer.Health}, {counts.KillsOf(killer)}, {counts.Sum(-1, false).Slain - before})"); killers.Add(killer);
+        }
+        ControlGroups.SelectUnits(game, [.. killers.Select(a => a.Id)]); await RemakeShot("remake-kills"); game.SelectOne(killers[0].Id); await RemakeShot("remake-kills-one"); relations.CopyTo(b.Diplomacy.Hostile, 0);
         overlay.ShowJournal(4); for (int k = 0; k < 200; k++) b.Advance(1.01 / b.Rules.TicksPerSecond); await RemakeShot("remake-counts"); panel.Press(panel.CountScope(true).GetCenter(), MouseButton.Left); Check(overlay.CountsAll, "The whole campaign"); panel.Press(panel.CountRect(1).GetCenter(), MouseButton.Left); Check(overlay.CountsOf == 3, "The page of Илья"); await RemakeShot("remake-counts-foe"); panel.Press(panel.CountRect(0).GetCenter(), MouseButton.Left); overlay.CountsAll = false; overlay.ShowJournal(null);
 
         // A save keeps the journal, the groups, the rally point, the repeat, the march and the chain.
@@ -329,6 +338,14 @@ public partial class TestRunner
             Check(overlay.Marches.Marches(men[1].Id) && overlay.Chain.Patrols(men[2].Id) && overlay.Chain.Ahead(men[0].Id).SequenceEqual(steps) && steps.Count == 2, $"the march, the patrol and the chain ({steps.Count}, {overlay.Chain.Ahead(men[0].Id).Count})"); await Frames(3); Check(overlay.Journal.Entries.Count == lines.Count, "Nothing is told twice after the load");
             var man = now.Find(men[0].Id)!; for (int k = 0; k < 600 && overlay.Chain.Has(man.Id); k++) { now.Advance(2 / now.Rules.TicksPerSecond); overlay.TickOrders(); } Check((man.Cell - steps[1].Cell).Length() < 3, $"The chain goes on to its end ({man.Cell}, {steps[1].Cell})");
             var plain = SkirmishSave.Read(file) with { Extra = null }; SkirmishSave.Write(file, plain, now); Check(SkirmishSave.Read(file).Extra == null && game.LoadGame(file) && overlay.Journal.Entries.Count == 0 | overlay.Rally.Of(game.Battle.PlayerCastle.Id) == null, "A save of the port is loaded with an empty journal");
+            // The kills go with the men to the next map and back.
+            now = game.Battle; now.FrameBudgetMs = 0; overlay.Statistics.Tick(0); var hero = now.Hero; SkirmishActor? friend = now.SpawnForTest(1, hero.Cell + new Vector2I(1, 1), 0); friend.Record[0x16] = 60; var own = overlay.Statistics.Counts.Kills; own[1] = new() { [hero.Id] = 3, [friend.Id] = 7 };
+            foreach (int map in new[] { 2, 1 })
+            {
+                if (friend != null) { var to = CampaignEpisode.Load().PlaceOf(map)!.Value; var dos = new FileSaveDos(game.CampaignSavePath); Check(now.SendAheadForTest(friend, (byte)to.X, (byte)to.Y, 900, 900, dos), "A man goes ahead"); dos.Close(); }
+                Check(game.TravelTo(map), $"The leader goes to the map {map}"); overlay.Statistics.Tick(0); now = game.Battle; now.FrameBudgetMs = 0; var with = now.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Record[0x16] == 60 && a.Source.TemplateIndex == 1);
+                Check(overlay.Statistics.KillsOf(now.Hero) == 3 && with != null && overlay.Statistics.KillsOf(with) == 7, $"Their kills are with them on the map {map} ({overlay.Statistics.KillsOf(now.Hero)}, {(with == null ? "nobody" : overlay.Statistics.KillsOf(with))})"); friend = with;
+            }
         }
         finally { System.IO.File.Delete(file); }
     }

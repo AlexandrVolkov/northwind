@@ -42,8 +42,8 @@ public partial class RemakePanel
         var kinds = sum.Units.Keys.Union(now.Units.Keys).OrderByDescending(k => now.Units.GetValueOrDefault(k)).ThenByDescending(k => sum.Units.GetValueOrDefault(k)?.Sum() ?? 0).ThenBy(k => k).ToList();
         int[] Row_(string kind) { var n = sum.Units.GetValueOrDefault(kind) ?? new int[4]; return [now.Units.GetValueOrDefault(kind), n[0], n[1], n[2] + n[3]]; }
         var rows = kinds.Select(k => (Name: k, N: Row_(k))).ToList(); Men("Всего", [.. Enumerable.Range(0, 4).Select(c => rows.Sum(r => r.N[c]))], Gold);
-        foreach (var (name, n) in rows.Take(11)) Men(name, n, Ink);
-        y = Math.Max(y + 8, top + 22 + 12 * 23); Write("Постройки", new(left, y), 18, Dim, true); y += 25;
+        foreach (var (name, n) in rows.Take(10)) Men(name, n, Ink);
+        y = Math.Max(y + 8, top + 22 + 11 * 23); Write("Убито чужих бойцов", new(left, y), 18, Gold); Write(Number(sum.Slain), new(right, y), 18, Gold, false, true); y += 26; Write("Постройки", new(left, y), 18, Dim, true); y += 25;
         foreach (var (text, n) in new[] { ("Стоят сейчас", now.Buildings), ("Разрушены врагом", sum.Buildings[0]), ("Снесены вами", sum.Buildings[1]), ("Захвачены другими", sum.Buildings[2]) })
         { Write(mine || !text.EndsWith("вами") ? text : "Снесены хозяином", new(left, y), 18, Ink); Write(Number(n), new(right, y), 18, Ink, false, true); y += 23; }
         // The time.

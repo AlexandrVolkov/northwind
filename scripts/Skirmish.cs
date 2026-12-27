@@ -1625,7 +1625,8 @@ public sealed partial class Skirmish : IDisposable
         if (Find(reference) is { } standing) { struck.Add(standing); return (standing.Record, standing.Parameters); }
         return !Rules.OldFallenBlows && ActorOf(reference) is { } fallen ? (fallen.Record, fallen.Parameters) : (new byte[0x40], new byte[171]);
     }
-    private void StepStone(byte[] stone)
+    private void StepStone(byte[] stone) { _striker = ShotBy(stone); FlyStone(stone); _striker = 0; }
+    private void FlyStone(byte[] stone)
     {
         if (IsOwnScript(stone)) { StepRock(stone, _poolStep); return; }
         if (stone[0] == ArrowType) { StepArrow(stone); return; }
@@ -1643,7 +1644,7 @@ public sealed partial class Skirmish : IDisposable
                     var shot = new byte[0x22]; shot[5] = 1;
                     BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(7), sx); BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(0xc), sy);
                     EffectSound(shot, OriginalFireRules.Create(shot, ReadOnlySpan<byte>.Empty, tx, ty, width, height, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
-                    Stones.Add(shot); return shot;
+                    Shot(shot); Stones.Add(shot); return shot;
                 });
                 if (landed is var (bx, by))
                 {
@@ -1690,8 +1691,8 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>After one pass of the pool: the objects that the fire touched and that died.</summary>
     private void FinishStones()
     {
-        foreach (var burnt in _fireWorld?.Touched ?? []) if (!burnt.Alive && Actors.Contains(burnt) && !burnt.Dying) Kill(burnt);
-        _fireWorld?.Touched.Clear();
+        foreach (var burnt in _fireWorld?.Touched ?? []) if (!burnt.Alive && Actors.Contains(burnt) && !burnt.Dying) { _striker = BurntBy(burnt); Kill(burnt); _striker = 0; } else Wounded(burnt, BurntBy(burnt));
+        _fireWorld?.Touched.Clear(); _burntBy?.Clear();
     }
     /// <summary>The services of the stone script (85A) over the skirmish: the cell is struck by BD0F with the attack 0Ah of kind 2 on planes 0 and 1, the crater is CFAC AX = 300h.</summary>
     private sealed class StoneBridge(Skirmish battle, byte owner) : OriginalCatapultRules.IStoneWorld
@@ -1727,7 +1728,7 @@ public sealed partial class Skirmish : IDisposable
         {
             var actor = reference >= OldRecordIds ? battle.ActorOf(reference) : battle.Actors.FirstOrDefault(a => a.Id == reference);
             if (actor == null) return (new byte[0x40], new byte[171]);   // gone: reads as dead
-            Touched.Add(actor); return (actor.Record, actor.Parameters);
+            Touched.Add(actor); battle.Burnt(actor); return (actor.Record, actor.Parameters);
         }
         public (uint Reference, byte Terrain) Struck(uint x, uint y, byte layer)
         {
@@ -1749,7 +1750,7 @@ public sealed partial class Skirmish : IDisposable
             if (type == OriginalBurnRules.Embers) { OriginalBurnRules.CreateEmbers(effect); if (height is { } h) effect[0x11] = h; }
             else if (type == OriginalBurnRules.Small) { var outer = Current; Current = effect; OriginalBurnRules.Ignite(effect, this); Current = outer; }
             else return;
-            if (effect[0] != 0xff) battle.Stones.Add(effect);
+            if (effect[0] != 0xff) { battle.Shot(effect); battle.Stones.Add(effect); }
         }
         public void Sound(int id) => battle.EffectSound(Current, id);
         public void Scorch(byte x, byte y)
@@ -1790,7 +1791,8 @@ public sealed partial class Skirmish : IDisposable
         if (victim is { Alive: false }) Kill(victim);
     }
 
-    private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact)
+    private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact) { _striker = actor.Id; LandImpact(actor, target, impact); _striker = 0; }
+    private void LandImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return; // 9727 rejects points outside the map
         Effects.Add(new BattleEffect { From = actor.Position, To = new Vector2(impact.X, impact.Y), Team = actor.Team });
@@ -1818,7 +1820,7 @@ public sealed partial class Skirmish : IDisposable
             BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), impact.Y);
             EffectSound(arrow, OriginalArrowRules.Create(arrow, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
-            Stones.Add(arrow); return;
+            Shot(arrow); Stones.Add(arrow); return;
         }
         if (impact.Code >= 128 && (impact.Code & 0x7f) == OriginalCatapultRules.Stone)
         {
@@ -1827,7 +1829,7 @@ public sealed partial class Skirmish : IDisposable
             BinaryPrimitives.WriteUInt32LittleEndian(stone.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(stone.AsSpan(0xc), impact.Y);
             EffectSound(stone, OriginalCatapultRules.Create(stone, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
-            Stones.Add(stone); return;
+            Shot(stone); Stones.Add(stone); return;
         }
         if (impact.Code >= 128 && (impact.Code & 0x7f) == OriginalFireRules.Shot)
         {
@@ -1836,7 +1838,7 @@ public sealed partial class Skirmish : IDisposable
             BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(0xc), impact.Y);
             EffectSound(shot, OriginalFireRules.Create(shot, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
-            Stones.Add(shot); return;
+            Shot(shot); Stones.Add(shot); return;
         }
         if (impact.Code >= 128 && (impact.Code & 0x7f) == OriginalCatapultRules.Bolt)
         {
@@ -1845,7 +1847,7 @@ public sealed partial class Skirmish : IDisposable
             BinaryPrimitives.WriteUInt32LittleEndian(bolt.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(bolt.AsSpan(0xc), impact.Y);
             OriginalCatapultRules.CreateBolt(bolt, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
-            Stones.Add(bolt); return;
+            Shot(bolt); Stones.Add(bolt); return;
         }
         // 99h (10B3), 9Ch (129D), A1h (1481), A2h (14CE): the blow of a raven, of the bewitched warrior, of a wolf, of a bear; its AH = 0 strikes and turns into a spark. Any other type is only asked for.
         EffectRequests.Add((impact.Army, impact.Code, impact.X, impact.Y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
@@ -1914,12 +1916,13 @@ public sealed partial class Skirmish : IDisposable
     private void Kill(SkirmishActor target)
     {
         if (target.OldRecord) { EndOldRecord(target); return; }
+        BookSlain(target);
         if (StruckDown(target) || !Rules.OldLostShot && target.Collapsing) return;   // he falls in his own turn; a building in the countdown of its tail is dead already, a late arrow changes nothing (BFC9 asks for +19 > 0)
         Bury(target);
     }
     private void Bury(SkirmishActor target)
     {
-        LeaderContinuation(target); if (StruckDown(target)) DeathHead(target); Remove(target, true);
+        BledToDeath(target); LeaderContinuation(target); if (StruckDown(target)) DeathHead(target); Remove(target, true);
     }
     /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
     /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
