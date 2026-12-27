@@ -10,6 +10,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public AttackMove Marches { get; } = new(game);
     public RallyPoints Rally { get; } = new(game);
     public Producers Producers { get; } = new(game);
+    public Foreman Foreman { get; private set; } = null!;
     public OrderChain Chain { get; private set; } = null!;
     public RemakePanel Panel { get; private set; } = null!;
     public Alerts Alerts { get; } = new(game);
@@ -70,7 +71,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book); game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book); game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel);
     }
@@ -94,7 +95,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     private bool ToolArmed => game.PlacingBuilding || game.PlacingBridge || game.PendingOrder != 0;
 
     /// <summary>The empty workers without a job, in the order of the world.</summary>
-    public List<SkirmishActor> IdleWorkers() => game.Battle.Actors.Where(a => a.Team == 0 && a.Alive && a.Worker && a.JobText == "Без задания" && !a.Stepping && a.Goal == null).ToList();
+    public List<SkirmishActor> IdleWorkers() => game.Battle.Actors.Where(a => Foreman.Idle(a)).ToList();
     /// <summary>Selects the next idle worker and shows him.</summary>
     public bool NextIdleWorker()
     {
@@ -216,7 +217,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     }
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
-    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Chain.Tick(); Producers.Tick(); }
+    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Foreman.Tick(); Chain.Tick(); Producers.Tick(); }
     private static Vector2I CellOf(Vector2 world) => new((int)MathF.Floor(world.X / 32), (int)MathF.Floor(world.Y / 32));
     /// <summary>The clicks the port has no order for: «Атаковать» on the ground goes there fighting, the right button with a producer selected sets its rally point, the far end of a patrol, and with Shift every order that comes after the others.
     /// <paramref name="ground"/> takes the place for ground whoever stands there (Ctrl, the small map).</summary>
