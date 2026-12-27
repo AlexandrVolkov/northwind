@@ -174,7 +174,11 @@ public partial class OriginalHud : Node2D
     }
 
     /// <summary>The laboratory's research list: a status row, then one row per researchable item (text of the TRE record and its cost).</summary>
-    public Rect2 LabRowRect(int k) => new(262 + Shift, 105 + 22 * k, 198, 20);
+    public Rect2 LabRowRect(int k) => new(460 + Shift - LabWidth, 105 + 22 * k, LabWidth, 20);
+    /// <summary>The list of the laboratory (the port's own) is as wide as its longest line and grows to the left, away from the small map.</summary>
+    private float LabWidth => Math.Max(198, 8 + LabLines().Max(_font.Width));
+    internal IEnumerable<string> LabLines() => Game.LabRows().Select(row => $"{row.Text} {row.Cost}").Prepend(LabTitle);
+    private string LabTitle => Game.SelectedLab is { } lab && Game.Battle.Researching(lab) is { } r ? $"{r.Text}: {r.Remaining}" : "Лаборатория: выберите исследование";
     public Skirmish.ResearchRow? LabRowAt(Vector2 logical)
     {
         if (Game?.Battle == null || Game.SelectedLab == null || Game.LabDialog != null || MenuOpen || PanelHidden) return null;
@@ -236,7 +240,7 @@ public partial class OriginalHud : Node2D
     {
         var running = Game.Battle.Researching(lab);
         DrawRect(LabRowRect(0), new Color(.12f, .07f, .03f, .9f));
-        _font.Draw(this, LabRowRect(0).Position + new Vector2(4, 3), running is { } r ? $"{r.Text}: {r.Remaining}" : "Лаборатория: выберите исследование");
+        _font.Draw(this, LabRowRect(0).Position + new Vector2(4, 3), LabTitle);
         var rows = Game.LabRows();
         for (int k = 0; k < rows.Count; k++)
         {

@@ -126,6 +126,8 @@ public sealed class SkirmishRules
     public bool OldDragonFire { get; set; }
     /// <summary>Saves before the version 37: a squad of the AI that draws back (the state 6) was back in its former state after 16 updates, any slain bear gave its sinews to the nearest, the stone face threw from its own point (docs/world-sounds.md).</summary>
     public bool OldRetreat { get; set; }
+    /// <summary>Saves before the version 38: a capitulation gave the purse and the items to any taker (docs/tribute-surrender.md), a squad of workers took no order to fell at a cell without timber (docs/interface-sounds.md).</summary>
+    public bool OldSurrender { get; set; }
     /// <summary>The journals before the version 31: the troop of the player and its battle with the AI had the differences of docs/player-maps.md.</summary>
     public bool OldPlayerMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>

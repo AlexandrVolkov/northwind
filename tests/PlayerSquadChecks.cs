@@ -90,7 +90,9 @@ public partial class TestRunner
         for (int i = 0; i < 3000 && mill.ConstructionRemaining > 0; i++) battle.Advance(SquadStep); Check(mill.ConstructionRemaining == 0, "The sawmill is ready");
         battle.GatherTimber([workers[0].Id], tree); for (int i = 0; i < 4000 && workers[0].Record[0x31] != 3; i++) battle.Advance(SquadStep); Check(workers[0].LastJob != null && workers[0].Record[0x31] == 3, "One of them has a job of its own and carries a load");
         byte id = battle.FormSquad(workers.Select(w => w.Id)).Squad; var rest = States();
-        Check(!battle.SquadTimber(id, battle.PlayerCastle.Cell) && battle.PlayerSquad(id)[2] == 0, "No order without a tree");
+        battle.Rules.OldSurrender = true; Check(!battle.SquadTimber(id, battle.PlayerCastle.Cell) && battle.PlayerSquad(id)[2] == 0, "The journals before the version 38: no order without a tree"); battle.Rules.OldSurrender = false;
+        Check(!battle.SquadTimber(id, new(-1, 0)) && battle.PlayerSquad(id)[2] == 0, "50F4: no order outside the map");
+        Check(battle.SquadTimber(id, battle.PlayerCastle.Cell) && battle.PlayerSquad(id)[2] == 9 && States().SequenceEqual(rest), "1F62B does not ask for a tree: the squad takes any place of the map");
         Check(battle.SquadTimber(id, tree) && States().SequenceEqual(rest), "50F4 for a group writes no member");
         var q = battle.PlayerSquad(id).ToArray(); int w0 = battle.Map.Width, h0 = battle.Map.Height;
         Check(q[2] == 9 && q[5] == 1 && q[0x4b] == 2 && q[0x1f] == 0 && BitConverter.ToUInt32(q, 0x0f) == 0 && q[0x4d] == Math.Max(0, tree.X - 5) && q[0x4e] == Math.Max(0, tree.Y - 5) && q[0x4f] == Math.Min(w0, tree.X + 5) - 1 && q[0x50] == Math.Min(h0, tree.Y + 5) - 1,

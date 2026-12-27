@@ -173,8 +173,9 @@ public partial class OriginalMenus : Node2D
                     if (EditingSlot != k && _slotTitles.TryGetValue(k, out var title))
                     {
                         if (LoadArea(k).HasPoint(_mouse)) DrawRect(LoadArea(k), new Color(.4f, 1, .4f, .15f));
-                        _hudFont.Draw(this, new Vector2(326, 177 + 25 * k), "Загрузить:");
-                        _hudFont.Draw(this, new Vector2(326, 188 + 25 * k), title);
+                        var (above, below) = SlotLines(title, _hudFont.Width);
+                        _hudFont.Draw(this, new Vector2(326, 174 + 25 * k), above);
+                        _hudFont.Draw(this, new Vector2(326, 187 + 25 * k), below);
                     }
                     if (EditingSlot == k) _menuFont.Draw(this, new Vector2(326, 173 + 25 * k), TypedName + (((int)(_ticks / 18) & 1) == 0 ? "_" : ""));
                 }
@@ -208,6 +209,13 @@ public partial class OriginalMenus : Node2D
             DrawTextureRectRegion(Tex(cursor.Atlas), new Rect2(_mouse, 32, 32), cursor.Region(0));
     }
 
+    /// <summary>The title of a save in two lines of the slot: the name (cut when it is too long), then the map and the time.</summary>
+    internal static (string Above, string Below) SlotLines(string title, Func<string, int> width)
+    {
+        const int Room = 158; int at = title.LastIndexOf(" к.", StringComparison.Ordinal);
+        string Cut(string text) { if (width(text) <= Room) return text; while (text.Length > 1 && width(text + "...") > Room) text = text[..^1]; return text + "..."; }
+        return at < 0 ? ("Загрузить:", Cut(title)) : (Cut("Загрузить: " + title[..at]), Cut(title[(at + 1)..]));
+    }
     /// <summary>The titles of the saves in the slots (the text of the slot record 0x99 is not read: the title kept in the record of the port).</summary>
     private void ReadSlotTitles()
     {

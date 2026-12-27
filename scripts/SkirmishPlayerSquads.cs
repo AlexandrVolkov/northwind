@@ -79,7 +79,7 @@ public sealed partial class Skirmish
     public bool SquadTimber(byte id, Vector2I cell)
     {
         LogOrder("SquadTimber", null, id, cell.X, cell.Y);
-        if (Paused || Outcome != "" || !Harvestable(cell)) return false;
+        if (Paused || Outcome != "" || !(Rules.OldSurrender ? Harvestable(cell) : Inside(cell))) return false;   // the place itself is not tested
         return Commit(id, new(9, 0x58, 0x50f4), cell, default);
     }
     /// <summary>53D3 for a group: 1F71A, the state 10: 1F653 sends one idle worker into the mine every 32 steps while it has ore.</summary>
