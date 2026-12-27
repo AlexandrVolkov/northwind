@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "entry_address": "LE:1 1C4B5",
+  "caller_from_main_menu": {
+    "address": "LE:1 193EB",
+    "click_sound_when_not_demo": {
+      "address": "LE:1 193F4",
+      "bank": "MENU.FX",
+      "sound": 1,
+      "condition": "[4168] != 1"
+    },
+    "clears_4168_before_call": true,
+    "clears_input_after_return": [
+      "LE:1 1CC4E",
+      "LE:1 1CC71"
+    ]
+  },
+  "screen": {
+    "width": 640,
+    "height": 480,
+    "background_screen": 9,
+    "background_asset": "assets/imported/credits/background.png",
+    "palette": "FROM_AUT.PAL",
+    "content_rect": [
+      224,
+      90,
+      320,
+      180
+    ],
+    "hit_test_rule": "strict_interior",
+    "hit_test_address": "LE:1 18699",
+    "hit_test_formula": "x > rect.x and y > rect.y and x < rect.x + rect.w and y < rect.y + rect.h"
+  },
+  "timing": {
+    "timer_register": "[19E4]",
+    "timer_hz": 72.82605,
+    "tick_ms": 13.731,
+    "fade_retraces": 64,
+    "fade_address": "LE:1 194B2",
+    "cursor_step_ticks": 4,
+    "cursor_step_ms": 54.92,
+    "widget_anim_step_ticks": 3,
+    "widget_anim_step_ms": 41.19,
+    "video_step_ticks": 5,
+    "video_step_ms": 68.66,
+    "page_arrow_delay_ticks": 5,
+    "page_arrow_delay_ms": 68.66
+  },
+  "cursor": {
+    "init_address": "LE:1 18E65",
+    "step_address": "LE:1 3DB5",
+    "initial_position": [
+      320,
+      240
+    ],
+    "sprite_bank": "MENU.SPR",
+    "first_frame": 307,
+    "last_frame": 321,
+    "frame_count": 15,
+    "step_ticks": 4
+  },
+  "audio": {
+    "music": {
+      "changes_track": false,
+      "continues_from_main_menu": {
+        "bank": "MENU.FX",
+        "sound": 5,
+        "loop": true
+      },
+      "video_has_audio": false
+    },
+    "click_sound": {
+      "bank": "MENU.FX",
+      "sound": 1,
+      "mode_bx": "0x0101",
+      "helper": "LE:1 1CC32"
+    },
+    "six_click_sites": [
+      {
+        "address": "1C7F8",
+        "handler": "1C6F7",
+        "widget": "rules_next",
+        "when": "mode==3 and page<9 after 5 ticks"
+      },
+      {
+        "address": "1C90D",
+        "handler": "1C802",
+        "widget": "rules_prev",
+        "when": "mode==3 and page>0 after 5 ticks"
+      },
+      {
+        "address": "1C937",
+        "handler": "1C917",
+        "widget": "exit",
+        "when": "always on exit button activation"
+      },
+      {
+        "address": "1C94C",
+        "handler": "1C93E",
+        "widget": "authors_video",
+        "when": "mode!=1"
+      },
+      {
+        "address": "1C9F7",
+        "handler": "1C9ED",
+        "widget": "demo",
+        "when": "mode!=2"
+      },
+      {
+        "address": "1CA44",
+        "handler": "1CA3A",
+        "widget": "rules",
+        "when": "mode!=3"
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "id": "authors_video",
+      "label": "От авторов (видеоролик FROM.SMK)",
+      "le3": "DC9C",
+      "callback": "1C5D0",
+      "action": "1C93E",
+      "rect": [
+        122,
+        49,
+        64,
+        66
+      ],
+      "hotkey": {
+        "key": "F",
+        "scan_code": "0x0021"
+      },
+      "frames": {
+        "idle": 280,
+        "hover": 281,
+        "pressed": 282,
+        "assets": [
+          "assets/imported/credits/280.png",
+          "assets/imported/credits/281.png",
+          "assets/imported/credits/282.png"
+        ]
+      },
+      "state_parameters": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "target_mode": 1,
+      "click_sound_at": "1C94C"
+    },
+    {
+      "id": "demo",
+      "label": "Демонстрация (demo1.dem)",
+      "le3": "DCCD",
+      "callback": "1C5D0",
+      "action": "1C9ED",
+      "rect": [
+        123,
+        115,
+        64,
+        66
+      ],
+      "hotkey": {
+        "key": "L",
+        "scan_code": "0x0026"
+      },
+      "frames": {
+        "idle": 283,
+        "hover": 284,
+        "pressed": 285,
+        "assets": [
+          "assets/imported/credits/283.png",
+          "assets/imported/credits/284.png",
+          "assets/imported/credits/285.png"
+        ]
+      },
+      "state_parameters": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "target_mode": 2,
+      "click_sound_at": "1C9F7"
+    },
+    {
+      "id": "rules",
+      "label": "Правила (10 рукописных страниц)",
+      "le3": "DCFE",
+      "callback": "1C5D0",
+      "action": "1CA3A",
+      "rect": [
+        125,
+        182,
+        64,
+        66
+      ],
+      "hotkey": {
+        "key": "G",
+        "scan_code": "0x0022"
+      },
+      "frames": {
+        "idle": 286,
+        "hover": 287,
+        "pressed": 288,
+        "assets": [
+          "assets/imported/credits/286.png",
+          "assets/imported/credits/287.png",
+          "assets/imported/credits/288.png"
+        ]
+      },
+      "state_parameters": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "target_mode": 3,
+      "click_sound_at": "1CA44"
+    },
+    {
+      "id": "exit",
+      "label": "Выход в главное меню (закрывает вкладку и экран)",
+      "le3": "DD2F",
+      "callback": "1C5D0",
+      "action": "1C917",
+      "rect": [
+        41,
+        237,
+        64,
+        36
+      ],
+      "hotkey": {
+        "key": "D",
+        "scan_code": "0x0020"
+      },
+      "frames": {
+        "idle": 295,
+        "hover": 296,
+        "pressed": 296,
+        "assets": [
+          "assets/imported/credits/295.png",
+          "assets/imported/credits/296.png"
+        ]
+      },
+      "state_parameters": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "target_mode": 0,
+      "sets_escape_same_frame": true,
+      "click_sound_at": "1C937"
+    },
+    {
+      "id": "rules_prev",
+      "label": "Предыдущая страница правил",
+      "le3": "DD60",
+      "callback": "1C802",
+      "action": null,
+      "rect": [
+        215,
+        318,
+        45,
+        52
+      ],
+      "hotkeys": [
+        {
+          "key": "Up",
+          "scan_code": "0xE048"
+        },
+        {
+          "key": "PageUp",
+          "scan_code": "0xE049"
+        }
+      ],
+      "frames": {
+        "disabled": 289,
+        "enabled": 290,
+        "pressed": 291,
+        "assets": [
+          "assets/imported/credits/289.png",
+          "assets/imported/credits/290.png",
+          "assets/imported/credits/291.png"
+        ]
+      },
+      "enabled_when": "mode==3 and page>0",
+      "delay_ticks": 5,
+      "click_sound_at": "1C90D"
+    },
+    {
+      "id": "rules_next",
+      "label": "Следующая страница правил",
+      "le3": "DD91",
+      "callback": "1C6F7",
+      "action": null,
+      "rect": [
+        270,
+        318,
+        45,
+        52
+      ],
+      "hotkeys": [
+        {
+          "key": "Down",
+          "scan_code": "0xE050"
+        },
+        {
+          "key": "PageDown",
+          "scan_code": "0xE051"
+        }
+      ],
+      "frames": {
+        "disabled": 292,
+        "enabled": 293,
+        "pressed": 294,
+        "assets": [
+          "assets/imported/credits/292.png",
+          "assets/imported/credits/293.png",
+          "assets/imported/credits/294.png"
+        ]
+      },
+      "enabled_when": "mode==3 and page<9",
+      "delay_ticks": 5,
+      "click_sound_at": "1C7F8"
+    }
+  ],
+  "modes": {
+    "0_idle": {
+      "ddc6": 0,
+      "description": "Пустой экран «От авторов»: фон SCREENS #9 и 6 виджетов; стрелки правил неактивны (289/292)."
+    },
+    "1_authors_video": {
+      "ddc6": 1,
+      "source_file": "FROM.SMK",
+      "exported_asset": "assets/imported/video/authors.ogv",
+      "rect": [
+        224,
+        90,
+        320,
+        180
+      ],
+      "frames": 795,
+      "duration_seconds": 52.9947,
+      "repeat_count": 1,
+      "interruptible": true,
+      "step_ticks": 5,
+      "on_natural_end": "resets widget DC9C (frame 280, +12=0) and sets mode=0 without restoring content_rect (last frame remains until tab switch or Esc/RMB)",
+      "on_cancel": "calls 1CB69: restores content_rect from background, closes stream (16004), resets widget DC9C"
+    },
+    "2_demo": {
+      "ddc6": 2,
+      "demo_file": "demo1   .dem",
+      "flags_set": {
+        "4168": 1,
+        "ddc7": 1,
+        "a0a7": 0,
+        "a0a9": 0
+      },
+      "description": "Сразу выходит из экрана «От авторов» в ветку демонстрации главного цикла (LE:1 18810 → 307F)."
+    },
+    "3_rules": {
+      "ddc6": 3,
+      "rect": [
+        224,
+        90,
+        320,
+        180
+      ],
+      "text_source": "pre_rendered_sprites_no_string_table",
+      "page_count": 10,
+      "first_sprite": 297,
+      "last_sprite": 306,
+      "pages": [
+        {
+          "page": 0,
+          "sprite": 297,
+          "asset": "assets/imported/credits/297.png"
+        },
+        {
+          "page": 1,
+          "sprite": 298,
+          "asset": "assets/imported/credits/298.png"
+        },
+        {
+          "page": 2,
+          "sprite": 299,
+          "asset": "assets/imported/credits/299.png"
+        },
+        {
+          "page": 3,
+          "sprite": 300,
+          "asset": "assets/imported/credits/300.png"
+        },
+        {
+          "page": 4,
+          "sprite": 301,
+          "asset": "assets/imported/credits/301.png"
+        },
+        {
+          "page": 5,
+          "sprite": 302,
+          "asset": "assets/imported/credits/302.png"
+        },
+        {
+          "page": 6,
+          "sprite": 303,
+          "asset": "assets/imported/credits/303.png"
+        },
+        {
+          "page": 7,
+          "sprite": 304,
+          "asset": "assets/imported/credits/304.png"
+        },
+        {
+          "page": 8,
+          "sprite": 305,
+          "asset": "assets/imported/credits/305.png"
+        },
+        {
+          "page": 9,
+          "sprite": 306,
+          "asset": "assets/imported/credits/306.png"
+        }
+      ],
+      "on_page_change": "restores content_rect (224,90,320,180) from background, then blits MENU.SPR[297 + page]"
+    }
+  },
+  "keys_and_exit": {
+    "escape_or_rmb": {
+      "address": "LE:1 1C56F",
+      "triggers": [
+        "Escape (scan 0x0001)",
+        "RightMouseButton ([194B] & 2)"
+      ],
+      "when_mode_nonzero": "closes current tab via 1CB69, sets mode=0, clears input (1C5AC); stays on Credits screen",
+      "when_mode_zero": "sets exit flag [DDC7]=1, clears input (1C5AC); leaves loop"
+    },
+    "exit_sequence": {
+      "address": "LE:1 1C53D..1C56E",
+      "steps": [
+        "Fade palette to black over 64 retraces and load MENU1.PAL (194B2)",
+        "Draw main menu background SCREENS #4 (1CC83) and copy to background buffer (1CCA6)",
+        "Re-initialize main menu cursor (18CE5)",
+        "Clear keyboard/mouse input (1C5AC) and reset [DDC7]=0",
+        "Return to main menu 1941A (which also calls 1CC4E and 1CC71)"
+      ]
+    }
+  },
+  "unicorn_verification": {
+    "scenarios_count": 6,
+    "verified_click_sites": [
+      "1C7F8",
+      "1C90D",
+      "1C937",
+      "1C94C",
+      "1C9F7",
+      "1CA44"
+    ],
+    "verified_rule_sprites_sequence": [
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      305
+    ],
+    "exit_button_exits_in_one_click": true
+  }
+}
