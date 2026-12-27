@@ -121,6 +121,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     /// <summary>The map takes orders: no window, pause, tool or campaign map in front of it.</summary>
     public bool MapActive => game.ReadyToPlay && !game.Battle.Paused && game.Battle.Outcome == "" && !game.CampaignMapOpen && !game.Hud.MenuOpen
         && !game.ManuscriptOpen && !game.InventoryActive && game.LabDialog == null && game.Messages is not { Open: true };
+    /// <summary>A building or a line of the castle's or the factory's list is in the hand; the castle of the leader and the pit of a worker are single.</summary>
+    private bool Building => game.PlacingBuilding && !game.PlacingLeader || game.PlacingBridge;
     private bool ToolArmed => game.PlacingBuilding || game.PlacingBridge || game.PendingOrder != 0 || Panel.Commands.Aiming != null;
 
     /// <summary>The empty workers without a job, in the order of the world.</summary>
@@ -275,9 +277,9 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             if (button == MouseButton.Left) { if (Rebuild.Order(lost) is { } why) Tell(why); else { game.InterfaceSound(SkirmishMain.SiteSound); Tell($"Строится снова: {lost.Title}"); } return true; }
             if (!game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Structure: false })) { Rebuild.Drop(lost); return true; }
         }
-        if (button == MouseButton.Left && game.PlacingBuilding && !game.PlacementClear(CellOf(world)) && Plans.Take(CellOf(world))) { game.InterfaceSound(SkirmishMain.SiteSound); if (!queue) game.EndPlacement(); return true; }
+        if (button == MouseButton.Left && game.PlacingBuilding && !game.PlacementClear(CellOf(world)) && Plans.Take(CellOf(world))) { game.InterfaceSound(SkirmishMain.SiteSound); return true; }   // the tool stays in the hand
         if (button == MouseButton.Right && !ToolArmed && !ground && Plans.At(world) is { } plan && game.Pick(world) == null && !game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Structure: false })) { Plans.Drop(plan); return true; }
-        if (button == MouseButton.Left && queue && game.PlacingBuilding && !game.PlacingLeader) { _placeAgain = Panel.Commands.LastPlacement; return false; }   // the port places it
+        if (button == MouseButton.Left && Building) { _placeAgain = Panel.Commands.LastPlacement; return false; }   // the port places it
         if (button == MouseButton.Left && Panel.Commands.Aim is UnitAct.Retreat or UnitAct.Form)
         {
             bool back = Panel.Commands.Aim == UnitAct.Retreat; if (back) AttackMove.LeaveSquads(game.Battle, game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Structure: false }));
@@ -339,10 +341,12 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (game.Battle.CanChooseGift != _gift && (_gift = !_gift)) Tell($"Предводитель может выбрать умение: {KeySettings.Name("hero")} и кнопки над приказами");
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
-        {   // Shift with a building: the same tool once more. A refused place keeps the tool by itself.
+        {   // the same tool once more, until the right button or Esc. A refused place and the first end of a line keep it by themselves.
             _placeAgain = null;
-            if (!game.PlacingBuilding && game.Battle.Find(again.Producer) is { Alive: true } producer) { game.SelectOne(producer.Id); again.Start(); }
+            if (!Building && game.Battle.Find(again.Producer) is { Alive: true } producer) { game.SelectOne(producer.Id); again.Start(); }
         }
+        else if (!Building) Panel.Commands.ForgetPlacement();
+        else if (Panel.Commands.LastPlacement is { } held && !game.Selection.Contains(held.Producer)) game.EndPlacement();   // the player has chosen somebody else
         if (MapActive && Returns.Tick()) Tell($"Игра сохранена, вернуться: {KeySettings.Name("saves")}");
     }
 
