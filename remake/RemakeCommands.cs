@@ -2,7 +2,7 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
-public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None, byte? Research = null);
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None, byte? Research = null, SkillKind? Lesson = null);
 /// <summary>What the remake itself does with the selected units.</summary>
 public enum UnitAct { None, Heal, Veterans, Wounded, Trek, Together }
 
@@ -56,6 +56,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
             card.Add(new(9, "G", producers.Repeats(maker.Id) ? "Повтор заказов включён" : "Повторять заказы", null, null, true, producers.Repeats(maker.Id), Repeat: true));
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true));
+        AddLessons(card);
         if (First is { Structure: false }) for (int k = 0; k < card.Count; k++) card[k] = card[k] with { Key = KeySettings.Letter(card[k].Key) };   // the player's own letters
         return card;
     }
@@ -98,13 +99,14 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
 
     public bool Press(RemakeCommand command, bool many = false)
     {
-        if (!command.Enabled) return false;
+        if (!command.Enabled) return false; _aiming = null;
         if (command.Mending) return Single is { } building && game.Battle.SetAutoRepair(building, building.NoAutoRepair);
         if (command.Hold) { var men = Soldiers(); AttackMove.LeaveSquads(game.Battle, men); game.CancelOrder(); if (!game.Battle.Hold(men.Select(a => a.Id))) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Act != UnitAct.None) return Do(command.Act);
         if (command.Repeat) return producers.ToggleRepeat();
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); PatrolArmed = command.Patrol; return true; }
         if (command.Research is { } topic) { if (Single is not { } lab || game.Battle.ResearchRows().FirstOrDefault(r => r.Id == topic) is not { } row || !game.Battle.StartResearch(lab, row)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
+        if (command.Lesson is { } lesson) return PressLesson(lesson);
         if (command.Page >= 0) { _page = command.Page; return true; }
         if (command.Upgrade is { } upgrade) { if (Single is not { } forge || !game.Battle.Forge(forge, upgrade)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;
@@ -115,5 +117,5 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     }
     /// <summary>The button of a unit whose number the building can keep.</summary>
     public bool Keeps(RemakeCommand command) => command is { Item: { } item, Upgrade: null } && Single is { } producer && RallyPoints.Produces(producer) && IsUnit(producer, item);
-    public bool PressKey(string letter, bool many) => Card().FirstOrDefault(c => c.Key == letter) is { } command && Press(command, many);
+    public bool PressKey(string letter, bool many) => Card().FirstOrDefault(c => c.Key == letter) is { } command ? Press(command, many) : Skills().Find(b => b.Key == letter) is { } skill && PressSkill(skill);
 }

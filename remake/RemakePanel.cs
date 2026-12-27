@@ -145,6 +145,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (overlay.SettingsPage is { } page && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressSettings(p, page); return; }
         if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button != MouseButton.Left) return; int row = Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1); if (row >= 0 && returns[row].Own && SaveRect(row).HasPoint(p)) overlay.SaveInto(row); else overlay.Return(row); return; }
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
+        if (PressSkills(p, button)) return;
         if (button != MouseButton.Left) return;
         for (int k = 0; k < RemakeOverlay.Speeds.Length; k++) if (SpeedRect(k).HasPoint(p)) { overlay.SetSpeed(RemakeOverlay.Speeds[k]); return; }
         if (MenuRect.HasPoint(p)) { if (p.X >= 552) return; if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 242) overlay.OpenDiplomacy(); else if (p.X < 342) overlay.ToggleJournal(); else if (p.X < 426) game.ToggleCampaignMap(); else overlay.ToggleSettings(); return; }
@@ -220,7 +221,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawUnrest(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawTip();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawTip();
     }
     private void DrawWood()
     {
@@ -401,6 +402,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             else if (command.Mending) Cut($"army02_buttons", _armies[2].Buttons.Region(RepairButton), r, .96f, command.Armed ? light : light.Darkened(.5f));
             else if (command.Smithy) SmithyFace(r, light);
             else if (command.Upgrade is { } upgrade) UpgradePicture(upgrade, r, light, true);
+            else if (command.Lesson is { } lesson) LessonPicture(command, lesson, r, light);
             else if (command.Page >= 0) PagePicture(command.Page, r, light);
             else if (command.Research is { } topic) ResearchPicture(command, topic, r, light);
             else if (command.Act != UnitAct.None) ActPicture(command.Act, r, light);
@@ -461,7 +463,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     }
     private void DrawHint(RemakeCommand command)
     {
-        if (command.Upgrade is { } upgrade) { UpgradeHint(command, upgrade); return; }
+        if (command.Upgrade is { } upgrade) { UpgradeHint(command, upgrade); return; } if (command.Lesson is { } lesson) { LessonHint(command, lesson); return; }
         var price = command.Item is not { } item ? default : command.Smithy ? Skirmish.SmithyPrice : command.Tower != TowerKind.Plain ? game.Battle.TowerPrice(command.Tower) : Skirmish.Price(item.Template); string missing = command.Why != "" ? command.Why : command.Item != null ? game.Battle.MissingResources(price) : "";
         bool tip = missing == "" && Commands.Keeps(command); if (tip) missing = overlay.Producers.Wanted(game.Selection.Single(), command.Item!.TemplateIndex) is > 0 and var keep ? $"Держать {keep}, сейчас {overlay.Producers.Have(game.Battle.Find(game.Selection.Single())!, command.Item!.TemplateIndex)} (колесо мыши)" : "Колесо мыши: сколько держать всегда";
         bool priced = command.Item != null; float height = 40 + (priced ? 32 : 0) + (missing != "" ? 26 : 0), width = Math.Max(priced ? 352 : 300, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, missing, 17) + 32));

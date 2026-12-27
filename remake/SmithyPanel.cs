@@ -41,6 +41,7 @@ public partial class RemakePanel
     }
     private void PagePicture(int page, Rect2 r, Color light)
     {
+        if (page == 2) { SkillPicture(game.Battle.Find(game.Selection.Single()) is { } house ? RemakeCommands.Lessons(house)[0] : SkillKind.Shields, r, light); return; }
         SmithyFace(r, light); DrawRect(S(r), new Color(0, 0, 0, .35f)); var c = r.GetCenter(); if (page == 1) { Sign(UpgradeKind.Training, c, light); return; }
         var tint = Ready * light; DrawPolyline([ToScreen(c + new Vector2(6, -11)), ToScreen(c + new Vector2(-7, 0)), ToScreen(c + new Vector2(6, 11))], tint, 4 * Unit, true);
     }
