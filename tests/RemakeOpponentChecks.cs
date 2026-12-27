@@ -1,4 +1,5 @@
 using Godot;
+using System.Reflection;
 using Northwind;
 using Northwind.Remake;
 
@@ -31,21 +32,43 @@ public partial class TestRunner
                 var troops = new HashSet<SkirmishActor>();
                 int actions = 0, wave = 0, tick = 0;
                 double first = -1;
+                int attacker = -1;
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var paths = (Dictionary<int, (uint Goal, double Until, List<Vector2I> Path)>)
+                    typeof(Skirmish).GetField("_wavePath", flags)!.GetValue(b)!;
+                var sizes = (Dictionary<int, int>)typeof(Skirmish).GetField("_waveSize", flags)!.GetValue(b)!;
+                var active = new HashSet<int>();
+                GD.Print($"C148-start {tag} seconds={seconds}");
+                int launches = 0;
                 for (; b.Elapsed < seconds && b.Outcome == ""; tick++)
                 {
                     if (tick % 50 == 0) actions += OpponentOrders(b, careful, tick);
+                    active.Clear();
                     foreach (var a in b.Actors)
-                        if (a.Team == 0 && a.Alive && !a.Structure && !a.Worker && !a.Hero) troops.Add(a);
+                    {
+                        if (!a.Alive || a.Structure || a.Worker) continue;
+                        if (a.Detached) active.Add(a.Record[3]);
+                        if (a.Team == 0 && !a.Hero && a.Source.TemplateFile == "ARMY__02.DAT") troops.Add(a);
+                    }
                     long before = b.UpdatesRun;
                     b.Advance(1 / rules.TicksPerSecond);
                     if (b.UpdatesRun == before && b.Outcome == "") throw new InvalidOperationException($"C148 stalled {tag} {tick}");
-                    if (first < 0 && b.WavesLaunched > 0)
+                    if (b.WavesLaunched == launches) continue;
+                    var slots = b.Actors.Where(a => a.Detached && a.Alive && !a.Structure && !a.Worker)
+                        .Select(a => (int)a.Record[3]).Distinct().Where(slot => !active.Contains(slot)).ToList();
+                    Check(slots.Count == b.WavesLaunched - launches, $"C148 ambiguous launch {tag} tick={tick}");
+                    launches = b.WavesLaunched;
+                    foreach (int slot in slots)
                     {
+                        int target = paths.TryGetValue(slot, out var path) && b.Find(path.Goal) is {} goal ? goal.Record[3] : -1;
+                        GD.Print($"C148-wave {tag} time={b.Elapsed:F1} slot={slot} target={target} size={sizes[slot]}");
+                        if (first >= 0 || target != owner) continue;
                         first = b.Elapsed;
-                        wave = b.Actors.Count(a => a.Alive && a.Team != 0 && a.Detached);
+                        attacker = slot;
+                        wave = sizes[slot];
                     }
                 }
-                GD.Print($"C148 {tag} elapsed={b.Elapsed:F1} actions={actions} first={first:F1} wave={wave} troops={troops.Count} lost={troops.Count(a => !a.Alive)} stores={b.Resources} outcome={b.Outcome}");
+                GD.Print($"C148 {tag} elapsed={b.Elapsed:F1} actions={actions} first={first:F1} wave={wave} attacker={attacker} troops={troops.Count} lost={troops.Count(a => !a.Alive)} stores={b.Resources} outcome={b.Outcome}");
                 Check(actions > 0 && (b.Elapsed >= seconds || b.Outcome != ""), $"C148 inactive {tag}");
             }
         }
