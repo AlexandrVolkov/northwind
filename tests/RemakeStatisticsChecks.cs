@@ -31,7 +31,7 @@ public partial class TestRunner
                 var now = Purse(p); long metal = 0, wood = 0, gold = 0;
                 foreach (var l in lines)
                 {
-                    int sign = l.Kind is LedgerKind.Made or LedgerKind.Lost or LedgerKind.Demolished or LedgerKind.Passed or LedgerKind.MutinyEnds ? 0 : l.Kind == LedgerKind.MutinyBegins ? l.Slot == p ? -1 : l.Other == p ? 1 : 0 : l.Slot == p ? 1 : 0;
+                    int sign = l.Kind is LedgerKind.Made or LedgerKind.Lost or LedgerKind.Demolished or LedgerKind.Passed or LedgerKind.Left or LedgerKind.MutinyEnds ? 0 : l.Kind == LedgerKind.MutinyBegins ? l.Slot == p ? -1 : l.Other == p ? 1 : 0 : l.Slot == p ? 1 : 0;
                     metal += sign * l.Metal; wood += sign * l.Wood; gold += sign * l.Gold;
                 }
                 var due = (had[p].Item1 + metal, had[p].Item2 + wood, had[p].Item3 + gold);

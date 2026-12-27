@@ -7,6 +7,9 @@ public sealed class Alerts(SkirmishMain game)
     public sealed record Alert(string Text, Vector2 At, ulong Time, bool Bad);
     private const ulong Shown = 6000, Quiet = 10000, Kept = 90000;   // ms
     private const float HeroDanger = .35f;
+    /// <summary>So much ore is ten loads.</summary>
+    public const uint OreWarning = 1000;
+    private readonly Dictionary<uint, uint> _ore = []; private int _unrest;
     private readonly List<Alert> _alerts = [];
     private readonly Dictionary<uint, (int Health, bool Building)> _last = [];
     private Skirmish? _battle; private long _seen = -1; private int _jump; private ulong _jumped; private bool _heroLow, _heroFallen;
@@ -24,8 +27,8 @@ public sealed class Alerts(SkirmishMain game)
     public void Tick()
     {
         PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
-        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = _heroFallen = false; _struck = 0; }
-        _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
+        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _ore.Clear(); _unrest = b.PlayerDiscontent.Discontent; _heroLow = _heroFallen = false; _struck = 0; }
+        Forged(b, first); Taught(b, first); _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
             if (a.Team != 0 || a.Source.TemplateName == "Фантом") continue;   // a phantom fades by itself
@@ -33,7 +36,7 @@ public sealed class Alerts(SkirmishMain game)
             if (_last.TryGetValue(a.Id, out var old) && !first)
             {
                 if (a.Health < old.Health && !building) { PeaceBroken |= _struck == 0 || now - _struck > 30000; _struck = Math.Max(1, now); }
-                if (old.Building && !building && a.Alive) Add($"Построено: {a.Source.TemplateName}", a.Position, false);
+                if (old.Building && !building && a.Alive) Add($"Построено: {a.Title}", a.Position, false);
                 else if (a.Health < old.Health && !building && !view.HasPoint(a.Position) && !_alerts.Any(e => e.Bad && now - e.Time < Quiet && e.At.DistanceTo(a.Position) < 15 * 32))
                     Add(!a.Alive ? $"Потеря: {Name(a)}" : $"Атакуют: {Name(a)}", a.Position, true);
             }
@@ -41,9 +44,30 @@ public sealed class Alerts(SkirmishMain game)
         }
         foreach (uint gone in _last.Keys.Where(id => !present.Contains(id)).ToList()) _last.Remove(gone);
         bool awaited = b.HeroReturnsIn > 0; if (awaited && !_heroFallen) Add("Предводитель пал, он вернётся в замок", b.Hero.Position, true); else if (!awaited && _heroFallen && b.HasPlayer && b.Hero.Alive) Add("Предводитель вернулся", b.Hero.Position, false); _heroFallen = awaited;
+        foreach (var mine in b.Actors.Where(a => a is { Team: 0, Alive: true, ConstructionRemaining: <= 0 } && Skirmish.IsMine(a)))
+        {   // the ore is told of before it ends
+            uint left = Foreman.Stock(mine), had = _ore.GetValueOrDefault(mine.Id, left); _ore[mine.Id] = left; string ore = Skirmish.OreName(mine.Record[0x23]);
+            if (left == 0 && had > 0) Add($"Шахта пуста: {ore}", mine.Position, true); else if (left <= OreWarning && had > OreWarning) Add($"Руда кончается ({ore}): осталось {left}", mine.Position, true);
+        }
+        var (unrest, _) = b.PlayerDiscontent; if (unrest >= 5000 && _unrest < 5000) Add(unrest > 10000 ? "Люди готовы к мятежу!" : "Люди недовольны", b.PlayerCastle.Position, true); _unrest = unrest;
         bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
     }
-    private string Name(SkirmishActor a) => game.Hud.Leader(a)?.Name ?? a.Source.TemplateName;
+    private byte[] _taught = [];
+    /// <summary>A skill has been learned: told at the castle.</summary>
+    private void Taught(Skirmish b, bool first)
+    {
+        if (!b.Rules.Skills) return; var now = b.SkillState(); for (int k = 0; !first && k < now.Length && k < _taught.Length; k++) if (now[k] > _taught[k]) Add($"Изучено умение: {Skirmish.SkillName((SkillKind)k)}", b.PlayerCastle.Position, false); _taught = now;
+    }
+    private byte[] _forged = [];
+    /// <summary>A new level of the smithy: told at the smithy that is nearest to the leader's castle.</summary>
+    private void Forged(Skirmish b, bool first)
+    {
+        if (!b.Rules.Smithy) return; var now = b.SmithyState();
+        for (int k = 0; !first && k < now.Length && k < _forged.Length; k++)
+            if (now[k] > _forged[k] && b.Actors.Find(a => a.Team == 0 && Skirmish.IsSmithy(a)) is { } smithy) Add($"Кузница: {RemakeCommands.LevelName((UpgradeKind)k, now[k])}", smithy.Position, false);
+        _forged = now;
+    }
+    private string Name(SkirmishActor a) => game.Hud.Leader(a)?.Name ?? a.Title;
     /// <summary>Space: the place of the last event, pressed again within 3 s the one before it.</summary>
     public bool Jump()
     {

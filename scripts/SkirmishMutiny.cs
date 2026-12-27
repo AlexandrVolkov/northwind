@@ -37,6 +37,16 @@ public sealed partial class Skirmish
         }
     }
 
+    /// <summary>The discontent of the player's people (a mutiny may break out above 10000), and whether it grows because his army is strong and he has no living neighbour he has met.</summary>
+    public (int Discontent, bool Lonely) PlayerDiscontent
+    {
+        get
+        {
+            int p = Rules.PlayerSlot, count = Math.Min(_participantCount, _aiBlocks.Length); if (Rules.OldMutiny || !AiEnabled || _aiStates == null || p < 0 || p >= count || Cheat(SkirmishCheats.NoMutiny)) return default;
+            return ((int)U32(_aiBlocks[p], 0x73), U32(_aiBlocks[p], 0x19f1) >= 0x61a8 && !Enumerable.Range(0, count).Any(q => U32(_aiBlocks[q], 0x19f1) > 0x7cf && _aiBlocks[q][5] == 0 && Diplomacy.Relations[p, q] is 1 or 2 or 4));
+        }
+    }
+    internal void SetPlayerDiscontentForTest(uint value) => W32(_aiBlocks[Rules.PlayerSlot], 0x73, value);
     private ResourceQuad StoresOf(int slot) => slot == Rules.PlayerSlot ? Resources : AiResources(slot);
     /// <summary>117C5: half of the four stores and the units of the chain (+0Eh … +9), as long as half of the strength of the army (+19E9) pays for them (DAT[76]), go to the participant of 116BA; EDD5(0Fh) puts the war between the two.
     /// Buildings (DAT[40] bit 8) and the class 0Fh of DAT[41] (the leader) stay.</summary>

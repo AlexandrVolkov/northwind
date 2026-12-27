@@ -92,7 +92,7 @@ public sealed partial class Skirmish
     {
         if (Rules.OldAiMaps) EmptyCarrier(actor);
         OriginalBrainUpdate(actor);
-        actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
+        actor.JobText = actor.Mending != 0 ? "Чинит машину" : (actor.Record[0x14] & 7, actor.Record[0x31]) switch
         {
             (4, _) when (actor.Record[0x15] & 15) == 3 => "Ждёт и повторит попытку",
             (4, 0) => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту", (4, 3) => "Доставляет древесину", (4, var ore) => $"Несёт {OreName(ore)} в замок",
@@ -218,6 +218,7 @@ public sealed partial class Skirmish
         else if (impact is { } hit && (target != null || !Rules.OldLostShot)) ResolveImpact(actor, target, hit);   // 945C..948B: the shot and the blow go to the point +28/+2A of 93AD; nobody asks whether the target still lives
         if (!actor.Alive) { FallenLeader(actor); actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
+        GoOnRetreating(actor);
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
         BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
@@ -376,7 +377,7 @@ public sealed partial class Skirmish
                 case 0xd101:   // the class of the cell (CL, CH): the descriptor of its tile & F07h (the timber is 1)
                 {
                     int cell = g.Ch * battle.Map.Width + g.Cl;
-                    g.Eax = cell < battle.Map.Cells.Length ? OriginalForestryRules.Property(battle._properties, battle.Map.Cells[cell]) & 0xf07 : 0; return;
+                    g.Eax = cell < battle.Map.Cells.Length ? OriginalForestryRules.Property(battle._properties, battle.Map.Cells[cell]) & 0xf07 : 0; if (g.Eax == 0x801 && battle.Rules.ClearBushes && actor.Worker) g.Eax = 1; return;
                 }
                 case 0xc35f:   // the search for a tile of the class AL around the unit: the map of the skirmish stands in the data segment [18DE] width, [18E2] height, [18EE] the table of the cells
                 {
@@ -387,12 +388,14 @@ public sealed partial class Skirmish
                 case 0xcfac:   // AX = 201h, CX = 101h: the timber of the cell (DL, DH) is felled (the forest tile becomes ground); other stamps are not driven
                 {
                     if ((g.Eax & 0xffff) != 0x201 || (g.Ecx & 0xffff) != 0x101) throw new ActionNotDriven($"CFAC {g.Eax & 0xffff:X}/{g.Ecx & 0xffff:X}");
+                    if (battle.Bush(new Vector2I(g.Dl, g.Dh))) return;   // 123D3 follows and clears it
                     if (battle._terrainCatalog.ClearTimber(battle.Map.Cells, battle.Occupancy.Width, battle.Occupancy.Height, g.Dl, g.Dh) > 0) battle.TerrainRevision++;
                     battle.TreeFelled(new Vector2I(g.Dl, g.Dh)); return;
                 }
                 case 0x123d3:   // the worker takes the cargo AL: 3 is timber (the script 7F5 of ARMY__02: +0E = 0Bh, the carrier; A77 of ARMY__01: +0E = 10h)
                 {
                     if (g.Al != 3) throw new ActionNotDriven($"123D3 cargo {g.Al}");
+                    if (battle.ClearBush(actor)) { g.Zf = true; return; }
                     battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33]));   // every load: the falling tree may strike a worker in its cell (the flow adapter, user 22.11)
                     if (battle.WorkerScript(actor).Horde)
                     {
@@ -410,7 +413,7 @@ public sealed partial class Skirmish
                 case WoundOnlyHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;
                 case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
                 {
-                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3]));
+                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3], actor));
                     g.Eax = found.Enemies; g.Ebx = found.Others; g.Edi = found.Target; g.Zf = found.Target == 0; return;
                 }
                 case 0x43b0:   // the footprint of the unit at its place: EAX = its reference, 0 = removed
@@ -662,7 +665,7 @@ public sealed partial class Skirmish
             /// <summary>D895 (FS:17B): AL != 0 takes the radius of a unit that moves (DAT[72]); results: EDI the best target, EAX the count of enemies, EBX of the others (ZF = no target).</summary>
             public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode)
             {
-                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]), list => _collected = list);
+                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor), list => _collected = list);
                 return (found.Target != 0, found.Enemies, found.Others, found.Target);
             }
             private List<uint>? _collected;
@@ -672,7 +675,7 @@ public sealed partial class Skirmish
         }
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
-        public byte[] ObjectAt(uint pointer) => pointer == 0 && Capture ? PoolStart : Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= OldRecordIds and < OldRecordIds + 0x1000000 ? battle.ResolveMovementRecord(pointer) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        public byte[] ObjectAt(uint pointer) => pointer == 0 && Capture ? PoolStart : Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= OldRecordIds and < OldRecordIds + 0x1000000 ? battle.ResolveMovementRecord(pointer) : pointer is >= ArmyTemplateBase and < TemplateBase ? actor.Tuned != 0 && pointer == ArmyTemplateBase + (uint)actor.Record[0] * 0x10000 + (uint)actor.Record[0xe] * 0xab ? actor.Parameters : battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
         /// <summary>The bytes at the very start of the pool: the building whose +1C the tail of 42BB has cleared (4360..436E: the soldier inside has died) still counts, and CC0C / CBE3 add the pool's base to the 0. The first record stands
         /// one byte behind the base (docs/original-occupancy.md), so +3 there is its byte +2 and +19h its byte +18h.</summary>
         private byte[] PoolStart

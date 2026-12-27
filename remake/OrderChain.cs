@@ -36,7 +36,7 @@ public sealed class OrderChain(SkirmishMain game, AttackMove marches)
         var b = game.Battle; var units = Own(ids); var target = game.Pick(world);
         if (target != null && Skirmish.IsMine(target) && target.Team == 0 && units.Any(a => a.Worker)) return new(Kind.Mine, cell, target.Id);
         if (target != null && b.Attackable(target)) return new(Kind.Strike, cell, target.Id);
-        if (target == null && b.Harvestable(cell) && units.Any(b.CanFell)) return new(Kind.Timber, cell);
+        if (target == null && b.Fellable(cell) && units.Any(b.CanFell)) return new(Kind.Timber, cell);
         return new(Kind.Walk, cell);
     }
     /// <summary>Shift: the step comes after everything the units already do.</summary>

@@ -40,8 +40,12 @@ public partial class TestRunner : Node
                 case "hermit-things": HermitThingsChecks(); break;
                 case "remake": await RemakeChecks(); break;
                 case "remake-rules": await RemakeRuleChecks(); break;
+                case "remake-comforts": await RemakeComfortChecks(); break;
                 case "remake-look": await RemakeLook(); break;
                 case "remake-towers": await RemakeTowerChecks(); break;
+                case "remake-smithy": await RemakeSmithyChecks(); break;
+                case "remake-skills": await RemakeSkillsChecks(); break;
+                case "remake-bribe": await RemakeBribeChecks(); break;
                 case "remake-campaign": await RemakeCampaignChecks(); break;
                 case "remake-ai": RemakeAiChecks(); break;
                 case "remake-statistics": RemakeStatisticsChecks(); break;

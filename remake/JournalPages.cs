@@ -17,6 +17,7 @@ public partial class RemakePanel
     {
         for (int k = 0; k < Sheets.Length; k++) if (SheetRect(k).HasPoint(p)) { overlay.ShowJournal(k); return; }
         if (page == 0 && ParleyRect.HasPoint(p)) { overlay.ShowJournal(null); overlay.OpenDiplomacy(); return; }
+        if (page == 0 && BribeEntry.HasPoint(p) && game.Battle.Rules.Bribes) { overlay.ShowBribe(true); return; }
         if (page == 4) { PressCounts(p); return; }
         if (_lines.FirstOrDefault(l => l.Row.HasPoint(p)) is { Entry: { } entry }) { overlay.ShowJournal(null); game.FocusWorld(new(entry.X, entry.Y)); }
     }
@@ -50,7 +51,7 @@ public partial class RemakePanel
             if (journal.Talks.LastOrDefault(e => e.Who == people && e.Mine) is { } mine) Write($"Вы: {mine.Text}", new(at, y + 43), Fit(_font, $"Вы: {mine.Text}", 17, wide), Gold);
             y += 73;
         }
-        Choice(ParleyRect, "Переговоры", false); if (peoples.Count > shown) Write($"Колесо мыши листает, народов: {peoples.Count}", new(ReturnBox.End.X - 24, ParleyRect.Position.Y + 8), 18, Dim, false, true);
+        Choice(ParleyRect, "Переговоры", false); if (game.Battle.Rules.Bribes) Choice(BribeEntry, "Подкуп", false); if (peoples.Count > shown) Write($"Колесо мыши листает, народов: {peoples.Count}", new(ReturnBox.End.X - 24, ParleyRect.Position.Y + 8), 18, Dim, false, true);
     }
     private void DrawAims()
     {

@@ -79,7 +79,8 @@ public sealed partial class Skirmish
         WorkerRetryTick(worker);
         if (!HasTimberOrder(worker) || Felling(worker)) return;
         var tree = TreeOf(worker);
-        if (Harvestable(tree) && !TreeTakenByOther(worker, tree) && HasFreeApproach(worker, tree)) return;
+        if (worker.Clearing && tree == worker.Cell && !worker.Stepping && ClearBush(worker)) return;   // the bush is under his feet: the axe needs a neighbouring cell
+        if (Fellable(tree) && !TreeTakenByOther(worker, tree) && HasFreeApproach(worker, tree)) return;
         if (NearestFreeTree(worker, tree, 12) is { } next && next != tree) OrderWorker(worker, new(9, 0x58, 0x50f4), next);
     }
 
@@ -107,7 +108,7 @@ public sealed partial class Skirmish
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
                     var c = around + new Vector2I(dx, dy);
-                    if (!Harvestable(c) || TreeTakenByOther(worker, c) || !HasFreeApproach(worker, c)) continue;
+                    if (!(worker.Clearing ? Bush(c) : Harvestable(c)) || TreeTakenByOther(worker, c) || !HasFreeApproach(worker, c)) continue;
                     float d = ((Vector2)(c - worker.Cell)).LengthSquared();
                     if (d < bestDistance) { bestDistance = d; best = c; }
                 }
@@ -183,7 +184,7 @@ public sealed partial class Skirmish
         worker.IdleSince = Elapsed;
         if (job.Kind == WorkerJobKind.Mine) { WorkMine([worker.Id], job.Id); return; }
         var tree = job.Cell;
-        if (!Harvestable(tree))
+        if (!Fellable(tree))
         {
             Vector2I? near = null;
             for (int r = 1; r <= 14 && near == null; r++)

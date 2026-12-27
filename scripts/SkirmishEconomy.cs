@@ -157,7 +157,7 @@ public sealed partial class Skirmish
     {
         // Sawmills and mines may be raised anywhere on the map (user, 22.11); the other buildings keep the radius around the castle.
         bool anywhere = !NearCastleOnly(template);
-        if (!Inside(cell) || !PlayerCastle.Alive || (!anywhere && (new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16)).DistanceTo(PlayerCastle.Position) > Rules.Economy.BuildRadius))
+        if (!Inside(cell) || !PlayerCastle.Alive || (!anywhere && !InReach(new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16))))
             return new(ConstructionPlacementStatus.Rejected);
         var parameters = template.Construction;
         var result = OriginalConstructionRules.ProbePlacement(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells,
@@ -249,9 +249,9 @@ public sealed partial class Skirmish
         var factory = PlaceIndex(index, cell);
         Log(index == 15 ? "Завод строится. Мосты и башни строят через него." : index == 14 ? "Ворота строятся." : "Башня строится."); return factory;
     }
-    private SkirmishActor PlaceIndex(int index, Vector2I cell)
+    private SkirmishActor PlaceIndex(int index, Vector2I cell, bool smithy = false)
     {
-        var factory = NewEconomyActor(index, cell, false);
+        var factory = NewEconomyActor(index, cell, false); factory.Smithy = smithy;
         factory.ConstructionDuration = factory.ConstructionRemaining = factory.Template.InitialCondition * Math.Max(1, (int)factory.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(factory.Record);
         if (factory.Record.Length >= 0x28 && (index != 12 || Rules.OldBuildEvents)) { factory.Record.AsSpan(0x22, 5).Fill(0xff); factory.Record[0x27] = 0xff; }   // producers' queue (the tower's record is shorter)
@@ -310,7 +310,7 @@ public sealed partial class Skirmish
         int count = 0;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && EmptyWorkerScript(a)))
         {
-            worker.LastJob = new WorkerJob(WorkerJobKind.Timber, tree, 0); worker.IdleSince = -1;
+            worker.LastJob = new WorkerJob(WorkerJobKind.Timber, tree, 0); worker.IdleSince = -1; worker.Clearing = Bush(tree);
             OrderWorker(worker, new(9, 0x58, 0x50f4), tree); count++;
         }
         if (count > 0) Log($"Рубка леса: {count} раб. Груз будет доставляться в готовую лесопилку.");
@@ -354,7 +354,7 @@ public sealed partial class Skirmish
     /// <summary>The end of a construction: the player's message; in the journals older than the version 27 also the events of the tech tree, which AFDB writes when the building is laid (<see cref="BuildingLaid"/>); false for an enemy building.</summary>
     private bool FinishConstruction(SkirmishActor building)
     {
-        if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
+        if (building.Team == 0) { Log(building.Title + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
         if (Rules.OldBuildEvents) EnemyBuildingFinished(building); return false;
     }
 

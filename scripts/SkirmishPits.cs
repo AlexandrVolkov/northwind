@@ -95,9 +95,9 @@ public sealed partial class Skirmish
         {
             if (pointer == SelfPointer && Self != null) return Self;
             if (pointer == SelfTemplatePointer && SelfTemplate != null) return SelfTemplate;
-            if (pointer >= TemplateBase) return new SearchWorld(battle, 0).Resolve(pointer - TemplateBase).Template;
+            if (pointer >= TemplateBase) return new SearchWorld(battle, 0, all: true).Resolve(pointer - TemplateBase).Template;
             if (battle.Find(pointer) is { } actor) { Touched.Add(actor); return actor.Record; }
-            return new SearchWorld(battle, 0).Resolve(pointer).Record;
+            return new SearchWorld(battle, 0, all: true).Resolve(pointer).Record;
         }
         public void Out(ushort port, byte value) { }
         public void Call(uint address, ActionRegs g)
@@ -113,7 +113,7 @@ public sealed partial class Skirmish
                 }
                 case 0xd7b1:    // the list of the unique occupants of the rectangle at DS:1F45, ended by 0
                 {
-                    var list = OriginalTargetRules.Collect(new SearchWorld(battle, 0), g.Cl, g.Ch, g.Dl, g.Dh);
+                    var list = OriginalTargetRules.Collect(new SearchWorld(battle, 0, all: true), g.Cl, g.Ch, g.Dl, g.Dh);
                     for (int i = 0; i < list.Count; i++) BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan(0x1f45 + 4 * i), SelfReference != 0 && list[i] == SelfReference ? SelfPointer : list[i]);
                     BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan(0x1f45 + 4 * list.Count), 0); break;
                 }
