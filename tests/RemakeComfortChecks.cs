@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -208,6 +208,21 @@ public partial class TestRunner
             // 68
             await Fresh(); Run(1); overlay.Journal.Note("Построено: Казарма", b.PlayerCastle.Position); string file = ProjectSettings.GlobalizePath("user://summary-check.json"); Check(game.SaveGame(file, "Игра") && game.LoadGame(file), "A save is loaded"); b = game.Battle; System.IO.File.Delete(file); Check(overlay is { SummaryOpen: true, WindowOpen: true } && panel.Summary().Events.Exists(e => e.Contains("Казарма")), "The summary opens"); overlay._Process(0); Check(game.TimeStopped, "The time stands"); await Shot("remake-summary");
             overlay._UnhandledInput(new InputEventKey { PhysicalKeycode = Key.R, Keycode = Key.R, Pressed = true }); Check(!overlay.SummaryOpen, "Any key goes on");
+        }
+        // The things of the leader with the mouse of the real screen: the picture is where the click is, the tool aims at the cell under the pointer.
+        async System.Threading.Tasks.Task ThingChecks()
+        {
+            var size = GetTree().Root.Size; if (!drawn) GetTree().Root.Size = new Vector2I(1280, 720); await Fresh(); await Frames(2); game._Process(0); System.Array.Clear(b.Inventory); game.FocusWorld(b.Hero.Position + new Vector2(13, 7)); await Frames(2); ThingsByMouse(game, 1.3f, out var picture); await picture(Shot);
+            void Pass(uint buttons, Vector2 at, int n = 4) { game.InventoryScreen = (buttons, at); for (int k = 0; k < n; k++) game._Process(1 / 70.0); }
+            void Send(InputEvent e) => overlay._UnhandledInput(e); var aside = game.ClassicToScreen(new(100, 240)); System.Array.Clear(b.Inventory); b.Inventory[0] = 16;
+            var key = new InputEventKey { PhysicalKeycode = Key.I, Keycode = Key.I, Pressed = true }; var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = aside };
+            foreach (InputEvent way in new InputEvent[] { key, click })
+            {
+                game.SelectOne(b.Hero.Id); Send(key); Pass(0, aside, 60); Check(game.InventoryActive && game.Hud.InventoryRows().Count() == 1 && overlay.Panel.ItemHelp() is { Name: "Вещи предводителя" }, $"I opens the things ({game.InventoryActive}, {overlay.Panel.ItemHelp()})");
+                Send(way); Pass(0, aside); Check(!game.InventoryActive && !game.InventoryShown && overlay.MapActive, $"{way.GetType().Name} closes them");
+            }
+            Send(key); Pass(0, aside, 60); var row = game.Hud.InventoryRows().First().Rect; click.Position = game.HudOrigin + row.GetCenter() * game.HudScale; Send(click); Check(game.InventoryActive, "A click on a thing does not close the window"); Send(key); Pass(0, aside);
+            b.Inventory[0] = 0; Send(key); Pass(0, aside); Check(overlay.Panel.ItemHelp() is { Name: "Вещей у предводителя нет" }, "Nothing to show is said"); await Shot("remake-things-none"); Send(key); Pass(0, aside); Check(overlay.MapActive, "and closed"); game.InventoryScreen = null; if (!drawn) GetTree().Root.Size = size;
         }
         // 60: who stands behind a house or in the forest.
         async System.Threading.Tasks.Task ShadeChecks()

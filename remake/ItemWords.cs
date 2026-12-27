@@ -25,8 +25,19 @@ public partial class RemakePanel
     }
     private void DrawItemWords()
     {
-        if (!RemakeSettings.On("items") || !game.InventoryActive || game.InventoryWindow?.Shown is not { } code) return; var b = game.Battle; var lines = ItemText(code, b.ItemRules.Entries[code], b.Rules.TicksPerSecond); if (lines.Length == 0) return;
-        string name = b.ItemName(code); float width = Math.Max(TextWidth(_bold, name, 23), lines.Max(l => TextWidth(_font, l, 20))) + 36; var r = new Rect2(Wide / 2 - width / 2, 782, width, 86);
+        if (ItemHelp() is not var (name, lines)) return;
+        var rows = game.Hud.InventoryRows().Select(r => r.Rect).ToList();
+        if (rows.Count > 0) { var all = rows.Aggregate((a, b) => a.Merge(b)); var frame = new Rect2(game.HudOrigin + all.Position * game.HudScale, all.Size * game.HudScale).Grow(8 * Unit); DrawRect(frame, new Color("160a05f6")); DrawRect(frame, Bronze, false, 3 * Unit); }
+        float width = Math.Max(TextWidth(_bold, name, 23), lines.Select(l => TextWidth(_font, l, 20)).DefaultIfEmpty(0).Max()) + 36; var r = new Rect2(Wide / 2 - width / 2, 782, width, 38 + 24 * lines.Length);
         Box(r, new Color("160a05f6"), Bronze, 2); Write(name, r.Position + new Vector2(18, 4), 23, Gold, true); for (int k = 0; k < lines.Length; k++) Write(lines[k], r.Position + new Vector2(18, 33 + k * 24), 20, k == 0 ? Ink : Dim);
+    }
+    /// <summary>What stands under the open window of the things: the thing under the pointer, what the chosen one waits for, or how to use the window.</summary>
+    public (string Name, string[] Lines)? ItemHelp()
+    {
+        if (!game.InventoryActive || game.InventoryWindow is not { } window) return null; var b = game.Battle;
+        if (window.State != 0xb) return (window.State == 0xc ? "Укажите место на карте" : "Укажите цель на карте", ["Правая кнопка или Esc: отмена."]);
+        if (window.Shown is { } code) return (b.ItemName(code), RemakeSettings.On("items") ? ItemText(code, b.ItemRules.Entries[code], b.Rules.TicksPerSecond) : []);
+        if (Array.TrueForAll(b.Inventory, c => c == 0)) return ("Вещей у предводителя нет", [$"Щелчок, Esc или {KeySettings.Name("I")}: закрыть."]);
+        return ("Вещи предводителя", ["Щелчок по вещи: применить.", $"Щелчок мимо, Esc или {KeySettings.Name("I")}: закрыть."]);
     }
 }
