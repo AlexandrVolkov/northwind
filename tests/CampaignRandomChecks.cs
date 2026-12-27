@@ -14,6 +14,8 @@ public partial class TestRunner
         var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
         var fresh = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/player-maps.json");
+        bool delivery = Option("RANDOM_DELIVERY", 0) == 1;
+        if (delivery && only != 1) throw new ArgumentException("RANDOM_DELIVERY requires RANDOM_MAP=1");
         int previous = MapAssets.Current;
         try
         {
@@ -44,6 +46,8 @@ public partial class TestRunner
                     Skirmish? twin = null;
                     var orders = new List<string>();
                     int tick = 0, continued = 0;
+                    uint miner = 0;
+                    bool delivered = false;
                     int checkpoint = ticks / 2, horizon = Math.Min(1000, ticks - checkpoint);
                     void Compare()
                     {
@@ -63,12 +67,23 @@ public partial class TestRunner
                             {
                                 int key = unchecked(seed * 100003 + map * 1009 + tick);
                                 bool economy = map == 1 && seed % 5 == 0 && tick < 6000;
-                                string order = RandomOrder(b, key, economy);
+                                string order = delivery && miner != 0 && !delivered ? "wait cargo" : RandomOrder(b, key, economy);
+                                if (delivery && miner == 0 && order.StartsWith("mine ") && order.EndsWith(" True"))
+                                    miner = uint.Parse(order.Split(' ')[1]);
                                 orders.Add($"{tick}:{order}");
-                                if (twin != null && RandomOrder(twin, key, economy) != order) throw new InvalidOperationException("order divergence");
+                                if (twin != null && order != "wait cargo" && RandomOrder(twin, key, economy) != order) throw new InvalidOperationException("order divergence");
                             }
                             long before = b.UpdatesRun;
+                            var carrier = miner != 0 && !delivered ? b.Find(miner) : null;
+                            byte cargo = carrier?.Record[0x31] ?? 0;
+                            uint gold = b.ProducedGold, metal = b.ProducedMetal;
                             watch.Step(tick, () => b.Advance(1 / b.Rules.TicksPerSecond));
+                            if (cargo is 1 or 2 && carrier!.Alive && carrier.Record[0x31] == 0 &&
+                                (cargo == 1 ? b.ProducedGold - gold == 100 : b.ProducedMetal - metal == 100))
+                            {
+                                delivered = true;
+                                GD.Print($"C143 delivery tick={tick + 1} worker={miner} cargo={cargo} gold={b.ProducedGold - gold} metal={b.ProducedMetal - metal}");
+                            }
                             if (b.UpdatesRun == before && b.Outcome == "") throw new InvalidOperationException("clock stalled");
                             if (twin != null)
                             {
@@ -86,6 +101,7 @@ public partial class TestRunner
                             }
                         }
                         GD.Print($"C143 end map={map} seed={seed} tick={tick} compared={continued} outcome={b.Outcome} orders={string.Join(";", orders)}");
+                        if (delivery) Check(delivered, $"C143 missing delivery worker={miner}");
                         Check(continued == horizon, $"C143 incomplete continuation {continued}/{horizon}");
                     }
                     catch (Exception error)

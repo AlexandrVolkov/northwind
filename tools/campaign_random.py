@@ -100,11 +100,16 @@ def main():
     p.add_argument("--ticks", type=int, default=10000)
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--delivery", action="store_true", help="wait for the first miner to deliver ore on map 1")
     args = p.parse_args()
+    if args.delivery and args.maps != "1":
+        p.error("--delivery requires --maps 1")
     if args.count < 1 or args.ticks < 2 or args.timeout <= 0:
         p.error("invalid count, ticks or timeout")
     version = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     folder = ROOT / "build" / "campaign-random" / version
+    if args.delivery:
+        folder = folder / "delivery"
     folder.mkdir(parents=True, exist_ok=True)
     results, commands = Counter(), Counter()
     for world in map(int, args.maps.split(",")):
@@ -122,6 +127,7 @@ def main():
                 continue
             env = dict(
                 os.environ,
+                RANDOM_DELIVERY="1" if args.delivery else "0",
                 RANDOM_MAP=str(world),
                 RANDOM_SEED=str(seed),
                 RANDOM_COUNT="1",
