@@ -18,11 +18,17 @@ def summarize(row, log):
     offer = commands[-1][2]
     if commands[0] != [10, "message", 3, other] or other not in (3, 4):
         raise ValueError("missing contact")
-    actual = [json.loads(s) for s in re.findall(r"^C147 order \d+ (\[.*\]) accepted=True$", log, re.M)]
+    actual = []
+    for tick, raw, accepted in re.findall(r"^C147 order (\d+) (\[.*\]) accepted=(True|False)$", log, re.M):
+        order = json.loads(raw)
+        if accepted != "True" or int(tick) != order[0]:
+            raise ValueError("wrong tick or rejected command")
+        actual.append(order)
     if actual != commands:
         raise ValueError("commands do not match")
     if (
-        f"C147 map={world} updates={ticks} rng={ticks} records={ticks}" not in log.splitlines()
+        "ERROR:" in log
+        or f"C147 map={world} updates={ticks} rng={ticks} records={ticks}" not in log.splitlines()
         or not re.search(r"^C# campaign-hour: PASS \(\d+ checks\)$", log, re.M)
     ):
         raise ValueError("missing complete replay")
@@ -56,6 +62,10 @@ def summarize(row, log):
             int.from_bytes(bytes.fromhex(before[a][0]), "little") & (1 << enemy) for a in (owner, other)
         ):
             raise ValueError("no common enemy")
+    if expires is None and answer is None:
+        raise ValueError("no observed outcome")
+    if ticks - (answer[0] if answer else expires) < 1500:
+        raise ValueError("insufficient follow-up")
     if not seen:
         raise ValueError("message was not queued")
     last = changes[-1][1]
@@ -67,7 +77,7 @@ def summarize(row, log):
         offer=offer,
         answer=answer,
         removed=expires,
-        after=ticks - (answer[0] if answer else expires or ticks),
+        after=ticks - (answer[0] if answer else expires),
         relations=[bytes.fromhex(last[a][1])[b] for a, b in ((owner, other), (other, owner))],
         war=bool(int.from_bytes(bytes.fromhex(last[owner][0]), "little") & (1 << other)),
     )

@@ -67,3 +67,26 @@ class TalkWorldTests(unittest.TestCase):
 
     def test_irvil_sender(self):
         self.assert_sender("irvil", 32, 0xEE45, 0x152, 0x706, 0xA6F)
+
+    def test_common_enemy_and_followup(self):
+        import sys
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+        from talk_world_report import summarize
+
+        fixture = Path(__file__).parent / "fixtures" / "talk-world-common.json"
+        row = json.loads(fixture.read_text())["rows"][0]
+        commands = "".join(
+            f"C147 order {order[0]} {json.dumps(order)} accepted=True\n" for order in row["orders"]
+        )
+        log = commands + "C147 map=1 updates=2100 rng=2100 records=2100\nC# campaign-hour: PASS (171991 checks)\n"
+        self.assertTrue(summarize(row, log)["common"])
+        for bad in (log.replace("order 30", "order 31"), log + "ERROR: mismatch\n"):
+            with self.assertRaises(ValueError):
+                summarize(row, bad)
+        with self.assertRaisesRegex(ValueError, "follow-up"):
+            summarize(dict(row, updates=2068), log.replace("2100", "2068"))
+        for _, parties in row["diplomacy"]:
+            parties[3][0] = "00000000"
+        with self.assertRaisesRegex(ValueError, "common enemy"):
+            summarize(row, log)
