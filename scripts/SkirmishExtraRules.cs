@@ -87,7 +87,7 @@ public sealed partial class Skirmish
     /// <summary>The same «Ремонт» as by the button, started for every damaged building of the player while his stores hold ten steps of it.</summary>
     private void StartAutoRepairs()
     {
-        if (!Rules.AutoRepair || (_globalTick & 7) != 0) return;
+        if (!Rules.AutoRepair || (_globalTick & 7) != 0 || PlayerLed && Absence == AbsenceOrder.SpendNothing) return;
         foreach (var b in Actors)
         {
             if (b.Team != 0 || !b.Structure || b.NoAutoRepair || b.Repairing || !b.Alive || b.Ruined || b.ConstructionRemaining > 0 || (sbyte)b.Record[0x19] >= b.Template.InitialCondition) continue;

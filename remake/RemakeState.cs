@@ -11,6 +11,9 @@ public sealed class RemakeState
     public sealed record Step(int Kind, int X, int Y, uint Target);
     public sealed record Chain(uint[] Units, Step[] Steps, int Now, bool Loop);
 
+    public sealed record Trek(int Direction, uint[] Units, bool Last);
+
+    public Trek? Way { get; set; }
     public List<Chronicle.Entry> Journal { get; set; } = [];
     public List<uint[]> Groups { get; set; } = [];
     public List<Point> Rally { get; set; } = [];

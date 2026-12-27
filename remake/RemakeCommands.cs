@@ -4,7 +4,7 @@ namespace Northwind.Remake;
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
 public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None);
 /// <summary>What the remake itself does with the selected units.</summary>
-public enum UnitAct { None, Heal, Veterans, Wounded }
+public enum UnitAct { None, Heal, Veterans, Wounded, Trek }
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
 public sealed partial class RemakeCommands(SkirmishMain game, Producers producers)
@@ -16,6 +16,8 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     /// <summary>The next click on the map is the far end of a patrol: the tool of the port is «Идти».</summary>
     public bool PatrolArmed { get => _patrol && game.PendingOrder == 2; private set => _patrol = value; }
     private bool _patrol;
+    /// <summary>The window «В поход».</summary>
+    public Action? OpenTrek { get; set; }
     /// <summary>The last tool that places a building, and the producer it belongs to: Shift takes it again after the click.</summary>
     public (Action Start, uint Producer)? LastPlacement { get; private set; }
 
@@ -34,6 +36,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         if (own.Count > 0)
         {
             int hurt = own.Count(Hurt); if (game.Battle.PlayerCastle is { Alive: true }) Extra(8, "R", hurt > 0 ? $"Отвести раненых к замку: {hurt}" : "Отвести раненых: их нет", UnitAct.Heal, hurt > 0);
+            if (game.Battle.CampaignPlace != null && game.Battle.Hero is { Alive: true }) Extra(14, "U", "В поход", UnitAct.Trek, true);
             if (own.Count > 1) { int old = own.Count(Veteran); Extra(12, "E", $"Выбрать опытных: {old}", UnitAct.Veterans, old > 0); Extra(13, "W", $"Выбрать раненых: {hurt}", UnitAct.Wounded, hurt > 0); }
         }
         if (Single is { Alive: true, ConstructionRemaining: <= 0 } producer && CanList(producer))
@@ -65,6 +68,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     /// <summary>The hurt ones of the selection go home and rest beside the castle, where they mend.</summary>
     private bool Do(UnitAct act)
     {
+        if (act == UnitAct.Trek) { OpenTrek?.Invoke(); return true; }
         var own = Own(); var some = act == UnitAct.Veterans ? own.Where(Veteran).ToList() : own.Where(Hurt).ToList(); if (some.Count == 0) return false;
         if (act is UnitAct.Veterans or UnitAct.Wounded) { ControlGroups.SelectUnits(game, [.. some.Select(a => a.Id)]); return true; }
         var castle = game.Battle.PlayerCastle; if (castle is not { Alive: true }) return false;

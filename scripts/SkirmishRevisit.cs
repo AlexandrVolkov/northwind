@@ -109,7 +109,7 @@ public sealed partial class Skirmish
         if (Rules.OldAbsence || !AiEnabled || _aiStates == null || _aiCharacters.Length == 0) return;
         _aiContexts[player] = SettlementContext(_participants[player][0], FileOf(player));
         OriginalAiRules.SetCharacter(_aiBlocks[player], _participants[player], character, _aiCharacters);
-        PlayerLed = true;
+        PlayerLed = true; KeepOrders(_aiBlocks[player]);
     }
     /// <summary>338E: 1E6C2 gives the player the character 0 again and empties his plans; the squads, the buildings begun and the queues of the producers stay as the AI has left them. The other half of 1E6C2 — the first
     /// participant with the character 0 before him takes that of the scenario (1E70F..1E72E, one and no more) — finds nobody: no participant of the twelve scenarios but the player has the character 0.</summary>
