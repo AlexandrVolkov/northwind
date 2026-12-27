@@ -14,6 +14,8 @@ public sealed partial class Skirmish
     public const int BribeLimit = 50;
     /// <summary>The gold for a man: his price as a recruit by this; per cent for a people that cannot pay its wages, for a hurt man, for one near his leader or castle, for every former bribe of the people.</summary>
     public const int BribeTimes = 3, BribeUnpaid = -40, BribeHurt = -25, BribeWatched = 50, BribeAgain = 25;
+    /// <summary>No discounts make a man cheaper than so many of his prices as a recruit.</summary>
+    public const int BribeLeast = 2;
     /// <summary>How near, in cells, a leader or a castle watches the men, and a castle of the player takes a turncoat in; or a gate, which would not let him through.</summary>
     public const int BribeWatch = 8, BribeHome = 5, BribeGate = 2;
     /// <summary>The former comrades do not look for one who has just come over for so long, in seconds.</summary>
@@ -52,7 +54,7 @@ public sealed partial class Skirmish
     private int BribePrice(SkirmishActor man, bool unpaid)
     {
         int share = 100 + BribeAgain * BribesOf(man.Record[3]) + (unpaid ? BribeUnpaid : 0) + (man.Health * 2 < man.MaxHealth ? BribeHurt : 0) + (Watched(man) ? BribeWatched : 0);
-        return HirePrice(man) * BribeTimes * share / 100;
+        int hire = HirePrice(man), price = hire * BribeTimes * share / 100; return Rules.Balance > 0 ? Math.Max(price, hire * BribeLeast) : price;
     }
     /// <summary>Who would go over for the share of the army: chance chooses them, the same ones until something changes in the army, so that the price is known before it is paid. Empty when nobody can be had.</summary>
     public BribeOffer OfferBribe(int slot, int percent)

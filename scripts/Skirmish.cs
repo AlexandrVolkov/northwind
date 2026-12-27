@@ -44,6 +44,8 @@ public sealed class SkirmishRules
     public bool Skills { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishBribe.cs</c>): the player may bribe the warriors of other peoples.</summary>
     public bool Bribes { get; set; }
+    /// <summary>Not the original, 0 in the port (docs/remake.md, «Баланс»): the set of the numbers of the smithy, the towers, the bribes and the skills. 0: the first ones, for the saves made with them; 1: those the user has accepted (27.12). Other numbers: a new value.</summary>
+    public int Balance { get; set; }
     /// <summary>Not the original, 0 in the port (<c>SkirmishStrongAi.cs</c>): how strong the settlements of the AI are, 1 on the first map of the leader and one more on every next one, 10 at the most.</summary>
     public int AiLevel { get; set; }
     /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from

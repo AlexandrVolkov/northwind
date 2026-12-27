@@ -14,6 +14,9 @@ public sealed partial class Skirmish
     /// <summary>Accuracy of the machines on a tower for 9A1B: that of an arrow. On wheels it is 1 (the catapult) and 0 (the ballista), where a stone thrown over 9 cells hardly ever hits.</summary>
     public const byte TowerAccuracy = 8;
 
+    /// <summary>The stone of a tower breaks up: the enemies in the cells around the place lose so much less their defence. <see cref="TowerStones"/> is its mark in <see cref="SkillShot.Power"/>.</summary>
+    public const int TowerSplash = 5;
+    private const int TowerStones = 0;
     /// <summary>The template of what stands on the top: the catapult, the ballista, the archer.</summary>
     public static int TowerTop(TowerKind kind) => kind switch { TowerKind.Catapult => 16, TowerKind.Ballista => 26, TowerKind.Scout => 1, _ => -1 };
     public static string TowerName(TowerKind kind) => kind switch { TowerKind.Catapult => "Башня с катапультой", TowerKind.Ballista => "Башня с баллистой", TowerKind.Scout => "Башня разведчика", _ => "Башня" };
@@ -23,7 +26,8 @@ public sealed partial class Skirmish
         var tower = Price(TowerTemplate); if (kind == TowerKind.Plain) return tower;
         var archer = Price(TemplateOf(TowerTop(TowerKind.Scout))); var top = kind == TowerKind.Scout ? default : Price(TemplateOf(TowerTop(kind)));
         static uint Part(uint tower, uint archer, uint top) => tower - Math.Min(tower, archer) + top / 2;
-        return new(Part(tower.First, archer.First, top.First), Part(tower.Second, archer.Second, top.Second), Part(tower.Third, archer.Third, top.Third), tower.Fourth);
+        var whole = new ResourceQuad(Part(tower.First, archer.First, top.First), Part(tower.Second, archer.Second, top.Second), Part(tower.Third, archer.Third, top.Third), tower.Fourth);
+        return kind == TowerKind.Scout && Rules.Balance > 0 ? new(whole.First / 2, whole.Second / 2, whole.Third / 2, whole.Fourth) : whole;   // it does not shoot
     }
     /// <summary>The people build it: the machines have to be known to them already, like for the factory.</summary>
     public bool KnowsTower(TowerKind kind, int participant) => Rules.TowerKinds && OriginalTechRules.Available(TreeOf(participant), 13)
@@ -65,6 +69,7 @@ public sealed partial class Skirmish
         bool bolt = type == OriginalCatapultRules.Bolt; BinaryPrimitives.WriteUInt16LittleEndian(shot.AsSpan(3), (ushort)(bolt ? 0x226 : 0xbb));
         OriginalArrowRules.Velocity(shot, tx, ty, (byte)(bolt ? 12 : 9)); if (bolt) OriginalArrowRules.Direction(shot);
         tower.TowerFacing = OriginalTowerFire.Direction((uint)tower.Position.X, (uint)tower.Position.Y, targetX, targetY) & 7;
+        if (!bolt && Rules.Balance > 0) Tag(shot, new() { Kind = SkillKind.Grapeshot, Power = TowerStones });
         EffectSound(shot, 6); Shot(shot); Stones.Add(shot);
     }
 
