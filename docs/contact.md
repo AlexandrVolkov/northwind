@@ -62,6 +62,8 @@
 | `tests/RemakeBribeChecks.cs` | `manual_relations_1` | `b.Diplomacy.Relations[me, he] = b.Diplomacy.Relations[he, me] = 0; Check(!b.Bribe(he, 50), "Strangers cannot be bribed"); b.Diplomacy.Relati` |
 | `tests/RemakeCheatChecks.cs` | `manual_relations_1` | `w.Diplomacy.Hostile[p] \|= 1u << e; w.Diplomacy.Hostile[e] \|= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return ` |
 | `tests/RemakeChecks.cs` | `manual_relations_1` | `byte me = (byte)b.Rules.PlayerSlot, foe = (byte)b.Rules.EnemySlot; b.Diplomacy.Relations[me, foe] = b.Diplomacy.Relations[foe, me] = 1;` |
+| `tests/RemakeGradeChecks.cs` | `manual_relations_1` | `w.Diplomacy.Hostile[p] \|= 1u << e; w.Diplomacy.Hostile[e] \|= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return ` |
+| `tests/RemakeSkillsChecks.cs` | `manual_relations_1` | `b.Diplomacy.Hostile[me] \|= 1u << he; b.Diplomacy.Hostile[he] \|= 1u << me; b.Diplomacy.Relations[me, he] = b.Diplomacy.Relations[he, me] = 1;` |
 | `tests/RemakeSmithyChecks.cs` | `manual_relations_1` | `w.Diplomacy.Hostile[p] \|= 1u << e; w.Diplomacy.Hostile[e] \|= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return ` |
 | `tests/RemakeTowerChecks.cs` | `manual_relations_1` | `w.Diplomacy.Hostile[p] \|= 1u << e; w.Diplomacy.Hostile[e] \|= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return ` |
 | `tests/ShotTest.cs` | `manual_relations_1` | `b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);` |

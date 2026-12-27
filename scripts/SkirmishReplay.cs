@@ -18,7 +18,7 @@ public sealed partial class Skirmish
 
     private void LogOrder(string op, IEnumerable<uint>? ids, params int[] ints)
     {
-        if (!_inTick) EndHold(op, ids, ints);
+        if (!_inTick) { EndHold(op, ids, ints); EndErrands(op, ids, ints); }
         if (!Recording || _replaying || _inTick) return;
         Journal.Add(new ReplayEvent(op, ids?.ToArray() ?? [], ints));
     }
@@ -91,6 +91,11 @@ public sealed partial class Skirmish
                     case "AutoGrades": SetAutoGrades(e.Ints[0] != 0); break;
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
+                    case "Learn": For(b => Learn(b, (SkillKind)e.Ints[0])); break;
+                    case "LearnCancel": For(b => CancelLesson(b)); break;
+                    case "Skill": UseSkill(e.Ids, (SkillKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2]), (uint)e.Ints[3]); break;
+                    case "SkillAuto": SetSkillAuto(e.Ids, (SkillKind)e.Ints[0], e.Ints[1] != 0); break;
+                    case "Skills": TakeSkillState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Bribe": Bribe(e.Ints[0], e.Ints[1]); break;
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;

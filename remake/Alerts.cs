@@ -28,7 +28,7 @@ public sealed class Alerts(SkirmishMain game)
     {
         PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
         bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _ore.Clear(); _grades.Clear(); _unrest = b.PlayerDiscontent.Discontent; _heroLow = _heroFallen = false; _struck = 0; }
-        Forged(b, first); _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
+        Forged(b, first); Taught(b, first); _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
             if (a.Team != 0 || a.Source.TemplateName == "Фантом") continue;   // a phantom fades by itself
@@ -52,6 +52,12 @@ public sealed class Alerts(SkirmishMain game)
         }
         var (unrest, _) = b.PlayerDiscontent; if (unrest >= 5000 && _unrest < 5000) Add(unrest > 10000 ? "Люди готовы к мятежу!" : "Люди недовольны", b.PlayerCastle.Position, true); _unrest = unrest;
         bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
+    }
+    private byte[] _taught = [];
+    /// <summary>A skill has been learned: told at the castle.</summary>
+    private void Taught(Skirmish b, bool first)
+    {
+        if (!b.Rules.Skills) return; var now = b.SkillState(); for (int k = 0; !first && k < now.Length && k < _taught.Length; k++) if (now[k] > _taught[k]) Add($"Изучено умение: {Skirmish.SkillName((SkillKind)k)}", b.PlayerCastle.Position, false); _taught = now;
     }
     private byte[] _forged = [];
     /// <summary>A new level of the smithy: told at the smithy that is nearest to the leader's castle.</summary>
