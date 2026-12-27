@@ -14,7 +14,7 @@ public sealed class OriginalStereoMixer
     public OriginalStereoMixer(byte previousHalf) => PreviousHalf = previousHalf;
 
     // 13E7D builds 128,120,...,8. 13F93 uses half values for distance and horizontal offset.
-    private static (int Left, int Right) Gains(int dx, int dy)
+    internal static (int Left, int Right) Gains(int dx, int dy)
     {
         int distance = Math.Max(Math.Abs(dx), Math.Abs(dy));
         if (distance >= 16) return (0, 0);

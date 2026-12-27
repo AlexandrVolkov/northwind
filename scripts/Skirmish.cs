@@ -92,6 +92,8 @@ public sealed class SkirmishRules
     public bool OldLeave { get; set; }
     /// <summary>Saves before the version 36: the drops of the dragon's fire flew on through whom they struck, and the woken dragon breathed at himself (docs/last-map.md).</summary>
     public bool OldDragonFire { get; set; }
+    /// <summary>Saves before the version 37: a squad of the AI that draws back (the state 6) was back in its former state after 16 updates, any slain bear gave its sinews to the nearest, the stone face threw from its own point (docs/world-sounds.md).</summary>
+    public bool OldRetreat { get; set; }
     /// <summary>The journals before the version 31: the troop of the player and its battle with the AI had the differences of docs/player-maps.md.</summary>
     public bool OldPlayerMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>
@@ -1255,6 +1257,7 @@ public sealed partial class Skirmish : IDisposable
         if (IsMageUnit(actor)) { StepMage(actor); _mageTurn = null; return; }   // living or dead: the script is his own
         if (!actor.Alive)
         {
+            if (StruckDown(actor) && !Rules.OldRetreat) BearFell(actor);   // ARMY__05.WRK 1D0, before the service 90E9
             if (StruckDown(actor)) Bury(actor);   // 90EF: a health of 0 at the unit's own turn goes to 95D3, the death
             if (actor.Dying) StepDeath(actor);
             return;
@@ -1934,7 +1937,7 @@ public sealed partial class Skirmish : IDisposable
         target.Dying = !target.Structure;
         if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks)); if (ruin) CollapseEffect(target); }
         if (target.Structure && !Rules.OldSiege) DetachFromPool(target);   // 98CC: the record of a fallen building leaves the chain and counts as a loss of its owner ([19F5]/[19F9]); older journals kept it (docs/siege.md)
-        if (IsAnimal(target)) AnimalDied(target);
+        if (IsAnimal(target) && Rules.OldRetreat) AnimalDied(target);
         Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }
     /// <summary>95D3/A4DF for dead units: death frames by hit kind, then removal. Occupancy was already cleared by Kill.</summary>

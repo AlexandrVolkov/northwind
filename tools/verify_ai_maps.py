@@ -27,17 +27,19 @@ SCREEN = 0x5000000
 MUTATIONS = [(0x72B3, bytes.fromhex("e8860e0000"), b"\x90" * 5), (0x81D9, bytes.fromhex("e860ffffff"), b"\x90" * 5)]
 
 
-def trace(game, mission, updates=UPDATES, mutation=None, look=None):
+def trace(game, mission, updates=UPDATES, mutation=None, look=None, sound=None):
     owner = OWNERS[mission]
     out = dict(map=mission, owner=owner)
     load = initializer(game)
 
     def initialize(cpu, *a, **k):
         done = load(cpu, *a, **k)
+        cpu.mem_write(L3 + 0x9090, bytes([sound is not None]))  # 3396 loads ARMY__xx.FX between the armies
         cpu.mem_write(0x30000, bytes(4096))  # the ninth participant of map 5 lies partly beyond the 1024 bytes the loader reads
         return done
 
     def observe(cpu, state, case, player, place):
+        cpu.mem_write(L3 + 0x9090, b"\0")  # the driver is not run
         run(cpu, 0x1E6C2)
         read = lambda a, n: bytes(cpu.mem_read(a, n))
         u = lambda a: struct.unpack("<I", read(a, 4))[0]
@@ -84,7 +86,16 @@ def trace(game, mission, updates=UPDATES, mutation=None, look=None):
                 r = read(uc.reg_read(UC_X86_REG_EDI), 15)
                 laid.append([now[0], r[3], r[0], r[14], struct.unpack_from("<I", r, 4)[0] >> 5, struct.unpack_from("<I", r, 8)[0] >> 5])
 
+        banks = {u(0x6DB + k * 86): k for k in range(8)}
+        banks[u(0x191E)] = 255  # WORK.FX
+
+        def play(uc, *_):  # 1416B: the bank ESI, the number AX, the cell ECX, EDX
+            r = [uc.reg_read(x) for x in (UC_X86_REG_ESI, UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX)]
+            sound(now[0], banks[r[0]], r[1] & 0xFFFF, r[2], r[3])
+
         hook = cpu.hook_add(UC_HOOK_CODE, lay, begin=BASE + 0xB168, end=BASE + 0xB168)
+        if sound:
+            cpu.hook_add(UC_HOOK_CODE, play, begin=BASE + 0x1416B, end=BASE + 0x1416B)
         cpu.ctl_remove_cache(BASE, BASE + 0x40000)
         for frame in range(updates * 2):
             now[0] = frame // 2 + 1

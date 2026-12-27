@@ -23,13 +23,19 @@ public partial class TestRunner
         finally { MapAssets.Current = previous; }
     }
 
+    /// <summary>The world of the stand of tools/verify_ai_maps.py: the scenario of the map without the adapters of the port, the three random indices at 0; <paramref name="sound"/>: the armies loaded with their FX files, 1416B takes its byte.</summary>
+    private static Skirmish AiBattle(int map, byte owner, bool sound)
+    {
+        MapAssets.Current = map; var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+        var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), SkirmishMain.CampaignRules(scenario, owner))
+            { ImprovedAi = false, FrameBudgetMs = 0, SearchTimeLimitMs = 0, FlowAdapters = false, PlainPaths = true, NoDebris = true, NoSound = !sound, TreeKillPercent = 0 };
+        SkirmishMain.StartTweaks(battle); (sound ? Skirmish.VoiceWithSound : Skirmish.VoiceWithoutSound).CopyTo(battle.VoicePhase, 0);
+        battle.SeedForTest(0, 0); typeof(Skirmish).GetField("_aiRandom3", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(battle, (byte)0); return battle;
+    }
+
     private static (int Random, int Records, string Laid) AiMap(JsonElement row, int updates, int every)
     {
-        MapAssets.Current = row.GetProperty("map").GetInt32(); byte owner = row.GetProperty("owner").GetByte(); var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
-        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), SkirmishMain.CampaignRules(scenario, owner))
-            { ImprovedAi = false, FrameBudgetMs = 0, SearchTimeLimitMs = 0, FlowAdapters = false, PlainPaths = true, NoDebris = true, NoSound = true, TreeKillPercent = 0 };
-        SkirmishMain.StartTweaks(battle); Skirmish.VoiceWithoutSound.CopyTo(battle.VoicePhase, 0);
-        var third = typeof(Skirmish).GetField("_aiRandom3", BindingFlags.NonPublic | BindingFlags.Instance)!; battle.SeedForTest(0, 0); third.SetValue(battle, (byte)0);
+        using var battle = AiBattle(row.GetProperty("map").GetInt32(), row.GetProperty("owner").GetByte(), false);
         byte[] rng = Convert.FromHexString(row.GetProperty("rng").GetString()!); int random = 0, records = 0; bool parted = false, apart = false; var laid = new List<string>(); var known = battle.Actors.Select(a => a.Id).ToHashSet();
         for (int n = 1; n <= updates; n++)
         {

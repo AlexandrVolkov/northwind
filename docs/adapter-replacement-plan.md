@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **116** (из них `исключение пользователя`: **15**)
-  - статус `ported` по привязанной пометке: **83**
+- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **15**)
+  - статус `ported` по привязанной пометке: **85**
   - статус `partial` / `partial + ported`: **14**
   - без прямой пометки: **19**
-  - с существующей фикстурой/тестом `tests/`: **97**
+  - с существующей фикстурой/тестом `tests/`: **99**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -131,6 +131,8 @@
 | `scripts/SkirmishWalkWorld.cs` | `OriginalStep` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | адаптер синхронизации маршрута `SkirmishRoute` | убрать планировщик порта `Skirmish.Plan`: маршрут создаёт только 7FA7 (`GiveBackEarlyRoute` уйдёт вместе с ним) |
 | `scripts/SkirmishWalkWorld.cs` | `GiveBackEarlyRoute` | временный адаптер | `LE:1 0x70B0`, `LE:1 0x7FA7` | ported | да: `unit-walk.json`, `verify_unit_walk.py` | адаптер синхронизации маршрута `SkirmishRoute` | убрать планировщик порта `Skirmish.Plan`: маршрут создаёт только 7FA7 (`GiveBackEarlyRoute` уйдёт вместе с ним) |
 | `scripts/SkirmishWorkerPit.cs` | `OrderDig` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishWorldSounds.cs` | `SkirmishMain` | временный адаптер | `LE:1 0x1433D`, `LE:1 0x13E7D` | ported | да: `verify_stereo_mixer.py`, `stereo-mixer.json` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishWorldSounds.cs` | `SoundCentre` | временный адаптер | `LE:1 0x13E7D`, `LE:1 0x1906` | ported | да: `block-g13e7d.json`, `BlockPortChecks.cs` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/StubActionWorld.cs` | `StubActionWorld` | временный адаптер | тестовая заглушка мира `IUnitActionWorld` | не привязано к пометке | нет прямой фикстуры | базовый класс бросает `NotSupportedException` для неподключённых служб | не заменять: служит базовым контрактом для частичных миров и тестов |
 | `scripts/StubObjectScriptWorld.cs` | `StubObjectScriptWorld` | временный адаптер | тестовая заглушка мира `IObjectScriptWorld` | не привязано к пометке | нет прямой фикстуры | базовый класс бросает `NotSupportedException` для ненужных скрипту служб | не заменять: служит базовым контрактом для WRK-обёрток (включая `CampScriptWorld`) |
 

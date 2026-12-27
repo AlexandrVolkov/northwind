@@ -66,7 +66,18 @@ public sealed partial class Skirmish
         ObjectSound(animal, effect); return true;
     }
 
-    /// <summary>The death of a bear opens «Находка медвежих жил» (event 200, kind 3, A6AE) in the development tree of the settlement that stood nearest.</summary>
+    /// <summary>ARMY__05.WRK 1D0..20B: a bear whose health is 0 at its own turn, not below, looks round itself (FS:17B = D895, everybody but its own participant is an enemy), and the participant of the one it finds gets the event 200 of the
+    /// kind 3 (A6AE), «Находка медвежих жил». A blow that takes more than the bear had left gives nobody anything (docs/world-sounds.md).</summary>
+    private void BearFell(SkirmishActor bear)
+    {
+        if (!IsAnimal(bear) || bear.Source.TemplateIndex != 3 || bear.Record[0x19] != 0) return;
+        byte own = bear.Record[3]; if (own >= Diplomacy.Count) return;
+        uint saved = Diplomacy.Hostile[own]; Diplomacy.Hostile[own] = ~(1u << own); uint target;
+        try { target = OriginalTargetRules.FindEnemy(bear.Id, bear.Record, bear.Parameters, false, new SearchWorld(this, own)).Target; } finally { Diplomacy.Hostile[own] = saved; }
+        if (target != 0 && Find(target) is { } found && TreeOf(found.Record[3]) is { Length: > 0 } tree) OriginalTechRules.Complete(tree, 3, 200);
+    }
+
+    /// <summary>The rule of the journals before the version 37. The death of a bear opens «Находка медвежих жил» (event 200, kind 3, A6AE) in the development tree of the settlement that stood nearest.</summary>
     private void AnimalDied(SkirmishActor animal)
     {
         if (animal.Source.TemplateIndex != 3) return;
