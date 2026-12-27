@@ -65,8 +65,8 @@ public partial class SkirmishMain
         for (int k = 0; k < AmbientSounds.Length; k++)
         {
             int n = AmbientSounds[k];
-            if (_ambientLeft[k] is { } l) l.VolumeLinear = w[n] / 128f;
-            if (_ambientRight[k] is { } r) r.VolumeLinear = w[16 + n] / 128f;
+            if (_ambientLeft[k] is { } l) l.VolumeLinear = w[n] / 128f * (Loudness?.Invoke("MAP_1.FX", n, true) ?? 1);
+            if (_ambientRight[k] is { } r) r.VolumeLinear = w[16 + n] / 128f * (Loudness?.Invoke("MAP_1.FX", n, true) ?? 1);
         }
     }
 

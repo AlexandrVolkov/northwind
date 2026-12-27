@@ -22,11 +22,16 @@ public static class RemakeSettings
     public static readonly (string Id, string Text, bool Usual)[] Helps =
     [
         ("work", "Рабочие сами возвращаются к делу", true), ("ranks", "Знаки опыта на портретах", true), ("kills", "Число убитых на портретах", true), ("rebuild", "Контуры погибших зданий", true), ("tips", "Подсказка у указателя: удар и защита", true), ("gates", "Тревога закрывает все ворота", false), ("careful", "Осторожный герой: отходит сам при трети здоровья", false),
+        ("strip", "Полоса зданий: что готовится и кто без дела", true), ("shades", "Контуры бойцов за домами и в лесу", true), ("land", "Земля отшельников и предупреждение", true), ("adviser", "Советник: почему поселение не растёт", true), ("summary", "Сводка после загрузки", true), ("items", "Что делает вещь, в окне вещей", true),
         ("chests", "Сундуки на миникарте", true), ("things", "Вещи на миникарте", true), ("hermits", "Отшельники на миникарте", true), ("exits", "Выходы с карты на миникарте", true),
     ];
     private static readonly Dictionary<string, bool> Chosen = Helps.ToDictionary(h => h.Id, h => h.Usual);
     public static bool On(string id) => Chosen[id];
     public static void Turn(string id, bool on) { Chosen[id] = on; Save(); }
+    private static readonly int[] Loud = [100, 100, 100];
+    /// <summary>The loudness in per cent (the page «Звук»).</summary>
+    public static int Loudness(Volume.Kind kind) => Loud[(int)kind];
+    public static void SetLoudness(Volume.Kind kind, int share) { Loud[(int)kind] = Math.Clamp(share, 0, 100); Save(); }
     /// <summary>False: nothing is written (the checks).</summary>
     public static bool Keep { get; set; } = true;
 
@@ -43,7 +48,7 @@ public static class RemakeSettings
     {
         if (!Keep) return;
         var file = new ConfigFile(); file.SetValue("look", "size", Size); file.SetValue("look", "color_blind", ColorBlind); file.SetValue("look", "smooth", Smooth); file.SetValue("look", "hd", Hd); file.SetValue("look", "reach", Reach);
-        file.SetValue("help", "absence", (int)Absence); foreach (var help in Helps) file.SetValue("help", help.Id, On(help.Id));
+        file.SetValue("help", "absence", (int)Absence); foreach (var help in Helps) file.SetValue("help", help.Id, On(help.Id)); foreach (var (kind, _, _) in Volume.Kinds) file.SetValue("sound", kind.ToString(), Loudness(kind));
         foreach (var act in KeySettings.All) if (KeySettings.Of(act.Id) != act.Usual) file.SetValue("keys", act.Id, KeySettings.Of(act.Id).ToString());
         file.Save(File);
     }
@@ -51,7 +56,7 @@ public static class RemakeSettings
     {
         var file = new ConfigFile(); if (file.Load(File) != Error.Ok) return;
         int size = file.GetValue("look", "size", 100).AsInt32(); Size = Sizes.Contains(size) ? size : 100; ColorBlind = file.GetValue("look", "color_blind", false).AsBool(); Smooth = file.GetValue("look", "smooth", true).AsBool(); Hd = file.GetValue("look", "hd", true).AsBool(); Reach = file.GetValue("look", "reach", true).AsBool();
-        Absence = (AbsenceOrder)Math.Clamp(file.GetValue("help", "absence", 0).AsInt32(), 0, 2); foreach (var help in Helps) Chosen[help.Id] = file.GetValue("help", help.Id, help.Usual).AsBool();
+        Absence = (AbsenceOrder)Math.Clamp(file.GetValue("help", "absence", 0).AsInt32(), 0, 2); foreach (var (kind, _, _) in Volume.Kinds) Loud[(int)kind] = Math.Clamp(file.GetValue("sound", kind.ToString(), 100).AsInt32(), 0, 100); foreach (var help in Helps) Chosen[help.Id] = file.GetValue("help", help.Id, help.Usual).AsBool();
         KeySettings.Read(file.HasSection("keys") ? file.GetSectionKeys("keys").ToDictionary(k => k, k => file.GetValue("keys", k).AsString()) : []);
     }
 }
