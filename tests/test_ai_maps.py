@@ -15,7 +15,7 @@ class AiMapsTests(unittest.TestCase):
         self.rows = {r["map"]: r for r in self.fixture["rows"]}
 
     def test_coverage(self):
-        self.assertEqual(list(self.rows), list(range(2, 10)))
+        self.assertEqual(list(self.rows), list(range(1, 11)))
         for row in self.rows.values():
             self.assertEqual(len(row["rng"]), self.fixture["updates"] * 6)
             self.assertEqual(len(row["digests"]), self.fixture["updates"] // self.fixture["digest_every"])

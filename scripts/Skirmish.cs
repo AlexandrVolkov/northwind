@@ -90,6 +90,8 @@ public sealed class SkirmishRules
     public bool OldFallenBlows { get; set; }
     /// <summary>Saves before the version 35: the leader left the map after the last update of it, not inside (docs/campaign-transition.md).</summary>
     public bool OldLeave { get; set; }
+    /// <summary>Saves before the version 36: the drops of the dragon's fire flew on through whom they struck, and the woken dragon breathed at himself (docs/last-map.md).</summary>
+    public bool OldDragonFire { get; set; }
     /// <summary>The journals before the version 31: the troop of the player and its battle with the AI had the differences of docs/player-maps.md.</summary>
     public bool OldPlayerMaps { get; set; }
     /// <summary>A journal older than the version 29: the participants of the map come without the items of the scenario (the staffs of the hermits, the blue stone), and the hermit does not find his rockfall, so the way stays shut (docs/hermit-things.md).</summary>

@@ -1,4 +1,4 @@
-"""The participants of the AI on the maps 2 to 9 (docs/ai-maps.md): 15000 whole updates of the original (14 minutes of the game).
+"""The participants of the AI on the maps 1 to 10 (docs/ai-maps.md): 15000 whole updates of the original (14 minutes of the game).
 
 Real 319F frames of the stand of verify_start_phantom (no sound: 1416B leaves the third random stream alone), nobody of the player on
 the map and no orders. Recorded: the three random indices of every update, every 60 updates a digest of all the records of the pool and of the fog,
@@ -21,7 +21,7 @@ from verify_start_phantom import BOUNDARIES
 
 UPDATES = 15000
 DIGEST_EVERY = 60
-OWNERS = {2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1, 8: 0, 9: 2}
+OWNERS = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1, 8: 0, 9: 2, 10: 0}
 SCREEN = 0x5000000
 # The fog is not opened at the end of a step (72B3); it is not opened on the first turn of an object (81D9).
 MUTATIONS = [(0x72B3, bytes.fromhex("e8860e0000"), b"\x90" * 5), (0x81D9, bytes.fromhex("e860ffffff"), b"\x90" * 5)]

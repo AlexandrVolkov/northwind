@@ -57,6 +57,12 @@ SQUADS = [
     (1300, "strike", -1, "castle"), (1310, "march", 0, (0, 0)), (1700, "seize", 0, 16), (2100, "box", (0,)), (2110, "strike", -1, "wall"), (2300, "box", (1, 18)), (2310, "march", -1, (20, 20)),
     (2320, "one", 20, (-6, -6)), (2600, "halt", -1), (2650, "seize", -1, 16), (2900, "box", (10,)), (2910, "wood", -1, "tree"), (3000, "box", FOOT + HORSE), (3010, "strike", -1, "castle"),
 ]
+# The map 10 from the arrival to the victory (C134, docs/last-map.md). "road", for every hero: the troop stands where 10AD2 puts it on the way from the map 9 and goes to the exit, nobody is at war;
+# "fall" and "slain": the troop of the scene "cave" stands at the very dragon and wakes him, he is hurt and gives in with 10 points of health (279A) or dies at once. On the way the update in which the exit works ([1EC6] = 3) is the last one.
+ROADS = {"road": 0, "road-igor": 1, "road-erik": 2}
+ARRIVAL, EXIT = (2, 60), (32, 38)
+ROAD = [(5, "box", (20, 0, 1, 17, 18)), (10, "march", 0, "exit")]
+FALL = {"fall": [(900, "slay", 10)], "slain": [(300, "slay", 0)]}
 # scene: updates, orders, the stores (metal, wood, gold, people) or None for those of the map
 # "leave": the leader and his men go over the border of the map (92F1, 10799, 103EC) under the arrows of the enemy; the frame in which the leader leaves ([1EC6] = 1) is the last one.
 LEAVE = [20, 0, 0, 1, 10, 101, 101, 101, 21]
@@ -71,10 +77,11 @@ MUTATIONS = [(0x436E, bytes.fromhex("c7461c00000000"), b"\x90" * 7), (0x912E, by
 
 def trace(game, mission, scene, updates=None, mutation=None, look=None):
     town = TOWNS.get(scene)
-    cave = scene == "cave"
-    owner = 0 if town or cave else OWNERS[mission]
+    road = scene in ROADS
+    cave = scene == "cave" or scene in FALL
+    owner = ROADS[scene] if road else 0 if town or cave else OWNERS[mission]
     out = dict(map=mission, owner=owner, scene=scene, actors=[])
-    length, troop = (town[0], []) if town else ORE if scene == "ore" else (900, LEAVE) if scene == "leave" else (4500, SQUADS_ARMY) if scene == "squads" else CAVE if cave else SCENES[scene]
+    length, troop = (town[0], []) if town else ORE if scene == "ore" else (900, LEAVE) if scene == "leave" else (4500, SQUADS_ARMY) if scene == "squads" else (3000, TROOP * 2) if road else (3000, CAVE[1]) if scene in FALL else CAVE if cave else SCENES[scene]
     updates = out["updates"] = updates or length
     load = initializer(game)
 
@@ -165,7 +172,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             end = u(0x983 + o * 245)
             cpu.mem_write(pool + end, bytes((end | 0xFFFF) + 1 - end))
         castles = [(r[3], pool + at) for at, r in objects() if r[0] in (1, 2) and r[14] == 2 and (r[3] == owner) == bool(town) and r[3] < 6]
-        if cave:
+        if cave or road:
             castles = [(r[3], pool + at) for at, r in objects() if r[0] == 3 and r[14] == 27]
         if scene == "ore":
             castles = [c for c in castles if read(c[1], 1)[0] == 1]
@@ -176,12 +183,14 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             if town[2]:
                 cpu.mem_write(stores, struct.pack("<4I", *town[2]))
             out["rich"] = list(struct.unpack("<4I", read(stores, 16)))
+        elif road:
+            out["peace"] = True
         else:
             cpu.mem_write(0x50000, b"\x05" + bytes(8) + bytes([enemy]) + bytes(22))
             call(0xF000, EBX=owner, EDI=0x50000)
         x, y = u(castle + 4) // 32, u(castle + 8) // 32
         rows = u(0x18E2)
-        centre = min(((i - width // 2) ** 2 + (j - rows // 2) ** 2, i, j) for i in range(8, width - 8) for j in range(8, rows - 8) if max(abs(i - x), abs(j - y)) == (8 if scene in ("ore", "cave") else AWAY if scene == "squads" else DISTANCE) and free(16, i, j))
+        centre = min(((i - width // 2) ** 2 + (j - rows // 2) ** 2, i, j) for i in range(8, width - 8) for j in range(8, rows - 8) if max(abs(i - x), abs(j - y)) == (4 if scene in FALL else 8 if scene in ("ore", "cave") else AWAY if scene == "squads" else DISTANCE) and free(16, i, j)) if not road else (0, *ARRIVAL)
 
         def nth(k, n):
             found = [pool + at for at, r in objects() if r[3] == owner and r[0] == 2 and r[14] == k]
@@ -237,7 +246,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
                 if p == "tree":
                     kind = lambda i, j: u(u(0x18FE) + 8 * (u(u(0x18EE) + 4 * (j * width + i)) & 0xFFFF)) & 0xF07
                     return min(((i - heart[0]) ** 2 + (j - heart[1]) ** 2, i, j) for i in range(2, width - 2) for j in range(2, rows - 2) if kind(i, j) == TIMBER)[1:]
-                i, j = heart[0] + p[0], heart[1] + p[1]
+                i, j = EXIT if p == "exit" else (heart[0] + p[0], heart[1] + p[1])
                 return min(((a - i) ** 2 + (b - j) ** 2, a, b) for a in range(3, width - 3) for b in range(3, rows - 3) if free(0, a, b))[1:]
             if kind in ("one", "out"):
                 at = nth(whom, 0) if kind == "one" else next(a for a, k, _, _ in actors if k == whom)
@@ -286,6 +295,11 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             """What a click of the player writes. Returns the numbers for the port."""
             if kind in ("box", "one", "out", "march", "halt", "strike", "seize", "wood", "ore"):
                 return group(kind, whom, what)
+            if kind == "slay":
+                if read(castle + 14, 1)[0] != 27:
+                    return None
+                cpu.mem_write(castle + 0x19, bytes([whom]))
+                return [castle - pool, whom]
             if kind == "build":  # 5593: the place into the castle, FS:51 = B030 builds in its next turn
                 i, j = site(whom)
                 w, h = read(template(whom) + 3, 2)
@@ -349,7 +363,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             targets += [pool + at for _, at in sorted((max(abs(u(pool + at + 4) // 32 - x), abs(u(pool + at + 8) // 32 - y)), at) for at, r in objects() if r[0] == 3 and r[14] == 7)[:4]]
         for n, (at, k, i, j) in enumerate(actors):
             goal = targets[n % len(targets)]
-            if scene in ("attack", "army", "cave") and k != 10:  # 485D..4864: the order to attack
+            if scene in ("attack", "army", "cave", *FALL) and k != 10:  # 485D..4864: the order to attack
                 cpu.mem_write(at + 0x1C, struct.pack("<I", goal - pool))
                 cpu.mem_write(at + 0x14, bytes([read(at + 0x14, 1)[0] & 7 | 0x50]))
             if k == 6:  # a finished mine with gold
@@ -369,7 +383,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
         cpu.mem_write(0x1C89, b"\0")
         cpu.mem_write(L3 + 4, b"\0")
         rng, digests, now = [], [], [0]
-        script = town[1] if town else SQUADS if scene == "squads" else [(5, "out", 20, 0), (5, "out", 0, 1), (5, "out", 10, 2), (5, "out", 1, -1), (30, "out", 21, -2)] if scene == "leave" else []
+        script = town[1] if town else SQUADS if scene == "squads" else [(5, "out", 20, 0), (5, "out", 0, 1), (5, "out", 10, 2), (5, "out", 1, -1), (30, "out", 21, -2)] if scene == "leave" else ROAD if road else FALL[scene] if scene in FALL else []
         digest()
 
         cpu.ctl_remove_cache(BASE, BASE + 0x40000)
@@ -385,7 +399,7 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
             cpu.emu_start(BASE + 0x319F, BASE + 0x3221, count=5_000_000)
             if cpu.reg_read(UC_X86_REG_EIP) != BASE + 0x3221 or cpu.reg_read(UC_X86_REG_ESP) != 0x80000:
                 raise ValueError(("Frame", frame))
-            last = scene == "leave" and read(0x1EC6, 1)[0] == 1
+            last = scene == "leave" and read(0x1EC6, 1)[0] == 1 or road and read(0x1EC6, 1)[0] == 3
             if frame % 2 or last:
                 rng.append(read(0x19EB, 3).hex())
                 if now[0] % DIGEST_EVERY == 0 or last:
@@ -395,7 +409,9 @@ def trace(game, mission, scene, updates=None, mutation=None, look=None):
                 if look:
                     look(now[0], {at: read(pool + at, sizes.get((r[0], r[14]), 50)) for at, r in objects()}, [read(u(0x6BA) + o * 0x1A35, 0x1A35) for o in range(read(0x6C6, 1)[0])])
             if last:
-                out.update(updates=now[0], half=frame % 2 == 0, wallet=list(struct.unpack("<3I", read(stores, 12))))
+                out.update(updates=now[0], half=frame % 2 == 0)
+                if not road:
+                    out["wallet"] = list(struct.unpack("<3I", read(stores, 12)))
                 break
         out.update(rng="".join(rng), digests=digests)
         return False
@@ -409,7 +425,7 @@ def generate(game):
         format_version=1,
         digest_every=DIGEST_EVERY,
         sources={n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ["NORWIND.EXE", "ARMY__01.WRK", "ARMY__02.WRK", "ARMY__03.WRK"]},
-        rows=[trace(game, m, s) for m in OWNERS for s in SCENES] + [trace(game, m, "ore") for m in ORE_MAPS] + [trace(game, m, "cave") for m in CAVE_MAPS] + [trace(game, m, s) for s in ("squads", "leave") for m in OWNERS] + [trace(game, m, s) for m in TOWN_MAPS for s in TOWNS],
+        rows=[trace(game, m, s) for m in OWNERS for s in SCENES] + [trace(game, m, "ore") for m in ORE_MAPS] + [trace(game, m, "cave") for m in CAVE_MAPS] + [trace(game, m, s) for m in CAVE_MAPS for s in [*ROADS, *FALL]] + [trace(game, m, s) for s in ("squads", "leave") for m in OWNERS] + [trace(game, m, s) for m in TOWN_MAPS for s in TOWNS],
     )
 
 
