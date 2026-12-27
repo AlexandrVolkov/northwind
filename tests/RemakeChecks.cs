@@ -65,7 +65,7 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
-        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay);
+        await OrderChecks(game, overlay); await ChainChecks(game, overlay); await ProducerChecks(game, overlay); await ViewChecks(game, overlay); await HoldChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -261,6 +261,40 @@ public partial class TestRunner
         int Men() => b.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }); int before = Men(); Run(4000, () => Men() >= before + 4); Check(Men() >= before + 4, $"One order makes man after man ({Men() - before}, queue {string.Join(' ', Row(first))}, paid {first.Record[0x15]}, done {first.Record[0x27]}, state {first.Record[0x14]:x2}, {b.BarracksRecruitmentTextFor(first)}, people {b.FreePeople}, gold {b.Gold}, outcome «{b.Outcome}», health {first.Health})");
         card.PressKey("G", false); Run(2000, () => Row(first).Length == 0); int now = Men(); Run(400, () => false); Check(Row(first).Length == 0 && Men() <= now, $"Without the repeat it stops (queue {string.Join(' ', Row(first))}, {now} men and then {Men()}, repeats {overlay.Producers.Repeats(first.Id)}, second {string.Join(' ', Row(second))}, done {first.Record[0x27]}, paid {first.Record[0x15]}, {b.BarracksRecruitmentTextFor(first).Replace("\n", " ")})");
         var data = SkirmishSave.Capture(b, "check"); var again = SkirmishMain.RestoreSkirmish(data); Check(again.UpdatesRun == b.UpdatesRun && again.FreePeople == b.FreePeople && again.Actors.Count(a => a is { Team: 0, Alive: true }) == b.Actors.Count(a => a is { Team: 0, Alive: true }) && again.RandomIndices.SequenceEqual(b.RandomIndices), "The journal repeats it all"); again.Dispose();
+    }
+    /// <summary>«Держать позицию»: the same enemies, with the order and without it.</summary>
+    private async System.Threading.Tasks.Task HoldChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        game.Restart(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); var b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; var home = b.PlayerCastle.Cell;
+        foreach (var a in b.Actors.Where(a => a is { Team: not 0, Structure: false } && (a.Cell - home).Length() < 40)) a.Health = 0;
+        b.Diplomacy.Hostile[b.Rules.PlayerSlot] |= 1u << b.Rules.EnemySlot; b.Diplomacy.Hostile[b.Rules.EnemySlot] |= 1u << b.Rules.PlayerSlot;
+        var corner = (from y in Enumerable.Range(-14, 29) from x in Enumerable.Range(-14, 29) select home + new Vector2I(x, y)).First(c => Enumerable.Range(0, 81).All(k => b.CanStand(b.Hero, c + new Vector2I(k % 9, k / 9))));
+        void Run(int updates, Func<bool> done) { for (int k = 0; k < updates && !done(); k += 2) { b.Advance(2 / b.Rules.TicksPerSecond); overlay.TickOrders(); } }
+        var keeper = b.SpawnForTest(0, corner + new Vector2I(1, 1), 0); var rover = b.SpawnForTest(0, corner + new Vector2I(1, 7), 0); foreach (var a in new[] { keeper, rover }) a.Health *= 4;
+        b.Advance(4 / b.Rules.TicksPerSecond); game.SelectOne(keeper.Id); Check(overlay.Panel.Commands.PressKey("H", false) && keeper.Holding && overlay.Panel.Commands.Card().Single(c => c.Hold).Armed, "H: he holds his place"); await RemakeShot("remake-hold");
+        SkirmishActor Foe(int y) { var foe = b.SpawnForTest(0, corner + new Vector2I(4, y), 1); foe.Record[3] = (byte)b.Rules.EnemySlot; return foe; }
+        var place = keeper.Cell; var old = rover.Cell; var near = Foe(1); var far = Foe(7); Run(400, () => rover.Cell != old); Check(rover.Cell != old, $"The other goes after the enemy by himself ({old} → {rover.Cell}, target {rover.Target}, keeper {keeper.Cell} {keeper.Target}, foes {near.Cell} {near.Target} {far.Cell} {far.Target}, health {rover.Health} {keeper.Health} {near.Health} {far.Health})"); Run(300, () => false); Check(keeper.Cell == place && keeper.Holding, $"The holder stays ({keeper.Cell})");
+        var another = Foe(1); Run(6, () => false); var close = b.SpawnForTest(10, place + Vector2I.Right, 1); close.Record[3] = (byte)b.Rules.EnemySlot; int health = close.Health; Run(600, () => close.Health < health || !close.Alive); Check(close.Health < health && keeper.Cell == place, $"and strikes who stands beside him ({health} → {close.Health}, {keeper.Cell})");
+        var data = SkirmishSave.Capture(b, "check", 1, image: true); var again = SkirmishMain.RestoreSkirmish(data); Check(again.Find(keeper.Id)!.Holding && !again.Find(rover.Id)!.Holding, "The save remembers it"); again.Dispose();
+        b.Move([keeper.Id], corner + new Vector2I(4, 4)); Check(!keeper.Holding, "The next order lets him go"); Run(300, () => keeper.Cell != place); Check(keeper.Cell != place, "and he walks");
+    }
+    /// <summary>The speed, the places of the camera, Tab in a squad.</summary>
+    private async System.Threading.Tasks.Task ViewChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async System.Threading.Tasks.Task Key_(Key code, bool shift = false, bool ctrl = false) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = code, Keycode = code, ShiftPressed = shift, CtrlPressed = ctrl, Pressed = true }); await Frames(2); }
+        game.Restart(); await Frames(2); var b = game.Battle; b.FrameBudgetMs = 0;
+        await Key_(Key.Equal); await Key_(Key.Equal); Check(game.Speed == 4, "+ twice: ×4"); await Key_(Key.Equal); Check(game.Speed == 4, "and no faster"); await Key_(Key.Minus); Check(game.Speed == 2, "−: ×2"); await RemakeShot("remake-speed");
+        void Step() { b.Advance(2 / b.Rules.TicksPerSecond); overlay._Process(.01); }
+        Step(); b.PlayerCastle.Health -= 3; Step(); Check(game.Speed == 1, "A blow brings ×1 back"); overlay.Panel.Press(overlay.Panel.SpeedRect(1).GetCenter(), MouseButton.Left); Check(game.Speed == 2, "The button ×2"); b.PlayerCastle.Health -= 3; Step(); Check(game.Speed == 2, "The same fight does not change it again"); overlay.SetSpeed(1);
+
+        game.FocusWorld(b.PlayerCastle.Position); await Frames(2); var here = game.VisibleWorld().GetCenter(); await Key_(Key.F6, ctrl: true); game.FocusWorld(new Vector2(3000, 3000)); await Frames(2); Check(game.VisibleWorld().GetCenter().DistanceTo(here) > 500, "The view is elsewhere");
+        await Key_(Key.F6, shift: true); await Frames(2); Check(game.VisibleWorld().GetCenter().DistanceTo(here) < 40, "Shift+F6 returns to the place of Ctrl+F6"); Check(!overlay.UsePlace(3, false), "An empty place does nothing");
+
+        var at = b.PlayerCastle.Cell + new Vector2I(0, 5); var squad = new[] { b.SpawnForTest(0, at, 0), b.SpawnForTest(0, at + Vector2I.Right, 0), b.SpawnForTest(1, at + Vector2I.Down, 0) };
+        ControlGroups.SelectUnits(game, [.. squad.Select(a => a.Id)]); await Key_(Key.Tab); int one = game.Selection.Count; await Key_(Key.Tab); int two = game.Selection.Count; await Key_(Key.Tab);
+        Check(one + two == 3 && one != two && game.Selection.Count == 3 && !game.CampaignMapOpen, $"Tab goes through the kinds and back to the squad ({one}, {two}, {game.Selection.Count})");
+        await Key_(Key.N); Check(game.CampaignMapOpen, "N opens the campaign map"); await Key_(Key.Escape); Check(!game.CampaignMapOpen, "Esc closes it"); game.SelectOne(squad[0].Id); await Key_(Key.Tab); Check(game.CampaignMapOpen, "Tab with one kind: the map, as before"); await Key_(Key.Tab); Check(!game.CampaignMapOpen, "and back");
     }
     /// <summary>The events and the key Space, the leader in danger, the autosaves, the forecast of the treasury.</summary>
     private async System.Threading.Tasks.Task AlertChecks(SkirmishMain game, RemakeOverlay overlay)

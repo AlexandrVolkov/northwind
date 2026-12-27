@@ -223,6 +223,7 @@ public sealed partial class Skirmish
         if (SiegeScript(actor) && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
         try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, table ?? BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
+        KeepPlace(actor);
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c); actor.MirroredTarget = targetId;
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
         // The walk of an AI worker ended (8273: AH = 1 after a failed 73F5, or arrival): no request, no step, state not 1 -> the goal is gone (the original has no goal of its own; here it mirrors +22/+23).

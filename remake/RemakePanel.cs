@@ -38,7 +38,9 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public Rect2 ReturnRect(int row) => new(Wide / 2 - 260, 380 + row * 62, 520, 54);
     private Rect2 ReturnBox => new(Wide / 2 - 284, 316, 568, 76 + 62 * (overlay.ReturnList?.Count ?? 0));
     private bool HasHero => game.Battle is { HasPlayer: true, Hero.Alive: true };
-    public Rect2 MenuRect => new(0, 0, 372, 46);
+    public Rect2 MenuRect => new(0, 0, 524, 46);
+    /// <summary>The buttons ×1, ×2, ×4 in the upper plank.</summary>
+    public Rect2 SpeedRect(int k) => new(372 + 47 * k, 9, 43, 28);
     public Rect2 GoodsRect => new(Wide - 710, 0, 710, 50);
     public Rect2 InfoRect => new(404, 900, Wide - 1158, 164);
     public Rect2 WhoRect => new(Wide - 736, 900, 210, 164);
@@ -126,7 +128,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) overlay.Return(Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1)); return; }
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
         if (button != MouseButton.Left) return;
-        if (MenuRect.HasPoint(p)) { if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 262) overlay.OpenDiplomacy(); else game.ToggleCampaignMap(); return; }
+        for (int k = 0; k < RemakeOverlay.Speeds.Length; k++) if (SpeedRect(k).HasPoint(p)) { overlay.SetSpeed(RemakeOverlay.Speeds[k]); return; }
+        if (MenuRect.HasPoint(p)) { if (p.X >= 356) return; if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 262) overlay.OpenDiplomacy(); else game.ToggleCampaignMap(); return; }
         if (HeroRect.HasPoint(p) && HasHero) { overlay.SelectHero(); return; }
         if (IdleRect.HasPoint(p)) { overlay.NextIdleWorker(); return; }
         if (Commands.Card().FirstOrDefault(c => CellRect(c.Cell).HasPoint(p)) is { } command) { Commands.Press(command, shift); return; }
@@ -224,8 +227,10 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawTop()
     {
         Plank(MenuRect); float x = 20;
-        foreach (var (text, key) in new[] { ("Меню", "F10"), ("Дипломатия", ""), ("Карта", "Tab") })
+        foreach (var (text, key) in new[] { ("Меню", "F10"), ("Дипломатия", ""), ("Карта", "N") })
         { Write(text, new(x, 9), 21, Ink, true); x += TextWidth(_bold, text, 21) + 6; Write(key, new(x, 9), 21, Dim); x += key == "" ? 14 : TextWidth(_font, key, 21) + 16; }
+        for (int k = 0; k < RemakeOverlay.Speeds.Length; k++)
+        { var r = SpeedRect(k); bool on = Mathf.IsEqualApprox((float)game.Speed, RemakeOverlay.Speeds[k]); Box(r, on ? new Color("5a3416") : Well, on || r.HasPoint(Mouse) ? Gold : Edge, 1.5f); Write($"×{RemakeOverlay.Speeds[k]}", new(r.GetCenter().X - TextWidth(_bold, $"×{RemakeOverlay.Speeds[k]}", 18) / 2, r.Position.Y + 1), 18, on ? Gold : Dim, true); }
         Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 24;
         var (updates, _, gold) = b.NextTax; int left = (int)(updates / b.Rules.TicksPerSecond);
         if (updates > 0) { string when = $"Казна {left / 60}:{left % 60:00}"; Write(when, new(x, 12), 19, Dim); Write((gold > 0 ? "+" : "") + gold, new(x + 186, 9), 22, b.Gold + gold < 0 ? new Color("ff6a4a") : gold < 0 ? new Color("ffc07a") : new Color("a9dc7a"), true, true); }
@@ -325,6 +330,12 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             else if (command.Mending) Cut($"army02_buttons", _armies[2].Buttons.Region(RepairButton), r, .96f, command.Armed ? light : light.Darkened(.5f));
             else if (!command.Repeat) Kind(command.Item!.TemplateIndex, r, light);
             if (command.Tower != TowerKind.Plain) TowerPicture(command.Tower, r, light);
+            if (command.Hold)
+            {   // a stake in the ground
+                var c = ToScreen(r.GetCenter()); float u = Unit; var tint = new Color("ffd36b") * light;
+                foreach (var (size, tone) in new[] { (6.5f, new Color(0, 0, 0, .75f)), (3.5f, tint) }) { DrawLine(c + new Vector2(-20, 17) * u, c + new Vector2(20, 17) * u, tone, size * u, true); DrawLine(c + new Vector2(0, -16) * u, c + new Vector2(0, 8) * u, tone, size * u, true); }
+                DrawColoredPolygon([c + new Vector2(0, 15) * u, c + new Vector2(-8, 4) * u, c + new Vector2(8, 4) * u], tint);
+            }
             if (command.Patrol)
             {   // there and back
                 var c = ToScreen(r.GetCenter()); float u = Unit; var tint = new Color("ffd36b") * light;

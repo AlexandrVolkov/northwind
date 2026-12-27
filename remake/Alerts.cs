@@ -15,11 +15,14 @@ public sealed class Alerts(SkirmishMain game)
     /// <summary>The fresh ones, the newest last.</summary>
     public IEnumerable<Alert> Fresh => _battle == game.Battle ? _alerts.Where(a => Time.GetTicksMsec() - a.Time < Shown).TakeLast(3) : [];
 
+    /// <summary>The player's people are struck after half a minute of peace.</summary>
+    public bool PeaceBroken { get; private set; }
+    private ulong _struck;
     private void Add(string text, Vector2 at, bool bad) { _alerts.Add(new(text, at, Time.GetTicksMsec(), bad)); if (_alerts.Count > 40) _alerts.RemoveAt(0); _jump = 0; }
     public void Tick()
     {
-        var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
-        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = _heroFallen = false; }
+        PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
+        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = _heroFallen = false; _struck = 0; }
         _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
@@ -27,6 +30,7 @@ public sealed class Alerts(SkirmishMain game)
             present.Add(a.Id); bool building = a.Structure && a.ConstructionRemaining > 0;
             if (_last.TryGetValue(a.Id, out var old) && !first)
             {
+                if (a.Health < old.Health && !building) { PeaceBroken |= _struck == 0 || now - _struck > 30000; _struck = Math.Max(1, now); }
                 if (old.Building && !building && a.Alive) Add($"Построено: {a.Source.TemplateName}", a.Position, false);
                 else if (a.Health < old.Health && !building && !view.HasPoint(a.Position) && !_alerts.Any(e => e.Bad && now - e.Time < Quiet && e.At.DistanceTo(a.Position) < 15 * 32))
                     Add(!a.Alive ? $"Потеря: {Name(a)}" : $"Атакуют: {Name(a)}", a.Position, true);

@@ -52,6 +52,28 @@ public sealed partial class Skirmish
         ViewRequest = at; Log("Предводитель вернулся."); return hero;
     }
 
+    // ---- «Держать позицию»: an order the port never gives ----
+    /// <summary>The soldiers stop here and go after nobody until their next order; who comes into reach is struck.</summary>
+    public bool Hold(IEnumerable<uint> ids)
+    {
+        var list = ids.ToArray(); LogOrder("Hold", list); if (Paused || Outcome != "") return false;
+        var units = list.Select(Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false } && TakesOrders(a)).ToList();
+        foreach (var a in units) { a.Target = 0; a.Goal = null; a.ResumeGoal = null; a.LastJob = null; WriteOrder(a, 0x40); a.Holding = true; }
+        return units.Count > 0;
+    }
+    /// <summary>Any other order lets them go.</summary>
+    private void EndHold(string op, IEnumerable<uint>? ids, int[] ints)
+    {
+        if (op is "SquadMove" or "SquadAttack" or "SquadTimber" or "SquadMine" or "SquadCapture") { foreach (var a in SquadMembers((byte)ints[0])) a.Holding = false; }
+        else if (op is "Move" or "Attack" or "Stop" or "OrderCapture" or "OrderLeaderBuild" or "OrderDig" && ids != null) foreach (uint id in ids) if (Find(id) is { } a) a.Holding = false;
+    }
+    /// <summary>After the unit's own decision: the walk to an enemy is not begun, and the enemy out of reach is forgotten, so that the next update looks for one in reach. A step aside for its own people stays.</summary>
+    private static void KeepPlace(SkirmishActor actor)
+    {
+        if (!actor.Holding || actor.Record[0x2d] >> 4 != 2 || BitConverter.ToUInt32(actor.Record, 0x1c) == 0) return;
+        actor.Record[0x2d] &= 0x0f; actor.Record.AsSpan(0x1c, 4).Clear(); actor.Record[0x14] &= 0xf8;
+    }
+
     // ---- the repair by itself (SkirmishRules.AutoRepair) ----
     /// <summary>Whether the buildings of the player mend themselves; each one can be told not to.</summary>
     public bool SetAutoRepair(SkirmishActor building, bool on)
