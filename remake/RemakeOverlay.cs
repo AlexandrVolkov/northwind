@@ -351,7 +351,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     {
         if (game.PlacementClear(cell)) return "";
         if (!free) return "Место занято или не подходит";
-        if (!game.PlacingLeader && game.Battle.MissingResources(template.TemplateIndex == 13 ? game.Battle.TowerPrice(game.PlacingTower) : Skirmish.Price(template)) is { Length: > 0 } missing) return missing;
+        if (!game.PlacingLeader && game.Battle.MissingResources(game.PlacingSmithy ? Skirmish.SmithyPrice : template.TemplateIndex == 13 ? game.Battle.TowerPrice(game.PlacingTower) : Skirmish.Price(template)) is { Length: > 0 } missing) return missing;
         return game.Battle.NearCastleOnly(template) && !game.PlacingLeader ? "Слишком далеко от замка" : "Здесь строить нельзя";
     }
     /// <summary>The corners around a building that takes the orders with the selected one.</summary>

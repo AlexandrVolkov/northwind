@@ -25,7 +25,7 @@ public sealed class Alerts(SkirmishMain game)
     {
         PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
         bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = _heroFallen = false; _struck = 0; }
-        _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
+        Forged(b, first); _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
             if (a.Team != 0 || a.Source.TemplateName == "Фантом") continue;   // a phantom fades by itself
@@ -33,7 +33,7 @@ public sealed class Alerts(SkirmishMain game)
             if (_last.TryGetValue(a.Id, out var old) && !first)
             {
                 if (a.Health < old.Health && !building) { PeaceBroken |= _struck == 0 || now - _struck > 30000; _struck = Math.Max(1, now); }
-                if (old.Building && !building && a.Alive) Add($"Построено: {a.Source.TemplateName}", a.Position, false);
+                if (old.Building && !building && a.Alive) Add($"Построено: {a.Title}", a.Position, false);
                 else if (a.Health < old.Health && !building && !view.HasPoint(a.Position) && !_alerts.Any(e => e.Bad && now - e.Time < Quiet && e.At.DistanceTo(a.Position) < 15 * 32))
                     Add(!a.Alive ? $"Потеря: {Name(a)}" : $"Атакуют: {Name(a)}", a.Position, true);
             }
@@ -43,7 +43,16 @@ public sealed class Alerts(SkirmishMain game)
         bool awaited = b.HeroReturnsIn > 0; if (awaited && !_heroFallen) Add("Предводитель пал, он вернётся в замок", b.Hero.Position, true); else if (!awaited && _heroFallen && b.HasPlayer && b.Hero.Alive) Add("Предводитель вернулся", b.Hero.Position, false); _heroFallen = awaited;
         bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
     }
-    private string Name(SkirmishActor a) => game.Hud.Leader(a)?.Name ?? a.Source.TemplateName;
+    private byte[] _forged = [];
+    /// <summary>A new level of the smithy: told at the smithy that is nearest to the leader's castle.</summary>
+    private void Forged(Skirmish b, bool first)
+    {
+        if (!b.Rules.Smithy) return; var now = b.SmithyState();
+        for (int k = 0; !first && k < now.Length && k < _forged.Length; k++)
+            if (now[k] > _forged[k] && b.Actors.Find(a => a.Team == 0 && Skirmish.IsSmithy(a)) is { } smithy) Add($"Кузница: {RemakeCommands.LevelName((UpgradeKind)k, now[k])}", smithy.Position, false);
+        _forged = now;
+    }
+    private string Name(SkirmishActor a) => game.Hud.Leader(a)?.Name ?? a.Title;
     /// <summary>Space: the place of the last event, pressed again within 3 s the one before it.</summary>
     public bool Jump()
     {

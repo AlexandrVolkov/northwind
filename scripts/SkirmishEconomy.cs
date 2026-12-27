@@ -249,9 +249,9 @@ public sealed partial class Skirmish
         var factory = PlaceIndex(index, cell);
         Log(index == 15 ? "Завод строится. Мосты и башни строят через него." : index == 14 ? "Ворота строятся." : "Башня строится."); return factory;
     }
-    private SkirmishActor PlaceIndex(int index, Vector2I cell)
+    private SkirmishActor PlaceIndex(int index, Vector2I cell, bool smithy = false)
     {
-        var factory = NewEconomyActor(index, cell, false);
+        var factory = NewEconomyActor(index, cell, false); factory.Smithy = smithy;
         factory.ConstructionDuration = factory.ConstructionRemaining = factory.Template.InitialCondition * Math.Max(1, (int)factory.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(factory.Record);
         if (factory.Record.Length >= 0x28 && (index != 12 || Rules.OldBuildEvents)) { factory.Record.AsSpan(0x22, 5).Fill(0xff); factory.Record[0x27] = 0xff; }   // producers' queue (the tower's record is shorter)
@@ -354,7 +354,7 @@ public sealed partial class Skirmish
     /// <summary>The end of a construction: the player's message; in the journals older than the version 27 also the events of the tech tree, which AFDB writes when the building is laid (<see cref="BuildingLaid"/>); false for an enemy building.</summary>
     private bool FinishConstruction(SkirmishActor building)
     {
-        if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
+        if (building.Team == 0) { Log(building.Title + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
         if (Rules.OldBuildEvents) EnemyBuildingFinished(building); return false;
     }
 

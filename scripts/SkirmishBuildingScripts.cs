@@ -262,6 +262,7 @@ public sealed partial class Skirmish
         /// <summary>FS:81 = CCCB (<see cref="OriginalLabResearch"/>): the laboratory of an AI participant researches a random item and pays from the third store of the participant +20.</summary>
         private void Research()
         {
+            if (building.Smithy) return;
             var r = building.Record; byte owner = r[3];
             if (r.Length < 0x29 || owner >= battle._participants.Length || battle._participants[owner] is not { } participant) { No<int>("FS:81 without the participant or the research fields"); return; }
             if (building.Team != 0) { if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building); return; }

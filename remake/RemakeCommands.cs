@@ -2,10 +2,10 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
-public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false);
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "");
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
-public sealed class RemakeCommands(SkirmishMain game, Producers producers)
+public sealed partial class RemakeCommands(SkirmishMain game, Producers producers)
 {
     public const int Cells = 15;
     /// <summary>The letters of the grid by the cell.</summary>
@@ -24,7 +24,7 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
     {
         var card = new List<RemakeCommand>();
         foreach (var slot in game.Hud.Commands())
-            if (slot is { Present: true, Button: not null, Mode: not 7 } && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
+            if (slot is { Present: true, Button: not null, Mode: not 7 } && !(slot.Mode == 9 && Single is { Smithy: true }) && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
                 card.Add(new(at.Cell, at.Key, slot.Label, slot, null, true, (game.PendingOrder, slot.Mode) is (2, 1) or (3, 2) or (4, 4) or (6, 6) or (8, 8) && !(slot.Mode == 1 && PatrolArmed) || slot.Mode == 5 && game.PlacingLeader));
         if (card.Find(c => c is { Key: "M", Slot.Mode: 1 }) is { } walk && card.Exists(c => c.Key == "A")) card.Add(walk with { Cell = 3, Key = "P", Label = "Патруль", Armed = PatrolArmed, Patrol = true });
         if (card.Find(c => c is { Key: "S", Slot: not null }) is { } stand && Soldiers() is { Count: > 0 } men) card.Add(stand with { Cell = 2, Key = "H", Label = "Держать позицию", Armed = men.TrueForAll(a => a.Holding), Hold = true });
@@ -32,13 +32,14 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
         {
             int cell = 0;
             foreach (var item in game.BuildItems().Take(10))
-                card.Add(new(cell, Grid[cell++].ToString(), item.Template.Name, null, item, IsUnit(producer, item) || game.Battle.CanAfford(item.Template), game.PlacingTemplate?.TemplateIndex == item.TemplateIndex && (item.TemplateIndex != 13 || game.PlacingTower == TowerKind.Plain)));
+                card.Add(new(cell, Grid[cell++].ToString(), item.Template.Name, null, item, IsUnit(producer, item) || game.Battle.CanAfford(item.Template), game.PlacingTemplate?.TemplateIndex == item.TemplateIndex && !game.PlacingSmithy && (item.TemplateIndex != 13 || game.PlacingTower == TowerKind.Plain)));
             if (game.Battle.Rules.TowerKinds && Skirmish.IsFactory(producer))
                 foreach (var kind in new[] { TowerKind.Catapult, TowerKind.Ballista, TowerKind.Scout })
                     if (cell < 10 && game.Battle.KnowsTower(kind, game.Battle.Rules.PlayerSlot))
                         card.Add(new(cell, Grid[cell++].ToString(), Skirmish.TowerName(kind), null, new(game.Battle.TowerTemplate, 13, () => game.BeginTowerPlacement(kind)), game.Battle.CanAfford(game.Battle.TowerPrice(kind)),
                             game.PlacingTemplate?.TemplateIndex == 13 && game.PlacingTower == kind, false, kind));
         }
+        AddSmithy(card);
         if (Single is { } maker && RallyPoints.Produces(maker) && card.TrueForAll(c => c.Cell != 9) && (producers.Repeats(maker.Id) || maker.Record.AsSpan(0x22, 5).ToArray().Any(t => t != 0xff)))
             card.Add(new(9, "G", producers.Repeats(maker.Id) ? "Повтор заказов включён" : "Повторять заказы", null, null, true, producers.Repeats(maker.Id), Repeat: true));
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
@@ -71,6 +72,8 @@ public sealed class RemakeCommands(SkirmishMain game, Producers producers)
         if (command.Hold) { var men = Soldiers(); AttackMove.LeaveSquads(game.Battle, men); game.CancelOrder(); if (!game.Battle.Hold(men.Select(a => a.Id))) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Repeat) return producers.ToggleRepeat();
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); PatrolArmed = command.Patrol; return true; }
+        if (command.Page >= 0) { _page = command.Page; return true; }
+        if (command.Upgrade is { } upgrade) { if (Single is not { } forge || !game.Battle.Forge(forge, upgrade)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;
         if (!IsUnit(producer, item)) { item.Start(); LastPlacement = (item.Start, producer.Id); return true; }
         bool taken = producers.Order(item.TemplateIndex); for (int k = 0; many && k < 4; k++) taken |= producers.Order(item.TemplateIndex);   // Shift: five

@@ -80,6 +80,10 @@ public sealed partial class Skirmish
                     case "AutoRepair": For(b => SetAutoRepair(b, e.Ints[0] != 0)); break;
                     case "Cheats": SetCheats((SkirmishCheats)e.Ints[0]); break;
                     case "BuildTower": BuildTower((TowerKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
+                    case "BuildSmithy": BuildSmithy(new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "Forge": For(b => Forge(b, (UpgradeKind)e.Ints[0])); break;
+                    case "CancelForge": For(b => CancelForge(b, e.Ints[0])); break;
+                    case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;

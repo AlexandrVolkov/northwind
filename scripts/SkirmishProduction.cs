@@ -225,7 +225,7 @@ public sealed partial class Skirmish
         recruit.Source.RawX = exit.X; recruit.Source.RawY = exit.Y; recruit.Source.RawLayer = exit.Layer;
         if (worker) { OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte()); if (recruit.Record[0] == 1 && !Rules.OldAiMaps) recruit.Record[0x0f] = 0x1f; }   // ARMY__01.WRK A92
         Face(recruit, producer.Parameters[0x70]);
-        recruit.Record[0x17] |= 0x20;
+        recruit.Record[0x17] |= 0x20; if (BranchOf(recruit) != null && UpgradeLevel(recruit.Record[3], UpgradeKind.Training) > 0) recruit.Record[0x16] = Math.Max(recruit.Record[0x16], TrainedExperience);
         if (count) CountProduced(recruit);
         recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit);
         Occupancy.WriteFootprint(recruit.Parameters[3], recruit.Parameters[4], exit.Layer, exit.X, exit.Y, recruit.Id);

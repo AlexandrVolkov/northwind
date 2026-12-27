@@ -435,7 +435,7 @@ public sealed partial class Skirmish
     private void BuildingLaid(SkirmishActor building)
     {
         var tree = TreeOf(building.Record[3]); if (Rules.OldBuildEvents || tree.Length == 0) return;
-        OriginalTechRules.Complete(tree, 1, (byte)building.Source.TemplateIndex);
+        if (!building.Smithy) OriginalTechRules.Complete(tree, 1, (byte)building.Source.TemplateIndex);
         RecountPopulation(); StoreCensus();
         if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree, 2, 0);
     }
