@@ -17,6 +17,9 @@ public static class RemakeSettings
     public static bool Reach { get; private set; } = true;
     /// <summary>What the settlements do while the leader is away (0: as in the original).</summary>
     public static AbsenceOrder Absence { get; private set; }
+    /// <summary>The buildings improve by themselves while the stores are full (<see cref="Skirmish.NextAutoGrade"/>).</summary>
+    public static bool AutoGrade { get; private set; } = true;
+    public static void ImproveAlone(bool on) { AutoGrade = on; Save(); }
     public static void Leave(AbsenceOrder order) { Absence = order; Save(); }
     /// <summary>The helpers the player can switch off (the page «Помощь»).</summary>
     public static readonly (string Id, string Text, bool Usual)[] Helps =
@@ -43,7 +46,7 @@ public static class RemakeSettings
     {
         if (!Keep) return;
         var file = new ConfigFile(); file.SetValue("look", "size", Size); file.SetValue("look", "color_blind", ColorBlind); file.SetValue("look", "smooth", Smooth); file.SetValue("look", "hd", Hd); file.SetValue("look", "reach", Reach);
-        file.SetValue("help", "absence", (int)Absence); foreach (var help in Helps) file.SetValue("help", help.Id, On(help.Id));
+        file.SetValue("help", "absence", (int)Absence); file.SetValue("help", "auto_grade", AutoGrade); foreach (var help in Helps) file.SetValue("help", help.Id, On(help.Id));
         foreach (var act in KeySettings.All) if (KeySettings.Of(act.Id) != act.Usual) file.SetValue("keys", act.Id, KeySettings.Of(act.Id).ToString());
         file.Save(File);
     }
@@ -51,7 +54,7 @@ public static class RemakeSettings
     {
         var file = new ConfigFile(); if (file.Load(File) != Error.Ok) return;
         int size = file.GetValue("look", "size", 100).AsInt32(); Size = Sizes.Contains(size) ? size : 100; ColorBlind = file.GetValue("look", "color_blind", false).AsBool(); Smooth = file.GetValue("look", "smooth", true).AsBool(); Hd = file.GetValue("look", "hd", true).AsBool(); Reach = file.GetValue("look", "reach", true).AsBool();
-        Absence = (AbsenceOrder)Math.Clamp(file.GetValue("help", "absence", 0).AsInt32(), 0, 2); foreach (var help in Helps) Chosen[help.Id] = file.GetValue("help", help.Id, help.Usual).AsBool();
+        AutoGrade = file.GetValue("help", "auto_grade", true).AsBool(); Absence = (AbsenceOrder)Math.Clamp(file.GetValue("help", "absence", 0).AsInt32(), 0, 2); foreach (var help in Helps) Chosen[help.Id] = file.GetValue("help", help.Id, help.Usual).AsBool();
         KeySettings.Read(file.HasSection("keys") ? file.GetSectionKeys("keys").ToDictionary(k => k, k => file.GetValue("keys", k).AsString()) : []);
     }
 }
@@ -64,7 +67,7 @@ public static class KeySettings
     public static readonly Act[] All =
     [
         new("hero", "Главный герой", Key.F1), new("army", "Всё войско", Key.F2), new("worker", "Рабочий без дела", Key.F3), new("castle", "К замку", Key.Backspace), new("event", "К последнему событию", Key.Space),
-        new("alarm", "Тревога: рабочих к замку", Key.F6), new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("graphics", "Графика: новая / 1999", Key.F12), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
+        new("alarm", "Тревога: рабочих к замку", Key.F6), new("houses", "Уровни зданий", Key.O), new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("graphics", "Графика: новая / 1999", Key.F12), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
         new("M", "Идти", Key.M, 0), new("S", "Стоять", Key.S, 1), new("H", "Держать позицию", Key.H, 2), new("P", "Патруль", Key.P, 3), new("A", "Атаковать", Key.A, 4), new("C", "Захватить", Key.C, 5),
         new("G", "Рубить лес", Key.G, 5), new("V", "Работать в шахте", Key.V, 6), new("K", "Отнести груз", Key.C, 7), new("L", "Идти вместе", Key.L, 7), new("B", "Построить", Key.B, 10), new("I", "Вещи", Key.I, 11), new("U", "В поход", Key.U, 14), new("R", "Отвести раненых", Key.R, 8), new("E", "Выбрать опытных", Key.E, 12), new("W", "Выбрать раненых", Key.W, 13),
     ];

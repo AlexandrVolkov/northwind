@@ -44,9 +44,9 @@ public sealed partial class Skirmish
     {
         if (!Rules.TowerKinds || tower.TowerKind == TowerKind.Plain) return false;
         if ((sbyte)tower.Record[0x19] <= (sbyte)tower.Parameters[0x46]) return true;
-        if (tower.TowerKind != TowerKind.Scout) { var machine = MachineTemplate(tower); OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower, machine), tower.Record, machine); }
+        if (tower.TowerKind != TowerKind.Scout) { var machine = MachineTemplate(tower); LookWhenLoaded(tower, machine[0x75]); OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower, machine), tower.Record, machine); }
         else if (((_globalTick + tower.Id) & 31) == 0)
-        { EnsureFog(); OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, tower.Record[3], (uint)tower.Position.X, (uint)tower.Position.Y, ScoutRadius, 0); }
+        { EnsureFog(); OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, tower.Record[3], (uint)tower.Position.X, (uint)tower.Position.Y, (byte)ScoutSight(tower), 0); }
         return true;
     }
     /// <summary>The template of the tower with the weapon of the machine: the effect, the attack, the layers it reaches and the loading (DAT[70], [71], [74], [75]). The sight and the muzzles stay those of the tower.</summary>
@@ -54,14 +54,15 @@ public sealed partial class Skirmish
     {
         var machine = Convert.FromHexString(TemplateOf(TowerTop(tower.TowerKind)).RawRecordHex); var made = tower.Parameters.ToArray();
         foreach (int at in new[] { 0x70, 0x71, 0x74, 0x75 }) made[at] = machine[at];
+        if (tower.Grade > 0) made[0x75] = (byte)TowerLoading(tower.TowerKind, tower.Grade);
         return made;
     }
     /// <summary>The stone or the bolt from the top of a tower: the effect of the original with a steadier aim.</summary>
     private void TowerShot(SkirmishActor tower, byte type, byte layer, uint x, uint y, uint targetX, uint targetY)
     {
-        var shot = new byte[0x22]; shot[0] = type; shot[2] = tower.Record[3]; shot[5] = layer; uint w = (uint)(Map.Width * 32), h = (uint)(Map.Height * 32);
+        var shot = ShotRecord(tower); shot[0] = type; shot[2] = tower.Record[3]; shot[5] = layer; uint w = (uint)(Map.Width * 32), h = (uint)(Map.Height * 32);
         BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(0xc), y);
-        var (tx, ty) = OriginalArrowRules.Scatter(AimOf(tower, TowerAccuracy), targetX, targetY, TowerAccuracy, w, h, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
+        var (tx, ty) = OriginalArrowRules.Scatter(SteadyTower(tower, AimOf(tower, TowerAccuracy), TowerAccuracy), targetX, targetY, TowerAccuracy, w, h, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
         bool bolt = type == OriginalCatapultRules.Bolt; BinaryPrimitives.WriteUInt16LittleEndian(shot.AsSpan(3), (ushort)(bolt ? 0x226 : 0xbb));
         OriginalArrowRules.Velocity(shot, tx, ty, (byte)(bolt ? 12 : 9)); if (bolt) OriginalArrowRules.Direction(shot);
         tower.TowerFacing = OriginalTowerFire.Direction((uint)tower.Position.X, (uint)tower.Position.Y, targetX, targetY) & 7;
@@ -73,7 +74,7 @@ public sealed partial class Skirmish
     {
         if (!Rules.TowerKinds) return false;
         foreach (var a in Actors)
-            if (a.TowerKind == TowerKind.Scout && a.ConstructionRemaining <= 0 && a.Record[3] == participant && a.Standing && Math.Max(Math.Abs(a.Cell.X - cell.X), Math.Abs(a.Cell.Y - cell.Y)) <= ScoutRadius) return true;
+            if (a.TowerKind == TowerKind.Scout && a.ConstructionRemaining <= 0 && a.Record[3] == participant && a.Standing && Math.Max(Math.Abs(a.Cell.X - cell.X), Math.Abs(a.Cell.Y - cell.Y)) <= ScoutSight(a)) return true;
         return false;
     }
 }

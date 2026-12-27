@@ -499,7 +499,7 @@ public sealed partial class Skirmish
         {
             if (Rules.OldTaxes || Rules.PlayerSlot >= _aiBlocks.Length || _aiBlocks[Rules.PlayerSlot] is not { } block) return default;
             int steps = 0x2000 - (int)((BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(1)) + 0xd) & 0x1fff);
-            return ((steps + 1) / 2, 2 * (int)FreePeople, 8 * (int)FreePeople - 16 * (int)BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19ed)));
+            return ((steps + 1) / 2, 2 * (int)FreePeople, (int)Tithe(Rules.PlayerSlot, 8 * FreePeople) - 16 * (int)BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19ed)));
         }
     }
     /// <summary>The record of the participant as LE:1 reads it at DS:97A + F5h·owner: the port keeps the player's stores in <see cref="Resources"/> and every inventory in the item world, so
@@ -741,6 +741,7 @@ public sealed partial class Skirmish
     {
         public void Taxed(byte participant, uint goods, uint gold, uint wages)
         { if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
+        public uint Tithe(byte participant, uint gold) => battle.Tithe(participant, gold);
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant) : battle.AiChain(participant);
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);

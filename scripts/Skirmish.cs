@@ -36,6 +36,8 @@ public sealed class SkirmishRules
     public bool ChooseResearch { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
     public bool Smithy { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishGrades.cs</c>): the three levels of the buildings.</summary>
+    public bool Grades { get; set; }
     /// <summary>Not the original, 0 in the port (<c>SkirmishStrongAi.cs</c>): how strong the settlements of the AI are, 1 on the first map of the leader and one more on every next one, 10 at the most.</summary>
     public int AiLevel { get; set; }
     /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from
@@ -201,6 +203,16 @@ public sealed class SkirmishActor
     [field: ImageDefault] internal double ForgeDone { get; set; }
     /// <summary>The upgrades <see cref="Parameters"/> are made with: 1 the reach, 2 the horse.</summary>
     [field: ImageDefault] internal byte Tuned { get; set; }
+    /// <summary>The level of the building (<see cref="SkirmishRules.Grades"/>), 0..3, and the seconds of work to the next one; 0: nobody works on it.</summary>
+    [field: ImageDefault] public byte Grade { get; internal set; }
+    [field: ImageDefault] internal double GradeLeft { get; set; }
+    /// <summary>The player has told this tower not to improve by itself.</summary>
+    [field: ImageDefault] public bool NoAutoGrade { get; internal set; }
+    /// <summary>The orders behind the five slots of the record, and the units made beside the first one (<see cref="Skirmish.SideLines"/> records of a producer).</summary>
+    [field: ImageDefault] internal byte[]? Waiting { get; set; }
+    [field: ImageDefault] internal byte[]? Lines { get; set; }
+    /// <summary>The level of the mine whose ore the worker carries.</summary>
+    [field: ImageDefault] internal byte Haul { get; set; }
     /// <summary>The name for the player: a smithy is not a laboratory.</summary>
     public string Title => Smithy ? "Кузница" : TowerKind != TowerKind.Plain ? Skirmish.TowerName(TowerKind) : Source.TemplateName;
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
@@ -457,7 +469,7 @@ public sealed partial class Skirmish : IDisposable
         // D1BA does not compare the owners: a building held by a soldier of the participant who owns it already (two of them went in one after another) is copied inside the same chain and loses 280h of +17 like any
         // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
         if (newOwner >= SkirmishObjectPool.Owners) return false;
-        if (newOwner != unit[3]) actor.Forge = null;   // the smiths leave their work
+        if (newOwner != unit[3]) { actor.Forge = null; actor.GradeLeft = 0; actor.Waiting = actor.Lines = null; }   // the smiths and the masons leave their work
         // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
         if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
         int copy = actor.PoolRecord;
@@ -1188,7 +1200,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        CheatStep(); StepSmithies(dt); Prof("pass", () => WalkPool(dt));
+        CheatStep(); StepSmithies(dt); StepGrades(dt); Prof("pass", () => WalkPool(dt));
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
@@ -1655,7 +1667,7 @@ public sealed partial class Skirmish : IDisposable
         if (Find(reference) is { } standing) { struck.Add(standing); whole?.Add(standing.Health); return (standing.Record, standing.Parameters); }
         return !Rules.OldFallenBlows && ActorOf(reference) is { } fallen ? (fallen.Record, fallen.Parameters) : (new byte[0x40], new byte[171]);
     }
-    private void StepStone(byte[] stone) { _striker = ShotBy(stone); FlyStone(stone); _striker = 0; }
+    private void StepStone(byte[] stone) { _striker = ShotBy(stone); _shotGrade = stone.Length > 0x22 ? stone[0x22] : 0; FlyStone(stone); _striker = 0; _shotGrade = 0; }
     private void FlyStone(byte[] stone)
     {
         if (IsOwnScript(stone)) { StepRock(stone, _poolStep); return; }
@@ -1713,7 +1725,11 @@ public sealed partial class Skirmish : IDisposable
                 else if (outcome == FireOutcome.Deflect) OriginalBurnRules.CreateEmbers(stone);
             }
             else if (stone[0] == OriginalFireRules.Trail) OriginalFireRules.StepTrail(stone, Wind.X, Wind.Y);
-            else if (stone[0] is OriginalBurnRules.Small or OriginalBurnRules.Medium or OriginalBurnRules.Large) { FireWorld.Current = stone; OriginalBurnRules.Step(stone, FireWorld); }
+            else if (stone[0] is OriginalBurnRules.Small or OriginalBurnRules.Medium or OriginalBurnRules.Large) 
+            {
+                FireWorld.Current = stone; FightFire(stone); var burning = Rules.Grades && stone[0x17] == 2 ? Find(BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(0x18))) : null; int whole = burning?.Health ?? 0;
+                OriginalBurnRules.Step(stone, FireWorld); GradedBlow(burning, whole);
+            }
             else if (stone[0] == OriginalBurnRules.Embers) OriginalBurnRules.StepEmbers(stone);
             else if (stone[0] == OriginalBurnRules.Column) OriginalBurnRules.StepColumn(stone, Wind.X, Wind.Y, (uint)(Map.Width * 32), (uint)(Map.Height * 32));
         }

@@ -52,6 +52,14 @@ public sealed class HdPictures : SkirmishMain.IPictures
         if (sheet.Cloth != null) on.DrawTextureRectRegion(sheet.Cloth, place, region, Cloths.GetValueOrDefault(colours, Cloths[2]));
         return true;
     }
+    private static readonly Dictionary<int, Texture2D?> Roofs = [];
+    /// <summary>The shingled roof of a building of the ARMY__02 (tools/make_roofs.py) over its picture, in the colour of the level; also over the pixels of 1999.</summary>
+    public static void Roof(CanvasItem on, int template, int frame, Vector2 at, Color tint)
+    {
+        if (!Roofs.TryGetValue(template, out var roof)) Roofs[template] = roof = Picture($"{Folder}ARMY__02_DAT_{template}-roof.webp");
+        if (roof == null || Find("ARMY__02.DAT", template) is not { } sheet || !sheet.Frames.TryGetValue(frame, out var f)) return;
+        on.DrawTextureRectRegion(roof, new Rect2(at + new Vector2(f[4], f[5]), new Vector2(f[2], f[3])), new Rect2(f[0] * sheet.Scale, f[1] * sheet.Scale, f[2] * sheet.Scale, f[3] * sheet.Scale), tint);
+    }
     /// <summary>The ground of a map (tools/hd_terrain.py): 32 cells of 136 pixels in a row, the tile of 128 in the middle of each.</summary>
     private Texture2D? _ground; private int _groundOf;
     public bool Tile(CanvasItem on, int tile, Vector2 at)

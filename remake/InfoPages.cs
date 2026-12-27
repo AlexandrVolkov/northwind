@@ -50,7 +50,7 @@ public partial class RemakePanel
         var lines = new List<(string, bool)>(); if (!RemakeSettings.On("tips") || !overlay.MapActive || overlay.WindowOpen || game.PlacingBuilding) return lines;
         var point = GetViewport().GetMousePosition(); if (TipAt is null && (Covers(point) || !game.MapScreenRect.HasPoint(point))) return lines;
         if (game.Pick(TipAt ?? game.GetGlobalMousePosition()) is not { Team: not 0, Alive: true } found || found.Parameters.Length < 0x76 || Skirmish.IsHidden(found) || found.Scenery && !Skirmish.IsMageUnit(found)) return lines;
-        lines.Add((game.Hud.Leader(found)?.Name ?? found.Title, true)); lines.Add(($"Здоровье {found.Health} из {found.MaxHealth}", false)); lines.Add((Fighter.Line(found), false));
+        lines.Add((game.Hud.Leader(found)?.Name ?? found.Title, true)); lines.Add(($"Здоровье {found.Health * game.Battle.Toughness(found) / 100} из {found.MaxHealth * game.Battle.Toughness(found) / 100}{(found.Grade > 0 ? $", уровень {RemakeCommands.Roman(found.Grade)}" : "")}", false)); lines.Add((Fighter.Line(found), false));
         var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList(); if (own.Count == 0) return lines;
         int? blows = Fighter.Blows(own, found);
         lines.Add((blows is not { } n ? "Выбранным его не пробить" : own.Count == 1 ? $"{own[0].Title}: упадёт за {Fighter.Count(n, "удар", "удара", "ударов")}" : $"Отряд из {own.Count}: упадёт за {(n == 1 ? "один общий удар" : Fighter.Count(n, "общий удар", "общих удара", "общих ударов"))}", true));

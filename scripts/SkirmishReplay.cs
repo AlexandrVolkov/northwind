@@ -85,6 +85,10 @@ public sealed partial class Skirmish
                     case "BuildSmithy": BuildSmithy(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "Forge": For(b => Forge(b, (UpgradeKind)e.Ints[0])); break;
                     case "CancelForge": For(b => CancelForge(b, e.Ints[0])); break;
+                    case "Improve": For(b => Improve(b)); break;
+                    case "CancelImprove": For(b => CancelImprove(b)); break;
+                    case "AutoGrades": SetAutoGrades(e.Ints[0] != 0); break;
+                    case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;
