@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://urfjvbc0ch7w"
-path="res://.godot/imported/ARMY__01_EFF_29-team.webp-545874bbe7df9b8cc334b6adc9992df2.ctex"
+path.s3tc="res://.godot/imported/ARMY__01_EFF_29-team.webp-545874bbe7df9b8cc334b6adc9992df2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/remake/hd/ARMY__01_EFF_29-team.webp"
-dest_files=["res://.godot/imported/ARMY__01_EFF_29-team.webp-545874bbe7df9b8cc334b6adc9992df2.ctex"]
+dest_files=["res://.godot/imported/ARMY__01_EFF_29-team.webp-545874bbe7df9b8cc334b6adc9992df2.s3tc.ctex"]
 
 [params]
 

@@ -137,6 +137,6 @@ public sealed partial class Skirmish
         if (!KnowsTower(kind, slot)) kind = KnowsTower(TowerKind.Catapult, slot) ? TowerKind.Catapult : TowerKind.Scout;
         ResourceQuad plain = TowerPrice(TowerKind.Plain), price = TowerPrice(kind), have = AiResources(slot);
         long First = (long)have.First + plain.First - price.First, Second = (long)have.Second + plain.Second - price.Second, Third = (long)have.Third + plain.Third - price.Third; if (First < 0 || Second < 0 || Third < 0) return;
-        SetAiResources(slot, have with { First = (uint)First, Second = (uint)Second, Third = (uint)Third }); tower.TowerKind = kind; tower.TowerFacing = 4;
+        var rest = have with { First = (uint)First, Second = (uint)Second, Third = (uint)Third }; Book(LedgerKind.Build, slot, have, rest); SetAiResources(slot, rest); tower.TowerKind = kind; tower.TowerFacing = 4;
     }
 }

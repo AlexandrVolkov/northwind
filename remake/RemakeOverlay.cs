@@ -70,7 +70,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book); game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = RestoreState; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel);
     }
@@ -197,16 +197,22 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public void ToggleSettings() { Binding = null; ReturnList = null; JournalPage = null; SettingsPage = SettingsPage == null ? 0 : null; }
     public bool WindowOpen => ReturnList != null || SettingsPage != null || JournalPage != null;
     public Chronicle Journal { get; private set; } = null!;
+    public Statistics Statistics { get; private set; } = null!;
+    /// <summary>The listener of the battle: a method of this node, so the image of the world does not keep it.</summary>
+    private void Book(LedgerLine line) => Statistics.Write(line);
+    /// <summary>Whose statistics the page shows (−1: the player's), and whether of the whole campaign.</summary>
+    public int CountsOf { get; set; } = -1;
+    public bool CountsAll { get; set; }
     /// <summary>The open page of the window «Журнал»; null: closed.</summary>
     public int? JournalPage { get; private set; }
     /// <summary>How many lines from the newest the page is scrolled.</summary>
     public int JournalScroll { get; set; }
     public void ShowJournal(int? page) { SettingsPage = null; ReturnList = null; JournalPage = page; JournalScroll = 0; }
     public void ToggleJournal() => ShowJournal(JournalPage == null ? 0 : null);
-    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep() }.Write();
+    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts }.Write();
     private void RestoreState(string? line)
     {
-        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains);
+        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts);
     }
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
@@ -263,7 +269,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); TickOrders(); Journal.Tick(); Alerts.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
         {   // Shift with a building: the same tool once more. A refused place keeps the tool by itself.

@@ -36,7 +36,7 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || !PlayerCastle.Alive || !KnowsTower(kind, Rules.PlayerSlot)) return null;
         if (ProbeIndex(13, cell).Status != ConstructionPlacementStatus.Clear) { Log("Для постройки (башня) нужна свободная площадка рядом с замком."); return null; }
         var payment = OriginalConstructionRules.TryDebitUpfront(Resources, TowerPrice(kind)); if (!payment.Accepted) { Log(MissingResources(TowerPrice(kind))); return null; }
-        SetResources(payment.Balances); var tower = PlaceIndex(13, cell); tower.TowerKind = kind; tower.TowerFacing = 4;
+        Book(LedgerKind.Build, Rules.PlayerSlot, Resources, payment.Balances); SetResources(payment.Balances); var tower = PlaceIndex(13, cell); tower.TowerKind = kind; tower.TowerFacing = 4;
         Log($"{TowerName(kind)} строится."); return tower;
     }
     /// <summary>One update of a finished tower of another kind; false: the tower is the original's and shoots as it does.</summary>

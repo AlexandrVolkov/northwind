@@ -90,7 +90,7 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || !PlayerCastle.Alive || !KnowsSmithy(Rules.PlayerSlot)) return null;
         if (ProbeIndex(SmithyTemplate, cell).Status != ConstructionPlacementStatus.Clear) { Log("Для кузницы нужна свободная площадка рядом с замком."); return null; }
         var payment = OriginalConstructionRules.TryDebitUpfront(Resources, SmithyPrice); if (!payment.Accepted) { Log(MissingResources(SmithyPrice)); return null; }
-        SetResources(payment.Balances); var smithy = PlaceIndex(SmithyTemplate, cell, true); Log("Кузница строится."); return smithy;
+        Book(LedgerKind.Build, Rules.PlayerSlot, Resources, payment.Balances); SetResources(payment.Balances); var smithy = PlaceIndex(SmithyTemplate, cell, true); Log("Кузница строится."); return smithy;
     }
 
     // ---- the work ----
@@ -125,7 +125,7 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || smithy.Team != 0 || !IsSmithy(smithy) || !CanForge(smithy, kind)) return false;
         var price = UpgradeCost(kind, UpgradeLevel(smithy.Record[3], kind) + 1).Price; var payment = OriginalConstructionRules.TryDebitUpfront(Resources, price);
         if (!payment.Accepted) { Log(MissingResources(price)); return false; }
-        SetResources(payment.Balances); QueueForge(smithy, kind); return true;
+        Book(LedgerKind.Research, smithy.Record[3], Resources, payment.Balances); SetResources(payment.Balances); QueueForge(smithy, kind); return true;
     }
     private static void QueueForge(SkirmishActor smithy, UpgradeKind kind)
     {
@@ -138,7 +138,7 @@ public sealed partial class Skirmish
         LogOrder("CancelForge", [smithy.Id], place);
         if (Paused || Outcome != "" || smithy.Team != 0 || smithy.Forge is not { } queue || place is < 0 or >= ForgeQueue || queue[place] == 0xff) return false;
         var kind = (UpgradeKind)queue[place]; var price = UpgradeCost(kind, UpgradeLevel(smithy.Record[3], kind) + 1).Price; var have = Resources;
-        SetResources(new(have.First + price.First, have.Second + price.Second, have.Third + price.Third, have.Fourth)); DropForge(smithy, place); return true;
+        var back = new ResourceQuad(have.First + price.First, have.Second + price.Second, have.Third + price.Third, have.Fourth); Book(LedgerKind.Research, smithy.Record[3], have, back); SetResources(back); DropForge(smithy, place); return true;
     }
     private static void DropForge(SkirmishActor smithy, int place)
     {
@@ -243,7 +243,7 @@ public sealed partial class Skirmish
         if (best is not { } chosen) return;
         var price = UpgradeCost(chosen, UpgradeLevel(slot, chosen) + 1).Price; var have = AiResources(slot);
         if (have.First < price.First + 100 || have.Second < price.Second + 150 || have.Third < price.Third + 400) return;
-        SetAiResources(slot, new(have.First - price.First, have.Second - price.Second, have.Third - price.Third, have.Fourth)); QueueForge(forge, chosen);
+        var rest = new ResourceQuad(have.First - price.First, have.Second - price.Second, have.Third - price.Third, have.Fourth); Book(LedgerKind.Research, slot, have, rest); SetAiResources(slot, rest); QueueForge(forge, chosen);
     }
     /// <summary>The nearest free place to the castle, and not right at its door.</summary>
     private Vector2I? SmithyPlace(int slot)
@@ -260,6 +260,6 @@ public sealed partial class Skirmish
         if (Actors.Any(a => a.Alive && a.Smithy && a.Record[3] == slot)) return;
         ResourceQuad paid = Price(TemplateOf(SmithyTemplate)), price = SmithyPrice, have = AiResources(slot); uint First = price.First - paid.First, Second = price.Second - paid.Second, Third = price.Third - paid.Third;
         if (have.First < First || have.Second < Second || have.Third < Third) return;
-        SetAiResources(slot, new(have.First - First, have.Second - Second, have.Third - Third, have.Fourth)); site.Smithy = true;
+        var rest = new ResourceQuad(have.First - First, have.Second - Second, have.Third - Third, have.Fourth); Book(LedgerKind.Build, slot, have, rest); SetAiResources(slot, rest); site.Smithy = true;
     }
 }

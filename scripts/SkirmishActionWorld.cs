@@ -740,7 +740,7 @@ public sealed partial class Skirmish
                 OriginalUnitActions.FC0F6(this, g, record);
                 uint At(int offset) => BitConverter.ToUInt32(_part, offset);
                 var now = new ResourceQuad(At(0x18), At(0x1c), At(0x20), At(0x24));
-                if (now != battle.Wallet(actor.Team)) battle.SetWallet(actor.Team, now);
+                if (now != battle.Wallet(actor.Team)) { battle.Book(LedgerKind.Build, record[3], battle.Wallet(actor.Team), now); battle.SetWallet(actor.Team, now); }
             }
             finally { _part = saved; _digging = false; }
         }

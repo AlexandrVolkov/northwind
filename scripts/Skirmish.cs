@@ -450,6 +450,7 @@ public sealed partial class Skirmish : IDisposable
             if (copy < 0) return false;
             if (Rules.OldHandOver) actor.PoolRecord = copy;
         }
+        if (unit[3] != newOwner) BookOf(LedgerKind.Passed, actor, newOwner);
         if (Rules.OldPlayerMaps || Rules.OldHandOver || actor.PoolRecord < 0)
             foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
         if (!Rules.OldOwners) ForgetInSquads(actor.Id);
@@ -1938,10 +1939,11 @@ public sealed partial class Skirmish : IDisposable
     private void RemoveAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
     /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set. A building whose script runs the frame tail
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
-    private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
+    private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false, bool ordered = false)
     {
         if (IsWorkerPit(target) || IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || IsManuscript(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
+        if (!target.Removed) BookOf(ordered || target.Structure && target.Demolished && !target.Struck ? LedgerKind.Demolished : LedgerKind.Lost, target);
         target.Collapsing = false; target.Removed = true;
         if (IsPhantom(target)) _phantoms.Remove(target);
         Occupancy.ClearReference(target.Id);

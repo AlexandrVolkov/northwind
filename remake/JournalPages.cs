@@ -1,11 +1,11 @@
 using Godot;
 namespace Northwind.Remake;
 
-/// <summary>The window «Журнал» of the panel: the peoples, the talks, the events, the aims.</summary>
+/// <summary>The window «Журнал» of the panel: the peoples, the talks, the events, the aims, the statistics (CountPages.cs).</summary>
 public partial class RemakePanel
 {
-    private static readonly string[] Sheets = ["Народы", "Разговоры", "События", "Цели"];
-    public Rect2 SheetRect(int page) => new(ReturnBox.Position + new Vector2(24 + page * 138, 12), new Vector2(130, 36));
+    private static readonly string[] Sheets = ["Народы", "Разговоры", "События", "Цели", "Статистика"];
+    public Rect2 SheetRect(int page) => new(ReturnBox.Position + new Vector2(24 + page * 138, 12), new Vector2(132, 36));
     /// <summary>«Переговоры»: the windows of the port.</summary>
     public Rect2 ParleyRect => new(ReturnBox.Position + new Vector2(24, 506), new Vector2(170, 38));
     private const float Top = 62, Foot = 548;
@@ -17,6 +17,7 @@ public partial class RemakePanel
     {
         for (int k = 0; k < Sheets.Length; k++) if (SheetRect(k).HasPoint(p)) { overlay.ShowJournal(k); return; }
         if (page == 0 && ParleyRect.HasPoint(p)) { overlay.ShowJournal(null); overlay.OpenDiplomacy(); return; }
+        if (page == 4) { PressCounts(p); return; }
         if (_lines.FirstOrDefault(l => l.Row.HasPoint(p)) is { Entry: { } entry }) { overlay.ShowJournal(null); game.FocusWorld(new(entry.X, entry.Y)); }
     }
     private List<string> Wrap(string text, float size, float room, bool bold = false)
@@ -29,7 +30,7 @@ public partial class RemakePanel
     {
         _lines.Clear(); if (overlay.JournalPage is not { } page || !overlay.MapActive) return;
         DrawBox(); for (int k = 0; k < Sheets.Length; k++) Choice(SheetRect(k), Sheets[k], k == page); Write(KeySettings.Name("journal"), new(ReturnBox.End.X - 24, ReturnBox.Position.Y + 16), 21, Dim, false, true);
-        if (page == 0) DrawPeoples(); else if (page == 3) DrawAims(); else DrawEntries([.. (page == 1 ? overlay.Journal.Talks : overlay.Journal.Events).Reverse()], page == 1 ? "Пока никто с вами не говорил" : "Пока ничего не случилось", Top);
+        if (page == 0) DrawPeoples(); else if (page == 4) DrawCounts(); else if (page == 3) DrawAims(); else DrawEntries([.. (page == 1 ? overlay.Journal.Talks : overlay.Journal.Events).Reverse()], page == 1 ? "Пока никто с вами не говорил" : "Пока ничего не случилось", Top);
     }
     private void DrawPeoples()
     {
