@@ -371,11 +371,12 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (Skirmish.IsPlayerLab(lead) && !game.PlacingBuilding) { DrawResearch(lead, at, room); return; }
         string line = lead.Turncoat ? "Тайно служит вам, враг этого не знает" : lead.Team != 0 ? "" : lead.Worker ? lead.JobText : Skirmish.IsMine(lead) ? $"{Capital(Skirmish.OreName(lead.Record[0x23]))}, осталось {Foreman.Stock(lead).ToString("N0", Numbers)}" : !lead.Structure ? $"Опыт {Math.Min(127, (int)lead.Record[0x16])} из 127" : "";
         if (lead.Team == 0 && Skirmish.IsMine(lead)) { int hands = Foreman.Hands(game.Battle, lead); Write(hands > 0 ? $"Рабочих: {hands}" : "Рабочих нет", at + new Vector2(0, 60), 19, hands > 0 ? Ink : new Color("ff8f6a"), true); }
-        int slain = overlay.Statistics.KillsOf(lead); bool kills = lead.Team == 0 && (!lead.Structure && !lead.Worker || slain > 0); float under = line == "" ? 34 : 60;
+        bool raised = GradeLines(lead).Count > 0; int slain = overlay.Statistics.KillsOf(lead); bool kills = lead.Team == 0 && (!lead.Structure && !lead.Worker || slain > 0); float under = line == "" ? 34 : lead.Team == 0 && Skirmish.IsMine(lead) ? 86 : 60;
         if (!lead.Structure && !lead.Worker && lead.Team == 0 && RemakeSettings.On("ranks")) DrawRank(RemakeCommands.Rank(lead), new Vector2(at.X + TextWidth(_font, line, 19) + 10, at.Y + 40), 15);
         if (kills) { Write($"Убито: {slain}", at + new Vector2(0, under), 19, slain > 0 ? Gold : Dim, slain > 0); under += 26; }
         if (Fighter.Blow(lead) > 0 && !lead.Worker && at.Y + under < InfoRect.End.Y - 22) { string numbers = Fighter.Line(lead); Write(numbers, at + new Vector2(0, under), Fit(_font, numbers, 19, room), Ink); under += 26; }
-        Write(name, at, Fit(_bold, name, 26, room), Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); DrawBonuses(lead, at + new Vector2(0, under), room);
+        Write(name, at, Fit(_bold, name, 26, room), Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); if (raised) DrawGradeLines(lead, at + new Vector2(0, under), room);
+        DrawBonuses(lead, raised ? at + new Vector2(Math.Min(room, TextWidth(_bold, name, 26)) + 16, 3) : at + new Vector2(0, under), room);
     }
     /// <summary>One to three chevrons, one under another; the point is their left upper corner.</summary>
     private void DrawRank(int rank, Vector2 at, float size)
