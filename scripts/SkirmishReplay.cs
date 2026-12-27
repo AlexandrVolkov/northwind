@@ -78,6 +78,7 @@ public sealed partial class Skirmish
                     case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
                     case "Repair": For(b => StartRepair(b, e.Ints[0] != 0)); break;
                     case "Tribute": CollectTribute(); break;
+                    case "Trade": Trade(e.Ints[0] != 0, e.Ints[1] != 0, e.Ints[2]); break;
                     case "TributeWait": TakeTributeWait(e.Ints[0]); break;
                     case "Retreat": Withdraw(e.Ids!); break;
                     case "Together": WalkTogether(e.Ids!, e.Ints[0] != 0); break;
@@ -98,6 +99,8 @@ public sealed partial class Skirmish
                     case "Skill": UseSkill(e.Ids, (SkillKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2]), (uint)e.Ints[3]); break;
                     case "SkillAuto": SetSkillAuto(e.Ids, (SkillKind)e.Ints[0], e.Ints[1] != 0); break;
                     case "Skills": TakeSkillState(e.Ints.Select(v => (byte)v).ToArray()); break;
+                    case "Gift": ChooseGift((SkillKind)e.Ints[0]); break;
+                    case "GiftTaken": TakeGift((byte)e.Ints[0]); break;
                     case "Bribe": Bribe(e.Ints[0], e.Ints[1]); break;
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;

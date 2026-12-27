@@ -2,7 +2,7 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the row of skills over the command card: the men of the selection who have the skill, how many of them can use it now, the least of what is left to wait.</summary>
-public sealed record SkillButton(SkillKind Kind, string Key, List<SkirmishActor> Men, bool Known, int Ready, int Working, double Wait, double Pause, bool Auto, bool Armed);
+public sealed record SkillButton(SkillKind Kind, string Key, List<SkirmishActor> Men, bool Known, int Ready, int Working, double Wait, double Pause, bool Auto, bool Armed, bool Choice = false);
 
 /// <summary>The skills of the troops in the remake (docs/remake.md, «Умения войск»): the buttons of the selected men and the page of the lessons in the house that trains them.</summary>
 public sealed partial class RemakeCommands
@@ -12,11 +12,13 @@ public sealed partial class RemakeCommands
     public SkillKind? Aiming { get => _aiming is { } kind && Skills().Exists(b => b.Kind == kind && b.Known) ? kind : null; set => _aiming = value; }
     private SkillKind? _aiming;
 
-    private static string Wish(SkillKind kind) => kind switch { SkillKind.Shields or SkillKind.FieldRepair => "Q", SkillKind.Volley => "D", SkillKind.HeavyBlow => "X", SkillKind.BurningGround => "Z", SkillKind.Grapeshot => "Y", SkillKind.PiercingBolt => "O", _ => "" };
+    private static string Wish(SkillKind kind) => kind switch { SkillKind.Shields or SkillKind.FieldRepair => "Q", SkillKind.Volley => "D", SkillKind.HeavyBlow => "X", SkillKind.BurningGround => "Z", SkillKind.Grapeshot => "Y", SkillKind.PiercingBolt => "O", >= SkillKind.Inspire => "Q", _ => "" };
     public List<SkillButton> Skills()
     {
         var b = game.Battle; var row = new List<SkillButton>(); if (!b.Rules.Skills) return row; var own = Own(); if (own.Count == 0) return row; HashSet<string>? taken = null;
-        foreach (var kind in own.SelectMany(Skirmish.SkillsOf).Distinct().Order())
+        var leader = b.Rules.HeroSkills ? own.FindAll(a => a.Hero) : [];
+        if (leader.Count > 0 && b.CanChooseGift) foreach (var gift in Skirmish.Gifts) row.Add(new(gift, "", leader, false, 1, 0, 0, 1, false, false, true));   // one of the three, for the whole campaign
+        foreach (var kind in own.SelectMany(Skirmish.SkillsOf).Concat(leader.Count > 0 && b.Gift is { } chosen ? [chosen] : []).Distinct().Order())
         {
             var men = own.Where(a => Skirmish.HasSkill(a, kind)).ToList(); bool known = b.HasLearned(b.Rules.PlayerSlot, kind); string key = "";
             if (!Skirmish.SkillPassive(kind))
@@ -33,6 +35,7 @@ public sealed partial class RemakeCommands
     /// <summary>The left button and the key use the skill, the right button leaves it to the men or takes it back.</summary>
     public bool PressSkill(SkillButton button, bool auto = false)
     {
+        if (button.Choice) { if (auto || !game.Battle.ChooseGift(button.Kind)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         var ids = button.Men.Select(a => a.Id).ToArray(); if (!button.Known) return false;
         if (auto) { if (!game.Battle.SetSkillAuto(ids, button.Kind, !button.Auto)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (Skirmish.SkillPassive(button.Kind) || button.Ready == 0) return false;

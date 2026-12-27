@@ -36,6 +36,8 @@ public sealed class SkirmishRules
     public bool Retreats { get; set; }
     /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12): the tribute out of turn (<see cref="Skirmish.CollectTribute"/>).</summary>
     public bool ExtraTribute { get; set; }
+    /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): ore and wood for gold and back (<see cref="Skirmish.Trade"/>).</summary>
+    public bool Trades { get; set; }
     /// <summary>NOT in the original (docs/remake.md, chosen by the user, 27.12): the player chooses what his laboratory researches; what was paid for another item stays paid.</summary>
     public bool ChooseResearch { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSmithy.cs</c>): the smithy and the upgrades of the troops.</summary>
@@ -44,6 +46,8 @@ public sealed class SkirmishRules
     public bool Grades { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishSkills.cs</c>): the skills of the troops.</summary>
     public bool Skills { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishGifts.cs</c>): the leader chooses a skill.</summary>
+    public bool HeroSkills { get; set; }
     /// <summary>Not the original, off in the port (<c>SkirmishBribe.cs</c>): the player may bribe the warriors of other peoples.</summary>
     public bool Bribes { get; set; }
     /// <summary>Not the original, 0 in the port (docs/remake.md, «Баланс»): the set of the numbers of the smithy, the towers, the bribes and the skills. 0: the first ones, for the saves made with them; 1: those the user has accepted (27.12). Other numbers: a new value.</summary>
@@ -1454,7 +1458,7 @@ public sealed partial class Skirmish : IDisposable
                 return;
             }
             if (Rules.OldPlayerMaps ? RecordLed(actor) : led) { if (actor.Alive) HelpWorker(actor); RecordWorkerStep(actor); return; }   // a worker whose last point of health went in 90E9 still makes the motion of this turn
-            if (BrainLed(actor)) { if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}"); OriginalBrainUpdate(actor); if (RageTurn(actor)) OriginalBrainUpdate(actor); return; }
+            if (BrainLed(actor)) { if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}"); OriginalBrainUpdate(actor); if (RageTurn(actor) || GiftTurn(actor)) OriginalBrainUpdate(actor); return; }
             // The units that no table of the original leads (a peaceful phantom, a unit with the brain switched off) only finish a walk in progress: the fight, the search for the enemy, the approach and the order of the walk belong to the original brain (OriginalBrainUpdate).
             // The adapter that planned a route to the goal of such a unit (Plan, ReplanTimer) never ran in any test mode (8.12: every unit that got here had no goal) and is gone.
             actor.Record[0x2e]++;   // 8227 counts every update of a living unit

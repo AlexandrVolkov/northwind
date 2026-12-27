@@ -3,7 +3,7 @@ using Godot;
 namespace Northwind;
 
 /// <summary>The skills of the troops. The order is part of the saves: new kinds go to the end.</summary>
-public enum SkillKind : byte { Shields, Volley, Ambush, HeavyBlow, Charge, BurningGround, Grapeshot, PiercingBolt, FieldRepair, Rage }
+public enum SkillKind : byte { Shields, Volley, Ambush, HeavyBlow, Charge, BurningGround, Grapeshot, PiercingBolt, FieldRepair, Rage, Inspire, March, Raise }
 /// <summary>What a shot in the air carries besides itself, or a flame of the burning ground (<see cref="Left"/>: seconds): see <see cref="Skirmish.UseSkill"/>.</summary>
 public sealed class SkillShot
 {
@@ -41,7 +41,7 @@ public sealed partial class Skirmish
         ("ARMY__02.DAT", 0) or ("ARMY__01.DAT", 0) => Footman, ("ARMY__02.DAT", 1) or ("ARMY__01.DAT", 1) => Archer, ("ARMY__02.DAT", 18) => Knight, ("ARMY__02.DAT", 21) or ("ARMY__01.DAT", 7) => Rider,
         ("ARMY__02.DAT", 17) or ("ARMY__01.DAT", 12) => Burner, ("ARMY__02.DAT", 16) => Catapult, ("ARMY__02.DAT", 26) => Ballista, ("ARMY__02.DAT", 8 or 10 or 11) or ("ARMY__01.DAT", 15 or 16 or 17) => Hand, ("ARMY__01.DAT", 5) => Moor, _ => NoSkills,
     };
-    public static bool HasSkill(SkirmishActor actor, SkillKind kind) => Array.IndexOf(SkillsOf(actor), kind) >= 0;
+    public static bool HasSkill(SkirmishActor actor, SkillKind kind) => IsGift(kind) ? actor.Hero && actor.Team == 0 : Array.IndexOf(SkillsOf(actor), kind) >= 0;
     /// <summary>The template of ARMY__02 the skill belongs to; −1: the Moor, whom only the horde trains.</summary>
     public static int SkillTemplate(SkillKind kind) => kind switch { SkillKind.Shields => 0, SkillKind.Volley or SkillKind.Ambush => 1, SkillKind.HeavyBlow => 18, SkillKind.Charge => 21, SkillKind.BurningGround => 17, SkillKind.Grapeshot => 16, SkillKind.PiercingBolt => 26, SkillKind.FieldRepair => 10, _ => -1 };
     /// <summary>Works by itself and has no button.</summary>
@@ -53,16 +53,17 @@ public sealed partial class Skirmish
     public static string SkillName(SkillKind kind) => kind switch
     {
         SkillKind.Shields => "Сомкнуть щиты", SkillKind.Volley => "Залп", SkillKind.Ambush => "Засада", SkillKind.HeavyBlow => "Тяжёлый удар", SkillKind.Charge => "Натиск", SkillKind.BurningGround => "Горящая земля",
-        SkillKind.Grapeshot => "Дробь", SkillKind.PiercingBolt => "Сквозной болт", SkillKind.FieldRepair => "Полевая починка", _ => "Ярость",
+        SkillKind.Grapeshot => "Дробь", SkillKind.PiercingBolt => "Сквозной болт", SkillKind.FieldRepair => "Полевая починка", SkillKind.Inspire => "Воодушевить", SkillKind.March => "Быстрый марш", SkillKind.Raise => "Поднять раненых", _ => "Ярость",
     };
     public static string SkillOwner(SkillKind kind) => kind switch
     {
         SkillKind.Shields => "Ополченец", SkillKind.Volley or SkillKind.Ambush => "Лучник", SkillKind.HeavyBlow => "Рыцарь", SkillKind.Charge => "Всадник", SkillKind.BurningGround => "Поджигатель",
-        SkillKind.Grapeshot => "Катапульта", SkillKind.PiercingBolt => "Баллиста", SkillKind.FieldRepair => "Рабочий", _ => "Мавр",
+        SkillKind.Grapeshot => "Катапульта", SkillKind.PiercingBolt => "Баллиста", SkillKind.FieldRepair => "Рабочий", >= SkillKind.Inspire => "Предводитель", _ => "Мавр",
     };
     /// <summary>What the skill does at the rank, in a line.</summary>
     public string SkillText(SkillKind kind, int rank) => kind switch
     {
+        >= SkillKind.Inspire => GiftText(kind, rank),
         SkillKind.Shields => $"{ShieldSeconds(rank)} с бьёт {(Rules.Balance > 0 ? "на четверть" : "вдвое")} слабее, половина ударов и стрел ему не вредит", SkillKind.Volley => $"{2 + rank} {(rank == 3 ? "стрел" : "стрелы")} подряд по одной цели",
         SkillKind.Ambush => $"Первый выстрел из леса сильнее в {AmbushHalves(rank) / 2f:0.#} раза", SkillKind.HeavyBlow => $"Удар сильнее в {HeavyHalves(rank) / 2f:0.#} раза, броня не спасает", SkillKind.Charge => $"После разбега в {RunCells(rank)} {(rank == 3 ? "клетки" : "клеток")} первый удар втрое сильнее",
         SkillKind.BurningGround => $"Место горит {4 + 2 * rank} с и не пускает врага, жжёт и своих", SkillKind.Grapeshot => $"Россыпь {2 + rank}×{2 + rank} клеток: по людям, не по зданиям", SkillKind.PiercingBolt => rank == 3 ? "Пробивает 4 цели на одной линии" : $"Пробивает {1 + rank} цели на одной линии",
@@ -73,6 +74,7 @@ public sealed partial class Skirmish
     /// <summary>Seconds until the skill is ready again: after its use, that of the shields after their end.</summary>
     public double SkillPause(SkillKind kind, int rank) => kind switch
     {
+        >= SkillKind.Inspire => GiftPause(kind, rank),
         SkillKind.Shields => 20, SkillKind.Volley => rank switch { 1 => 20, 2 => 17, _ => 15 }, SkillKind.HeavyBlow => rank switch { 1 => 10, 2 => 8, _ => 5 }, SkillKind.BurningGround => Rules.Balance > 0 ? 20 : 10,
         SkillKind.Grapeshot or SkillKind.PiercingBolt => 35 - 5 * rank, _ => 0,
     };
@@ -87,7 +89,7 @@ public sealed partial class Skirmish
     public static int SkillRank(SkirmishActor actor) => (sbyte)actor.Record[0x16] switch { >= ThirdRank => 3, >= SecondRank => 2, _ => 1 };
 
     // ---- the lesson ----
-    public bool HasLearned(int owner, SkillKind kind) => _skills != null && owner is >= 0 and < SkillOwners && _skills[owner * SkillKinds + (int)kind] != 0;
+    public bool HasLearned(int owner, SkillKind kind) => IsGift(kind) ? Rules.HeroSkills && owner == Rules.PlayerSlot && Gift == kind : _skills != null && owner is >= 0 and < SkillOwners && _skills[owner * SkillKinds + (int)kind] != 0;
     private void Teach(int owner, SkillKind kind) => (_skills ??= new byte[SkillOwners * SkillKinds])[owner * SkillKinds + (int)kind] = 1;
     internal void TeachForTest(int owner, SkillKind kind) => Teach(owner, kind);
     internal void GiveAiForTest(int slot, uint gold) => SetAiResources(slot, new(3000, 3000, gold, 30));
@@ -152,7 +154,7 @@ public sealed partial class Skirmish
     {
         var list = ids.ToArray(); LogOrder("Skill", list, (int)kind, cell.X, cell.Y, (int)target);
         if (Paused || Outcome != "" || !Rules.Skills || SkillPassive(kind)) return 0;
-        var men = list.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && TakesOrders(a) && SkillReady(a, kind)).ToList();
+        var men = list.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && TakesOrders(a) && SkillReady(a, kind)).ToList(); if (IsGift(kind)) return UseGift(men.FirstOrDefault(), kind);
         if (kind == SkillKind.BurningGround)
         {
             if (!Inside(cell) || men.OrderBy(a => Far(a.Cell, cell)).ThenBy(a => a.Id).FirstOrDefault() is not { } one) return 0;
@@ -191,7 +193,7 @@ public sealed partial class Skirmish
     // ---- an update ----
     private void StepSkills(double dt)
     {
-        if (!Rules.Skills) return; StepLessons(dt); if (_skills == null) return;
+        if (!Rules.Skills) return; StepLessons(dt); StepGift(dt); if (_skills == null) return;
         if (_skillShots != null && (_globalTick & 63) == 0)
         {
             var flying = new HashSet<byte[]>(Stones, ReferenceEqualityComparer.Instance); foreach (var gone in _skillShots.Keys.Where(r => !flying.Contains(r)).ToList()) _skillShots.Remove(gone);

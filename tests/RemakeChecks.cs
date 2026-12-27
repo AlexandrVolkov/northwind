@@ -340,12 +340,12 @@ public partial class TestRunner
             var plain = SkirmishSave.Read(file) with { Extra = null }; SkirmishSave.Write(file, plain, now); Check(SkirmishSave.Read(file).Extra == null && game.LoadGame(file) && overlay.Journal.Entries.Count == 0 | overlay.Rally.Of(game.Battle.PlayerCastle.Id) == null, "A save of the port is loaded with an empty journal");
             Check(overlay.SummaryOpen, "«Где вы остановились» after the load"); overlay.ShowSummary(false);
             // The kills go with the men to the next map and back.
-            now = game.Battle; now.FrameBudgetMs = 0; overlay.Statistics.Tick(0); var hero = now.Hero; SkirmishActor? friend = now.SpawnForTest(1, hero.Cell + new Vector2I(1, 1), 0); friend.Record[0x16] = 60; var own = overlay.Statistics.Counts.Kills; own[1] = new() { [hero.Id] = 3, [friend.Id] = 7 };
+            now = game.Battle; now.FrameBudgetMs = 0; overlay.Statistics.Tick(0); var hero = now.Hero; SkirmishActor? friend = now.SpawnForTest(1, hero.Cell + new Vector2I(1, 1), 0); friend.Record[0x16] = 60; var own = overlay.Statistics.Counts.Kills; own[1] = new() { [hero.Id] = 3, [friend.Id] = 7 }; overlay.Statistics.Counts.Names[1] = new() { [friend.Id] = "Добрыня" };
             foreach (int map in new[] { 2, 1 })
             {
                 if (friend != null) { var to = CampaignEpisode.Load().PlaceOf(map)!.Value; var dos = new FileSaveDos(game.CampaignSavePath); Check(now.SendAheadForTest(friend, (byte)to.X, (byte)to.Y, 900, 900, dos), "A man goes ahead"); dos.Close(); }
                 Check(game.TravelTo(map), $"The leader goes to the map {map}"); overlay.Statistics.Tick(0); now = game.Battle; now.FrameBudgetMs = 0; var with = now.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Record[0x16] == 60 && a.Source.TemplateIndex == 1);
-                Check(overlay.Statistics.KillsOf(now.Hero) == 3 && with != null && overlay.Statistics.KillsOf(with) == 7, $"Their kills are with them on the map {map} ({overlay.Statistics.KillsOf(now.Hero)}, {(with == null ? "nobody" : overlay.Statistics.KillsOf(with))})"); friend = with;
+                Check(overlay.Statistics.KillsOf(now.Hero) == 3 && with != null && overlay.Statistics.KillsOf(with) == 7 && overlay.Statistics.VeteranOf(with) == "Добрыня", $"Their kills are with them on the map {map} ({overlay.Statistics.KillsOf(now.Hero)}, {(with == null ? "nobody" : overlay.Statistics.KillsOf(with))})"); friend = with;
             }
         }
         finally { System.IO.File.Delete(file); }
