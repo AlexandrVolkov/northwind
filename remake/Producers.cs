@@ -13,7 +13,7 @@ public sealed class Producers(SkirmishMain game)
     private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; _team.Clear(); _repeats.Clear(); _wanted.Clear(); _next = 0; _read = _battle.Journal.Count; }
     private static int Queue(SkirmishActor p) => Skirmish.QueueCount(p);
     /// <summary>How many units the building makes at once.</summary>
-    private int AtOnce(SkirmishActor p) => game.Battle.QueueLimit(p) == 15 ? 1 + Skirmish.SideLines : 1;
+    private int AtOnce(SkirmishActor p) => 1 + game.Battle.SideLinesOf(p);
     /// <summary>The buildings that take the orders: the selected one first, then the others of its team.</summary>
     public List<SkirmishActor> Team()
     {

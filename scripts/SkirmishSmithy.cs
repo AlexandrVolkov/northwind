@@ -155,7 +155,7 @@ public sealed partial class Skirmish
             if (!a.Alive) continue; int owner = a.Record[3];
             if (a.Forge != null && a.Forge[0] != 0xff && a.Standing)
             {
-                var kind = (UpgradeKind)a.Forge[0]; a.ForgeDone += dt * MillSpeed(owner);
+                var kind = (UpgradeKind)a.Forge[0]; a.ForgeDone += dt * WorkSpeed(a);
                 if (a.ForgeDone < UpgradeCost(kind, UpgradeLevel(owner, kind) + 1).Seconds && !(a.Team == 0 && Cheat(SkirmishCheats.FastUnits))) continue;
                 SetUpgrade(owner, kind, UpgradeLevel(owner, kind) + 1); DropForge(a, 0);
                 if (a.Team == 0) Log($"Кузница: {UpgradeName(kind)}{(MaxLevel(kind) > 1 ? $", уровень {UpgradeLevel(owner, kind)}" : "")}.");

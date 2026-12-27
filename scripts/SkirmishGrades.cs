@@ -10,7 +10,7 @@ public sealed partial class Skirmish
     public const int MaxGrade = 3;
     /// <summary>How many units a barracks of the last level makes beside the first one.</summary>
     public const int SideLines = 2;
-    private const int LineBytes = 0x29, MillIndex = 23, ChurchIndex = 24, FarmIndex = 9, SawmillIndex = 4, MineIndex = 6, CastleIndex = 2;
+    private const int LineBytes = 0x29, MillIndex = 23, ChurchIndex = 24, FarmIndex = 9, SawmillIndex = 4, MineIndex = 6, CastleIndex = 2, LabIndex = 12;
 
     /// <summary>Per cent over a building without a level: the farms, the mines, the mills, the church and the toughness of all.</summary>
     public static int GradeShare(int grade) => grade switch { <= 0 => 0, 1 => 50, 2 => 100, _ => 200 };
@@ -25,7 +25,7 @@ public sealed partial class Skirmish
     public ResourceQuad GradePrice(SkirmishActor a, int level)
     {
         if (a.Index02 == CastleIndex) return new((uint)(150 * level), (uint)(200 * level), (uint)(250 * level), 0);
-        var price = PriceOf(a); bool whole = HasQueue(a) || a.Index02 is SawmillIndex or MineIndex; uint Part(uint cost) => whole ? cost * (uint)level : (cost * (uint)level + 1) / 2;
+        var price = PriceOf(a); bool whole = a.Index02 is SawmillIndex or MineIndex; uint Part(uint cost) => whole ? cost * (uint)level : (cost * (uint)level + 1) / 2;
         return new(Part(price.First), Part(price.Second), Part(price.Third), 0);
     }
     public static int GradeSeconds(int level) => level switch { 1 => 40, 2 => 60, _ => 90 };
@@ -65,7 +65,7 @@ public sealed partial class Skirmish
     {
         a.Grade = (byte)grade; a.GradeLeft = 0; var made = Convert.FromHexString(a.Template.RawRecordHex);
         if (a.Index02 == FarmIndex) BinaryPrimitives.WriteUInt32LittleEndian(made.AsSpan(0x78), BinaryPrimitives.ReadUInt32LittleEndian(made.AsSpan(0x78)) * (uint)(100 + GradeShare(grade)) / 100);
-        if (a.Index02 == TowerIndex) { int more = made[0x72] * TowerShare(grade) / 100; made[0x72] += (byte)more; made[0x47] += (byte)more; made[0x75] = (byte)TowerLoading(TowerKind.Plain, grade); }
+        if (a.Index02 == TowerIndex) { made[0x72] += (byte)grade; made[0x47] += (byte)grade; made[0x75] = (byte)TowerLoading(TowerKind.Plain, grade); }
         a.Parameters = made; if (grade > 0) Reveal(a); if (a.Index02 == FarmIndex && a.Team == 0) RecountPopulation();
     }
     internal void SetGradeForTest(SkirmishActor a, int grade) => SetGrade(a, grade);
@@ -82,7 +82,7 @@ public sealed partial class Skirmish
                 a.GradeLeft -= dt * MillSpeed(a.Record[3]); if (a.Team == 0 && Cheat(SkirmishCheats.FastBuildings)) a.GradeLeft = 0;
                 if (a.GradeLeft <= 0) { SetGrade(a, a.Grade + 1); if (a.Team == 0) Log($"{a.Title}: уровень {a.Grade}."); }
             }
-            if (a.Waiting != null || a.Lines != null || a.Grade >= MaxGrade && HasQueue(a)) StepLines(a);
+            if (a.Waiting != null || a.Lines != null || SideLinesOf(a) > 0) StepLines(a);
         }
         if ((_globalTick & 31) == 7) AutoGrade();
     }
@@ -145,11 +145,13 @@ public sealed partial class Skirmish
     public double MillSpeed(int owner) => 1 + GradeShare(BestGrade(owner, MillIndex)) / 100.0;
     /// <summary>The steps of the training that the mill adds to the one of this update.</summary>
     private int MillSteps(int owner) => BestGrade(owner, MillIndex) switch { 0 => 0, 1 => _globalTick & 1, 2 => 1, _ => 2 };
-    /// <summary>The counter for the laboratory CCCB, which takes its coins when it is zero, once in 256 updates.</summary>
-    private byte ResearchTick(int owner)
+    /// <summary>How many times faster this laboratory or smithy works: the mill and its own level, added together.</summary>
+    public double WorkSpeed(SkirmishActor house) => MillSpeed(house.Record[3]) + (house.Index02 == LabIndex ? TowerShare(house.Grade) / 100.0 : 0);
+    /// <summary>The counter for the laboratory CCCB, which takes its coins when it is zero, once in 256 updates: with a speed of s it is zero s times in 256 updates, evenly.</summary>
+    private byte ResearchTick(SkirmishActor lab)
     {
-        byte t = _globalTick; if (t == 0 || !Rules.Grades) return t; int mill = t is 85 or 128 or 171 ? BestGrade(owner, MillIndex) : 0;
-        return mill switch { 1 => t == 128 && (WorldTime >> 9 & 1) == 0, 2 => t == 128, 3 => t != 128, _ => false } ? (byte)0 : t;
+        if (!Rules.Grades || (int)(4 * WorkSpeed(lab)) is var speed && speed == 4) return _globalTick;
+        int at = (int)(WorldTime >> 9 & 3) * 256 + _globalTick; return at * speed / 1024 != (at - 1 + 1024) * speed / 1024 - speed ? (byte)0 : (byte)1;
     }
     /// <summary>The tithe: the gold of the tax with the best church.</summary>
     private uint Tithe(int owner, uint gold) => gold + gold * (uint)GradeShare(BestGrade(owner, ChurchIndex)) / 100;
@@ -193,6 +195,13 @@ public sealed partial class Skirmish
 
     // ---- the longer queue and the side lines ----
     /// <summary>The orders a building takes: five as in the original, with the levels 8, 10 and 15.</summary>
+    /// <summary>The units a barracks, a stable or a factory makes beside the first one: one from the second level, two at the last.</summary>
+    public int SideLinesOf(SkirmishActor a) => !Rules.Grades || !HasQueue(a) ? 0 : Math.Clamp(a.Grade - 1, 0, SideLines);
+    /// <summary>The church takes ten people instead of the twenty of the original (accepted by the user, 27.12).</summary>
+    internal static void LightenChurch(TemplatesData templates)
+    {
+        var church = templates.Armies["ARMY__02.DAT"].Templates[ChurchIndex]; var raw = Convert.FromHexString(church.RawRecordHex); BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x88), 10); church.RawRecordHex = Convert.ToHexString(raw).ToLowerInvariant();
+    }
     public int QueueLimit(SkirmishActor a) => !Rules.Grades || !HasQueue(a) ? 5 : a.Grade switch { 0 => 5, 1 => 8, 2 => 10, _ => 15 };
     /// <summary>Everything ordered here: the one in work, the side lines (<paramref name="Place"/> 100 and 101), the slots of the record (0..4), those that wait behind them (5 and on). The share is below zero while nothing is done.</summary>
     public List<(byte Template, int Place, float Share)> Orders(SkirmishActor p)
@@ -241,13 +250,13 @@ public sealed partial class Skirmish
     private void StepLines(SkirmishActor p)
     {
         if (!p.Standing || p.ConstructionRemaining > 0 || !ScriptLed(p)) return; Refill(p);
-        if (p.Grade < MaxGrade && p.Lines == null) return;
+        int lines = SideLinesOf(p); if (lines == 0 && p.Lines == null) return;
         if (p.Lines == null) { p.Lines = new byte[SideLines * LineBytes]; for (int k = 0; k < SideLines; k++) Line(p, k)[0x22] = 0xff; }
         for (int k = 0; k < SideLines; k++)
         {
             if (Line(p, k)[0x22] == 0xff)
             {   // the next order comes to the side while the first one is in work
-                byte next = p.Record[0x23]; if (next == 0xff || p.Record[0x22] == 0xff || (p.Record[0x14] & 0x47) != 4 || p.Record[0x15] == 0 || !InTable(p, next)) continue;
+                byte next = p.Record[0x23]; if (k >= lines || next == 0xff || p.Record[0x22] == 0xff || (p.Record[0x14] & 0x47) != 4 || p.Record[0x15] == 0 || !InTable(p, next)) continue;
                 var unit = _templates.Armies[p.Source.TemplateFile].Templates[next];
                 if (!UnpaidOrder(p)) { var have = Wallet(p.Team); var paid = OriginalConstructionRules.TryDebitUpfront(have, Price(unit)); if (!paid.Accepted) continue; Book(LedgerKind.Army, p.Record[3], have, paid.Balances); SetWallet(p.Team, paid.Balances); }
                 p.Record.AsSpan(0x24, 3).CopyTo(p.Record.AsSpan(0x23)); p.Record[0x26] = 0xff; Refill(p); var fresh = Line(p, k); fresh.Clear(); fresh[0x22] = next; OriginalProductionRules.StartPaid(fresh); continue;
@@ -258,7 +267,7 @@ public sealed partial class Skirmish
             if (!ready) continue;
             if (ReleaseRecruit(p, template) == null) { Line(p, k)[0x28] = 0xfe; if (p.Team == 0) ClearExit(p, template); } else Line(p, k)[0x22] = 0xff;
         }
-        if (p.Grade < MaxGrade && LinesBusy(p) == 0) p.Lines = null;
+        if (lines == 0 && LinesBusy(p) == 0) p.Lines = null;
     }
 
     // ---- the AI ----

@@ -667,7 +667,7 @@ public sealed partial class Skirmish : IDisposable
     public Skirmish(MapData map, ScenarioData scenario, TemplatesData templates, SkirmishRules rules)
     {
         _resolveMovement = ResolveMovementObject;
-        _armyFiles = scenario.ArmyFiles.ToList(); _templateData = templates;
+        _armyFiles = scenario.ArmyFiles.ToList(); _templateData = templates; if (rules.Grades) LightenChurch(templates);
         foreach (var s in scenario.Slots) _colorTables[s.SlotIndex] = Convert.FromHexString(s.RawRecordHex)[0];
         Map = map; Rules = rules; if (rules.AiLevel > 0) ImprovedAi = true; _properties = Convert.FromHexString(map.SegmentPropertiesHex);
         var snapshot = OriginalOccupancySnapshot.Build(map, scenario, templates);
