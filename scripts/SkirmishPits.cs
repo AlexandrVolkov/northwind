@@ -20,7 +20,7 @@ public sealed partial class Skirmish
             foreach (var obj in slot.Objects.Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 12 or 31))
             {
                 var record = Convert.FromHexString(obj.RawRecordHex);
-                OriginalPit.Initialize(record); record[0x15] = 0; record[0x14] &= 0x7f;
+                OriginalPit.Initialize(record); record[0x15] = 0; if (Rules.OldAiMaps) record[0x14] &= 0x7f;   // the bit of a new object: its first turn opens the fog and clears it
                 _pits.Add(record); if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _pitRecords[at] = record;   // FS:14F finds the trap by its place in the chain of the owner
                 _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
                 int place = ObjectPool.OffsetOf(obj); Script(record, place, ScriptKind.Pit);

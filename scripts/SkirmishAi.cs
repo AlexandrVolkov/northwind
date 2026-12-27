@@ -629,20 +629,23 @@ public sealed partial class Skirmish
         public void Complete(byte item) { var tree = battle.TreeOf(owner); if (tree.Length > 0) OriginalTechRules.Complete(tree, 0, item); }
     }
 
+    /// <summary>The template of a site the AI looks for: of the army of the order (the horde of map 3 builds of ARMY__01, docs/ai-maps.md); the journals before the version 30 took the one of ARMY__02 with the same number.</summary>
+    private byte[] SiteTemplate(byte army, byte template) => Convert.FromHexString(_templates.Armies[Rules.OldAiMaps ? "ARMY__02.DAT" : ArmyFileName(army)].Templates[template].RawRecordHex);
+
     private sealed class SkirmishBuildCheckWorld(Skirmish battle, int slot) : IBuildCheckWorld
     {
         private readonly SkirmishBuilderWorld _probe = new(battle, slot);
         public BuilderProbe Probe(byte template, byte army, uint x, uint y, out byte[]? blocker) => _probe.Probe(template, army, x, y, out blocker);
         public IEnumerable<(byte[] Record, byte[] Template)> Objects(byte participant) =>
-            battle.Actors.Where(a => a.Alive && a.Record[3] == participant && a.Source.TemplateFile == "ARMY__02.DAT").Select(a => (a.Record, a.Parameters));
+            battle.Actors.Where(a => a.Alive && a.Record[3] == participant && (!battle.Rules.OldAiMaps && a.PoolRecord != PoolDetached || a.Source.TemplateFile == "ARMY__02.DAT")).Select(a => (a.Record, a.Parameters));
         /// <summary>WRK AH=4 of the mine (template 6): ore of type 1 or 2 must lie under the site (FS:59, as the deposit at its completion);
         /// the pit (template 19) asks DE0C for 4 × 4 flat and empty cells (<see cref="PitGround"/>); the other templates answer «allowed» (the entry returns at once, ZF=0).</summary>
         public BuilderProbe CreationProbe(byte template, byte army, byte plane, uint x, uint y) =>
             OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min(plane, (byte)2),
-                Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[template].RawRecordHex), x, y,
+                battle.SiteTemplate(army, template), x, y,
                 reference => (battle.Actors.First(a => a.Id == reference).Record, battle.Actors.First(a => a.Id == reference).Parameters)).Status;
         public bool Hook(byte template, byte army, uint x, uint y) =>
-            template == PitTemplate ? battle.PitGround(x, y) : template != 6 || OriginalMineRules.Initialize(battle.Map.Cells, battle.Map.Width, battle.Map.Height, x, y).Remaining > 0;
+            army != 2 && !battle.Rules.OldAiMaps || (template == PitTemplate ? battle.PitGround(x, y) : template != 6 || OriginalMineRules.Initialize(battle.Map.Cells, battle.Map.Width, battle.Map.Height, x, y).Remaining > 0);
         public bool Line(byte template, byte army, uint x, uint y) => battle._lineNeighbors.Allowed((byte)battle.Map.Width, (byte)battle.Map.Height,
             (plane, cell) => battle.Occupancy.Cells[plane * battle.Map.Width * battle.Map.Height + cell] is var id and not 0 ? battle.Actors.FirstOrDefault(a => a.Alive && a.Id == id)?.Record : null,
             index => battle._aiTemplates[index], template, x, y);
@@ -695,7 +698,7 @@ public sealed partial class Skirmish
         if (building.Record.Length > 0x20) building.Record[0x20] = 0xff;
         if (building.Record.Length >= 0x28 && (building.Index02 != 12 || Rules.OldBuildEvents)) { building.Record.AsSpan(0x22, 5).Fill(0xff); building.Record[0x27] = 0xff; }   // producers' queue; the laboratory has none: +24 is what it has paid
         if (building.Index02 == 12) { building.Record[0x22] = building.Record[0x23] = 1; building.Record[0x15] = 0; }   // the laboratory's AH=0
-        if (building.Index02 == 4 && !Rules.OldBuildEvents) { building.Record[0x23] = 100; building.Record[0x24] = 0; }   // the sawmill, as in BuildMill
+        if (building.Index02 == 4 && !Rules.OldBuildEvents || file == "ARMY__01.DAT" && index == 13 && !Rules.OldAiMaps) { building.Record[0x23] = 100; building.Record[0x24] = 0; }   // the sawmill, as in BuildMill
         if (building.Index02 != -1 && template.Name == "Шахта" && building.Record.Length >= 0x28)
         {
             var deposit = OriginalMineRules.Initialize(Map.Cells, Map.Width, Map.Height, (uint)building.Position.X, (uint)building.Position.Y);
@@ -765,7 +768,7 @@ public sealed partial class Skirmish
         /// <summary>D363 (ported, <see cref="OriginalBuildCheck.SiteAllowed"/>).</summary>
         public bool SiteAllowed(byte template, byte army, byte participant, byte x, byte y) =>
             battle.Inside(new Vector2I(x, y)) && OriginalBuildCheck.SiteAllowed(new SkirmishBuildCheckWorld(battle, participant),
-                Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[template].RawRecordHex), template, army, participant, x, y);
+                battle.SiteTemplate(army, template), template, army, participant, x, y);
         public void Send(byte type, byte other, byte owner, byte bh, uint parameter) => battle._aiTurnWorld!.Send(type, other, owner, bh, parameter);
         /// <summary>10AD2 (ported, <see cref="OriginalCreationPlacement"/>): random points in growing squares around the point,
         /// each checked by AC63 on the occupancy planes.</summary>
@@ -784,7 +787,7 @@ public sealed partial class Skirmish
         /// check (WRK AH=4) is not ported and allows; the neighbour rule of lines is BC2E (ported).</summary>
         public bool BuildingSite(uint templateArmy, byte participant, byte x, byte y) =>
             battle.Inside(new Vector2I(x, y)) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(battle, participant),
-                Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[(byte)templateArmy].RawRecordHex), (byte)templateArmy, 2, participant, (uint)(x * 32 + 16), (uint)(y * 32 + 16));
+                battle.SiteTemplate((byte)(templateArmy >> 8), (byte)templateArmy), (byte)templateArmy, battle.Rules.OldAiMaps ? (byte)2 : (byte)(templateArmy >> 8), participant, (uint)(x * 32 + 16), (uint)(y * 32 + 16));
         public byte[]? Create(byte participant, byte army, byte template, byte variant, uint x, uint y) =>
             battle.AiSlots.Contains(participant) || battle.PlayerLed && participant == battle.Rules.PlayerSlot ? battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), participant, !battle.Rules.OldMutiny).Record : null;
         public void Register(byte[] record) { }
@@ -808,7 +811,7 @@ public sealed partial class Skirmish
         /// <summary>AF07 (ported, <see cref="OriginalBuildCheck"/>): the same permission as <see cref="BuildingSite"/>, for the points of the plan (pixels).</summary>
         public bool PlacementAllowed(byte template, byte army, byte participant, uint x, uint y) =>
             battle.Inside(new Vector2I((int)(x >> 5), (int)(y >> 5))) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(battle, participant),
-                Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[template].RawRecordHex), template, 2, participant, x, y);
+                battle.SiteTemplate(army, template), template, battle.Rules.OldAiMaps ? (byte)2 : army, participant, x, y);
         public byte TileClass(int cell) => cell >= 0 && cell < battle.Map.Cells.Length ? (byte)(battle._properties[(int)(battle.Map.Cells[cell] & 0xffff) * 8] & 7) : (byte)0;
         public byte[]? Fortification(uint index) => index == 0 && battle._aiFortification.Length > 0 ? battle._aiFortification : null;
         public bool TreeAllows(byte participant, byte template) => OriginalTechRules.Available(battle.TreeOf(participant), template);

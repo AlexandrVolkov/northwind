@@ -29,10 +29,12 @@ def masked(record):
     """Without the pool links +10..+13 and the references +1C..+1F, +28..+2B; the castle also without the second corner of the order
     of building +2D..+30, where 22F82 leaves what the registers held."""
     r = bytearray(record)
-    for at in (0x10, 0x1C, 0x28):
+    for at in (0x10, 0x1C) if len(r) == 41 else (0x10, 0x1C, 0x28):  # 41 bytes: a producer, +28 counts his work
         r[at : at + 4] = bytes(len(r[at : at + 4]))
-    if (r[0], r[14]) == (2, 2):
+    if (r[0], r[14]) in ((1, 2), (2, 2)):
         r[0x2D:0x31] = bytes(4)
+    if (r[0], r[14]) in ((1, 15), (2, 10), (2, 8)):  # the worker keeps the reference of +1C there
+        r[0x32:0x36] = bytes(4)
     return bytes(r)
 
 
