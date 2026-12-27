@@ -1268,8 +1268,7 @@ def render_doc(report: dict[str, Any]) -> str:
         "## Как воспроизвести",
         "",
         "```bash",
-        "NORTHWIND_GAME=/path/to/game python3 tools/remake_hd_audit.py --check",
-        "python3 -m unittest tests/test_remake_hd_check.py",
+        "NORTHWIND_GAME=/path/to/game python3 tools/remake_hd_audit.py --write",
         "```",
         "",
     ])

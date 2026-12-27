@@ -923,6 +923,5 @@ _Общее для всех строк таблицы: Файл: `ARMY__00.SPR`.
 ## Как воспроизвести
 
 ```bash
-NORTHWIND_GAME=/path/to/game python3 tools/remake_hd_audit.py --check
-python3 -m unittest tests/test_remake_hd_check.py
+NORTHWIND_GAME=/path/to/game python3 tools/remake_hd_audit.py --write
 ```

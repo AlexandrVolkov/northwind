@@ -110,6 +110,4 @@
 
 ## Воспроизведение
 
-- Пересборка фикстуры и отчёта: `python3 tools/shown_numbers_audit.py --write`
-- Проверка актуальности и инвариантов: `python3 tools/shown_numbers_audit.py --check`
-- Автотест (включая проверки поломок): `python3 -m unittest tests/test_shown_numbers.py -v`
+Снимок на 27.12, сборка `6fe62505`. Инструмент `shown_numbers_audit.py` с фикстурой и тестом остаётся в ветке `gemini-work`: он хранит хеши исходников и отстаёт после каждой правки ремейка. Ошибки разбирает Claude, исправленное здесь не отмечается.
