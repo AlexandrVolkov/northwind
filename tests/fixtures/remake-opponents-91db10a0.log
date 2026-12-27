@@ -1,0 +1,42 @@
+C148-start map=1 owner=0 careful=False level=1 seconds=2400
+C148-wave map=1 owner=0 careful=False level=1 time=930.8 slot=4 target=3 size=11
+C148-wave map=1 owner=0 careful=False level=1 time=1193.0 slot=3 target=4 size=11
+C148-wave map=1 owner=0 careful=False level=1 time=1522.2 slot=3 target=4 size=11
+C148 map=1 owner=0 careful=False level=1 elapsed=2400.0 actions=7 first=-1.0 wave=0 attacker=-1 troops=5 lost=1 stores=ResourceQuad { First = 1169, Second = 1104, Third = 896, Fourth = 15 } outcome=
+C148-start map=1 owner=0 careful=True level=1 seconds=2400
+C148-wave map=1 owner=0 careful=True level=1 time=1095.4 slot=4 target=3 size=11
+C148-wave map=1 owner=0 careful=True level=1 time=1123.9 slot=3 target=4 size=11
+C148-wave map=1 owner=0 careful=True level=1 time=1479.5 slot=4 target=3 size=7
+C148-wave map=1 owner=0 careful=True level=1 time=1784.4 slot=3 target=4 size=11
+C148-wave map=1 owner=0 careful=True level=1 time=1928.7 slot=4 target=3 size=7
+C148-wave map=1 owner=0 careful=True level=1 time=2302.6 slot=4 target=3 size=7
+C148 map=1 owner=0 careful=True level=1 elapsed=2400.0 actions=23 first=-1.0 wave=0 attacker=-1 troops=15 lost=1 stores=ResourceQuad { First = 1161, Second = 1166, Third = 0, Fourth = 24 } outcome=
+C148-start map=7 owner=1 careful=False level=1 seconds=2400
+C148-wave map=7 owner=1 careful=False level=1 time=930.8 slot=3 target=4 size=11
+C148-wave map=7 owner=1 careful=False level=1 time=930.8 slot=4 target=3 size=11
+C148 map=7 owner=1 careful=False level=1 elapsed=2400.0 actions=59 first=-1.0 wave=0 attacker=-1 troops=4 lost=0 stores=ResourceQuad { First = 1345, Second = 1890, Third = 1650, Fourth = 26 } outcome=
+C148-start map=7 owner=1 careful=True level=1 seconds=2400
+C148-wave map=7 owner=1 careful=True level=1 time=930.8 slot=4 target=3 size=11
+C148-wave map=7 owner=1 careful=True level=1 time=1042.6 slot=3 target=4 size=9
+C148-wave map=7 owner=1 careful=True level=1 time=1386.0 slot=3 target=4 size=11
+C148-wave map=7 owner=1 careful=True level=1 time=1388.1 slot=4 target=3 size=11
+C148-wave map=7 owner=1 careful=True level=1 time=1733.6 slot=4 target=3 size=11
+C148-wave map=7 owner=1 careful=True level=1 time=2211.1 slot=4 target=3 size=11
+C148-wave map=7 owner=1 careful=True level=1 time=2272.1 slot=3 target=4 size=7
+C148 map=7 owner=1 careful=True level=1 elapsed=2400.0 actions=20 first=-1.0 wave=0 attacker=-1 troops=15 lost=0 stores=ResourceQuad { First = 1181, Second = 1246, Third = 0, Fourth = 26 } outcome=
+C148-start map=9 owner=2 careful=False level=1 seconds=2400
+C148-wave map=9 owner=2 careful=False level=1 time=930.8 slot=4 target=3 size=11
+C148-wave map=9 owner=2 careful=False level=1 time=1327.1 slot=4 target=3 size=11
+C148-wave map=9 owner=2 careful=False level=1 time=2003.8 slot=4 target=3 size=11
+C148-wave map=9 owner=2 careful=False level=1 time=2026.2 slot=3 target=4 size=11
+C148-wave map=9 owner=2 careful=False level=1 time=2383.9 slot=4 target=3 size=11
+C148 map=9 owner=2 careful=False level=1 elapsed=2400.0 actions=6 first=-1.0 wave=0 attacker=-1 troops=3 lost=0 stores=ResourceQuad { First = 1185, Second = 1120, Third = 1120, Fourth = 16 } outcome=
+C148-start map=9 owner=2 careful=True level=1 seconds=2400
+C148-wave map=9 owner=2 careful=True level=1 time=930.8 slot=4 target=3 size=11
+C148-wave map=9 owner=2 careful=True level=1 time=1349.5 slot=4 target=3 size=11
+C148-wave map=9 owner=2 careful=True level=1 time=1692.9 slot=4 target=3 size=11
+C148-wave map=9 owner=2 careful=True level=1 time=1965.2 slot=3 target=4 size=11
+C148-wave map=9 owner=2 careful=True level=1 time=2032.3 slot=4 target=3 size=11
+C148-wave map=9 owner=2 careful=True level=1 time=2359.5 slot=4 target=3 size=11
+C148 map=9 owner=2 careful=True level=1 elapsed=2400.0 actions=22 first=-1.0 wave=0 attacker=-1 troops=13 lost=0 stores=ResourceQuad { First = 1171, Second = 1176, Third = 0, Fourth = 25 } outcome=
+C# remake-opponents: PASS (40 checks)
