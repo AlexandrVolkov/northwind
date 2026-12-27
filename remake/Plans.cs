@@ -15,6 +15,8 @@ public sealed class Plans(SkirmishMain game, Rebuild rebuild)
     private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; Places = []; _crew.Clear(); _read = _battle.Journal.Count; _next = 0; }
     public List<Rebuild.Lost> Keep() { Forget(); return [.. Places]; }
     public void Restore(List<Rebuild.Lost> kept) { Forget(); Places = [.. kept]; }
+    public List<RemakeState.Hand> KeepCrew() { Forget(); return [.. _crew.Where(c => Places.Contains(c.Value.Plan)).Select(c => new RemakeState.Hand(c.Key, Places.IndexOf(c.Value.Plan), c.Value.Mine, c.Value.Tree.X, c.Value.Tree.Y))]; }
+    public void RestoreCrew(List<RemakeState.Hand> kept) { Forget(); foreach (var h in kept.Where(h => h.Plan >= 0 && h.Plan < Places.Count)) _crew[h.Id] = new(Places[h.Plan], h.Mine, new(h.X, h.Y)); }
     public Rebuild.Lost? At(Vector2 world) => _battle == game.Battle ? Places.Find(p => rebuild.Bounds(p).HasPoint(world)) : null;
     private TemplateEntry Kind(Rebuild.Lost p) => p.Smithy ? game.Battle.TemplateOf(12) : game.Battle.TemplateOf(p.Template);
     /// <summary>The cells of the place that still wait for the workers.</summary>

@@ -166,7 +166,7 @@ public sealed partial class Skirmish
             foreach (var a in men) { EndErrand(a); a.Mending = target; a.SkillClock = 0; if (Far(a.Cell, machine.Cell) > 2) SendTo(a, machine.Cell); else Stand(a); }
             return men.Count;
         }
-        foreach (var a in men) if (kind == SkillKind.Shields) a.SkillLeft = ShieldSeconds(SkillRank(a)); else a.SkillAsked = true;
+        foreach (var a in men) if (kind == SkillKind.Shields) { a.SkillLeft = ShieldSeconds(SkillRank(a)); SkillSound(1, a.Position); } else a.SkillAsked = true;
         return men.Count;
     }
     /// <summary>Whether the men use the skill by themselves.</summary>
@@ -212,11 +212,11 @@ public sealed partial class Skirmish
                 {
                     case SkillKind.Shields:
                         if (a.SkillLeft > 0) { if ((a.SkillLeft -= dt) <= 0) { a.SkillLeft = 0; a.SkillWait = SkillPause(kind, rank); } }
-                        else if (half && !a.SkillByOrder && a.SkillWait <= 0 && (a.Target != 0 || a.Health < (sbyte)a.Record[0x1a])) a.SkillLeft = ShieldSeconds(rank);
+                        else if (half && !a.SkillByOrder && a.SkillWait <= 0 && (a.Target != 0 || a.Health < (sbyte)a.Record[0x1a])) { a.SkillLeft = ShieldSeconds(rank); SkillSound(1, a.Position); }
                         break;
                     case SkillKind.Rage:
                         if (a.SkillLeft > 0 && (a.SkillLeft = half ? Math.Max(0, a.SkillLeft - dt) : 0) > 0) break;
-                        if (!half) a.SkillSpent = false; else if (!a.SkillSpent) { a.SkillSpent = true; a.SkillLeft = RageSeconds; a.SkillClock = 0; }
+                        if (!half) a.SkillSpent = false; else if (!a.SkillSpent) { a.SkillSpent = true; a.SkillLeft = RageSeconds; a.SkillClock = 0; SkillSound(14, a.Position); }
                         break;
                     case SkillKind.Volley: if (a.VolleyLeft > 0) StepVolley(a); break;
                     case SkillKind.Ambush:   // ready again outside of the forest, or after five quiet seconds in it
@@ -285,16 +285,16 @@ public sealed partial class Skirmish
         }
         else if (kinds == Catapult)
         {
-            bool Crowd() { var near = MenNear(at, 1); return near.Count(a => Foe(actor.Record[3], a)) >= 3 && !near.Exists(a => a.Record[3] == actor.Record[3]); }
+            bool Crowd() { int me = actor.Record[3]; return MenNear(at, 1).Count(a => SeenFoe(me, a)) >= 3 && !MenNear(at, CarefulAim ? (2 + rank) / 2 : 1).Exists(a => Spared(me, a)); }   // the stones of the higher ranks fly wider
             if (Spend(actor, SkillKind.Grapeshot, Crowd)) Tag(shot, new() { Kind = SkillKind.Grapeshot, Power = rank });
         }
-        else if (kinds == Ballista && Spend(actor, SkillKind.PiercingBolt, () => target != null && Behind(actor.Cell, at).Any(c => MenNear(c, 0).Exists(a => Foe(actor.Record[3], a)))))
+        else if (kinds == Ballista && Spend(actor, SkillKind.PiercingBolt, () => target != null && Behind(actor.Cell, at).Any(c => MenNear(c, 0).Exists(a => SeenFoe(actor.Record[3], a)))))
             Tag(shot, new() { Kind = SkillKind.PiercingBolt, Power = rank, From = (Vector2I)actor.Position, To = new(impact.TargetX, impact.TargetY) });
     }
     private void StepVolley(SkirmishActor archer)
     {
         if (--archer.VolleyWait > 0) return; archer.VolleyWait = VolleyPause;
-        if (Find(archer.VolleyAt) is not { Alive: true } target || !Within(archer.Cell, target.Cell, archer.Parameters[0x72] + 2)) { archer.VolleyLeft = 0; return; }
+        if (Find(archer.VolleyAt) is not { Alive: true } target || !Within(archer.Cell, target.Cell, archer.Parameters[0x72] + 2) || !VolleyGoesOn(archer, target)) { archer.VolleyLeft = 0; return; }
         archer.VolleyLeft--; var from = (Vector2I)archer.Position + archer.VolleyFrom; uint w = (uint)(Map.Width * 32), h = (uint)(Map.Height * 32); if (from.X < 0 || from.Y < 0 || from.X >= w || from.Y >= h) return;
         var arrow = new byte[0x22]; arrow[0] = ArrowType; arrow[5] = target.Record[0x0d]; BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), (uint)from.X); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), (uint)from.Y);
         EffectSound(arrow, OriginalArrowRules.Create(arrow, archer.Record, (uint)target.Position.X, (uint)target.Position.Y, w, h, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
@@ -339,7 +339,7 @@ public sealed partial class Skirmish
     /// <summary>The bolt has struck its place and flies on along its line until it has met as many as its rank lets it.</summary>
     private void PierceOn(byte[] bolt, IEnumerable<SkirmishActor> first)
     {
-        if (TagOf(bolt) is not { Kind: SkillKind.PiercingBolt } tag) return; _skillShots!.Remove(bolt); var met = first.ToHashSet(); int left = 1 + tag.Power - Math.Min(1 + tag.Power, met.Count(a => Diplomacy.AtWar(bolt[2], a.Record[3])));
+        if (TagOf(bolt) is not { Kind: SkillKind.PiercingBolt } tag) return; _skillShots!.Remove(bolt); var met = first.ToHashSet(); int left = 1 + tag.Power - Math.Min(1 + tag.Power, met.Count(a => Diplomacy.AtWar(bolt[2], a.Record[3]) && !(CarefulAim && Overlooked(bolt[2], null, a))));
         foreach (var cell in Behind(tag.From / 32, tag.To / 32).Prepend(tag.To / 32))   // the line of the order: the bolt itself lands a little aside, as all do
         {
             if (left <= 0) return; if (!Inside(cell) || !Actors.Any(a => a.Alive && !met.Contains(a) && Foe(bolt[2], a) && (a.Cell == cell || a.Structure && Bounds(a).HasPoint((Vector2)cell * 32 + Vector2.One * 16)))) continue;
@@ -367,7 +367,7 @@ public sealed partial class Skirmish
             a.SkillPoint = null; a.QuietUpdates = 0; ThrowFire(a, place, rank); return;
         }
         if (a.Team == 0 || Level == 0 || a.Target == 0 || ((_globalTick + a.Id) & 7) != 0 || Find(a.Target) is not { Structure: false } target || !Within(a.Cell, target.Cell, a.Parameters[0x72])) return;
-        var near = MenNear(target.Cell, 1); if (near.Count(o => Foe(a.Record[3], o)) >= 3 && !near.Exists(o => !Foe(a.Record[3], o))) ThrowFire(a, target.Cell, rank);
+        var near = MenNear(target.Cell, 1); if (near.Count(o => SeenFoe(a.Record[3], o)) >= 3 && !near.Exists(o => !Foe(a.Record[3], o))) ThrowFire(a, target.Cell, rank);
     }
     private void ThrowFire(SkirmishActor a, Vector2I place, int rank)
     {
@@ -379,7 +379,7 @@ public sealed partial class Skirmish
     /// <summary>Nine cells burn, as far as a man can stand there: a flame in each of them, with the pictures of the original's fire.</summary>
     private void LightGround(Vector2I middle, byte owner, int rank)
     {
-        _burning ??= new byte[Map.Width * Map.Height]; var man = Convert.FromHexString(TemplateOf(0).RawRecordHex);
+        SkillSound(5, (Vector2)middle * 32 + Vector2.One * 16); _burning ??= new byte[Map.Width * Map.Height]; var man = Convert.FromHexString(TemplateOf(0).RawRecordHex);
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
         {
             var cell = middle + new Vector2I(x, y); if (!Inside(cell) || man[0x58 + (TerrainByte(cell) & 7)] == 0) continue; _burning[cell.Y * Map.Width + cell.X] = (byte)(owner + 1);
@@ -394,6 +394,7 @@ public sealed partial class Skirmish
     {
         if (TagOf(flame) is not { } tag || !IsFlame(tag)) return false; double before = tag.Left; tag.Left -= .5 / Rules.TicksPerSecond; int at = tag.To.Y * Map.Width + tag.To.X;
         if (_poolStep == 0) { flame[0x0b] = (byte)((flame[0x0b] + 1) % 25); FlameFrame(flame); }
+        if (flame[0] == OriginalBurnRules.Medium && (int)Math.Ceiling(before / 3) != (int)Math.Ceiling(tag.Left / 3) && tag.Left > 0) SkillSound(8, (Vector2)tag.To * 32 + Vector2.One * 16);   // the middle flame crackles for the nine
         if ((int)Math.Ceiling(before) != (int)Math.Ceiling(tag.Left))
             foreach (var a in Actors.Where(a => a is { Alive: true, Structure: false, Scenery: false } && a.Cell == tag.To).ToList()) { a.Record[0x17] |= 3; a.Health--; if (!a.Alive) Kill(a); }
         if (tag.Left > 0) return true;
@@ -408,7 +409,7 @@ public sealed partial class Skirmish
         if (a.Goal != null) { if (!a.Stepping) Stand(a); return; }
         if ((a.SkillClock += dt) < MendSeconds(rank)) return; a.SkillClock = 0; var payment = OriginalConstructionRules.TryDebitUpfront(Resources, new ResourceQuad(MendMetal, MendWood, 0, 0));
         if (!payment.Accepted) { Log("Для починки не хватает металла или дерева."); a.Mending = 0; return; }
-        Book(LedgerKind.Repair, a.Record[3], Resources, payment.Balances); SetResources(payment.Balances); machine.Health = Math.Min(machine.MaxHealth, machine.Health + 1); Raise(ArmyBank(a.Record[0]), 1, machine.Position);
+        Book(LedgerKind.Repair, a.Record[3], Resources, payment.Balances); SetResources(payment.Balances); machine.Health = Math.Min(machine.MaxHealth, machine.Health + 1); Raise(ArmyBank(0), 1, machine.Position);
     }
 
     // ---- the AI ----

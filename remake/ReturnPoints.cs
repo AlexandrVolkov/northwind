@@ -22,8 +22,12 @@ public sealed class ReturnPoints(SkirmishMain game)
     }
     private static void Keep(string path, Image? look) { if (look != null) look.SaveJpg(PictureOf(path), .85f); else System.IO.File.Delete(PictureOf(path)); }
 
-    /// <summary>A new campaign in the slot starts without the autosaves of the old one, as those of the port.</summary>
-    public static void Clear() { for (int k = 0; k <= Count; k++) { System.IO.File.Delete(PathOf(k)); System.IO.File.Delete(PictureOf(PathOf(k))); } }
+    /// <summary>A new campaign in the slot starts without the autosaves of the old one, as those of the port. What the player has saved himself is only put aside («old_…»): F9 and the window F8 must not lead into the old campaign, but nothing of his is deleted.</summary>
+    public static void Clear()
+    {
+        foreach (string path in Enumerable.Range(1, Places).Select(PlaceOf).Append(SkirmishMain.SavePath)) Shift(path, System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, "old_" + System.IO.Path.GetFileName(path)));
+        for (int k = 0; k <= Count; k++) { System.IO.File.Delete(PathOf(k)); System.IO.File.Delete(PictureOf(PathOf(k))); }
+    }
 
     /// <summary>Saves when the time has come; true when it did.</summary>
     public bool Tick()

@@ -100,7 +100,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Pointer Pointer { get; private set; } = null!;
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.RuinsUnder = true; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.RuinsUnder = true; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.KeepMapExtra = () => MapState().Write(); game.MapExtraLoaded = line => RestoreMap(RemakeState.Read(line)); game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         Shades = new Shades(game, this); AddChild(Shades); var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Panel.Commands.Tell = Tell; Trek.Tell = Tell; Plans.Tell = Tell; Careful.Tell = Tell; Lands.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
@@ -191,19 +191,20 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             }
             GetViewport().SetInputAsHandled(); return;
         }
+        if (WindowOpen && Outside(e)) { GetViewport().SetInputAsHandled(); return; }
         bool taken = false;
         if (e is InputEventKey { Pressed: true, Echo: false, AltPressed: false, MetaPressed: false } key)
         {
             int place = (int)key.PhysicalKeycode - (int)Key.F5; int number = (int)key.PhysicalKeycode - (int)Key.Key0;
             if (number is >= 1 and <= ControlGroups.Count) taken = key.CtrlPressed ? Groups.Assign(game, number, [.. Producers.Team().Select(a => a.Id)]) : key.ShiftPressed ? Groups.Join(game, number) : UseGroup(number);
             else if (place is >= 0 and < 4 && (key.CtrlPressed || key.ShiftPressed)) { UsePlace(place, key.CtrlPressed); taken = true; }
-            else if (key.CtrlPressed) { }
+            else if (key.CtrlPressed) taken = key.PhysicalKeycode is not (Key.A or Key.Ctrl or Key.F10 or Key.F11);   // Ctrl+A chooses the whole army; the port takes the other letters and F1…F4 for its own keys, Ctrl or not
             else if (key.PhysicalKeycode == Key.Escape && (ReturnList != null || JournalPage != null || TrekOpen || BribeOpen)) { ReturnList = null; JournalPage = null; TrekOpen = BribeOpen = false; taken = true; }
             else if (key.PhysicalKeycode == Key.Escape && Panel.HousesOpen && !ToolArmed) { Panel.HousesOpen = false; taken = true; }
             else if (key.PhysicalKeycode == Key.Escape && Panel.Commands.Aiming != null) { Panel.Commands.Aiming = null; taken = true; }
             else if (KeySettings.Everywhere(key.PhysicalKeycode) is { } act) taken = Do(act);
             else if (key.PhysicalKeycode == Key.F4 || KeySettings.Moved(key.PhysicalKeycode)) taken = true;   // F4: the port opens the map with it, here that is one of the cheats; a key the player has moved must not reach the port
-            else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { if (!Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed) && key.PhysicalKeycode == Key.B) OpenBuildings(); taken = true; }   // the letters belong to the card: R does not restart the mission here
+            else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { if (!Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed) && key.PhysicalKeycode == KeySettings.Of("B")) OpenBuildings(); taken = true; }   // the letters belong to the card: R does not restart the mission here
             else if (key.PhysicalKeycode == Key.Period) { NextIdleWorker(); taken = true; }
             else if (key.PhysicalKeycode == Key.F10) { game.Hud.MenuOpen = true; taken = true; }
         }
@@ -214,6 +215,9 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         else if (e is InputEventKey { Pressed: false, PhysicalKeycode: Key.Shift } && _chaining) { _chaining = false; game.CancelOrder(); }   // the tool stays only while Shift is held
         if (taken) GetViewport().SetInputAsHandled();
     }
+    /// <summary>The input a window over the game keeps from the map: every key but those of the windows, the saves and the menu, and the clicks beside the window.</summary>
+    private static bool Outside(InputEvent e) => e is InputEventMouseButton { Pressed: true } || e is InputEventKey { Pressed: true } key
+        && !(key.PhysicalKeycode is Key.Escape or Key.F5 or Key.F9 or Key.F10 or Key.F11 && !key.CtrlPressed && !key.ShiftPressed || KeySettings.Everywhere(key.PhysicalKeycode) is "saves" or "journal" or "settings" or "graphics" && !key.CtrlPressed && !key.ShiftPressed);
     /// <summary>B without units: the buildings of the castle, and the view stays where it is.</summary>
     public bool OpenBuildings()
     {
@@ -267,10 +271,18 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public int JournalScroll { get; set; }
     public void ShowJournal(int? page) { SettingsPage = null; ReturnList = null; TrekOpen = BribeOpen = false; JournalPage = page; JournalScroll = 0; }
     public void ToggleJournal() => ShowJournal(JournalPage == null ? 0 : null);
-    private string KeepState() => new RemakeState { Journal = Journal.Entries, Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Counts = Statistics.Counts, Way = Trek.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep(), Left = Left.Keep(), Plans = Plans.Keep() }.Write();
+    private string KeepState() { var kept = MapState(); kept.Journal = Journal.Entries; kept.Counts = Statistics.Counts; kept.Way = Trek.Keep(); kept.Left = Left.Keep(); return kept.Write(); }
+    /// <summary>What belongs to this map alone: it waits there until the leader is back.</summary>
+    private RemakeState MapState() => new() { Groups = Groups.Keep(game.Battle), Rally = Rally.Keep(), Repeats = Producers.Keep(), Marches = Marches.Keep(), Chains = Chain.Keep(), Alarm = Alarm.Keep(), Stocks = Producers.KeepStocks(), Lost = Rebuild.Keep(), Plans = Plans.Keep(), Crew = Plans.KeepCrew(), Gates = Gates.Keep(), Jobs = Foreman.Keep(),
+        Views = _placesOf == game.Battle ? [.. _places.Select((p, k) => (p, k)).Where(v => v.p != null).Select(v => new RemakeState.View(v.k, v.p!.Value.X, v.p.Value.Y))] : [] };
     private void RestoreState(string? line)
     {
-        var kept = RemakeState.Read(line); Journal.Restore(kept.Journal); Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way); Alarm.Restore(kept.Alarm); Producers.RestoreStocks(kept.Stocks); Rebuild.Restore(kept.Lost); Left.Restore(kept.Left); Plans.Restore(kept.Plans);
+        var kept = RemakeState.Read(line); Smash = false; CountsOf = -1; CountsAll = false; Journal.Restore(kept.Journal); RestoreMap(kept); Statistics.Restore(kept.Counts); Trek.Restore(kept.Way); Left.Restore(kept.Left);
+    }
+    private void RestoreMap(RemakeState kept)
+    {
+        Groups.Restore(game.Battle, kept.Groups); Rally.Restore(kept.Rally); Producers.Restore(kept.Repeats); Marches.Restore(kept.Marches); Chain.Restore(kept.Chains); Alarm.Restore(kept.Alarm); Producers.RestoreStocks(kept.Stocks); Rebuild.Restore(kept.Lost); Plans.Restore(kept.Plans); Plans.RestoreCrew(kept.Crew); Gates.Restore(kept.Gates); Foreman.Restore(kept.Jobs);
+        _placesOf = game.Battle; Array.Clear(_places); foreach (var view in kept.Views.Where(v => v.Number is >= 0 and < 4)) _places[view.Number] = new(view.X, view.Y);
     }
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
@@ -363,7 +375,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
         if (game.Battle.CanChooseGift != _gift && (_gift = !_gift)) Tell($"Предводитель может выбрать умение: {KeySettings.Name("hero")} и кнопки над приказами");
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)

@@ -11,7 +11,7 @@ public sealed class Alarm(SkirmishMain game)
     private static Vector2I Yard(SkirmishActor castle) => castle.Cell + new Vector2I(0, castle.Parameters[4] / 2 + 3);
 
     public List<RemakeState.Worker> Keep() { Forget(); return On ? [new(0, 0, 0, 0), .. _from.Select(w => new RemakeState.Worker(w.Key, w.Value.Mine, w.Value.Tree.X, w.Value.Tree.Y))] : []; }
-    public void Restore(List<RemakeState.Worker> kept) { Forget(); On = kept.Count > 0; foreach (var w in kept.Where(w => w.Id != 0)) _from[w.Id] = new(w.Mine, new(w.X, w.Y)); }
+    public void Restore(List<RemakeState.Worker> kept) { Forget(); On = kept.Count > 0; _next = 1; foreach (var w in kept.Where(w => w.Id != 0)) _from[w.Id] = new(w.Mine, new(w.X, w.Y)); }
     /// <summary>The answer tells what has been done; null: there is no castle.</summary>
     public string? Toggle()
     {

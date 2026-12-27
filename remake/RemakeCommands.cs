@@ -65,8 +65,19 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true, Why: building.Index02 == 13 ? "С половины прочности, башня при этом не стреляет" : "Начинается с половины прочности, до полной"));
         AddGrade(card);
         AddLessons(card);
-        if (First is { Structure: false }) for (int k = 0; k < card.Count; k++) card[k] = card[k] with { Key = KeySettings.Letter(card[k].Key) };   // the player's own letters
+        if (First is { Structure: false }) OwnLetters(card);
         return card;
+    }
+    /// <summary>The player's own letters. Soldiers and workers chosen together have orders of one place or of one letter: the later one goes to a free place and takes a free letter.</summary>
+    private static void OwnLetters(List<RemakeCommand> card)
+    {
+        for (int k = 0; k < card.Count; k++)
+        {
+            var before = card.Take(k).ToList(); int cell = card[k].Cell; if (before.Exists(c => c.Cell == cell)) cell = Enumerable.Range(0, Cells).FirstOrDefault(n => card.TrueForAll(c => c.Cell != n), cell);
+            string key = KeySettings.Letter(card[k].Key); bool Held(string letter) => before.Exists(c => c.Key == letter);
+            if (Held(key)) key = "KXZQDY".Select(c => c.ToString()).Prepend(Grid[cell].ToString()).FirstOrDefault(n => !Held(n) && KeySettings.Everywhere((Key)n[0]) == null && !card.Skip(k + 1).Any(c => KeySettings.Letter(c.Key) == n)) ?? "";
+            card[k] = card[k] with { Cell = cell, Key = key };
+        }
     }
     private List<SkirmishActor> Soldiers() => game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList();
     private List<SkirmishActor> Own() => game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false }).ToList();

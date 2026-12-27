@@ -179,7 +179,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             else game.SelectOne(units[hit].Id);
         }
         else if (units is [var one] && !game.PlacingBuilding && !game.PlacingBridge && RallyPoints.Produces(one) && PressOrder(one, p)) { }
-        else if (units is [{ Smithy: true, Team: 0 } forge] && Enumerable.Range(0, Skirmish.ForgeQueue).FirstOrDefault(k => QueueRect(k).HasPoint(p), -1) is >= 0 and var level) game.Battle.CancelForge(forge, level);
+        else if (units is [{ Smithy: true, Team: 0 } forge] && Enumerable.Range(0, Skirmish.ForgeQueue).FirstOrDefault(k => QueueRect(k).HasPoint(p), -1) is >= 0 and var level) { if (game.Battle.CancelForge(forge, level)) game.InterfaceSound(SkirmishMain.CloseSound); }
         else if (units is [var shown] && !Narrow && PortraitRect.HasPoint(p)) game.FocusWorld(shown.Position);
     }
 
