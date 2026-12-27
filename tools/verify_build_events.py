@@ -33,7 +33,7 @@ def masked(record):
         r[at : at + 4] = bytes(len(r[at : at + 4]))
     if (r[0], r[14]) in ((1, 2), (2, 2)):
         r[0x2D:0x31] = bytes(4)
-    if (r[0], r[14]) in ((1, 15), (2, 10), (2, 8)):  # the worker keeps the reference of +1C there
+    if (r[0], r[14]) in ((1, 15), (1, 17), (2, 10), (2, 8)):  # the worker keeps the reference of +1C there
         r[0x32:0x36] = bytes(4)
     return bytes(r)
 

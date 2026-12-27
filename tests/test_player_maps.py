@@ -15,11 +15,11 @@ class PlayerMapsTests(unittest.TestCase):
         self.rows = {(r["map"], r["scene"]): r for r in self.fixture["rows"]}
 
     def test_coverage(self):
-        self.assertEqual(set(self.rows), {(m, s) for m in range(2, 10) for s in ("stand", "attack", "army")})
+        self.assertEqual(set(self.rows), {(m, s) for m in range(2, 10) for s in ("stand", "attack", "army")} | {(3, "ore")})
         for row in self.rows.values():
             self.assertEqual(len(row["rng"]), row["updates"] * 6)
             self.assertEqual(len(row["digests"]), row["updates"] // self.fixture["digest_every"])
-            self.assertIn(20, [a["k"] for a in row["actors"]])  # the leader
+            self.assertIn(15 if row["scene"] == "ore" else 20, [a["k"] for a in row["actors"]])  # the horde's worker, the leader
 
     @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "needs original files")
     def test_native(self):
