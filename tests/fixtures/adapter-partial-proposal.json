@@ -1173,14 +1173,14 @@
     },
     {
       "file": "scripts/SkirmishMutiny.cs",
-      "line": 70,
+      "line": 77,
       "symbol": "Mutiny",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "if (actor != null) HandOver(actor, recipient); a record without an actor (what a hand-over has left behind, for a moment) only costs its price: ADA…",
-      "reason": "scripts/SkirmishMutiny.cs:70 (`Mutiny`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (actor != null) HandOver(actor, recipient); a record without an actor (what a hand-over has left behind, for a moment) only costs its price: ADA…"
+      "reason": "scripts/SkirmishMutiny.cs:77 (`Mutiny`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (actor != null) HandOver(actor, recipient); a record without an actor (what a hand-over has left behind, for a moment) only costs its price: ADA…"
     },
     {
       "file": "scripts/SkirmishPlayerSquads.cs",
