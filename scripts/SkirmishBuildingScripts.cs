@@ -266,11 +266,11 @@ public sealed partial class Skirmish
             if (building.Smithy) return;
             var r = building.Record; byte owner = r[3];
             if (r.Length < 0x29 || owner >= battle._participants.Length || battle._participants[owner] is not { } participant) { No<int>("FS:81 without the participant or the research fields"); return; }
-            if (building.Team != 0) { var before = PurseIn(participant); if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building); battle.Book(LedgerKind.Research, owner, before, PurseIn(participant)); return; }
+            if (building.Team != 0) { var before = PurseIn(participant); if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner, building), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building); battle.Book(LedgerKind.Research, owner, before, PurseIn(participant)); return; }
             // The player's stores live in the skirmish (Resources), not in his participant record: CCCB pays from a copy of +20 = gold that is written back.
             var player = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(player.AsSpan(0x20), battle.Gold);
             bool busy = r[0x15] != 0; string? text = battle.Researching(building)?.Text;
-            if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, player, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building);
+            if (OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner, building), r, player, battle._aiBlocks[owner] ?? [], battle._globalTick)) battle.ClearBehindLab(building);
             var rest = battle.Resources with { Third = BinaryPrimitives.ReadUInt32LittleEndian(player.AsSpan(0x20)) }; battle.Book(LedgerKind.Research, owner, battle.Resources, rest); battle.SetResources(rest);
             if (!busy && r[0x15] != 0) battle.Log($"Лаборатория начала исследование: {battle.Researching(building)?.Text}.");
             if (busy && r[0x15] == 0) battle.Log($"Исследование закончено: {text}.");

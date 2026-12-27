@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("march", MarchChecks), ("lab", LabChecks), ("marks", MarkChecks), ("trek", TrekChecks) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -79,6 +79,50 @@ public partial class TestRunner
             { b.Advance(1.001 / b.Rules.TicksPerSecond); ahead |= men.All(a => a.Removed) && b.Hero is { Alive: true, Removed: false }; overlay._Process(.055); if (k == 100) { var state = trek.Keep(); trek.Restore(state); kept = trek.Left; } if (!game.CheckBorderCrossing() && !first.Hero.Alive) break; }
             Check(kept == 6 && ahead && MapAssets.Current == to && to != from, $"The men first, then the leader ({kept}, {ahead}, {from} to {MapAssets.Current}, {string.Join(", ", men.Select(a => $"{a.Cell} {a.Removed}"))}, {first.Hero.Cell})");
             Check(game.Battle.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Hero: false, Worker: false }) >= 6, $"All six are with him ({game.Battle.Actors.Count(a => a is { Team: 0, Alive: true, Structure: false, Hero: false, Worker: false })})");
+            // 52: what he has left behind.
+            overlay._Process(.01); var left = first.CampaignPlace; var note = overlay.Left.Of((left!.Value.X, left.Value.Y)); Check(note is { Buildings: > 0 } && note == LeftNotes.Count((left.Value.X, left.Value.Y), first) && note.Metal is > 3000 and < 4600, $"The map of the campaign tells of the place he has left ({note})");
+            var again = overlay.Left.Keep(); overlay.Left.Restore([]); overlay.Left.Restore(again); Check(overlay.Left.Of((left.Value.X, left.Value.Y)) == note, "and a save keeps it"); game.ToggleCampaignMap(); await Shot("remake-left"); game.ToggleCampaignMap();
+        }
+        // 48, 49: the squad in step, the numbers of a fighter.
+        async System.Threading.Tasks.Task MarchChecks()
+        {
+            async System.Threading.Tasks.Task<float> Spread(bool together)
+            {
+                await Fresh(); foreach (var foe in b.Actors.Where(a => a is { Team: not 0, Structure: false } && (!a.Scenery || Skirmish.IsMageUnit(a)))) foe.Health = 0;
+                var men = new[] { 18, 1, 21, 21, 1, 18 }.Select((kind, k) => b.SpawnForTest(kind, b.PlayerCastle.Cell + new Vector2I(-8 + k * 2, 10), 0)).ToArray(); ControlGroups.SelectUnits(game, [.. men.Select(a => a.Id)]); var card = overlay.Panel.Commands;
+                Check(card.Card().Select(c => c.Cell).Distinct().Count() == card.Card().Count, "Every order has a cell of its own"); if (together) { Check(card.PressKey("L", false) && men.All(a => a.Together != 0) && card.Card().Single(c => c.Act == UnitAct.Together).Armed, "L keeps the squad together"); await Shot("remake-together"); }
+                b.Move(men.Select(a => a.Id), b.PlayerCastle.Cell + new Vector2I(0, 34)); Run(7); float spread = men.Max(a => a.Position.Y) - men.Min(a => a.Position.Y);
+                if (together) { Check(card.PressKey("L", false) && men.All(a => a.Together == 0), "and lets them go again"); Check(b.Journal.Count(e => e.Op == "Together") == 2, "Both orders stand in the journal"); }
+                return spread;
+            }
+            float apart = await Spread(false), close = await Spread(true); Check(close < apart / 2, $"The horsemen wait for the knights ({apart} px, together {close} px)");
+            await Fresh(); var first = b.Actors.Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).Select(a => a.Id).ToList(); if (first.Count > 1)
+            { b.WalkTogether(first, true); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "together")); Check(first.All(id => again.Find(id)!.Together == first.Min()), "A save repeats the order"); again.Dispose(); }
+            var at = b.PlayerCastle.Cell + new Vector2I(0, 12); var knight = b.SpawnForTest(18, at, 0); var militia = b.SpawnForTest(0, at + new Vector2I(2, 0), 0); var archer = b.SpawnForTest(1, at + new Vector2I(4, 0), 0); var enemy = b.SpawnForTest(18, at + new Vector2I(3, 3), 1);
+            Check((Fighter.Blow(knight), Fighter.Armour(knight), Fighter.Range(archer), Fighter.Blow(archer)) == (5, 2, 7, 4), $"The numbers of the original ({Fighter.Line(knight)}; {Fighter.Line(archer)})");
+            Check(Fighter.Blows([militia], enemy) == 4 && Fighter.Blows([archer], enemy) == 5 && Fighter.Blows([militia], militia) == 2 && Fighter.Blows([archer], b.PlayerCastle) == null && Fighter.Blows([militia, archer], enemy) == 2, "The militia needs four blows for a knight, two for one of their own, an arrow does not bite a castle");
+            enemy.Record[0x20] = 0xff; game.SelectOne(militia.Id); overlay.Panel.TipAt = enemy.Position - new Vector2(0, 8); var tip = overlay.Panel.TipLines(); Check(tip.Count == 4 && tip[3].Text.EndsWith("упадёт за 4 удара"), $"The tip at the pointer ({string.Join(" | ", tip.Select(t => t.Text))})");
+            game.FocusWorld(enemy.Position); await Shot("remake-tip"); ControlGroups.SelectUnits(game, [militia.Id, archer.Id]); Check(overlay.Panel.TipLines()[3].Text == "Отряд из 2: упадёт за 2 общих удара", overlay.Panel.TipLines()[3].Text);
+            RemakeSettings.Turn("tips", false); Check(overlay.Panel.TipLines().Count == 0, "Switched off"); RemakeSettings.Turn("tips", true); overlay.Panel.TipAt = null;
+        }
+        // 53: the player chooses the research.
+        async System.Threading.Tasks.Task LabChecks()
+        {
+            await Fresh(); var home = b.PlayerCastle.Cell; SkirmishActor Put(int kind, Func<Vector2I, SkirmishActor?> build) { var made = (from y in Enumerable.Range(-20, 41) from x in Enumerable.Range(-20, 41) let c = home + new Vector2I(x, y) where b.ProbeIndex(kind, c).Status == ConstructionPlacementStatus.Clear orderby c.DistanceSquaredTo(home) select c).Select(build).First(a => a != null)!; b.SetResources(new(9000, 9000, 9000, 60)); return made; }
+            var lab = b.SpawnForTest(12, home + new Vector2I(12, 0), 0); lab.Record[0x22] = 5; lab.Record[0x23] = 4; b.SetResources(new(9000, 9000, 9000, 60)); Run(1); Check(Skirmish.IsPlayerLab(lab), "The laboratory stands"); var card = overlay.Panel.Commands; game.SelectOne(lab.Id);
+            var tree = b.ResearchTree(lab); Check(tree.Single(t => t.Id == 16).Step == Skirmish.ResearchStep.Running && tree.Single(t => t.Id == 22).Step == Skirmish.ResearchStep.Closed, $"By itself it begins with the catapult ({string.Join(", ", tree)})");
+            Check(card.Card().Where(c => c.Research != null).Select(c => (c.Key, c.Enabled, c.Why == "")).SequenceEqual([("W", false, true), ("E", false, false), ("R", false, false)]), "Three buttons, the closed ones tell why");
+            Run(120, () => b.Researching(lab)!.Value.Remaining < 450); uint paid = b.Researching(lab)!.Value.Remaining; OriginalTechRules.Complete(b.TreeOf(b.Rules.PlayerSlot), 2, 0); Run(1); Check(card.Card().Single(c => c.Research == 22).Enabled, "The farms open the stable"); await Shot("remake-lab");
+            Check(card.PressKey("E", false) && b.Researching(lab) is { Text: "Изобретение конюшни", Remaining: 1000 }, $"The player takes it ({b.Researching(lab)})"); overlay.Panel.Pointer = overlay.Panel.CellRect(1).GetCenter(); await Shot("remake-lab-choice"); overlay.Panel.Pointer = null;
+            Check(card.PressKey("W", false) && b.Researching(lab)!.Value.Remaining == paid, $"and back: what was paid stays paid ({b.Researching(lab)}, {paid})"); Check(!card.PressKey("W", false), "The running one cannot be chosen again");
+            card.PressKey("E", false); Run(500, () => b.ResearchTree(lab).Single(t => t.Id == 22).Step == Skirmish.ResearchStep.Done); Run(1); Check(b.ResearchTree(lab).Single(t => t.Id == 22).Step == Skirmish.ResearchStep.Done && b.Researching(lab)?.Remaining <= paid, $"The stable is learned, the catapult goes on from where it stood ({b.Researching(lab)})");
+        }
+        // 54: the marks of the small map.
+        async System.Threading.Tasks.Task MarkChecks()
+        {
+            await Fresh(); Run(1); int Marks(MapMarks.Kind kind) => overlay.Marks.Marks.Count(m => m.Kind == kind); string All() => string.Join(", ", Enum.GetValues<MapMarks.Kind>().Select(k => $"{k} {Marks(k)}")); string dark = All(); int seen = Marks(MapMarks.Kind.Chest) + Marks(MapMarks.Kind.Hermit);
+            game.ShowFog = false; Run(1); string open = All(); Check(Marks(MapMarks.Kind.Exit) > 0 && Marks(MapMarks.Kind.Chest) + Marks(MapMarks.Kind.Thing) > 0 && Marks(MapMarks.Kind.Chest) + Marks(MapMarks.Kind.Hermit) >= seen, $"What the player has seen is marked (in the dark: {dark}; open: {open})"); await Shot("remake-marks");
+            RemakeSettings.Turn("exits", false); Run(1); Check(Marks(MapMarks.Kind.Exit) == 0 && Marks(MapMarks.Kind.Chest) + Marks(MapMarks.Kind.Thing) > 0, "Every kind can be hidden"); RemakeSettings.Turn("exits", true); overlay.SettingsPage = 2; await Shot("remake-help"); overlay.SettingsPage = null; game.ShowFog = true;
         }
         // 40, 42, 43, 46: the settlement.
         async System.Threading.Tasks.Task SettlementChecks()
