@@ -258,7 +258,7 @@ public sealed partial class Skirmish
             _found11 = found.Reference; return (found.Reference == 0, found.TerrainClass);
         }
         /// <summary>FS:1A3 = 11D2E: [1EC6] = AL (the exit passes 3: the main loop then writes the record 66h and leaves, docs/campaign-loop.md).</summary>
-        public void LevelExit(byte mode) { battle.LoopState = mode; if (mode == 3 && battle.Outcome == "") battle.Outcome = "Победа — выход достигнут"; }
+        public void LevelExit(byte mode) { battle.LoopState = mode; if (mode == 3 && battle.Outcome == "" && !battle.NoDefeat) battle.Outcome = "Победа — выход достигнут"; }
         public void Appearance(byte army) => No<int>();
         public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>(); public uint QuestField(byte[] r) => No<uint>();
         public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>();

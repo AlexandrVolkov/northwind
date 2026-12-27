@@ -36,6 +36,7 @@ public partial class TestRunner : Node
                 case "siege": SiegeStormChecks(); break;
                 case "ai-maps": AiMapsChecks(); break;
                 case "player-maps": PlayerMapsChecks(); break;
+                case "transfer-replay": TransferReplayChecks(); break;
                 case "hermit-things": HermitThingsChecks(); break;
                 case "remake": await RemakeChecks(); break;
                 case "remake-rules": await RemakeRuleChecks(); break;
