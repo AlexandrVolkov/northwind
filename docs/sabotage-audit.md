@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 256 проверок. Для 237 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 262 проверок. Для 243 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -28,6 +28,7 @@
 | [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
 | [verify_ai_garrison](../tools/verify_ai_garrison.py) | [OriginalAiGarrisonChecks](../tests/OriginalAiGarrisonChecks.cs) | Unicorn 209B6, 01 → 00 |
 | [verify_ai_init](../tools/verify_ai_init.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | Unicorn 1E554, 00 → 01 |
+| [verify_ai_maps](../tools/verify_ai_maps.py) | [AiMapsChecks](../tests/AiMapsChecks.cs) | Unicorn: 2 валидные поломки (туман не открывается в конце шага 72B3 и на первом ходу 81D9); карты 1–10 по 15000 обновлений; [test_ai_maps](../tests/test_ai_maps.py) |
 | [verify_ai_military](../tools/verify_ai_military.py) | [OriginalAiMilitaryChecks](../tests/OriginalAiMilitaryChecks.cs) | C# random XOR 1 |
 | [verify_ai_orders](../tools/verify_ai_orders.py) | [OriginalAiOrderChecks](../tests/OriginalAiOrderChecks.cs) | C# seed XOR 1 |
 | [verify_ai_plans](../tools/verify_ai_plans.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# flags XOR 1 (первые 100) |
@@ -49,6 +50,7 @@
 | [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 176ED, C5 → C1 |
 | [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | Unicorn 176D1, FF → FE |
 | [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 17706, 51 → 55 и 17783 (direct) |
+| [verify_build_events](../tools/verify_build_events.py) | [BuildEventsChecks](../tests/BuildEventsChecks.cs) | Unicorn: 2 валидные поломки AFDB (вызов A6AE убран, вид события 2 вместо 1); 3×1020 обновлений карты 1; [test_build_events](../tests/test_build_events.py) |
 | [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | C# hook XOR 1 (первые 100) |
 | [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs), [SpriteRendererChecks](../tests/SpriteRendererChecks.cs) | C# fail_create XOR 1 (первые 100) |
 | [verify_building_calls](../tools/verify_building_calls.py) | — | Unicorn B343, обнуление маски DAT+40 при смене владельца |
@@ -152,6 +154,7 @@
 | [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs), [LeaderGroundChecks](../tests/LeaderGroundChecks.cs) | Unicorn 125C8, 14 → 13 |
 | [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Копия C# в отдельном каталоге, изменение первого байта каждого из двух шаблонов |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | Unicorn ARMY__03.WRK+DE0 7F → 7E (onis) |
+| [verify_hermit_things](../tools/verify_hermit_things.py) | [HermitThingsChecks](../tests/HermitThingsChecks.cs) | Unicorn: 2 валидные поломки (загрузка копирует одну вещь вместо 20, поиск 11BE0 ничего не находит); 14 сцен по 300 шагов; [test_hermit_things](../tests/test_hermit_things.py) |
 | [verify_hermit_turn](../tools/verify_hermit_turn.py) | [HermitTurnChecks](../tests/HermitTurnChecks.cs) | Unicorn: 3 валидные поломки 209B0 (приказ отшельника, частота и отбор зверей), 640 ходов карты 4, у каждой свои ходы; [test_hermit_turn](../tests/test_hermit_turn.py) |
 | [verify_horde_ore_cycle](../tools/verify_horde_ore_cycle.py) | [HordeOreCycleChecks](../tests/HordeOreCycleChecks.cs) | Unicorn: 6 поломок рудного цикла C1C/86B6, 12×240 тактов; [test_horde_ore_cycle](../tests/test_horde_ore_cycle.py) |
 | [verify_horde_ore_depletion](../tools/verify_horde_ore_depletion.py) | [HordeOreDepletionChecks](../tests/HordeOreDepletionChecks.cs) | Unicorn: 6 поломок 8F70/истощения, 6×300 тактов; [test_horde_ore_depletion](../tests/test_horde_ore_depletion.py) |
@@ -209,6 +212,7 @@
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
 | [verify_player_away_ai](../tools/verify_player_away_ai.py) | [PlayerAwayAiChecks](../tests/PlayerAwayAiChecks.cs) | Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py) |
+| [verify_player_maps](../tools/verify_player_maps.py) | [PlayerMapsChecks](../tests/PlayerMapsChecks.cs) | Unicorn: 2 валидные поломки (ссылка на павшую цель остаётся 436E, здоровье 912E не убывает); карты 1–10 с войском игрока, до 9000 обновлений; [test_player_maps](../tests/test_player_maps.py) |
 | [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | Unicorn 1B594, 01 → 00 |
 | [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
 | [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | Unicorn D42D, 05 → 06 |
@@ -231,6 +235,7 @@
 | [verify_screen_exit](../tools/verify_screen_exit.py) | [OriginalScreenExitChecks](../tests/OriginalScreenExitChecks.cs) | Unicorn 32F9, AL=1 при вызове 11460 |
 | [verify_screen_players](../tools/verify_screen_players.py) | [OriginalScreenPlayersChecks](../tests/OriginalScreenPlayersChecks.cs) | Unicorn 1B604, 01 → 00 |
 | [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | C# pan XOR 1 |
+| [verify_siege](../tools/verify_siege.py) | [SiegeStormChecks](../tests/SiegeStormChecks.cs) | Unicorn: 2 валидные поломки (порог бегства 916C, запись CD6A за лабораторией убрана); 12 сцен до 3000 шагов карт 2, 7 и 9; [test_siege](../tests/test_siege.py) |
 | [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | C# seed XOR 1 |
 | [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | Unicorn 176ED, C5 → C1 |
 | [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | Unicorn 7459, сдвиг 5 → 6, синтетический снимок 8×8 |
@@ -275,6 +280,7 @@
 | [verify_worker_motion](../tools/verify_worker_motion.py) | [WorkerMotionChecks](../tests/WorkerMotionChecks.cs) | Unicorn 93C2, 05 → 04 |
 | [verify_worker_receivers](../tools/verify_worker_receivers.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 8FA3, 91 → 90 |
 | [verify_worker_squad_world](../tools/verify_worker_squad_world.py) | [WorkerSquadWorldChecks](../tests/WorkerSquadWorldChecks.cs) | Unicorn: 3 валидные поломки рубки/раздачи шахты; 8×300 шагов мира, настоящие WRK и приёмники; [test_worker_squad_world](../tests/test_worker_squad_world.py) |
+| [verify_world_sounds](../tools/verify_world_sounds.py) | [WorldSoundsChecks](../tests/WorldSoundsChecks.cs) | Unicorn: 3 валидные поломки (клетка звука эффекта A48F и объекта A42A со сдвигом 4, время отхода 1F733 на каждом шаге); карты 1–10 по 15000 обновлений; [test_world_sounds](../tests/test_world_sounds.py) |
 | [verify_wrk_dispatch_tails](../tools/verify_wrk_dispatch_tails.py) | [WrkDispatchTailChecks](../tests/WrkDispatchTailChecks.cs) | Unicorn: FS→DS и E9→F1 в десяти WRK-хвостах, 1280 входов; [test_wrk_dispatch_tails](../tests/test_wrk_dispatch_tails.py) |
 | [verify_wrk_tail_calls](../tools/verify_wrk_tail_calls.py) | [WrkTailCallChecks](../tests/WrkTailCallChecks.cs) | Unicorn: FS→DS и E9→F1 в трёх WRK-хвостах, 384 входа; [test_wrk_tail_calls](../tests/test_wrk_tail_calls.py) |
 | [verify_wrk_worker](../tools/verify_wrk_worker.py) | [WrkWorkerChecks](../tests/WrkWorkerChecks.cs) | Unicorn ARMY__02.WRK+764 80 → 40, Unicorn ARMY__02.WRK+98A 01 → 02, Unicorn ARMY__02.WRK+A79 01 → 02 |

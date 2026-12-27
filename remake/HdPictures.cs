@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Godot;
+using Northwind;
+
+namespace Northwind.Remake;
+
+/// <summary>The enlarged pictures of tools/hd_sprites.py and tools/hd_terrain.py. The sprites: one sheet for each template of assets/remake/hd, read when the template is first drawn.
+/// A frame with the owner's colour has a second sheet, white where the cloth is, which is tinted by the owner's brightest colour: the colours of
+/// COLOR_NN.TAB are one colour from dark to bright.</summary>
+public sealed class HdPictures : SkirmishMain.IPictures
+{
+    public const string Folder = "res://assets/remake/hd/";
+    private sealed record Sheet(Texture2D Body, Texture2D? Cloth, float Scale, Dictionary<int, int[]> Frames);
+    private static readonly Dictionary<(string, int), Sheet?> Sheets = [];
+    private static readonly Dictionary<int, Color> Cloths = new()
+    {
+        [1] = Of(56, 117, 182), [2] = Of(255, 44, 28), [3] = Of(4, 215, 142), [4] = Of(60, 108, 16), [5] = Of(180, 124, 180), [6] = Of(215, 219, 48), [9] = Of(190, 116, 0),
+    };
+    private static Color Of(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f);
+
+    private static Sheet? Load(string file, int template)
+    {
+        string stem = $"{Folder}{file.Replace('.', '_')}_{template}"; if (!Godot.FileAccess.FileExists(stem + ".json")) return null;
+        using var data = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(stem + ".json")); var frames = new Dictionary<int, int[]>();
+        foreach (var f in data.RootElement.GetProperty("frames").EnumerateObject()) frames[int.Parse(f.Name)] = f.Value.Deserialize<int[]>()!;
+        if (Picture(stem + ".webp") is not { } body) return null;
+        return new Sheet(body, data.RootElement.GetProperty("team").GetBoolean() ? Picture(stem + "-team.webp") : null, data.RootElement.GetProperty("scale").GetSingle(), frames);
+    }
+    /// <summary>The world is drawn pixel by pixel; an enlarged picture asks for smooth reading itself.</summary>
+    private static Texture2D? Picture(string path)
+        => ResourceLoader.Exists(path) && GD.Load<Texture2D>(path) is { } texture ? new CanvasTexture { DiffuseTexture = texture, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps } : null;
+
+    private static Texture2D? _tops, _scout;
+    /// <summary>The machines and the lookout on the towers (tools/render_tower_tops.py): the same cells, four times larger.</summary>
+    public static Texture2D? TowerTops => RemakeSettings.Hd ? _tops ??= Picture(Folder + "tower_tops.webp") : null;
+    public static Texture2D? TowerScout => RemakeSettings.Hd ? _scout ??= Picture(Folder + "tower_scout.webp") : null;
+    public bool Has(string file, int template) => Find(file, template) != null;
+    private static Sheet? Find(string file, int template)
+    {
+        if (!Sheets.TryGetValue((file, template), out var sheet)) Sheets[(file, template)] = sheet = Load(file, template);
+        return sheet;
+    }
+
+    public bool Frame(CanvasItem on, BattleFrame frame, Vector2 at, int colours)
+    {
+        if (!RemakeSettings.Hd || Find(frame.TemplateFile, frame.TemplateIndex) is not { } sheet || !sheet.Frames.TryGetValue(frame.Frame, out var f)) return false;
+        // one original pixel more on every side: the smooth edge reaches out of the hard one
+        var place = new Rect2(at + new Vector2(f[4] - 1, f[5] - 1), new Vector2(f[2] + 2, f[3] + 2)); var region = new Rect2((f[0] - 1) * sheet.Scale, (f[1] - 1) * sheet.Scale, place.Size * sheet.Scale);
+        on.DrawTextureRectRegion(sheet.Body, place, region);
+        if (sheet.Cloth != null) on.DrawTextureRectRegion(sheet.Cloth, place, region, Cloths.GetValueOrDefault(colours, Cloths[2]));
+        return true;
+    }
+    /// <summary>The ground of a map (tools/hd_terrain.py): 32 cells of 136 pixels in a row, the tile of 128 in the middle of each.</summary>
+    private Texture2D? _ground; private int _groundOf;
+    public bool Tile(CanvasItem on, int tile, Vector2 at)
+    {
+        if (!RemakeSettings.Hd) return false;
+        if (_groundOf != MapAssets.Current) { _groundOf = MapAssets.Current; _ground = Picture($"{Folder}terrain_{_groundOf:00}.webp"); }
+        if (_ground == null) return false;
+        on.DrawTextureRectRegion(_ground, new Rect2(at, new Vector2(32, 32)), new Rect2(tile % 32 * 136 + 4, tile / 32 * 136 + 4, 128, 128)); return true;
+    }
+}

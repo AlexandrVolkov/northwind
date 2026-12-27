@@ -29,7 +29,7 @@ public sealed partial class Skirmish
         int count = Math.Min(_participantCount, _aiBlocks.Length);
         for (byte p = 0; p < count; p++)
         {
-            var block = _aiBlocks[p];
+            var block = _aiBlocks[p]; if (p == Rules.PlayerSlot && Cheat(SkirmishCheats.NoMutiny)) { W32(block, 0x73, 0); continue; }
             if (U32(block, 0x19f1) >= 0x61a8 && !Enumerable.Range(0, count).Any(q => U32(_aiBlocks[q], 0x19f1) > 0x7cf && _aiBlocks[q][5] == 0 && Diplomacy.Relations[p, q] is 1 or 2 or 4))
                 W32(block, 0x73, U32(block, 0x73) + 0x9c);
             if ((int)U32(block, 0x73) <= 0x2710 || (_terrainCatalog.NextRandomByte() & 0x3f) != 0) continue;

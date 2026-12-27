@@ -95,6 +95,7 @@ public sealed partial class Skirmish
         var participant = new byte[0xf5];
         BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x18), wallet.First); BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x1c), wallet.Second);
         BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x20), wallet.Third); BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x24), wallet.Fourth);
+        if (!Rules.OldBuildEvents) BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x2c), Population.FarmSupport);   // B1CF
         var builder = new byte[0x31];
         builder[0] = 2; builder[3] = (byte)Rules.PlayerSlot; builder[0x14] = 0x58; builder[0x22] = (byte)LineIndex;
         BinaryPrimitives.WriteUInt16LittleEndian(builder.AsSpan(0x29), (ushort)(start.X * 32)); BinaryPrimitives.WriteUInt16LittleEndian(builder.AsSpan(0x2b), (ushort)(start.Y * 32));

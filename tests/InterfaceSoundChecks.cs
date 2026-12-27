@@ -51,8 +51,15 @@ public partial class TestRunner
             for (int i = 0; i < 9000 && farm.ConstructionRemaining > 0; i++) battle.Advance(1 / 18.2);
             battle.Sounds.Clear(); int voices = 0; for (int i = 0; i < 60 * 18; i++) { battle.Advance(1 / 18.2); voices += battle.Sounds.Count(s => s.Bank == "ARMY__02.FX" && s.Id == 11 && s.Position == farm.Position); battle.Sounds.Clear(); }
             Check(farm.ConstructionRemaining == 0 && voices > 0, $"ARMY__02.WRK 7CE: a finished farm speaks with the sound 11 ({voices} times a minute)");
-            battle.ObjectVoice(farm, 11, 0); scene.ProcessMode = ProcessModeEnum.Inherit; await Frame(); await Frame();
-            Check(scene.GetChildren().OfType<AudioStreamPlayer2D>().Any(p => p.Position == farm.Position), "The voice of a building reaches a player at its place");
+
+            string Heard() => scene.VoicesAt((Vector2I)(farm.Position / 32).Floor()).LastOrDefault() is { Bus: not null } voice ? $"{voice.Bus} {voice.Volume}" : "none";
+            async Task<string> At(int dx, int dy) { scene.FocusWorld(((Vector2)(farm.Cell + new Vector2I(dx, dy)) + Vector2.One / 2) * 32); battle.Sounds.Clear(); battle.ObjectVoice(farm, 11, 0); scene.ProcessMode = ProcessModeEnum.Inherit; await Frame(); await Frame(); await Frame(); scene.ProcessMode = ProcessModeEnum.Disabled; return Heard(); }
+            for (int left = -16; left <= 16; left++) for (int down = -16; down <= 16; down++) { var (l, r) = OriginalStereoMixer.Gains(left, down); Check(l == 0 || r == 0, "13F93 leaves one side silent"); }
+            foreach (var shift in new[] { new Vector2I(3, 0), new Vector2I(6, 2), new Vector2I(20, 0) })
+            {
+                string got = await At(shift.X, shift.Y); var c = scene.SoundCentre(); var (l, r) = OriginalStereoMixer.Gains((int)farm.Position.X / 32 - c.X, (int)farm.Position.Y / 32 - c.Y); string want = l > 0 ? $"AmbientLeft {l}" : $"AmbientRight {r}";
+                Check(got == want, $"13F93: a farm at {farm.Cell} sounds from the view at {c} with {want}: {got}");
+            }
             scene.ProcessMode = ProcessModeEnum.Disabled; Quiet(); heard.Clear();
             BuildTestFactory(battle); battle.SetResources(new(60000, 60000, 60000, 60000)); System.Array.Fill(battle.FogMap, (byte)0);
             var factory = battle.Actors.First(x => Skirmish.IsFactory(x) && x.Team == 0); scene.Selection.Clear(); scene.Selection.Add(factory.Id); scene.BeginFencePlacement();

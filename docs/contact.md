@@ -54,9 +54,13 @@
 | `tests/DeathEffectChecks.cs` | `manual_relations_1` | `private static void War(Skirmish battle, byte a, byte b) { battle.Diplomacy.Hostile[a] \|= 1u << b; battle.Diplomacy.Hostile[b] \|= 1u << a; b` |
 | `tests/DialogChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[mage, player] = 1; battle.Diplomacy.Relations[player, mage] = 1;   // they have met` |
 | `tests/HermitOfferChecks.cs` | `manual_relations_1` | `else { b.Diplomacy.Relations[me, mage] = b.Diplomacy.Relations[mage, me] = 1; b.Inventory[0] = 0x14; }` |
+| `tests/HermitThingsChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[slot, owner] = battle.Diplomacy.Relations[owner, slot] = 1;` |
 | `tests/OriginalAiChecks.cs` | `mock_contact_true` | `public bool Contact(byte owner) => true;` |
 | `tests/OriginalAiChecks.cs` | `mock_contact_true` | `public bool Contact(byte owner) => true;` |
 | `tests/PlayerMessageChecks.cs` | `manual_relations_1` | `b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;` |
+| `tests/RemakeCheatChecks.cs` | `manual_relations_1` | `w.Diplomacy.Hostile[p] \|= 1u << e; w.Diplomacy.Hostile[e] \|= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return ` |
+| `tests/RemakeChecks.cs` | `manual_relations_1` | `byte me = (byte)b.Rules.PlayerSlot, foe = (byte)b.Rules.EnemySlot; b.Diplomacy.Relations[me, foe] = b.Diplomacy.Relations[foe, me] = 1;` |
+| `tests/RemakeTowerChecks.cs` | `manual_relations_1` | `w.Diplomacy.Hostile[p] \|= 1u << e; w.Diplomacy.Hostile[e] \|= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return ` |
 | `tests/ShotTest.cs` | `manual_relations_1` | `b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);` |
 | `tests/SiegeChecks.cs` | `manual_relations_1` | `bool shut = traps.All(r => (Mask(r) & 1) != 0); home.Diplomacy.Relations[mage, 0] = 1; home.Diplomacy.Relations[0, mage] = 1;` |
 | `tests/SiegeChecks.cs` | `manual_relations_1` | `first.Diplomacy.Relations[mage, player] = 1; first.Diplomacy.Relations[player, mage] = 1;` |

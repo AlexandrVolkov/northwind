@@ -84,7 +84,9 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     /// <summary>9727 with the footprint effect DAT[A2] of the template at the point of the walker (the record is the creator, EBX of the script).</summary>
     public Action<byte, byte, uint, uint, byte[]>? Footstep { get; init; }
     public void Effect(byte army, byte type, uint x, uint y) => Footstep?.Invoke(army, type, x, y, Record);
-    public void RevealFog() { }
+    public void RevealFog() => Fog?.Invoke(Record);
+    /// <summary>813E for the walker at the end of his step.</summary>
+    [field: ImageDefault] public Action<byte[]>? Fog { get; init; }
     /// <summary>8120 at the end of a walk (72D3 of 70B0): the block of the route goes back to the pool. Without it the swing (93C6) or the next walk (70EF) writes over the cursor +28 and the block is lost for the whole battle.</summary>
     public Action? Release;
     public void ReleaseRoute() => Release?.Invoke();

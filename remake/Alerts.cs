@@ -1,0 +1,53 @@
+using Godot;
+namespace Northwind.Remake;
+
+/// <summary>What happened to the player's people: a line over the small map, a ring on it and a place the key Space goes to.</summary>
+public sealed class Alerts(SkirmishMain game)
+{
+    public sealed record Alert(string Text, Vector2 At, ulong Time, bool Bad);
+    private const ulong Shown = 6000, Quiet = 10000, Kept = 90000;   // ms
+    private const float HeroDanger = .35f;
+    private readonly List<Alert> _alerts = [];
+    private readonly Dictionary<uint, (int Health, bool Building)> _last = [];
+    private Skirmish? _battle; private long _seen = -1; private int _jump; private ulong _jumped; private bool _heroLow, _heroFallen;
+    /// <summary>The leader is near his death.</summary>
+    public bool HeroInDanger => game.Battle is { HasPlayer: true, Hero: { Alive: true } hero } && (float)hero.Health / hero.MaxHealth <= HeroDanger;
+    /// <summary>The fresh ones, the newest last.</summary>
+    public IEnumerable<Alert> Fresh => _battle == game.Battle ? _alerts.Where(a => Time.GetTicksMsec() - a.Time < Shown).TakeLast(3) : [];
+
+    /// <summary>The player's people are struck after half a minute of peace.</summary>
+    public bool PeaceBroken { get; private set; }
+    private ulong _struck;
+    /// <summary>Every new one, for the journal.</summary>
+    public Action<string, Vector2>? Heard { get; set; }
+    private void Add(string text, Vector2 at, bool bad) { Heard?.Invoke(text, at); _alerts.Add(new(text, at, Time.GetTicksMsec(), bad)); if (_alerts.Count > 40) _alerts.RemoveAt(0); _jump = 0; }
+    public void Tick()
+    {
+        PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
+        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = _heroFallen = false; _struck = 0; }
+        _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
+        foreach (var a in b.Actors)
+        {
+            if (a.Team != 0 || a.Source.TemplateName == "Фантом") continue;   // a phantom fades by itself
+            present.Add(a.Id); bool building = a.Structure && a.ConstructionRemaining > 0;
+            if (_last.TryGetValue(a.Id, out var old) && !first)
+            {
+                if (a.Health < old.Health && !building) { PeaceBroken |= _struck == 0 || now - _struck > 30000; _struck = Math.Max(1, now); }
+                if (old.Building && !building && a.Alive) Add($"Построено: {a.Source.TemplateName}", a.Position, false);
+                else if (a.Health < old.Health && !building && !view.HasPoint(a.Position) && !_alerts.Any(e => e.Bad && now - e.Time < Quiet && e.At.DistanceTo(a.Position) < 15 * 32))
+                    Add(!a.Alive ? $"Потеря: {Name(a)}" : $"Атакуют: {Name(a)}", a.Position, true);
+            }
+            _last[a.Id] = (a.Health, building);
+        }
+        foreach (uint gone in _last.Keys.Where(id => !present.Contains(id)).ToList()) _last.Remove(gone);
+        bool awaited = b.HeroReturnsIn > 0; if (awaited && !_heroFallen) Add("Предводитель пал, он вернётся в замок", b.Hero.Position, true); else if (!awaited && _heroFallen && b.HasPlayer && b.Hero.Alive) Add("Предводитель вернулся", b.Hero.Position, false); _heroFallen = awaited;
+        bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
+    }
+    private string Name(SkirmishActor a) => game.Hud.Leader(a)?.Name ?? a.Source.TemplateName;
+    /// <summary>Space: the place of the last event, pressed again within 3 s the one before it.</summary>
+    public bool Jump()
+    {
+        ulong now = Time.GetTicksMsec(); var recent = _battle == game.Battle ? _alerts.Where(a => now - a.Time < Kept).ToList() : []; if (recent.Count == 0) return false;
+        _jump = now - _jumped < 3000 ? (_jump + 1) % recent.Count : 0; _jumped = now; game.FocusWorld(recent[^(_jump + 1)].At); return true;
+    }
+}

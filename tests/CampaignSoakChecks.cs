@@ -93,7 +93,7 @@ public partial class TestRunner
             }
             else
             {
-                string how = System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""; if (how == "loot") LayLoot(battle); else if (how == "work") LayWork(battle); else if (!how.StartsWith("dig")) HitMages(battle, how); battle.SyncObjectPool();
+                string how = System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""; if (how == "loot") LayLoot(battle); else if (how is "chest" or "chest-war" or "chest-order") LayChest(battle, how); else if (how == "work") LayWork(battle); else if (!how.StartsWith("dig")) HitMages(battle, how); battle.SyncObjectPool();
                 _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = (a.Alive || a.Scenery) && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) })
                     .Concat(battle.LooseObjects.Select(l => new { id = LooseId(l.Place), pool = l.Place, alive = true, structure = false, record = Convert.ToHexString(l.Record) })).ToArray();
                 _known = [.. battle.Actors.Select(a => a.Id)]; _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantView((byte)k)))]; _hostile = [.. battle.Diplomacy.Hostile]; _trees = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.TreeOf(k)))];
@@ -178,6 +178,19 @@ public partial class TestRunner
                 if (n == 2) { jug.Record[0x19] = 70; jug.Record[0x14] = 1; }   // hit: it opens frame by frame
                 archer = battle.SpawnForTest(1, jug.Cell + new Vector2I(0, 1), 0); GD.Print($"SOAK LOOT jug {jug.Id:X} type {jug.Source.TemplateIndex} item {jug.Record[0x31]:X} at {jug.Cell} archer {archer.Id:X} at {archer.Cell}");
             }
+        }
+        /// <summary>SOAK_HIT=chest before the dump: an archer and a swordsman of the player, each without an order, beside the whole chest of the hermit with the thing he asks for, at peace or (chest-war) at war with him; or (chest-order) one swordsman whom the player has ordered to strike it (the maps 1, 7, 9; docs/quest-chests.md).</summary>
+        internal static void LayChest(Skirmish battle, string how)
+        {
+            var chest = battle.SceneryObjects.First(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex is 9 or 10 or 11); byte player = (byte)battle.Rules.PlayerSlot;
+            GD.Print($"SOAK CHEST {chest.Id:X} item {chest.Record[0x31]:X} at {chest.Cell}, strength {battle.AiStrength(player)}, war {battle.Diplomacy.AtWar(player, chest.Record[3])}");
+            foreach (var (template, step) in new[] { (1, new Vector2I(0, 1)), (0, new Vector2I(1, 0)) })
+            {
+                if (how == "chest-order" && template == 1) continue;   // one swordsman with the order of the two clicks (4F02)
+                var man = battle.SpawnForTest(template, chest.Cell + step, 0); GD.Print($"SOAK CHEST {man.Template.Name} {man.Id:X} at {man.Cell}");
+                if (how == "chest-order") { chest.Record[0x20] = 0xff; battle.Attack([man.Id], chest.Id); GD.Print($"SOAK CHEST the second click: {battle.Attack([man.Id], chest.Id)}, war {battle.Diplomacy.AtWar(player, chest.Record[3])}"); }
+            }
+            if (how == "chest-war") battle.SendMessage(5, chest.Record[3], player);
         }
         /// <summary>SOAK_HIT before the dump: 1 wounds the mages (881B for Miron, Kevin and Efil, 878D for the others), kill takes their health, war sets three archers of the player beside each one and both at war.</summary>
         private static void HitMages(Skirmish battle, string how)

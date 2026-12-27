@@ -30,7 +30,7 @@ public sealed partial class Skirmish
     private void MageDischarge(SkirmishActor mage, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return;
-        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
+        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage; _spellWorld.At = new Vector2(impact.X, impact.Y);
         if (!Rules.OldEffectPass) { Fx.Flash(impact.Army, impact.Layer, impact.X, impact.Y, r => OriginalMageSpell.Create(_spellWorld, r, mage.Record, impact.TargetX, impact.TargetY)); return; }
         var flash = new byte[0x22]; flash[1] = impact.Army; flash[5] = impact.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), impact.Y);
@@ -46,6 +46,8 @@ public sealed partial class Skirmish
     private sealed class SkirmishSpellWorld(Skirmish battle) : IMageSpellWorld
     {
         public SkirmishActor Attacker = null!;
+        /// <summary>+07/+0C of the flash: A47E plays its sound there, a cell or two before the mage (until 27.12 the sound came from the mage).</summary>
+        public Vector2 At;
         public void Effect(byte army, byte type, byte layer, uint x, uint y)   // 9727
         {
             if ((type & 0x80) != 0) { army = 0; type &= 0x7f; }
@@ -58,13 +60,13 @@ public sealed partial class Skirmish
                 OriginalMageSpell.BlastStep(this, blast, Attacker.Record);
             }
         }
-        public void Sound(uint id) { var flash = new byte[0x22]; flash[1] = 3; BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), (uint)Attacker.Position.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), (uint)Attacker.Position.Y); battle.EffectSound(flash, (int)id); }
+        public void Sound(uint id) { var flash = new byte[0x22]; flash[1] = 3; BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), (uint)At.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), (uint)At.Y); battle.EffectSound(flash, (int)id); }
         public void Blast(byte attack, byte kind, byte planes, byte cellX, byte cellY, byte width, byte height)   // BD0F
         {
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit(attack, kind, planes, cellX, cellY, width, height, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+                r => battle.StruckRecord(r, struck));
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
         public byte Towards { get; private set; } = 4;
@@ -94,15 +96,17 @@ public sealed partial class Skirmish
     /// a health of 0 or less goes to 95D3, the death, as for any unit.</summary>
     private void MageVitals(SkirmishActor mage)
     {
+        _mageTurn = mage.Alive ? mage : null;
         if (mage.Alive) { TickVitals(mage); return; }
         if (StruckDown(mage)) Bury(mage);
         if (mage.Dying) LieDown(mage);
     }
+    [ImageDefault] private SkirmishActor? _mageTurn;   // only inside one turn: who came alive to his vitals
     /// <summary>FS:E1 (8227) with the table of the script and the continuation after it. 8227 counts the updates of the dead too, and the continuation runs for them: that is where a dead hermit drops his items (FS:197).</summary>
     private void MageUnitStep(SkirmishActor mage)
     {
         var r = mage.Record;
-        if (mage.Alive) OriginalBrainUpdate(mage); else r[0x2e]++;
+        if (mage.Alive || !Rules.OldPlayerMaps && _mageTurn == mage) OriginalBrainUpdate(mage); else r[0x2e]++;   // whose last point of health went in 90E9 of this turn still makes its motion
         if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // 28B: his life has run out, +19 = 0; he dies on his next turn. The hidden phantom 32 (2BA7) ends with FS:E1
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
@@ -187,7 +191,7 @@ public sealed partial class Skirmish
     {
         if (x >= Map.Width * 32 || y >= Map.Height * 32) return null;
         var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
-        var phantom = NewEconomyActor(template, cell, false, true, 4, "ARMY__03.DAT");
+        var phantom = NewEconomyActor(template, cell, false, true, 4, "ARMY__03.DAT", Rules.OldAiMaps ? null : owner);   // A758: into the chain of the owner
         var r = phantom.Record; r[3] = owner; r[0x0d] = layer;
         BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(8), y);
         _phantomWorld ??= new PhantomWorld(this);

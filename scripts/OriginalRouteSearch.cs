@@ -81,9 +81,9 @@ public sealed class OriginalRouteSearch
         RouteCell start, RouteCell target, Func<byte, byte, byte, bool> admit, bool windowed = true)
     {
         if (width is 0 or > 128 || height is 0 or > 128 || footprintWidth == 0 || footprintHeight == 0 ||
-            footprintWidth > width || footprintHeight > height || start.X > width - footprintWidth || start.Y > height - footprintHeight ||
-            target.X > width - footprintWidth || target.Y > height - footprintHeight)
+            footprintWidth > width || footprintHeight > height || start.X > width - footprintWidth || start.Y > height - footprintHeight)
             throw new ArgumentException("Contour search requires a valid top-left footprint in a map up to 128 by 128");
+        // The target may lie off the map: 73F5 does not test it, 7D4C admits no cell there, and the way ends at the nearest cell found.
         Array.Clear(_work); _admit = admit; _width = width; _height = height;
         _footprintWidth = footprintWidth; _footprintHeight = footprintHeight;
         _x = start.X; _y = start.Y; _targetX = target.X; _targetY = target.Y;

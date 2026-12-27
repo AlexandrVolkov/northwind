@@ -7,18 +7,19 @@ namespace Northwind;
 public sealed partial class Skirmish
 {
     /// <summary>FS:9D = CA7C (<see cref="OriginalTowerFire.Step"/>) from the state 0 handler of the tower's script (ARMY__01 6D4 → k 4, ARMY__02 CB9 → k 14).</summary>
-    internal void TowerFire(SkirmishActor tower) => OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower), tower.Record, tower.Parameters);
+    internal void TowerFire(SkirmishActor tower) { if (!StepTowerKind(tower)) OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower, tower.Parameters), tower.Record, tower.Parameters); }
 
-    private sealed class SkirmishTowerWorld(Skirmish battle, SkirmishActor tower) : ITowerWorld
+    private sealed class SkirmishTowerWorld(Skirmish battle, SkirmishActor tower, byte[] template) : ITowerWorld
     {
         public byte[]? FindEnemy(byte[] record)
         {
-            var found = OriginalTargetRules.FindEnemy(tower.Id, tower.Record, tower.Parameters, true, new SearchWorld(battle, tower.Record[3]));
+            var found = OriginalTargetRules.FindEnemy(tower.Id, tower.Record, template, true, new SearchWorld(battle, tower.Record[3]));
             return battle.Find(found.Target)?.Record;
         }
         public void Effect(byte type, byte layer, byte army, uint x, uint y, byte[] record, uint targetX, uint targetY)
         {
             if (x >= battle.Map.Width * 32 || y >= battle.Map.Height * 32) return;   // 9727 rejects points outside the map
+            if (tower.TowerKind != TowerKind.Plain) { battle.TowerShot(tower, (byte)(type & 0x7f), layer, x, y, targetX, targetY); return; }
             if ((type & 0x7f) != 2) return;   // only the arrow is ported
             var arrow = new byte[0x22]; arrow[0] = 2; arrow[1] = 0; arrow[5] = layer;
             BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), y);

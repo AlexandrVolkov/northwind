@@ -32,7 +32,18 @@ public partial class TestRunner : Node
                 case "scene": AtlasChecks(); await SceneChecks(); await SaveLoadSceneChecks(); await Map2SceneChecks(); await LeaderBuildSceneChecks(); await WorkerPitSceneChecks(); await CaptureSceneChecks(); await FootprintSceneChecks(); await BorderCrossingSceneChecks(); await TestModeSceneChecks(); await FadeSceneChecks(); break;
                 case "hud": await HudChecks(); break;
                 case "pause": await PauseChecks(); break;
+                case "build-events": await BuildEventsChecks(); break;
+                case "siege": SiegeStormChecks(); break;
+                case "ai-maps": AiMapsChecks(); break;
+                case "player-maps": PlayerMapsChecks(); break;
+                case "transfer-replay": TransferReplayChecks(); break;
+                case "hermit-things": HermitThingsChecks(); break;
                 case "remake": await RemakeChecks(); break;
+                case "remake-rules": await RemakeRuleChecks(); break;
+                case "remake-towers": await RemakeTowerChecks(); break;
+                case "remake-campaign": await RemakeCampaignChecks(); break;
+                case "remake-ai": RemakeAiChecks(); break;
+                case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;
                 case "horde-shot": await HordeShot(); break;
                 case "bridge-shot": await BridgeShot(); break;
@@ -102,6 +113,7 @@ public partial class TestRunner : Node
                 case "flow-birds": FlowBirdChecks(); break;
                 case "battle-turn": BattleTurnChecks(); break;
                 case "hermit-offers": await HermitOfferChecks(); break;
+                case "quest-chests": await QuestChestChecks(); break;
                 case "hermit-war": HermitWarChecks(); break;
                 case "world-image": WorldImageChecks(); break;
                 case "campaign-tour": await CampaignTourChecks(); break;
@@ -111,6 +123,7 @@ public partial class TestRunner : Node
                 case "tax": TaxChecks(); break;
                 case "turn-order": TurnOrderChecks(); break;
                 case "mutiny": MutinyChecks(); break;
+                case "checkpoints": await CheckpointChecks(); break;
                 case "campaign-army": await CampaignArmyChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;
@@ -252,6 +265,8 @@ public partial class TestRunner : Node
                 case "original-ai": OriginalAiChecks(); OriginalAiInitChecks(); OriginalAiTurnChecks(); OriginalAiPlanChecks(); OriginalAiUpkeepChecks(); OriginalAiResearchChecks(); OriginalAiSquadChecks(); OriginalAiSquadStepChecks(); OriginalAiSquadStateChecks(); OriginalAiMilitaryChecks(); OriginalAiGarrisonChecks(); OriginalAiOrderChecks(); OriginalAiEconomyChecks(); OriginalAiWorkerChecks(); OriginalAiFormationChecks(); break;
                 case "missing-assets": MissingAssetsChecks(); break;
                 case "aiperf": Perf(); break;
+                case "world-sounds": WorldSoundsChecks(); break;
+                case "draw-speed": await DrawSpeed(); break;
                 case "worker-pit": PitPlaceChecks(); WorkerPitChecks(); await WorkerPitSceneChecks(); break;
                 case "skirmish-ai": GuidanceWayChecks(); AiFellerChecks(); AiCarrierCycleChecks(); AiMinerChecks(); DeadTargetSwingChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HordeWorkerChecks(); LeaderDeathChecks(); ScenarioRivalChecks(); HordeSettlementChecks(); ScenarioWorkerChecks(); SiegeChecks(); SiegeCrewChecks(); SiegeBoardingChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); IdleWorkerChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); AiScriptProductionChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); CaptureChecks(); SmokeChecks(); FrameTailChecks(); DamageExplosionChecks(); GateChecks(); ContainerChecks(); PhantomJugChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
                 default: throw new ArgumentException($"Unknown test mode: {mode}");

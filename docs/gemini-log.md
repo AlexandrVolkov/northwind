@@ -1451,6 +1451,9 @@
 - **`PORT-DEADLOCK-1`:** `Skirmish.InitializeParticipantNames` (`SkirmishMessages.cs`) и `Skirmish.SkirmishItemWorld` (`SkirmishContainers.cs`) не копируют 20 байт инвентаря `SCN +0x4A..+0x5D` (`LE:1 2F4E..2F5C` → `participant +0xCD`), поэтому все отшельники стартуют с пустыми инвентарями — у Гарика нет синего камня `0x14` (ветка Магуса, 3 молний и 10 бессмертных недостижима), у Кочета нет посоха `0x08`, у остальных отшельников нет их посохов, `0x10` и `0x13`.
 - **`PORT-DEADLOCK-2`:** `ARMY__03:2` (Камнепад) нет в `Skirmish.SceneryTemplates` (`SkirmishScenery.cs`), и `Skirmish.InitializeRockfalls` (`SkirmishRockfall.cs`) не кладёт его в `_pitRecords`/`Actors`, поэтому `Skirmish.RecordAt` (`SkirmishCampaign.cs`) всегда возвращает `null`, и `OriginalRufin.OpenTheWay` / `OriginalHermit.OpenTheWay` / `OriginalOnis.OpenTheWay` обрываются сразу после `Bts(r, 0x47, p)` — мирное и через пощаду (`2Dh`/`26h`) получение рукописей 1–3 в порте не работает (работает только убийство отшельника).
 
+## Проверка Claude: G152, G154, G155 — 2026-12-27
+Приняты все три. G154: 64 постройки совпали с записью `verify_ai_maps` и с портом. G155: времена найма совпали с живой картой 1; строка «здание работает во время ремонта» устарела с версии сохранений 33. G152: обе ошибки порта настоящие и исправлены в версии 29, выводы о порте обновлены.
+
 ## G149: Звери и отшельники ходят сами: остальные карты — 2026-12-27
 Коммиты: см. следующий коммит `G149:` в `gemini-work`.
 Сделано: создан инструмент `tools/neutral_walks_audit.py` (`--write` / `--check`), фикстура `tests/fixtures/neutral-walks.json`, отчёт `docs/neutral-walks.md` и тест `tests/test_neutral_walks.py`.
@@ -1464,16 +1467,12 @@
 Проверки: `NORTHWIND_GAME=... python3 -m unittest tests/test_neutral_walks.py -v` (2/2 OK, 40.7s), `neutral_walks_audit.py --check` (OK live Unicorn), `docs_link_audit.py --check` (OK, 0 broken links across 327 docs).
 
 ## G157: Конец кадра после ухода с карты — 2026-12-27
-Коммиты: см. следующий коммит `G157:` в `gemini-work`.
+Коммиты: 614580ff (закрыта Claude на `main` после правки отправки героя внутри кадра).
 Сделано: создан инструмент `tools/exit_frame_tail_audit.py` (`--write` / `--check`), фикстура `tests/fixtures/exit-frame-tail.json`, добавлен ограниченный раздел `<!-- G157:START -->..<!-- G157:END -->` в `docs/campaign-transition.md` и тест `tests/test_exit_frame_tail.py`.
-Доказательства (12 живых прогонов Unicorn с настоящей загрузкой `2D9E` и реальным приходом `103EC → 10802` на карты 2 и 6, сравнение полного кадра `319F..3221` против немедленного обрыва на `1078F` после `103EC` и 2 прогона отложенного `Depart` по порядку текущего порта):
-- **Прямой ответ (заметит ли игрок):** при обычном мирном уходе предводителя — **нет** (запись `0x22` совпадает побайтово, отличие сводится к `+1` шагу `[1CA9]/[19E8]/[19E9]`, сдвигу ГСЧ `[19EB..19ED]` и одному шагу ИИ на покинутой карте). При уходе отрядом или в бою — **да** в трёх случаях: (1) спутник позади предводителя в `42BB` на краю (`m1_companion_same_pass`, `m7_companion_and_ai_build`: `2` юнита в `0x22` vs `1` при обрыве); (2) удар по оставшемуся юниту, списание сообщения `EEBB` и закладка здания ИИ в остатке `42BB` (`m1_combat_and_msg_expire`: HP `60→56` + сообщ. `1→0`; `m2_ai_build_and_pop`: сл.5 `Δ[-30,-50,-100]`, людь `2→3`; `m2_melee_left_behind`: сл.5 HP `60→55`; `m6_ai_build_and_msg`: сл.3 `Δ[-30,-50,-100]` + сообщ. `1→0`; `m7_companion_and_ai_build`: сл.3 `Δ[-100,-90,-200]`); (3) **особенность порядка порта** (`Skirmish.CrossBorder` → `Skirmish.Tick`/`WorldStep(0)` → `SkirmishMain.CheckBorderCrossing` → `Skirmish.Depart`): предводитель остаётся жив на краю во время хвоста `42BB`/`WorldStep(0)` (`m1_port_hero_under_attack`: враг слота 3 снимает Олегу 2 HP `50→48` до `Depart`, при малом HP может убить и отменить переход), а инвентарь `+0xCD` ещё не очищен (`m7_port_item_and_pop`: Синий кристалл `0x14` тикает лишний раз в `12383`: `[0,5,5,1,0]` vs `[0,7,1,1,0]`).
-Команда построения: `NORTHWIND_GAME=... python3 tools/exit_frame_tail_audit.py --write`.
-Поломка: 5 реальных патчей `LE:1` в `tests/test_exit_frame_tail.py`: (1) NOP `call 1E7EA` (`31D6`) меняет сдвиг ГСЧ на карте 2 кадре 122; (2) NOP `call D3E5` (`31BD`) отменяет списание сообщения `EEBB`; (3) NOP `call 9BF9` (`3217`) обнуляет сдвиг часов `[1CA9]/[19E8]/[19E9]`; (4) NOP `call 11B4E` (`31C2`) уменьшает расход `[19EB]/[19EC]` ровно на `10/10`; (5) NOP `call 12383` (`31C7`) убирает лишний тик Синего кристалла `0x14` в `port_deferred`.
-Проверки: `NORTHWIND_GAME=... python3 -m unittest tests/test_exit_frame_tail.py -v` (2/2 OK, 22.18s), `exit_frame_tail_audit.py --check` (OK с и без `NORTHWIND_GAME`), `docs_link_audit.py --check` (OK, 0 broken links across 327 docs).
+Доказательства (12 живых прогонов Unicorn с настоящей загрузкой `2D9E` и реальным приходом `103EC → 10802` на карты 2 и 6, сравнение полного кадра `319F..3221` против немедленного обрыва на `1078F` после `103EC` и 2 прогона отложенного `Depart`): 5 реальных патчей `LE:1`, 2/2 OK (22.18s).
 
 ## G156: Опись картинок для увеличения — 2026-12-27
-Коммиты: см. следующий коммит `G156:` в `gemini-work`.
+Коммиты: 9ff90c82.
 Сделано: создан инструмент `tools/remake_frames_audit.py` (`--write` / `--check`), полная покадровая таблица `data/remake_frames.csv` (+ метаданные `data/remake_frames_meta.json`), сводный отчёт `docs/remake-frames.md` и тест `tests/test_remake_frames.py`. Никаких картинок в ветку не добавлено, `remake/` и `scripts/` не изменялись.
 Доказательства (декодирование всех 6 `ARMY__00..05.SPR` + `ARMY__00..05.DAT` и всех 11 `MAPSEG*.SEG` + `MAP_1..3.MAP` + `SCENA_01..03.SCN`, 0 неразобранных кадров):
 - **Всего игровых кадров:** `14 060` → **`7 908` уникальных** по `pixel_sha256` (**`38 331 135`** уникальных точек; исключено `6 152` точных дублей): юниты `4 616 → 4 587` (`21 335 136` точек), здания и объекты карты `1 095 → 824` (`7 198 253` точек), эффекты `1 474 → 1 196` (`8 476 802` точек), местность `32×32` `6 875 → 1 305` (`1 336 320` точек).
@@ -1483,6 +1482,3 @@
 Команда построения: `NORTHWIND_GAME=... python3 tools/remake_frames_audit.py --write`.
 Поломка: 4 реальные порчи исходных бинарников во временной копии в `tests/test_remake_frames.py`: (1) инверсия 1 байта пикселя в `ARMY__02.SPR:5` меняет `pixel_sha256`; (2) копирование кадра 4 поверх кадра 5 в `ARMY__05.SPR` уменьшает число уникальных кадров на `1`; (3) порча 1 байта тайла 0 в `MAPSEG01.SEG` меняет `pixel_sha256`; (4) перезапись клеток `MAP_1.MAP` нулями снижает `maps_1_3_direct_placed_unique_tiles`.
 Проверки: `NORTHWIND_GAME=... python3 -m unittest tests/test_remake_frames.py -v` (2/2 OK, 17.83s), `remake_frames_audit.py --check` (OK с и без `NORTHWIND_GAME`), `docs_link_audit.py --check` (OK, 0 broken links across 328 docs).
-
-
-

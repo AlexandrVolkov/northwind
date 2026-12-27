@@ -20,7 +20,7 @@ public sealed partial class Skirmish
             foreach (var obj in slot.Objects.Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 12 or 31))
             {
                 var record = Convert.FromHexString(obj.RawRecordHex);
-                OriginalPit.Initialize(record); record[0x15] = 0; record[0x14] &= 0x7f;
+                OriginalPit.Initialize(record); record[0x15] = 0; if (Rules.OldAiMaps) record[0x14] &= 0x7f;   // the bit of a new object: its first turn opens the fog and clears it
                 _pits.Add(record); if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _pitRecords[at] = record;   // FS:14F finds the trap by its place in the chain of the owner
                 _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
                 int place = ObjectPool.OffsetOf(obj); Script(record, place, ScriptKind.Pit);
@@ -84,6 +84,8 @@ public sealed partial class Skirmish
         public uint PoolBase => 0;
         public const uint SelfPointer = 0x7ffffff0, SelfTemplatePointer = 0x7fffff00, TemplateBase = 0x80000000;
         public byte[]? Self, SelfTemplate;
+        /// <summary>The reference of the searcher on the planes: 11E17 passes it by (the woken dragon stands in his own rectangle, docs/last-map.md). 0 in the journals before the version 36.</summary>
+        public uint SelfReference;
         public void SetMap()
         {
             BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan(0x18de), (uint)battle.Map.Width); Ds[0x18e2] = (byte)battle.Map.Height;
@@ -112,7 +114,7 @@ public sealed partial class Skirmish
                 case 0xd7b1:    // the list of the unique occupants of the rectangle at DS:1F45, ended by 0
                 {
                     var list = OriginalTargetRules.Collect(new SearchWorld(battle, 0), g.Cl, g.Ch, g.Dl, g.Dh);
-                    for (int i = 0; i < list.Count; i++) BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan(0x1f45 + 4 * i), list[i]);
+                    for (int i = 0; i < list.Count; i++) BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan(0x1f45 + 4 * i), SelfReference != 0 && list[i] == SelfReference ? SelfPointer : list[i]);
                     BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan(0x1f45 + 4 * list.Count), 0); break;
                 }
                 case 0x68bd:    // the template of the object EDI

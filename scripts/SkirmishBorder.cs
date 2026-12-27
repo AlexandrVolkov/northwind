@@ -8,9 +8,12 @@ public sealed partial class Skirmish
 {
     /// <summary>[1972] for the unit machine: the player's units look at the border only in the campaign (a test skirmish has no neighbouring places).</summary>
     private byte BorderOwner => CampaignPlace != null && HasPlayer ? (byte)Rules.PlayerSlot : (byte)0xff;
-    /// <summary>The leader has come to rest on the border and the neighbouring place exists. ADAPTER: 103EC sends him inside the update and the loop then leaves the map ([1EC6] = 1); the port ends the update first,
-    /// <see cref="Advance"/> runs no further one, and the scene sends him (<see cref="Depart"/>, an order of the journal).</summary>
+    /// <summary>The leader has come to rest on the border and the neighbouring place exists: 103EC sends him inside the update, the frame goes on to its end and the loop then leaves the map ([1EC6] = 1), so
+    /// <see cref="Advance"/> runs no further update. Before the version 35 of the saves, and without a file of the campaign, the scene sent him after the update (<see cref="Depart"/>, an order of the journal).</summary>
     public bool LeaderExit { get; private set; }
+    /// <summary>The place the leader has been sent to in this update.</summary>
+    [field: ImageDefault] public (byte X, byte Y)? LeaderSent { get; private set; }
+    public (byte X, byte Y)? TakeLeaderSent() { var to = LeaderSent; LeaderSent = null; return to; }
     public bool TakeLeaderExit() { bool exit = LeaderExit; LeaderExit = false; return exit; }
 
     /// <summary>D12C: the terrain class of the cell under the unit; 1 forbids the exit.</summary>
@@ -21,11 +24,22 @@ public sealed partial class Skirmish
         if (CampaignPlace is not { } here) return false;
         int direction = OriginalCampaignExit.Direction(actor.Cell.X, actor.Cell.Y, Map.Width, Map.Height); if (direction < 0) return false;
         var to = OriginalCampaignExit.Arrival(direction, here.X, here.Y, BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)));
-        if (actor.Hero) { LeaderExit |= CampaignEpisode.Load().MapAt(to.PlaceX, to.PlaceY) != 0; return false; }
+        if (actor.Hero && (Rules.OldLeave || CampaignFile == null)) { LeaderExit |= CampaignEpisode.Load().MapAt(to.PlaceX, to.PlaceY) != 0; return false; }
         if (CampaignFile == null) return false;
         var dos = new FileSaveDos(CampaignFile);
+        if (actor.Hero)
+        {   // 10756: [1EC6] = 1 at once, and the frame runs to its end without him
+            try { if (CampaignEpisode.Load().MapAt(to.PlaceX, to.PlaceY) == 0 || !SendToMap(actor, (byte)to.PlaceX, (byte)to.PlaceY, to.X, to.Y, dos)) return false; WriteTree(dos); } finally { dos.Close(); }
+            LeaveWorld(actor); EndLeaving(actor); LeaderExit = true; LeaderSent = ((byte)to.PlaceX, (byte)to.PlaceY); return true;
+        }
         try { if (SendRecord(actor.Record, (byte)to.PlaceX, (byte)to.PlaceY, to.X, to.Y, dos, actor) == null) return false; } finally { dos.Close(); }
-        LeaveWorld(actor); Log($"{actor.Source.TemplateName}: ушёл на соседнюю карту и ждёт там предводителя."); return true;
+        LeaveWorld(actor); EndLeaving(actor); Log($"{actor.Source.TemplateName}: ушёл на соседнюю карту и ждёт там предводителя."); return true;
+    }
+    /// <summary>933C → 95D3 → A4DF in the turn of the sending: the bit 80h leads to A5A9, the first count of the record that is left; then the tail 434D..4384.</summary>
+    private void EndLeaving(SkirmishActor actor)
+    {
+        if (Rules.OldLeave || Rules.OldHandOver) return;
+        OriginalDeathRules.Step(actor.Record, actor.Parameters, new OldRecordDeath(this, actor)); Tail(actor.Record, 0);
     }
     /// <summary>10771..10789 on the side of the port: the cells of the object are free, its record is dead; the next object pass takes it out of the chain (<see cref="DetachDeparted"/>).</summary>
     private void LeaveWorld(SkirmishActor actor)

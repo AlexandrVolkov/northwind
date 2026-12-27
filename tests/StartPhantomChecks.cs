@@ -164,7 +164,7 @@ public partial class TestRunner
             foreach (var row in fixture.RootElement.GetProperty("rows").EnumerateArray())
             {
                 bool sound = row.GetProperty("sound").GetInt32() == 1; string name = $"sound {sound}, seed {row.GetProperty("seed")}";
-                int same = await Same(row, sound ? null : Skirmish.VoiceWithoutSound); int least = sound && row.GetProperty("seed").GetInt32() == 1 ? 212 : StartRandomSame;   // at 213 a phantom 32 draws a byte in A396 that the port does not
+                int same = await Same(row, sound ? null : Skirmish.VoiceWithoutSound); const int least = StartRandomSame;
                 Check(same >= least, $"The start of map 1 draws the bytes of the original for {same} updates (at least {least}): {name}");
                 int zero = await Same(row, new byte[8]); Check(zero < StartRandomSame, $"With the zeros of before the streams part: {zero}, {name}");
             }

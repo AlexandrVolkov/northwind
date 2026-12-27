@@ -31,10 +31,11 @@ public partial class TestRunner
         var asked = new List<string>(); battle.Fx.Asked = (_, type, _, _) => { if (type != 0x83) asked.Add($"{pass}:{type:X2}"); };   // 83h is asked for by the script of the corpse itself (ARMY__02.WRK 1699, ARMY__01 10A9); the oracle has no effect pool
         if (given) { battle.HandOver(actor, to); record = battle.OldRecords[place].Record; }
         // +2E of the worker made anew by A9B is a random byte, and the port has drawn others for the hand-over.
+        // +0F bit 10h of the leader (89F1): he may lay a castle, if the settlement has none and its tree offers one; the oracle has no tree, the skirmish has.
         foreach (var row in c.GetProperty("rows").EnumerateArray())
         {
             pass++; battle.Advance(1 / 18.2); var want = Convert.FromHexString(row.GetProperty("record").GetString()!); bool there = row.GetProperty("in_chain").GetBoolean();
-            for (int k = 1; k < want.Length && there; k++) if (!Masked(k) && record[k] != want[k] && !(given && template == 8 && k == 0x2e)) wrong.Add($"{pass}: +{k:X2} {record[k]:X2} for {want[k]:X2}");
+            for (int k = 1; k < want.Length && there; k++) if (!Masked(k) && record[k] != want[k] && !(template == 20 && k == 0x0f && (record[k] ^ want[k]) == 0x10) && !(given && template == 8 && k == 0x2e)) wrong.Add($"{pass}: +{k:X2} {record[k]:X2} for {want[k]:X2}");
             if (battle.ObjectPool.Chain(from).Contains(place) != there) wrong.Add($"{pass}: in the chain {!there}");
             foreach (var (owner, name) in new[] { (from, "fog"), (to, "other") }) { string open = string.Join(',', row.GetProperty(name).EnumerateArray().Select(v => v.GetInt32())); if (Fog(owner) != open) wrong.Add($"{pass}: {name} {Fog(owner)} for {open}"); }
             if (!given && battle.Occupancy.Cells.Contains(actor.Id)) wrong.Add($"{pass}: on the planes");

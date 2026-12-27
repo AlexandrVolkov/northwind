@@ -2632,36 +2632,9 @@
       "SkirmishMain.CheckBorderCrossing",
       "SkirmishMain.ComeBack"
     ],
-    "loads_scn_inventory": false,
+    "loads_scn_inventory": true,
     "rockfall_in_scenery": false,
-    "rockfall_in_record_at": false,
-    "port_only_deadlocks": [
-      {
-        "id": "PORT-DEADLOCK-1",
-        "event": "Синий камень (`0x14`) у Гарика (карта 6) и все посохи/предметы отшельников (`0x07..0x0B, 0x0D, 0x10, 0x13, 0x16, 0x17`)",
-        "original_addr": "LE:1 2F4E..2F5C (`rep movsb` 20 байт `SCN +0x4A` → `participant +0xCD`), `LE:1 12588`",
-        "port_symbols": [
-          "Skirmish.InitializeParticipantNames",
-          "Skirmish.SkirmishItemWorld"
-        ],
-        "effect": "В порте `_inventories` всех неигровых участников пустые нули: убийство Гарика (напрямую или через Тюрьму/Заговорённого) не роняет `0x14`, убийство Кочета/Мирона/Ирвила/Эфила/Ониса/Руфина не роняет посохи, Ирвил не предлагает `5Fh` (`0x10`), Эфил не предлагает `8Dh` (`0x13`). Вся ветка синего камня (Магус `80h/81h`, 3 молнии `1Fh..21h`, 10 бессмертных `120E2`) и ветка посохов Кочета/Мирона/Эфила в обычной игре недостижимы.",
-        "blocks_map10_exit": false
-      },
-      {
-        "id": "PORT-DEADLOCK-2",
-        "event": "Мирное или через пощаду (`2Dh` / `26h`) открытие камнепада и рукописей 1, 2, 3 (Руфин, Ирвил, Онис)",
-        "original_addr": "LE:1 11BE0 (`FS:14F`), ARMY__03.WRK `0xA9D` / `0xF70` / `0x1426` (`OpenTheWay`)",
-        "port_symbols": [
-          "Skirmish.RecordAt",
-          "Skirmish.InitializeRockfalls",
-          "Skirmish.SceneryTemplates",
-          "OriginalRufin.OpenTheWay",
-          "OriginalHermit.OpenTheWay",
-          "OriginalOnis.OpenTheWay"
-        ],
-        "effect": "`ARMY__03:2` (Камнепад) отсутствует в `Skirmish.SceneryTemplates`, а `Skirmish.InitializeRockfalls` не заносит его в `_pitRecords` или `Actors`. Поэтому `Skirmish.RecordAt` всегда возвращает `null`, и `OpenTheWay` обрывается на первой проверке (`trap == null`) уже ПОСЛЕ установки флага `+47`: камнепад не отключается, бит `+28` рукописи не ставится, повторно диалог `25h`/`2Dh` не предлагается. Взять рукописи 1–3 в порте можно только убийством отшельника (`AiStrength <= 0x7CF`).",
-        "blocks_map10_exit": false
-      }
-    ]
+    "rockfall_in_record_at": true,
+    "port_only_deadlocks": []
   }
 }

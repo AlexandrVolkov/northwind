@@ -55,6 +55,11 @@ public sealed partial class Skirmish
         public byte Random() => battle._terrainCatalog.NextRandomByte();
         public (byte Template, byte Army)? Pick(byte participant, uint mask, uint value)
         {
+            if (!battle.Rules.OldAiMaps)
+            {   // 22E46: one byte of 9E41 chooses among the open templates, though the horde has only one
+                var g = new ActionRegs { Eax = participant, Ecx = mask, Edx = value }; battle.Ai22E46(g, _ => 0);
+                return g.Zf ? null : (g.Al, g.Ah);
+            }
             var found = OriginalTechRules.Buildable(battle.Ctx(participant).Templates, battle.TreeOf(participant), true, mask, value);
             return found.Count == 0 ? null : (found[0], battle.Ctx(participant).Army);
         }
@@ -72,7 +77,7 @@ public sealed partial class Skirmish
                 if (beacon != null) OriginalObjectScripts.CampInit(beacon, battle._terrainCatalog.NextRandomByte);
                 return beacon;
             }
-            return battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), owner).Record;
+            return battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), owner, !battle.Rules.OldAiMaps).Record;   // the tent has the health A758 gives (119CA writes only +14 and +1A), so it stands at once
         }
         public void Register(byte[] record) { }
         public void SetCharacter(byte participant, byte character)

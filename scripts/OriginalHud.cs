@@ -34,6 +34,8 @@ public partial class OriginalHud : Node2D
     /// <summary>Logical point back to the original frame for hit tests of the panel.</summary>
     public Vector2 ToClassic(Vector2 point) => point.X >= 464 + Shift ? point - new Vector2(Shift, 0) : point;
     public bool MenuOpen { get; set; }
+    /// <summary>For a game that draws a panel of its own (docs/remake.md): the frame, the counters, the small map, the selection and the list «Выбор» are neither drawn nor clicked; the windows, the menu and the cursor stay. Off in the port.</summary>
+    public bool PanelHidden { get; set; }
     /// <summary>Order button slots: two columns, 71 px apart, rows 43 px apart from (485, 313); rows 1–2 measured, row 3 assumed.</summary>
     public static Rect2 Slot(int index) => new(485 + index % 2 * 71, 313 + index / 2 * 43, 69, 35);
     public static readonly Vector2 PortraitAt = new(482, 176);
@@ -90,6 +92,7 @@ public partial class OriginalHud : Node2D
 
     public override void _Draw()
     {
+        if (PanelHidden) { DrawOverForeignPanel(); return; }
         // Letterbox: everything outside the logical screen stays black.
         DrawRect(new Rect2(-4000, -4000, Width + 8000, 4000), Colors.Black); DrawRect(new Rect2(-4000, 480, Width + 8000, 4000), Colors.Black);
         DrawRect(new Rect2(-4000, 0, 4000, 480), Colors.Black); DrawRect(new Rect2(Width, 0, 4000, 480), Colors.Black);
@@ -101,15 +104,27 @@ public partial class OriginalHud : Node2D
         _font.Draw(this, new Vector2(CounterX[2], 0), b.Wood.ToString());
         _red.Draw(this, new Vector2(CounterX[3], 0), b.FreePeople.ToString());
         DrawSetTransform(new Vector2(Shift, 0));
-        if (MenuOpen)
-        {
-            DrawTexture(_menuPanel, new Vector2(464, 0)); DrawSlider(103, Game.Pan, 16); DrawSlider(151, Game.GameSpeed - 0xef, 15);
-            DrawTexture(_blankButton, ScreenButton.Position);
-            _font.Draw(this, new Vector2(ScreenButton.GetCenter().X - _font.Width("Экран") / 2f, ScreenButton.Position.Y + 7), "Экран");
-        }
+        if (MenuOpen) DrawMenuPanel();
         else { DrawMinimap(); DrawSelection(); }
         DrawSetTransform(Vector2.Zero);
         DrawBuildList();
+        DrawPauseAndCursor(b);
+    }
+    private void DrawMenuPanel()
+    {
+        DrawTexture(_menuPanel, new Vector2(464, 0)); DrawSlider(103, Game.Pan, 16); DrawSlider(151, Game.GameSpeed - 0xef, 15);
+        DrawTexture(_blankButton, ScreenButton.Position);
+        _font.Draw(this, new Vector2(ScreenButton.GetCenter().X - _font.Width("Экран") / 2f, ScreenButton.Position.Y + 7), "Экран");
+    }
+    /// <summary>What is left of the screen with <see cref="PanelHidden"/>.</summary>
+    private void DrawOverForeignPanel()
+    {
+        if (Game?.Battle == null) return;
+        if (MenuOpen) { DrawSetTransform(new Vector2(Shift, 0)); DrawMenuPanel(); DrawSetTransform(Vector2.Zero); }
+        DrawBuildList(); DrawPauseAndCursor(Game.Battle);
+    }
+    private void DrawPauseAndCursor(Skirmish b)
+    {
         if (b.Paused)
         {
             var at = new Vector2(MapRect.GetCenter().X - 79, 224);
@@ -153,7 +168,7 @@ public partial class OriginalHud : Node2D
     /// <summary>The template of the row of the open list under the point.</summary>
     public int? BuildItemAt(Vector2 logical)
     {
-        if (Game?.Battle == null || MenuOpen || Game.LabDialog != null || Game.BuildPanel is not { } panel) return null;
+        if (Game?.Battle == null || PanelHidden || MenuOpen || Game.LabDialog != null || Game.BuildPanel is not { } panel) return null;
         for (int k = panel.Rows.Count - 1; k >= 0; k--) if (BuildItemRect(k).HasPoint(logical)) return panel.Rows[k][2];
         return null;
     }
@@ -266,7 +281,7 @@ public partial class OriginalHud : Node2D
         else DrawInventory();
         if (Game.LabDialog != null || Game.ManuscriptOpen) return;
         if (Game.SelectedLab is { } lab && !MenuOpen) { DrawLabList(lab); return; }
-        if (MenuOpen || Game.BuildPanel is not { } panel) return;
+        if (PanelHidden || MenuOpen || Game.BuildPanel is not { } panel) return;
         foreach (var row in panel.Rows)
         {
             if (OriginalGroupPanel.Visible(row) is not { } r) continue;
@@ -457,7 +472,7 @@ public partial class OriginalHud : Node2D
         if (GroupRowAt(point) != null) return true;   // the group panel reads the mouse itself on every pass (608E / E08B)
         if (button == MouseButton.Left && LabRowAt(point) is { } row) { Game.StartLabResearch(row); QueueRedraw(); return true; }
         if (button == MouseButton.Left && BuildItemAt(point) != null) { Game.ClickBuildPanel(point - new Vector2(Shift, 0)); QueueRedraw(); return true; }
-        if (MapRect.HasPoint(point)) return false;
+        if (MapRect.HasPoint(point) || PanelHidden && !MenuOpen) return false;
         point = ToClassic(point);
         if (!MenuOpen && Minimap.HasPoint(point))
         {

@@ -874,7 +874,7 @@ def _build_entries(game: Path | None) -> list[dict[str, Any]]:
             # Port discrepancies (verified against current main scripts/)
             port_diffs: list[str] = []
             if is_building and step57 > 0:
-                port_diffs.append("Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам")
+                port_diffs.append("ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам")
             if army == 2 and name in skirmish_units:
                 su = skirmish_units[name]
                 if su.get("health") != hp:
@@ -1091,8 +1091,8 @@ def render_doc(payload: dict[str, Any]) -> str:
         "",
         "| Область | Оригинал | Порт (символ) |",
         "| --- | --- | --- |",
-        "| Ремонт здания игроком | Состояние 2 (`C88C`) занимает здание до конца починки; башня не стреляет, производитель не нанимает. | `Skirmish.StartRepair` / `Skirmish.TickRepairs`: чинит тем же `OriginalBuildingRules.StepMaintenance` (`DAT[57]`, `DAT[8C/90/94]`), но здание продолжает работать и стрелять. |",
-        "| Автопочинка у ИИ | В `1E7EA` отсутствует. | `Skirmish.TickRepairs`: при `ImprovedAi` ИИ сам запускает ремонт повреждённых зданий каждые 4 тика. |",
+        "| Ремонт здания игроком | Состояние 2 (`C88C`) занимает здание до конца починки; башня не стреляет, производитель не нанимает. | Так же с версии сохранений 33 (`Skirmish.StartRepair`, действие 1; [player-maps.md](player-maps.md)). Только в ремейке здание чинится само и продолжает работать (`Skirmish.TickRepairs`). |",
+        "| Автопочинка у ИИ | В `1E7EA` отсутствует. | `Skirmish.TickRepairs`: при `ImprovedAi` (в кампании выключен) ИИ сам запускает ремонт повреждённых зданий каждые 4 тика. |",
         "| Файл `data/skirmish.json` | Все числа берутся из `ARMY__0n.DAT` и `WRK`. | В `data/skirmish.json` лежат устаревшие числа HP/урона/дальности, но в кампании порт читает `DAT`/`WRK`; `Rules.Units` используется только как булев признак `Damage != 0` / `Worker` в `SkirmishRival` и `SkirmishProduction`. |",
         "",
     ])

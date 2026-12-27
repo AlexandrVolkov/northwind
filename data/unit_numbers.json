@@ -234,7 +234,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -288,7 +288,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -365,7 +365,7 @@
     "tax_period_seconds": 224.97,
     "source": "DAT[0x78]=10 -> LE1:D4C1/D40C (прирост) + LE1:21E99 (налог)"
    },
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -504,7 +504,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -643,7 +643,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -697,7 +697,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -765,7 +765,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -821,7 +821,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -960,7 +960,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -1014,7 +1014,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -1239,7 +1239,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 1,
@@ -1393,7 +1393,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 2,
@@ -1601,7 +1601,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=260 vs DAT=127"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=260 vs DAT=127"
   },
   {
    "army": 2,
@@ -1655,7 +1655,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=180 vs DAT=80"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=180 vs DAT=80"
   },
   {
    "army": 2,
@@ -1709,7 +1709,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=180 vs DAT=70"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=180 vs DAT=70"
   },
   {
    "army": 2,
@@ -1763,7 +1763,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 2,
@@ -1817,7 +1817,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=120 vs DAT=70"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=120 vs DAT=70"
   },
   {
    "army": 2,
@@ -1871,7 +1871,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=100 vs DAT=50"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=100 vs DAT=50"
   },
   {
    "army": 2,
@@ -1995,7 +1995,7 @@
     "tax_period_seconds": 224.97,
     "source": "DAT[0x78]=10 -> LE1:D4C1/D40C (прирост) + LE1:21E99 (налог)"
    },
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=100 vs DAT=70"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=100 vs DAT=70"
   },
   {
    "army": 2,
@@ -2173,7 +2173,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=120 vs DAT=60"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=120 vs DAT=60"
   },
   {
    "army": 2,
@@ -2241,7 +2241,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 2,
@@ -2297,7 +2297,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 2,
@@ -2351,7 +2351,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=160 vs DAT=80"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=160 vs DAT=80"
   },
   {
    "army": 2,
@@ -2642,7 +2642,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 2,
@@ -2835,7 +2835,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=140 vs DAT=80"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=140 vs DAT=80"
   },
   {
    "army": 2,
@@ -2889,7 +2889,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=110 vs DAT=70"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=110 vs DAT=70"
   },
   {
    "army": 2,
@@ -2943,7 +2943,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=150 vs DAT=100"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам; data/skirmish.json (только булев флаг в SkirmishRival/SkirmishProduction, в кампании не используется): health=150 vs DAT=100"
   },
   {
    "army": 2,
@@ -2997,7 +2997,7 @@
     "source": "LE1:C80D (DAT[0x57], DAT[0x8C/90/94])"
    },
    "farm_income": null,
-   "port_diff": "Skirmish.StartRepair / TickRepairs: здание не прекращает работу при ремонте; ImprovedAi чинит сам"
+   "port_diff": "ImprovedAi (выключен в кампании, «сильный» ИИ) чинит здания сам"
   },
   {
    "army": 2,

@@ -1102,7 +1102,7 @@ def run_unicorn_proofs(
 # ---------------------------------------------------------------------------
 
 def audit_port() -> dict:
-    """Verify exact port symbols and the two port-only quest deadlocks."""
+    """Verify exact port symbols; the two quest deadlocks this audit found were mended in the saves version 29 (docs/hermit-things.md)."""
     scenery_src = (ROOT / "scripts/SkirmishScenery.cs").read_text(encoding="utf-8")
     rockfall_src = (ROOT / "scripts/SkirmishRockfall.cs").read_text(encoding="utf-8")
     campaign_src = (ROOT / "scripts/SkirmishCampaign.cs").read_text(encoding="utf-8")
@@ -1119,7 +1119,7 @@ def audit_port() -> dict:
     )
     # Bug 2: ARMY__03:2 (Камнепад) absent from SceneryTemplates and RecordAt
     rockfall_in_scenery = '("ARMY__03.DAT", 2)' in scenery_src
-    rockfall_in_record_at = "_rockfall" in campaign_src[campaign_src.find("RecordAt("):campaign_src.find("ChainRecords(")]
+    rockfall_in_record_at = "_pitRecords" in campaign_src[campaign_src.find("private byte[]? RecordAt("):campaign_src.find("ChainRecords(")] and "OldHermitThings" in rockfall_src
     # Check key symbols exist
     symbols = {
         "Skirmish.InitializeParticipantNames": "InitializeParticipantNames(" in messages_src,
@@ -1215,42 +1215,42 @@ EVENT_TABLE_ROWS = [
         "mandatory": "Нет",
         "replacement": "3 независимые замены: (1) убить Фариха (`0x16`) и Закира (`0x17`) на карте 3 → `ARMY__03.WRK 319C/31D0` снимает `+22=0` со всех 4 стен; (2) пробить разрушаемый забор крепости Теймура к открытому краю `(127,35..38)`; (3) идти через `9 → 10`.",
         "orig_stuck": "Нет: даже при убийстве Магуса или потере `0x14` работают все 3 замены. В войне с Магусом при наличии `0x14` он всё равно предлагает `80h→81h` (`free_regions` для `80h` не проверяется!).",
-        "port_status": "Замены 1–3 работают (`OriginalObjectScripts.MageClear`, `SkirmishEffects.RunDeath`), но путь через Магуса заблокирован `PORT-DEADLOCK-1` (у Гарика нет `0x14`)",
+        "port_status": "Как в оригинале (`OriginalObjectScripts.MageClear`, `SkirmishEffects.RunDeath`); камень у Гарика есть с версии сохранений 29",
     },
     {
         "event": "Синий камень (`0x14`, у Гарика на карте 6 → Магус `81h` / 10 бессмертных `120E2`)",
         "mandatory": "Нет (даёт стены карты 3 + 3 молнии `1Fh..21h` или 10 бессмертных)",
         "replacement": "Получение: разбить Тюрьму `(64,29)` → Заговорённый убьёт Гарика, ЛИБО убить Гарика напрямую → `LE:1 12588` роняет `0x14` (шаблон `ARMY__00:11`). Если отдан Кочету (`81h`, ловушка: крадёт до 30 ближайших юнитов!) — убить Кочета на карте 2 → `12588` роняет `0x14` обратно. Если оставлен на карте 6/2 — вернуться (`FC63`) и подобрать.",
         "orig_stuck": "Нет для карты 10; сам камень теряется только если его подобрал вражеский юнит (`DA7F`) или при `18+` занятых слотах инвентаря `F5AF` тихо не докладывает молнии `1Fh..21h`.",
-        "port_status": "**ЗАСТРЕВАЕТ В ПОРТЕ (`PORT-DEADLOCK-1`):** `Skirmish.InitializeParticipantNames` / `Skirmish.SkirmishItemWorld` не читают `SCN +0x4A..+0x5D`, поэтому у Гарика `0x14` нет изначально",
+        "port_status": "Как в оригинале с версии сохранений 29 (`Skirmish.InitializeParticipantNames`, режим `hermit-things`): `0x14` падает с убитого Гарика",
     },
     {
         "event": "Посохи отшельников (`0x08` Кочет, `0x07` Мирон, `0x09` Ирвил, `0x0A` Руфин, `0x0B` Онис, `0x0D` Эфил)",
         "mandatory": "Нет (ускоряют квесты, ослабляют Фариха/Закира `121FF` и дают 10 бессмертных `120E2`)",
         "replacement": "Любой посох выпадает на землю при убийстве держащего его отшельника (`LE:1 12588`, классы `2..10`). Если посох Ирвила (`0x09`) или Эфила (`0x0D`) отдан одному отшельнику (например, Мирону или Онису) — убить получателя → `12588` роняет его снова; если оставлен на покинутой карте — вернуться (`FC63`).",
         "orig_stuck": "Нет: все посохи дублируются боем/обходом и не нужны для входа на карту 10 и её выхода.",
-        "port_status": "**ЗАСТРЕВАЕТ В ПОРТЕ (`PORT-DEADLOCK-1`):** ни один отшельник не получает стартовый инвентарь из `SCN +0x4A..+0x5D` (`Skirmish.SkirmishItemWorld`)",
+        "port_status": "Как в оригинале с версии сохранений 29 (режим `hermit-things`, [hermit-things.md](hermit-things.md))",
     },
     {
         "event": "Кристаллы из сундуков отшельников (сиреневый `0x06` к.1, шар `0x0E` к.7, розовый `0x0C` к.9)",
         "mandatory": "Нет (часть мирной цепочки к рукописям; `0x06+0x0C` открывают карту `12198`)",
-        "replacement": "Как открыть сундук без войны — см. отчёт Claude (G150, не дублируется). Для рукописей кристаллы заменяются пощадой `25h→26h` в бою или убийством отшельника (`AiStrength ≤ 0x7CF`). Оставленный на карте кристалл ждёт при возврате (`FC63`).",
+        "replacement": "Как открыть сундук без войны — см. [quest-chests.md](quest-chests.md). Для рукописей кристаллы заменяются пощадой `25h→26h` в бою или убийством отшельника (`AiStrength ≤ 0x7CF`). Оставленный на карте кристалл ждёт при возврате (`FC63`).",
         "orig_stuck": "Нет: потеря или пропуск любого кристалла не мешает ни рукописям, ни карте 10.",
-        "port_status": "Как в оригинале для подбора/переноса (`SkirmishContainers.PickUp`, `SkirmishCampaign.SendToMap`), подробности сундуков — G150",
+        "port_status": "Как в оригинале для подбора/переноса (`SkirmishContainers.PickUp`, `SkirmishCampaign.SendToMap`), подробности сундуков — [quest-chests.md](quest-chests.md)",
     },
     {
         "event": "Рукописи 1, 2, 3 (`ARMY__03:24..26`, `WRK 2710/2780/278D`, карты 1, 7, 9)",
         "mandatory": "Нет (текст-подсказка про Красную молнию; код выхода `3A9` рукописи не проверяет)",
         "replacement": "3 способа взять каждую: (1) мирная цепочка (кристалл + посох + посох Кочета `0x08` → `2Dh` `OpenTheWay`); (2) в войне ранить отшельника до `HP≤60` (после открытия прохода) → пощада `25h→26h` (`OpenTheWay`); (3) убить отшельника → `AiStrength ≤ 0x7CF` разрешает `AH=8` любому герою (камнепад `ARMY__03:2` можно пробежать).",
         "orig_stuck": "Нет: даже при убийстве отшельника рукопись остаётся доступной (`2710` проверяет `AiStrength ≤ 0x7CF`).",
-        "port_status": "**ЗАСТРЕВАЕТ В ПОРТЕ (`PORT-DEADLOCK-2`):** способы 1 и 2 всегда ломаются в `Skirmish.RecordAt` (`ARMY__03:2` не найден → `OpenTheWay` обрывается, выставив `+47`); работает только способ 3 (убийство, `OriginalObjectScripts.Manuscript`)",
+        "port_status": "Как в оригинале с версии сохранений 29: все три способа работают (режим `hermit-things`, сцены `gift` и `mercy`)",
     },
     {
         "event": "Дракон на карте 10 (`ARMY__03:27`, `WRK 279A`) и 3 молнии Магуса (`0x1F..0x21`)",
         "mandatory": "Нет (выход `(32,38)` достижим в обход Дракона, ёлок и ям)",
         "replacement": "1) Обойти южнее хребта (`y=58..65` → восток → север к `(32,38)`), не будя Дракона; 2) убить Дракона обычным войском (`HP=100`, броня `0`, `flags=0x4040` без бита `0x8000`) → `Collapse` снимает `+22=0` со всех ёлок и ям; 3) Красная молния `0x1F` (`13A3`) сразу роняет `HP` до `0x0A` → `Collapse` (зелёная `0x20` и жёлтая `0x21` урона не наносят).",
         "orig_stuck": "Нет: Дракон и 3 молнии полностью опциональны для победы.",
-        "port_status": "Обход и обычный бой работают (`OriginalObjectScripts.Dragon`, `Skirmish.Attackable`); Красная молния `0x1F` (`OriginalArmy00Effects.Run`) недостижима в кампании из-за `PORT-DEADLOCK-1`",
+        "port_status": "Обход и обычный бой работают (`OriginalObjectScripts.Dragon`, `Skirmish.Attackable`); Красная молния `0x1F` — `OriginalArmy00Effects.Run`",
     },
 ]
 
@@ -1269,12 +1269,12 @@ def render_markdown(data: dict) -> str:
     lines.append("# Можно ли застрять по дороге к карте 10 (G152)")
     lines.append("")
     lines.append("Отчёт сгенерирован автоматически командой `NORTHWIND_GAME=<dir> python3 tools/campaign_deadlocks_audit.py --write`.")
-    lines.append("Опирается на [campaign-route.md](campaign-route.md), [campaign-guide.md](campaign-guide.md), [campaign-finish.md](campaign-finish.md) и проверку `hermit-passages` (не дублируя их). Вопрос, как взять предмет из сундука отшельника без войны, ведёт Claude (**G150**): в этом отчёте он не разбирается.")
+    lines.append("Опирается на [campaign-route.md](campaign-route.md), [campaign-guide.md](campaign-guide.md), [campaign-finish.md](campaign-finish.md) и проверку `hermit-passages` (не дублируя их). Как взять предмет из сундука отшельника без войны: [quest-chests.md](quest-chests.md).")
     lines.append("")
     lines.append("## Короткий ответ")
     lines.append("")
     lines.append("- **В оригинале — застрять на пути к карте 10 и её выходу НЕЛЬЗЯ** (ни за Олега `0`, ни за Игоря `1`, ни за Эйрика `2`, пока жив предводитель). Ни один отшельник, проход, посох, кристалл, рукопись или убийство Дракона не являются обязательными: для всех трёх героев существует открытый маршрут без единой ловушки отшельников (`Олег: 1→4→7→8→9→10`, `Игорь: 7→8→9→10`, `Эйрик: 9→10`), а на карте 10 выход `ARMY__00:24` у `(32,38)` (квадрат `14×14`, `WRK 3A9`, маска `+22 = 7`) достижим пешком от западного входа `(0,60)` в обход Дракона, ям и живых ёлок. Единственные необратимые проигрыши — гибель предводителя (`44C0`) или передача его Кочету по ответу `81h` (если у игрока ≤ 30 юнитов рядом с Кочетом).")
-    lines.append("- **В порте — к выходу карты 10 застрять тоже нельзя** (тот же открытый путь работает), **но две побочные квестовые ветки в порте застревают, хотя в оригинале работают** — см. список сразу ниже.")
+    lines.append("- **В порте — к выходу карты 10 застрять тоже нельзя** (тот же открытый путь работает); побочные ветки поручений работают как в оригинале. Две ошибки, которые нашёл этот отчёт (вещи отшельников и проход через камнепад), исправлены в версии сохранений 29: [hermit-things.md](hermit-things.md).")
     lines.append("")
 
     # Dedicated top list of port-only deadlocks

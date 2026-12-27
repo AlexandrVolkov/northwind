@@ -16,6 +16,7 @@ public interface IObjectScriptWorld : IFootstepWorld
     void Remove(byte[] record);                       // FS:15
     void Vitals(); void Actions();                    // FS:DD, FS:E1
     void Effect(byte[] record, byte type, byte layer, uint x, uint y);   // FS:19 with the three stack arguments (the object, x, y)
+    void EffectFrom(byte[] record, byte type, byte layer, uint x, uint y, uint startY) => Effect(record, type, layer, x, y);   // the same with EDX, the y the effect starts at (the face throws from 20h above its point)
     void Sound(uint id);                              // FS:31
     byte TemplateByte3 { get; }                       // DAT[3] of the object (EDI in AH = 1)
     ushort TemplateBase { get; }                      // DAT[48], the base frame
@@ -26,6 +27,8 @@ public interface IObjectScriptWorld : IFootstepWorld
     void ClearQuestField(byte[] record);              // [participant of the owner + 12h] = 0 (FS:6D)
     (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1();   // FS:A1 (ZF = nothing found)
     byte ServiceA9(ushort ax);                        // FS:A9
+    /// <summary>The flag of FS:A9: ZF = 0 when D740 has found an object under the record, whatever the ground is.</summary>
+    bool StruckA9(ushort ax) => ServiceA9(ax) != 0;
     byte[]? ObjectAt(uint reference);                 // the object of a reference
     (bool Zf, uint Flags) Service119(ushort ax);       // FS:119: the template of the target (EDX): ZF = none
     uint MapWidthPx { get; } uint MapHeightPx { get; }   // FS:4 and FS:0
@@ -89,7 +92,7 @@ public static partial class OriginalObjectScripts
         uint eax = (uint)((w.Random() * 0x60) >> 8);
         uint x = (uint)(U32(r, 4) + eax - 0x30), y = U32(r, 8) - (uint)dy;
         eax = (uint)((w.Random2() * 0x60) >> 8);
-        w.Effect(r, 0x98, 1, x, y + eax + (uint)dx);
+        w.EffectFrom(r, 0x98, 1, x, y + eax + (uint)dx, y);
         if ((U32(r, 0x26) & 0x1f) == 0) w.Sound(6);
     }
 
@@ -565,7 +568,7 @@ public static partial class OriginalObjectScripts
         if (ah != 1) { r[0] = 0x12; Word(r, 3, (ushort)(0x2ad + (w.Random() & 7))); w.Service29(5); Word(r, 0x20, 0); return; }
         Put(r, 0x18, U32(r, 0x18) + 0x0a); if ((int)U32(r, 0x18) >= 0) Put(r, 0x18, 0);
         Put(r, 0x1c, U32(r, 0x1c) - 0x0a); if ((int)U32(r, 0x1c) < 0) Put(r, 0x1c, 0);
-        if (w.ServiceA9(0x308) != 0 || w.ServiceA5()) { r[0] = 0xff; return; }
+        if (w.StruckA9(0x308) || w.ServiceA5()) { r[0] = 0xff; return; }
         if ((w.Tick & 3) != 0) return;
         Word(r, 3, (ushort)(Word(r, 3) + 1));
         if (Word(r, 3) >= 0x2bc) r[0] = 0xff;
