@@ -17,7 +17,7 @@ public sealed class Motion(SkirmishMain game)
         var steps = new Dictionary<object, (Vector2, Vector2)>(ReferenceEqualityComparer.Instance); bool same = b == _battle;
         void Note(object thing, Vector2 at) { var from = same && _steps.TryGetValue(thing, out var last) && last.To.DistanceSquaredTo(at) < Leap * Leap ? last.To : at; steps[thing] = (from, at); }
         foreach (var a in b.Actors) if (!a.Structure) Note(a, a.Position);
-        foreach (var record in b.Stones.Concat(b.Fragments)) Note(record, SkirmishMain.FlightPoint(record));
+        foreach (var record in b.Stones.Concat(b.Dust).Concat(b.Fragments)) Note(record, SkirmishMain.FlightPoint(record));
         (_battle, _update, _steps) = (b, b.UpdatesRun, steps);
     }
     /// <summary>How far from its present place the thing is drawn.</summary>

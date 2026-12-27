@@ -396,7 +396,7 @@ public sealed partial class Skirmish
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
             // A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a script keep the adapter of StepConstruction).
-            if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0 && ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;
+            if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0 && ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7;
             // the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript
             // produce (22F76: +22 = the template, +14 = (+14 & 7) | 60h): the producer's WRK script takes the next action 4 itself (the idle handler answers ZF, C8C9 gives the state 4, FS:49 = A879;
             // StepBuildingScript, AiScriptProducer). The former adapter (state 4 for the producers outside AiScriptProducer, the unit-like scripts k ≥ 20) was reached in no test mode (probe 19.12) and is gone.
@@ -694,7 +694,7 @@ public sealed partial class Skirmish
         if ((BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x40)) & 0x80) != 0) building.Record[0x0d] = (byte)(building.Parameters[0x77] & 3);
         building.ConstructionDuration = building.ConstructionRemaining = template.InitialCondition * Math.Max(1, (int)building.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(building.Record); if (whole) building.Record[0x19] = template.InitialCondition;
-        if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;   // adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update)
+        if (ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7;   // adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update)
         if (building.Record.Length > 0x20) building.Record[0x20] = 0xff;
         if (building.Record.Length >= 0x28 && (building.Index02 != 12 || Rules.OldBuildEvents)) { building.Record.AsSpan(0x22, 5).Fill(0xff); building.Record[0x27] = 0xff; }   // producers' queue; the laboratory has none: +24 is what it has paid
         if (building.Index02 == 12) { building.Record[0x22] = building.Record[0x23] = 1; building.Record[0x15] = 0; }   // the laboratory's AH=0
@@ -785,7 +785,9 @@ public sealed partial class Skirmish
         }
         /// <summary>AF07 (ported, <see cref="OriginalBuildCheck"/>): probe, range of a centre building, explored cell. The template's own
         /// check (WRK AH=4) is not ported and allows; the neighbour rule of lines is BC2E (ported).</summary>
-        public bool BuildingSite(uint templateArmy, byte participant, byte x, byte y) =>
+        /// <summary>22FE4 (<see cref="OriginalAiOrders.Site"/>): AF07 and one free cell around the footprint; before the version 31 it was AF07 alone (docs/player-maps.md).</summary>
+        public bool BuildingSite(uint templateArmy, byte participant, byte x, byte y) => !battle.Rules.OldPlayerMaps
+            ? battle._aiOrders!.Site((byte)templateArmy, (byte)(templateArmy >> 8), participant, x, y) :
             battle.Inside(new Vector2I(x, y)) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(battle, participant),
                 battle.SiteTemplate((byte)(templateArmy >> 8), (byte)templateArmy), (byte)templateArmy, battle.Rules.OldAiMaps ? (byte)2 : (byte)(templateArmy >> 8), participant, (uint)(x * 32 + 16), (uint)(y * 32 + 16));
         public byte[]? Create(byte participant, byte army, byte template, byte variant, uint x, uint y) =>

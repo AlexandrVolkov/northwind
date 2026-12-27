@@ -190,10 +190,12 @@ public sealed partial class Skirmish
         Face(crew, direction);
         crew.Source.RawX = x; crew.Source.RawY = y; crew.Source.RawLayer = layer;
         crew.Route.Attach(_routes, crew.Record); Actors.Add(crew);
-        Occupancy.WriteFootprint(crew.Parameters[3], crew.Parameters[4], layer, x, y, crew.Id);
+        if (Rules.OldPlayerMaps) Occupancy.WriteFootprint(crew.Parameters[3], crew.Parameters[4], layer, x, y, crew.Id);   // 8917 does not call 43E5: until his own turn, where he dies, an arrow flies past him
         return crew;
     }
 
+    /// <summary>FS:13E = 89F1 of a leader without health: his script (ARMY__02.WRK 1144..1150) asks for the place of a castle all the same, and the death has cleared +2E, so 22E46 takes a random byte in the turn of the death.</summary>
+    private void FallenLeader(SkirmishActor actor) { if (!Rules.OldPlayerMaps && BrainHandlers(actor) == LeaderHandlers) new SkirmishActionWorld(this, actor, actor.Record).Leader89F1(); }
     private void OriginalBrainUpdate(SkirmishActor actor)
     {
         var table = _returnTable; _returnTable = null;
@@ -214,7 +216,7 @@ public sealed partial class Skirmish
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
         if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the axe (effect type 6) strikes what stands at its point: +1C may still hold the sawmill of the last load
         else if (impact is { } hit && (target != null || !Rules.OldLostShot)) ResolveImpact(actor, target, hit);   // 945C..948B: the shot and the blow go to the point +28/+2A of 93AD; nobody asks whether the target still lives
-        if (!actor.Alive) { actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
+        if (!actor.Alive) { FallenLeader(actor); actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
@@ -670,7 +672,7 @@ public sealed partial class Skirmish
         }
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
-        public byte[] ObjectAt(uint pointer) => pointer == 0 && Capture ? PoolStart : Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        public byte[] ObjectAt(uint pointer) => pointer == 0 && Capture ? PoolStart : Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= OldRecordIds and < OldRecordIds + 0x1000000 ? battle.ResolveMovementRecord(pointer) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
         /// <summary>The bytes at the very start of the pool: the building whose +1C the tail of 42BB has cleared (4360..436E: the soldier inside has died) still counts, and CC0C / CBE3 add the pool's base to the 0. The first record stands
         /// one byte behind the base (docs/original-occupancy.md), so +3 there is its byte +2 and +19h its byte +18h.</summary>
         private byte[] PoolStart

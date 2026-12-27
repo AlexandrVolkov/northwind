@@ -296,6 +296,11 @@ public sealed partial class Skirmish
     internal bool ProduceByScript(SkirmishActor producer, byte bl)
     {
         // A head that is not in the table (empty queue, or the legacy castle militia of the adapter) is not a case of the original's interface: TickProduction makes it (adapter).
+        if (!Rules.OldPlayerMaps && (bl & 0x40) != 0 && AiScriptProducer(producer) && !InTable(producer, producer.Record[0x22]))   // the settlement has put an order to build (+22 = a bridge) over the order of a unit: the scan A882 runs past the table, the action is cancelled (docs/player-maps.md)
+        {
+            var cancelled = new ProductionWorld(this, producer); bool over = OriginalProductionStep.Step(cancelled, producer.Record, [0, 0, 0, 0, 0, 0, 0, producer.Record[0x22]], bl);
+            cancelled.Commit(); return over;
+        }
         if (!ScriptQueue(producer)) return false;   // ZF = 0: the state 4 waits while TickProduction leads the queue (its end, AA48 in Complete, leaves the state 4)
         var purse = Resources; bool free = producer.Team == 0 && Cheat(SkirmishCheats.FreeUnits); if (free) SetResources(new(EndlessGoods, EndlessGoods, EndlessGoods, EndlessPeople));
         var world = new ProductionWorld(this, producer);
