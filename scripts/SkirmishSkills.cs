@@ -158,7 +158,7 @@ public sealed partial class Skirmish
         if (kind == SkillKind.BurningGround)
         {
             if (!Inside(cell) || men.OrderBy(a => Far(a.Cell, cell)).ThenBy(a => a.Id).FirstOrDefault() is not { } one) return 0;
-            EndErrand(one); one.SkillPoint = cell; if (Far(one.Cell, cell) > one.Parameters[0x72]) SendTo(one, cell); return 1;
+            EndErrand(one); one.SkillPoint = cell; if (!Within(one.Cell, cell, one.Parameters[0x72])) SendTo(one, cell); return 1;
         }
         if (kind == SkillKind.FieldRepair)
         {
@@ -294,7 +294,7 @@ public sealed partial class Skirmish
     private void StepVolley(SkirmishActor archer)
     {
         if (--archer.VolleyWait > 0) return; archer.VolleyWait = VolleyPause;
-        if (Find(archer.VolleyAt) is not { Alive: true } target || Far(archer.Cell, target.Cell) > archer.Parameters[0x72] + 2) { archer.VolleyLeft = 0; return; }
+        if (Find(archer.VolleyAt) is not { Alive: true } target || !Within(archer.Cell, target.Cell, archer.Parameters[0x72] + 2)) { archer.VolleyLeft = 0; return; }
         archer.VolleyLeft--; var from = (Vector2I)archer.Position + archer.VolleyFrom; uint w = (uint)(Map.Width * 32), h = (uint)(Map.Height * 32); if (from.X < 0 || from.Y < 0 || from.X >= w || from.Y >= h) return;
         var arrow = new byte[0x22]; arrow[0] = ArrowType; arrow[5] = target.Record[0x0d]; BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), (uint)from.X); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), (uint)from.Y);
         EffectSound(arrow, OriginalArrowRules.Create(arrow, archer.Record, (uint)target.Position.X, (uint)target.Position.Y, w, h, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
@@ -362,11 +362,11 @@ public sealed partial class Skirmish
         if (a.SkillWait > 0) return;
         if (a.SkillPoint is { } place)
         {
-            if (Far(a.Cell, place) > a.Parameters[0x72]) { if (a.Goal == null && !a.Stepping) { if (++a.QuietUpdates < 40) SendTo(a, place); else { a.SkillPoint = null; a.QuietUpdates = 0; } } return; }
+            if (!Within(a.Cell, place, a.Parameters[0x72])) { if (a.Goal == null && !a.Stepping) { if (++a.QuietUpdates < 40) SendTo(a, place); else { a.SkillPoint = null; a.QuietUpdates = 0; } } return; }
             if ((a.Record[0x2d] & 15) == 2) { if (a.Goal != null) Stand(a); return; }   // he ends his step first
             a.SkillPoint = null; a.QuietUpdates = 0; ThrowFire(a, place, rank); return;
         }
-        if (a.Team == 0 || Level == 0 || a.Target == 0 || ((_globalTick + a.Id) & 7) != 0 || Find(a.Target) is not { Structure: false } target || Far(a.Cell, target.Cell) > a.Parameters[0x72]) return;
+        if (a.Team == 0 || Level == 0 || a.Target == 0 || ((_globalTick + a.Id) & 7) != 0 || Find(a.Target) is not { Structure: false } target || !Within(a.Cell, target.Cell, a.Parameters[0x72])) return;
         var near = MenNear(target.Cell, 1); if (near.Count(o => Foe(a.Record[3], o)) >= 3 && !near.Exists(o => !Foe(a.Record[3], o))) ThrowFire(a, target.Cell, rank);
     }
     private void ThrowFire(SkirmishActor a, Vector2I place, int rank)

@@ -153,13 +153,14 @@ public static class OriginalCombatRules
     }
 
     /// <summary>8B5E: 0 in reach, 1 too far (or across water), 2 too close, 3 cannot attack this target.</summary>
-    public static byte Reach(ReadOnlySpan<byte> attacker, ReadOnlySpan<byte> attackerTemplate, ReadOnlySpan<byte> target, ReadOnlySpan<byte> targetTemplate, byte targetTerrainClass)
+    public static byte Reach(ReadOnlySpan<byte> attacker, ReadOnlySpan<byte> attackerTemplate, ReadOnlySpan<byte> target, ReadOnlySpan<byte> targetTemplate, byte targetTerrainClass, bool round = false)
     {
         if (attackerTemplate[0x71] <= targetTemplate[0x44]) return 3;
         if (((U32(attackerTemplate, 0x74) >> (target[0x0d] & 3)) & 1) == 0) return 3;
         uint gap = OriginalWorkerApproach.FootprintGap(attacker, target, attackerTemplate, targetTemplate);
         if (targetTerrainClass == 1 && gap >= 0x30) return 1;
         byte cells = (byte)(((gap + 15) >> 5) + 1);
+        if (round && RoundReach.Shoots(attackerTemplate)) cells = RoundReach.Cells(RoundReach.Gap(attacker, target, attackerTemplate, targetTemplate));   // the remake only
         if (cells > attackerTemplate[0x72]) return 1;
         if ((byte)(cells - 1) < attackerTemplate[0x73]) return 2;
         return 0;
