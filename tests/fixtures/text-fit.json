@@ -1,0 +1,751 @@
+{
+  "schema_version": 1,
+  "source_sha256": "21c1a6659c5217abe3e19c529b3875c8b636b16e7964a8a7c7d5d9a23418509c",
+  "summary": {
+    "port_surfaces": 12,
+    "remake_surfaces": 13,
+    "dialogs_measured": 180,
+    "dialogs_overflow_x_with_max_hero": 26,
+    "dialogs_overflow_y_slot": 1,
+    "fit_issues_total": 8,
+    "fit_overflows": 7,
+    "campaign_text_diffs": 0,
+    "new_typos_count": 7,
+    "original_latin_homoglyphs": 12,
+    "original_spelling_groups": 6
+  },
+  "issues": [
+    {
+      "id": "F01",
+      "app": "Порт",
+      "where": "Список лаборатории (`scripts/OriginalHud.cs:235`)",
+      "font": "FONT_01.FNT",
+      "value": "Лаборатория: выберите исследование",
+      "measured": "287 пкс",
+      "room": "194 пкс (прямоугольник 198×20, x+4)",
+      "overflow": "+93 пкс",
+      "note": "Вылезает вправо поверх миникарты; строки тем («Изобретение катапульты: 1000» = 245 пкс) вылезают на +51 пкс."
+    },
+    {
+      "id": "F02",
+      "app": "Порт",
+      "where": "Экран слотов: название сохранения (`scripts/OriginalMenus.cs:177`)",
+      "font": "FONT_01.FNT",
+      "value": "Владимир Мономах к.10 120:00 авто",
+      "measured": "280 пкс",
+      "room": "160 пкс (LoadArea 166×24, x=326)",
+      "overflow": "+120 пкс",
+      "note": "Даже штатное «Игорь к.10 120:00 авто» (173 пкс) вылезает на +13 пкс; ввод имени с «_» до 171 пкс (+11 пкс); по вертикали «Загрузить:» (y=177) и строка (y=188) нахлёстываются на 2–3 пкс."
+    },
+    {
+      "id": "F03",
+      "app": "Порт / Ремейк",
+      "where": "Окно «Экран» → вкладка «Читы» (`scripts/DisplaySettingsWindow.cs:92`)",
+      "font": "FONT_01.FNT",
+      "value": "Ресурсы и люди без конца",
+      "measured": "199 пкс",
+      "room": "182 пкс (область hit 202 пкс, текст с +20)",
+      "overflow": "+17 пкс",
+      "note": "Выходит за правый край области нажатия на рамку свитка («Убивать с одного удара»: 185 пкс)."
+    },
+    {
+      "id": "F04",
+      "app": "Порт (оригинал)",
+      "where": "Всплывающие диалоги кампании (`scripts/OriginalUnitActions.cs:5678`, FF629)",
+      "font": "FONT_01.FNT",
+      "value": "0x1CB7 с именем «Владимир Мономах» (26 фраз)",
+      "measured": "441 пкс (край x=503)",
+      "room": "362 пкс (центр x=282 до края карты x=463)",
+      "overflow": "+40 пкс по X; +30 пкс по Y (7 строк)",
+      "note": "С именем «Игорь» макс. 334 пкс (помещается), переполнение начинается при ширине имени > 71 пкс; по высоте слот 96 пкс, реплика 0x33CA (7 строк = 126 пкс) вылезает в нижний слот."
+    },
+    {
+      "id": "F05",
+      "app": "Ремейк",
+      "where": "Заголовок карточки InfoRect без Fit (`remake/RemakePanel.cs:369`)",
+      "font": "Alegreya Sans 800, 26 пкс",
+      "value": "Башня с катапультой (4:3, панель 120 %, Wide=1400)",
+      "measured": "230.1 пкс",
+      "room": "206 пкс",
+      "overflow": "+24.1 пкс",
+      "note": "Вылезает вправо поверх блока WhoRect; также вылезают «Владимир Мономах» (+16.0 пкс), «Башня разведчика» (+3.1 пкс) и «Башня с баллистой» (+2.7 пкс). На 16:9 (80/100/120 %) помещается."
+    },
+    {
+      "id": "F06",
+      "app": "Ремейк",
+      "where": "Нижняя строка WhoRect в узком режиме (`remake/RemakePanel.cs:343`, `356`)",
+      "font": "Alegreya Sans 500, 17 пкс",
+      "value": "«выбрано таких: 100» + «100 / 100» (16:9 120 %; 4:3 100/120 %)",
+      "measured": "191.2 пкс",
+      "room": "186 пкс (WhoRect 210 пкс, отступы 12+12)",
+      "overflow": "+5.2 пкс",
+      "note": "Подпись и здоровье рисуются на одном y=136 без Fit; при 12 зданиях остаётся зазор 4.7 пкс, при 100 — нахлёст +5.2 пкс."
+    },
+    {
+      "id": "F07",
+      "app": "Ремейк",
+      "where": "Журнал «Народы»: имя правителя без Fit (`remake/JournalPages.cs:46`)",
+      "font": "Alegreya Sans 800, 21 пкс",
+      "value": "Владимир Мономах",
+      "measured": "179.3 пкс",
+      "room": "174 пкс (x+76 до колонки связей x+250)",
+      "overflow": "+5.3 пкс",
+      "note": "Штатные имена сценариев («Константин», «Злой Колдун») помещаются, но длинное имя правителя наезжает на вторую колонку."
+    },
+    {
+      "id": "F08",
+      "app": "Ремейк",
+      "where": "Сильное сжатие Fit: очередь (`remake/RemakePanel.cs:412`), клавиши (`remake/SettingsPages.cs:60`), помощь (`SettingsPages.cs:79`), статистика (`CountPages.cs:41`)",
+      "font": "Alegreya Sans 500/800 (Fit)",
+      "value": "«Укажите место: Лаборатория» (4:3 120 %) / «Памятка клавиш (держать)» + [Backspace]",
+      "measured": "сжатие до 11.9 пкс / 12.4 пкс / 14.8 пкс / 14.7 пкс",
+      "room": "146 пкс / 135.6 пкс / 312 пкс / 88 пкс",
+      "overflow": "0 пкс (сжато Fit)",
+      "note": "За рамку не вылезает, но при 4:3 и 120 % заголовок очереди сжимается с 21 до 11.9 пкс, а строка клавиши с Backspace — с 18 до 12.4 пкс."
+    }
+  ],
+  "panel_scales": [
+    {
+      "aspect": "16:9 (1920×1080)",
+      "panel_pct": 80,
+      "wide": 2400.0,
+      "unit": 0.8,
+      "info_w": 1242.0,
+      "narrow": false,
+      "info_room": 1052.0,
+      "title_overflow_px": -821.9,
+      "queue_head_fit_px": 21,
+      "who_narrow_overlap_px": 0.0
+    },
+    {
+      "aspect": "16:9 (1920×1080)",
+      "panel_pct": 100,
+      "wide": 1920.0,
+      "unit": 1.0,
+      "info_w": 762.0,
+      "narrow": false,
+      "info_room": 572.0,
+      "title_overflow_px": -341.9,
+      "queue_head_fit_px": 21,
+      "who_narrow_overlap_px": 0.0
+    },
+    {
+      "aspect": "16:9 (1920×1080)",
+      "panel_pct": 120,
+      "wide": 1600.0,
+      "unit": 1.2,
+      "info_w": 442.0,
+      "narrow": true,
+      "info_room": 406.0,
+      "title_overflow_px": -175.9,
+      "queue_head_fit_px": 21,
+      "who_narrow_overlap_px": 5.2
+    },
+    {
+      "aspect": "4:3 (1440×1080)",
+      "panel_pct": 80,
+      "wide": 1800.0,
+      "unit": 0.8,
+      "info_w": 642.0,
+      "narrow": false,
+      "info_room": 452.0,
+      "title_overflow_px": -221.9,
+      "queue_head_fit_px": 21,
+      "who_narrow_overlap_px": 0.0
+    },
+    {
+      "aspect": "4:3 (1440×1080)",
+      "panel_pct": 100,
+      "wide": 1440.0,
+      "unit": 1.0,
+      "info_w": 282.0,
+      "narrow": true,
+      "info_room": 246.0,
+      "title_overflow_px": -15.9,
+      "queue_head_fit_px": 15.2,
+      "who_narrow_overlap_px": 5.2
+    },
+    {
+      "aspect": "4:3 (1440×1080)",
+      "panel_pct": 120,
+      "wide": 1400.0,
+      "unit": 1.029,
+      "info_w": 242.0,
+      "narrow": true,
+      "info_room": 206.0,
+      "title_overflow_px": 24.1,
+      "queue_head_fit_px": 11.9,
+      "who_narrow_overlap_px": 5.2
+    }
+  ],
+  "port_surfaces": [
+    {
+      "where": "HUD: 4 счётчика ресурсов (верхняя полоса)",
+      "font": "FONT_01.FNT",
+      "sample": "99999 / 999",
+      "width": "44 пкс",
+      "room": "64 пкс до следующей иконки",
+      "status": "помещается"
+    },
+    {
+      "where": "HUD: имя выбранного объекта / «Выбрано: 999»",
+      "font": "FONT_01.FNT",
+      "sample": "Владимир Мономах",
+      "width": "150 пкс",
+      "room": "157 пкс (x=482..639)",
+      "status": "помещается"
+    },
+    {
+      "where": "HUD: цена постройки/найма (DrawPrice)",
+      "font": "FONT_01.FNT",
+      "sample": "Закованный воин",
+      "width": "129 пкс",
+      "room": "150 пкс (x=20..170)",
+      "status": "помещается"
+    },
+    {
+      "where": "HUD: «ПАУЗА (Esc)» и кнопка «Экран»",
+      "font": "FONT_01.FNT",
+      "sample": "ПАУЗА (Esc) / Экран",
+      "width": "96 / 44 пкс",
+      "room": "142 / 128 пкс",
+      "status": "помещается"
+    },
+    {
+      "where": "HUD: список лаборатории (DrawLabList)",
+      "font": "FONT_01.FNT",
+      "sample": "Лаборатория: выберите исследование",
+      "width": "287 пкс",
+      "room": "194 пкс",
+      "status": "вылезает (+93 пкс, F01)"
+    },
+    {
+      "where": "Меню слотов: название сохранения (LoadArea)",
+      "font": "FONT_01.FNT",
+      "sample": "Владимир Мономах к.10 120:00 авто",
+      "width": "280 пкс",
+      "room": "160 пкс",
+      "status": "вылезает (+120 пкс, F02)"
+    },
+    {
+      "where": "Меню слотов: сообщение об ошибке персонажа",
+      "font": "MENU.FNT",
+      "sample": "Такого персонажа в игре нет, смотри от авторов",
+      "width": "438 пкс",
+      "room": "540 пкс (x=100..640)",
+      "status": "помещается"
+    },
+    {
+      "where": "Окно «Экран» (250×200): вкладки Экран / Читы",
+      "font": "FONT_01.FNT",
+      "sample": "Ресурсы и люди без конца",
+      "width": "199 пкс",
+      "room": "182 пкс",
+      "status": "вылезает (+17 пкс, F03)"
+    },
+    {
+      "where": "Карта кампании: окно поселения (250×150/200)",
+      "font": "MENU2.FNT",
+      "sample": "варварских поселений / Население : 999999",
+      "width": "120 / 106 пкс",
+      "room": "210 пкс (внутри рамки 250)",
+      "status": "помещается"
+    },
+    {
+      "where": "Предыстория (44 строки, SCROLL.FNT)",
+      "font": "SCROLL.FNT",
+      "sample": " племен за способность к колдовству...",
+      "width": "482 пкс (x=50..532)",
+      "room": "590 пкс (до x=640)",
+      "status": "помещается"
+    },
+    {
+      "where": "Свиток победы (22 строки, SCROLLV.FNT)",
+      "font": "SCROLLV.FNT",
+      "sample": "    Многие воины Ваши лежат недвижимы...",
+      "width": "425 пкс (x=50..475)",
+      "room": "590 пкс (до x=640)",
+      "status": "помещается"
+    },
+    {
+      "where": "Диалоги кампании и дипломатия (180 строк LE:3)",
+      "font": "FONT_01.FNT",
+      "sample": "0x1CB7 / 0x33CA",
+      "width": "334 пкс (Игорь), 441 пкс (макс.)",
+      "room": "362 пкс (X), 96 пкс слот (Y)",
+      "status": "вылезает (+40 X / +30 Y, F04)"
+    }
+  ],
+  "remake_surfaces": [
+    {
+      "where": "Верхняя панель меню (MenuRect 706 пкс)",
+      "font": "Alegreya Sans 800/500, 21",
+      "sample": "Настройки F7",
+      "width": "121.4 пкс",
+      "room": "122 пкс (430..552)",
+      "status": "помещается (длинные клавиши скрываются)"
+    },
+    {
+      "where": "Верхняя панель запасов (GoodsRect 692 пкс)",
+      "font": "Alegreya Sans 800/500, 17–24",
+      "sample": "Люди 999 / Дань 10:00 / 999 999 −16000",
+      "width": "97.9 / 83.8 пкс",
+      "room": "110 / 98 / 110 пкс",
+      "status": "помещается (Люди 9999 = 109.6 пкс — впритык)"
+    },
+    {
+      "where": "Подсказка дани и жалованья (TributePanel)",
+      "font": "Alegreya Sans 500, 18",
+      "sample": "Дань от свободных людей (999): золото +7992...",
+      "width": "528.1 пкс",
+      "room": "680 пкс (до правого края)",
+      "status": "помещается"
+    },
+    {
+      "where": "Карточка InfoRect: заголовок объекта (без Fit)",
+      "font": "Alegreya Sans 800, 26",
+      "sample": "Башня с катапультой",
+      "width": "230.1 пкс",
+      "room": "1052 / 572 / 406 (16:9); 452 / 246 / 206 (4:3)",
+      "status": "вылезает на 4:3 @ 120 % (+24.1 пкс, F05)"
+    },
+    {
+      "where": "Карточка WhoRect: подпись + здоровье (Narrow)",
+      "font": "Alegreya Sans 500, 17",
+      "sample": "выбрано таких: 100 + 100 / 100",
+      "width": "191.2 пкс",
+      "room": "186 пкс (y=136)",
+      "status": "нахлёст в Narrow (+5.2 пкс, F06)"
+    },
+    {
+      "where": "Очередь найма (DrawQueue, заголовок с Fit)",
+      "font": "Alegreya Sans 800, 21→Fit",
+      "sample": "Укажите место: Лаборатория",
+      "width": "257.1 пкс → 11.9 пкс",
+      "room": "146 пкс (4:3 @ 120 %)",
+      "status": "сжато Fit (F08)"
+    },
+    {
+      "where": "Настройки: «Клавиши» (BindRect 236×30)",
+      "font": "Alegreya Sans 500, 18→Fit",
+      "sample": "Памятка клавиш (держать) + [Backspace]",
+      "width": "196.6 пкс → 12.4 пкс",
+      "room": "135.6 пкс",
+      "status": "сжато Fit (F08)"
+    },
+    {
+      "where": "Настройки: «Вид», «Помощь», «Читы»",
+      "font": "Alegreya Sans 500/800, 18–20",
+      "sample": "Осторожный герой: отходит сам при трети здоровья",
+      "width": "421.3 пкс → 14.8 пкс",
+      "room": "312 пкс (HelpRect 362×38)",
+      "status": "сжато Fit (F08)"
+    },
+    {
+      "where": "Журнал: «Народы» (имя правителя без Fit)",
+      "font": "Alegreya Sans 800, 21",
+      "sample": "Владимир Мономах",
+      "width": "179.3 пкс",
+      "room": "174 пкс",
+      "status": "вылезает (+5.3 пкс, F07)"
+    },
+    {
+      "where": "Журнал: «Разговоры», «События», «Цели»",
+      "font": "Alegreya Sans 500, 17–19",
+      "sample": "к.22  999:59 + перенос Wrap",
+      "width": "76.5 пкс (метка)",
+      "room": "122 пкс метка, 608 пкс текст",
+      "status": "помещается"
+    },
+    {
+      "where": "Журнал: «Статистика» (CountPages)",
+      "font": "Alegreya Sans 500, 18",
+      "sample": "Разрушенные постройки + 999 999 / Непобедимый",
+      "width": "237.4 пкс / 14.7 пкс",
+      "room": "268 пкс (лев.) / 88 пкс (прав.)",
+      "status": "помещается (имена бойцов Fit F08)"
+    },
+    {
+      "where": "Окна «Подкуп», «В поход», «Сохранения»",
+      "font": "Alegreya Sans 500/800, 17–21",
+      "sample": "Ранены больше чем наполовину: 50 бойцов −25 % каждый",
+      "width": "422.6 пкс",
+      "room": "478 пкс (BribePage) / 166 пкс (Trek)",
+      "status": "помещается"
+    },
+    {
+      "where": "Памятка клавиш (`KeyBoard`) и отметки карты (`LeftBoard`)",
+      "font": "Alegreya Sans 500/800, 6–19",
+      "sample": "Двойной щелчок + Все такие же на экране / Войско 100...",
+      "width": "16,5 пкс (Fit) / 135.7 пкс",
+      "room": "330 пкс кол. / 137,3 пкс квадрат",
+      "status": "помещается"
+    }
+  ],
+  "dialogs": {
+    "standard_hero": "Игорь",
+    "max_valid_hero": "Владимир Мономах",
+    "widest_standard": [
+      {
+        "offset": "0x1CB7",
+        "width_px": 334,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 449,
+        "overflow_x": -14,
+        "overflow_y_slot": -78,
+        "widest_line": "Хватит крови Игорь, давай заключим союз"
+      },
+      {
+        "offset": "0x1D8D",
+        "width_px": 334,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 449,
+        "overflow_x": -14,
+        "overflow_y_slot": -78,
+        "widest_line": "Я подумаю над твоим предложением Игорь"
+      },
+      {
+        "offset": "0x2DC1",
+        "width_px": 328,
+        "lines": 3,
+        "height_px": 54,
+        "right_edge": 446,
+        "overflow_x": -17,
+        "overflow_y_slot": -42,
+        "widest_line": " Ты владеешь хрустальным шаром Игорь"
+      },
+      {
+        "offset": "0x1E20",
+        "width_px": 326,
+        "lines": 2,
+        "height_px": 36,
+        "right_edge": 445,
+        "overflow_x": -18,
+        "overflow_y_slot": -60,
+        "widest_line": "я больше не хочу быть твоим союзником"
+      },
+      {
+        "offset": "0x201F",
+        "width_px": 326,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 445,
+        "overflow_x": -18,
+        "overflow_y_slot": -78,
+        "widest_line": "Приветствую Игорь, теперь мы союзники!"
+      }
+    ],
+    "widest_max_hero": [
+      {
+        "offset": "0x1CB7",
+        "width_px": 441,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 503,
+        "overflow_x": 40,
+        "overflow_y_slot": -78,
+        "widest_line": "Хватит крови Владимир Мономах, давай заключим союз"
+      },
+      {
+        "offset": "0x1D8D",
+        "width_px": 441,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 503,
+        "overflow_x": 40,
+        "overflow_y_slot": -78,
+        "widest_line": "Я подумаю над твоим предложением Владимир Мономах"
+      },
+      {
+        "offset": "0x2DC1",
+        "width_px": 435,
+        "lines": 3,
+        "height_px": 54,
+        "right_edge": 500,
+        "overflow_x": 37,
+        "overflow_y_slot": -42,
+        "widest_line": " Ты владеешь хрустальным шаром Владимир Мономах"
+      },
+      {
+        "offset": "0x201F",
+        "width_px": 433,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 499,
+        "overflow_x": 36,
+        "overflow_y_slot": -78,
+        "widest_line": "Приветствую Владимир Мономах, теперь мы союзники!"
+      },
+      {
+        "offset": "0x1C79",
+        "width_px": 431,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 498,
+        "overflow_x": 35,
+        "overflow_y_slot": -78,
+        "widest_line": "Защищайся Владимир Мономах, война будет жестокой!"
+      },
+      {
+        "offset": "0x1A81",
+        "width_px": 430,
+        "lines": 1,
+        "height_px": 18,
+        "right_edge": 497,
+        "overflow_x": 34,
+        "overflow_y_slot": -78,
+        "widest_line": "Пощади Владимир Мономах, будь нашим покровителем"
+      },
+      {
+        "offset": "0x2A2B",
+        "width_px": 426,
+        "lines": 3,
+        "height_px": 54,
+        "right_edge": 495,
+        "overflow_x": 32,
+        "overflow_y_slot": -42,
+        "widest_line": "Ты владеешь розовым кристаллом Владимир Мономах"
+      },
+      {
+        "offset": "0x1E97",
+        "width_px": 421,
+        "lines": 2,
+        "height_px": 36,
+        "right_edge": 493,
+        "overflow_x": 30,
+        "overflow_y_slot": -60,
+        "widest_line": "Я уже достаточно заплатил тебе Владимир Мономах"
+      },
+      {
+        "offset": "0x2288",
+        "width_px": 420,
+        "lines": 2,
+        "height_px": 36,
+        "right_edge": 492,
+        "overflow_x": 29,
+        "overflow_y_slot": -60,
+        "widest_line": "Я договорился с твоим союзником Владимир Мономах"
+      },
+      {
+        "offset": "0x2760",
+        "width_px": 416,
+        "lines": 3,
+        "height_px": 54,
+        "right_edge": 490,
+        "overflow_x": 27,
+        "overflow_y_slot": -42,
+        "widest_line": "Принеси мне сиреневый кристалл Владимир Мономах"
+      }
+    ],
+    "tallest_by_lines": [
+      {
+        "offset": "0x33CA",
+        "width_px": 284,
+        "lines": 7,
+        "height_px": 126,
+        "right_edge": 424,
+        "overflow_x": -39,
+        "overflow_y_slot": 30,
+        "widest_line": "Когда он убьет отшельника Гарика,"
+      }
+    ]
+  },
+  "campaign_texts": {
+    "verified_against_exe": true,
+    "le3_size": 61833,
+    "sources": [
+      {
+        "asset": "data/message_widgets.json",
+        "items": "2 диапазона (11807 Б)",
+        "diffs": 0,
+        "location": "LE:3 (0x1B3, 0x0EFB..0x3D1C)"
+      },
+      {
+        "asset": "data/strings.json (LE:3)",
+        "items": "346 строк",
+        "diffs": 0,
+        "location": "LE:3 (все адресные записи)"
+      },
+      {
+        "asset": "data/original_victory_scroll.json",
+        "items": "22 строк",
+        "diffs": 0,
+        "location": "LE:3 (свиток победы)"
+      },
+      {
+        "asset": "assets/imported/interface/interface.json (intro_text)",
+        "items": "44 строки",
+        "diffs": 0,
+        "location": "LE:3 (0xD062..0xE117)"
+      },
+      {
+        "asset": "scripts/CampaignMapWindow.cs (Strings)",
+        "items": "187 Б",
+        "diffs": 0,
+        "location": "LE:3 0xC953"
+      },
+      {
+        "asset": "scripts/OriginalVictoryText.cs (Labels)",
+        "items": "111 Б",
+        "diffs": 0,
+        "location": "LE:3 0xEC8D"
+      },
+      {
+        "asset": "scripts/OriginalMenus.cs (сообщение слотов)",
+        "items": "1 строка",
+        "diffs": 0,
+        "location": "LE:3 0xDC3A"
+      }
+    ]
+  },
+  "new_typos": [
+    {
+      "id": "T01",
+      "where": "remake/SkillCommands.cs:67",
+      "string": "«Сначала нужен катапульта» / «Сначала нужен баллиста»",
+      "kind": "согласование рода",
+      "detail": "Мужской род «нужен» подставляется перед существительными женского рода «катапульта» и «баллиста» (SkillOwner)."
+    },
+    {
+      "id": "T02",
+      "where": "scripts/SkirmishEconomy.cs:357",
+      "string": "«Замок готова.», «Завод готова.», «Мост готова.», «Ворота готова.»",
+      "kind": "согласование рода",
+      "detail": "Женский род «готова» жёстко дописывается ко всем постройкам (включая мужской род и мн. ч.)."
+    },
+    {
+      "id": "T03",
+      "where": "scripts/SkirmishProduction.cs:76, 234",
+      "string": "«Катапульта добавлен в очередь.», «Балиста готов у выхода из завода.»",
+      "kind": "согласование рода",
+      "detail": "Мужской род «добавлен» / «готов» подставляется для осадных машин женского рода."
+    },
+    {
+      "id": "T04",
+      "where": "scripts/SkirmishBorder.cs:36",
+      "string": "«Катапульта: ушёл на соседнюю карту...», «Балиста: ушёл...»",
+      "kind": "согласование рода",
+      "detail": "Мужской род «ушёл» при переходе осадных машин женского рода."
+    },
+    {
+      "id": "T05",
+      "where": "scripts/Skirmish.cs:1990",
+      "string": "«Обломки замок задели бойцов: N.», «Обломки казарма задели бойцов: N.»",
+      "kind": "падежное окончание",
+      "detail": "Подставляется именительный падеж вместо родительного («замка», «казармы», «башни»)."
+    },
+    {
+      "id": "T06",
+      "where": "scripts/Skirmish.cs:2024",
+      "string": "«Ферма потерян.», «Казарма уничтожен.», «Башня потерян.», «Ворота уничтожен.»",
+      "kind": "согласование рода",
+      "detail": "Мужской род «потерян» / «уничтожен» для всех построек и юнитов женского рода и мн. ч."
+    },
+    {
+      "id": "T07",
+      "where": "remake/InfoPages.cs:10 vs ARMY__02.DAT:26",
+      "string": "«Баллиста» (ремейк) рядом с «Балиста» (название шаблона из DAT)",
+      "kind": "разнобой написания",
+      "detail": "Новые строки ремейка пишут современную норму «Баллиста» (2 «л»), но карточка/очередь берут «Балиста» из DAT."
+    }
+  ],
+  "original_typos": {
+    "latin_homoglyph_count": 12,
+    "latin_homoglyphs": [
+      {
+        "source": "ARMY__00.DAT @ 0x156E",
+        "word": "Гарикa",
+        "context": "Посох Гарикa"
+      },
+      {
+        "source": "ARMY__03.DAT @ 0x19B1",
+        "word": "Cундук",
+        "context": "Cундук+розов."
+      },
+      {
+        "source": "LE:3 @ 0x2459",
+        "word": "Cогласен",
+        "context": "Cогласен, забирай сиреневый кристалл!"
+      },
+      {
+        "source": "LE:3 @ 0x272A",
+        "word": "заплa",
+        "context": "Это посох моего друга... / Ты заплaтишь за его смерть!"
+      },
+      {
+        "source": "LE:3 @ 0x2A93",
+        "word": "Cогласен",
+        "context": "Cогласен, забирай розовый кристалл!"
+      },
+      {
+        "source": "LE:3 @ 0x2E29",
+        "word": "Cогласен",
+        "context": "Cогласен, забирай хрустальный шар!"
+      },
+      {
+        "source": "LE:3 @ 0x314C",
+        "word": "Cогласен",
+        "context": "Cогласен, я принесу тебе посох"
+      },
+      {
+        "source": "LE:3 @ 0x31BF",
+        "word": "Cогласен",
+        "context": "Cогласен, забирай посох"
+      },
+      {
+        "source": "LE:3 @ 0x325A",
+        "word": "Cогласен",
+        "context": "Cогласен, я принесу тебе посох"
+      },
+      {
+        "source": "LE:3 @ 0x32CC",
+        "word": "Cогласен",
+        "context": "Cогласен, забирай посох"
+      },
+      {
+        "source": "LE:3 @ 0x37F4",
+        "word": "Cогласен",
+        "context": "Cогласен, я принесу тебе посох"
+      },
+      {
+        "source": "LE:3 @ 0x3868",
+        "word": "Cогласен",
+        "context": "Cогласен, забирай посох"
+      }
+    ],
+    "spelling_typos": [
+      {
+        "where": "ARMY__02.DAT:26, original_tech.json",
+        "text": "«Балиста», «Изобретение балисты»",
+        "note": "Одна «л» вместо «Баллиста» (оригинальный DAT/TRE)"
+      },
+      {
+        "where": "original_tech.json (ARMY__02 TRE)",
+        "text": "«Находка медвежих жил»",
+        "note": "Пропущен «ь» («медвежьих»)"
+      },
+      {
+        "where": "LE:3 0xD0D4 (предыстория)",
+        "text": "«появились были отшельники...»",
+        "note": "Лишнее слово «были» в оригинальной строке"
+      },
+      {
+        "where": "LE:3 0xE1C5 (свиток победы)",
+        "text": "«к новым битвам,колдуны семи рек...»",
+        "note": "Нет пробела после запятой"
+      },
+      {
+        "where": "LE:3 0x2AD2..0x2C27, 0x458F",
+        "text": "«отшельника Ефила», «Посох Ефила»",
+        "note": "Расхождение с именем шаблона «Эфил» (ARMY__03.DAT:20)"
+      },
+      {
+        "where": "LE:3 0x1A56..0x3BF3 (дипломатия)",
+        "text": "«Хватит крови %n1, ...», «Прошу оставь меня...»",
+        "note": "Пропущенные запятые при обращениях и строчная после точки («да и воины...»)"
+      }
+    ]
+  }
+}
