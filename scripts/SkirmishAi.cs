@@ -361,7 +361,7 @@ public sealed partial class Skirmish
     /// <summary>1E7EA for one participant (before the version 23: for one AI settlement).</summary>
     private void TurnOf(byte me)
     {
-        SyncParticipants();
+        SyncParticipants(); WatchPeace(me);
         var ai = _aiBlocks[me];
         BinaryPrimitives.WriteUInt32LittleEndian(ai.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(1)) + 1);
         var chain = Rules.OldTurnOrder ? AiChain(me) : PoolChain(me);
@@ -839,6 +839,7 @@ public sealed partial class Skirmish
             battle.Booked(new(LedgerKind.Tribute, from, -metal, -wood, -gold)); battle.Booked(new(LedgerKind.Tribute, to, metal, wood, gold));
         }
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
+        public bool Restrained(byte me, byte target) => battle.Restrained(me, target);
         public int Count => battle._participantCount;
         public Span<byte> Block(int participant) => battle._aiBlocks[participant];
         public Span<byte> Participant(int participant) => battle._participants[participant];

@@ -57,6 +57,8 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
     public Func<uint, ushort, DiplomacyMessage, byte>? QuestHandler { get; set; }
     /// <summary>F000: the 2500 taken off the counter +73h of the block of the one on whom the war is declared (the block is the skirmish's; <see cref="DiplomacyState.Reputation"/> keeps the counter of the checks).</summary>
     [field: ImageDefault] public Action<byte>? WarPenalty { get; set; }   // an image older than the version 24 has none, and its rules have OldMutiny
+    /// <summary>NOT the original's, null in the port: the first does not declare war on the second because of a war of others (<see cref="Skirmish.LongPeace"/>).</summary>
+    [field: ImageDefault] public Func<byte, byte, bool>? Refuses { get; set; }
     private int _patchedType = -1;
     private bool _reacting;
     private readonly List<(byte Me, byte Them, int Offset, uint Table)> _deferred = [];
@@ -125,6 +127,7 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
     private void React(DiplomacyState state, byte me, byte them) => ReactAt(state, me, them, 0, reactionBase);
     /// <summary>EF3F with EBP = the table of reactions (LE:3 0DDB: war, E23: alliance, E6B: vassalage, EB3: peace; 72 bytes each).</summary>
     public void React(DiplomacyState state, byte me, byte them, uint table) => ReactAt(state, me, them, (int)(table - reactionBase), table);
+    private bool Calm(byte type, byte owner, byte other) => Refuses != null && data.Types[type].Handler is WarHandler or SilentWarHandler && Refuses(owner, other);
     private void ReactAt(DiplomacyState state, byte me, byte them, int tableOffset, uint table)
     {
         if (_reacting) { _deferred.Add((me, them, tableOffset, table)); return; }
@@ -135,8 +138,8 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
             int index = state.Relations[d, them] * 12 + state.Relations[d, me] * 2;
             byte first = data.Reactions[tableOffset + index], second = data.Reactions[tableOffset + index + 1];
             uint parameter = table + (uint)index;
-            if (first != 0) Send(state, first, (byte)d, me, 0, parameter);
-            if (second != 0) Send(state, second, (byte)d, them, 0, parameter);
+            if (first != 0 && !Calm(first, me, (byte)d)) Send(state, first, (byte)d, me, 0, parameter);
+            if (second != 0 && !Calm(second, them, (byte)d)) Send(state, second, (byte)d, them, 0, parameter);
         }
         _reacting = false;
         var pending = _deferred.ToArray(); _deferred.Clear();
