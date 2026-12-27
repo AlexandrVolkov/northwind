@@ -526,8 +526,6 @@ public sealed partial class Skirmish : IDisposable
         // D1BA does not compare the owners: a building held by a soldier of the participant who owns it already (two of them went in one after another) is copied inside the same chain and loses 280h of +17 like any
         // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
         if (newOwner >= SkirmishObjectPool.Owners) return false;
-        if (newOwner != unit[3]) { actor.Forge = null; actor.GradeLeft = 0; actor.Waiting = actor.Lines = null; }   // the smiths and the masons leave their work
-        actor.Turncoat = false; actor.TurncoatAim = 0;   // whoever takes him takes him as he is
         // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
         if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
         int copy = actor.PoolRecord;
@@ -538,6 +536,8 @@ public sealed partial class Skirmish : IDisposable
             if (copy < 0) return false;
             if (Rules.OldHandOver) actor.PoolRecord = copy;
         }
+        if (newOwner != unit[3]) { actor.Forge = null; actor.GradeLeft = 0; actor.Waiting = actor.Lines = null; }   // the smiths and the masons leave their work
+        actor.Turncoat = false; actor.TurncoatAim = 0;   // whoever takes him takes him as he is
         if (unit[3] != newOwner) BookOf(LedgerKind.Passed, actor, newOwner);
         if (Rules.OldPlayerMaps || Rules.OldHandOver || actor.PoolRecord < 0)
             foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;

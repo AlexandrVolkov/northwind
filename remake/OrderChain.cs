@@ -99,11 +99,13 @@ public sealed class OrderChain(SkirmishMain game, AttackMove marches)
         // What the player ordered before the chain: a walk and a fight are finished, the endless work of a worker is not waited for.
         _ => marches.Marches(a.Id) || _last.GetValueOrDefault(a.Id) switch { "Move" or "SquadMove" => a.Target == 0 && (a.Goal != null || a.Stepping), "Attack" or "SquadAttack" => a.Target != 0, _ => false },
     };
+    /// <summary>The peace may have come after the order: the chain does not break it.</summary>
+    private static bool AtWarOrBeast(Skirmish b, SkirmishActor foe) => (b.PlayerObjectClass(foe) & 3) != 2;
     private bool Give(Skirmish b, List<SkirmishActor> units, Step step)
     {
         var ids = units.Select(a => a.Id).ToList(); if (step.Kind == Kind.March) return marches.Order(ids, step.Cell);
         AttackMove.LeaveSquads(b, units);
-        if (step.Kind == Kind.Strike) return b.Find(step.Target) is { Standing: true } && b.Attack(ids, step.Target);
+        if (step.Kind == Kind.Strike) return b.Find(step.Target) is { Standing: true } foe && !b.HiddenFrom(foe, b.Rules.PlayerSlot) && AtWarOrBeast(b, foe) && b.Attack(ids, step.Target);
         if (step.Kind == Kind.Walk) return b.Move(ids, step.Cell) > 0;
         // The workers work, the others come along.
         var hands = units.Where(a => step.Kind == Kind.Mine ? a.Worker : b.CanFell(a)).Select(a => a.Id).ToList(); var rest = ids.Except(hands).ToList();

@@ -20,11 +20,60 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("back", BackChecks), ("aim", AimChecks), ("keys", KeyChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
 
+        // The settings of a map the leader leaves wait there for him (docs/remake-state.md).
+        async System.Threading.Tasks.Task BackChecks()
+        {
+            await Fresh(); int start = MapAssets.Current; string file = SkirmishMain.SlotFile("remakeback"); var home = b.PlayerCastle.Cell; var men = Enumerable.Range(0, 3).Select(k => b.SpawnForTest(0, home + new Vector2I(k, 6), 0)).ToList(); var hand = b.SpawnForTest(10, home + new Vector2I(4, 6), 0); Run(.2);
+            game.SelectOne(men[0].Id); overlay.Groups.Assign(game, 4); overlay.Rally.Set(b.PlayerCastle, home + new Vector2I(6, 6)); Check(overlay.Chain.Patrol([men[2].Id], men[2].Cell + new Vector2I(6, 5)), "A patrol"); game.FocusWorld(b.PlayerCastle.Position); overlay.UsePlace(1, true); b.Stop([hand.Id]);
+            var smithy = b.SpawnForTest(12, home + new Vector2I(12, 8), 0); smithy.Smithy = true; var barracks = b.SpawnForTest(3, home + new Vector2I(-12, 8), 0); b.SetResources(new(9000, 9000, 9000, 60)); Run(.1); 
+            bool foot = b.Forge(smithy, UpgradeKind.FootAttack), walls = b.Forge(smithy, UpgradeKind.Walls), learns = b.Learn(barracks, SkillKind.Shields); Check(foot && walls && learns, $"The smith and the teacher have work ({foot} {walls} {learns}, {smithy.Standing} {smithy.ConstructionRemaining} {barracks.Standing} {barracks.ConstructionRemaining})"); var goal = overlay.Rally.Of(b.PlayerCastle.Id); Check(goal != null, "A rally point");
+            var gone = b; Check(game.TravelTo(2) && game.Battle != gone, "The leader leaves"); overlay._Process(.01); Check(overlay.Groups.Members(game.Battle, 4).Count == 0 && !overlay.UsePlace(1, false), "Nothing of it on the other map"); game.Battle.FrameBudgetMs = 0;
+            int me = game.Battle.Rules.PlayerSlot; game.Battle.SetUpgradeForTest(me, UpgradeKind.FootAttack, 1); game.Battle.TeachForTest(me, SkillKind.Shields);
+            try
+            {
+                Check(game.SaveGame(file, "Место"), "A save there");
+                foreach (bool loaded in new[] { false, true })
+                {
+                    if (loaded) { Check(game.LoadGame(file) && MapAssets.Current == 2, "The save is loaded"); overlay._Process(.01); overlay.ShowSummary(false); }
+                    Check(game.TravelTo(start), "He is back"); b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; string way = loaded ? " after a load" : "";
+                    Check(overlay.Groups.Members(b, 4).Select(a => a.Id).SequenceEqual([men[0].Id]) && overlay.Rally.Of(b.PlayerCastle.Id) == goal && overlay.Chain.Patrols(men[2].Id), $"The group, the rally point and the patrol are there{way}"); Check(overlay.UsePlace(1, false), $"the place of the camera too{way}"); overlay._Process(.01);
+                    var forge = b.Find(smithy.Id)!; var left = forge.Forge!.Where(k => k != 0xff).ToArray(); Check(b.UpgradeLevel(me, UpgradeKind.FootAttack) == 1 && left.SequenceEqual([(byte)UpgradeKind.Walls]) && Skirmish.LessonOf(b.Find(barracks.Id)!) == null && b.HasLearned(me, SkillKind.Shields), $"What he has learned elsewhere is not made twice{way} ({string.Join(" ", left)})");
+                    Check(b.Journal.Any(e => e.Op == "Outrun"), $"and its price is back{way}");
+                }
+            }
+            finally { System.IO.File.Delete(file); }
+            // The passage is the last thing here: the next part begins anew.
+            MapAssets.Current = start;
+        }
+        // Whom the units strike by themselves (docs/target-choice.md).
+        async System.Threading.Tasks.Task AimChecks()
+        {
+            await Fresh(); int me = b.Rules.PlayerSlot; Run(.1); Check(b.CarefulAim, "The careful aim is on"); var at = b.PlayerCastle.Cell + new Vector2I(4, 6); var own = b.SpawnForTest(0, at, 0); var other = b.SpawnForTest(0, at + new Vector2I(3, 0), 1); Run(.1); byte them = other.Record[3];
+            var hostile = b.Diplomacy.Hostile.ToArray(); void War(bool on) { if (on) { b.Diplomacy.Hostile[me] |= 1u << them; b.Diplomacy.Hostile[them] |= 1u << me; } else { b.Diplomacy.Hostile[me] &= ~(1u << them); b.Diplomacy.Hostile[them] &= ~(1u << me); } }
+            War(true); Check(overlay.Marches.IsFoe(b, other), "An enemy is a foe of the march"); War(false); other.Target = own.Id; Check(!b.Diplomacy.AtWar(me, them) && !overlay.Marches.IsFoe(b, other), "A neighbour at peace is none, whatever he had in mind before"); other.Target = 0;
+            // A volley ends with the war.
+            War(true); b.TeachForTest(me, SkillKind.Volley); var bow = b.SpawnForTest(1, at + new Vector2I(0, 3), 0); bow.Record[0x16] = 127; other.Record[0x19] = 120; other.Record[0x1a] = 120; b.Attack([bow.Id], other.Id); Run(10, () => bow.VolleyLeft > 0); int left = bow.VolleyLeft; War(false); b.Stop([bow.Id]); Run(.6); Check(left > 0 && bow.VolleyLeft == 0, $"A volley ends with the war ({left}, {bow.VolleyLeft}, {b.Diplomacy.AtWar(me, them)})"); hostile.CopyTo(b.Diplomacy.Hostile, 0);
+            // The journal knows a fence from a bridge.
+            b.LineIndex = 5; b.BuildBridge(at, at + new Vector2I(4, 0)); var line = b.Journal[^1]; b.LineIndex = 7; b.Replay([line]); Check(line.Op == "BuildBridge" && b.LineIndex == 5, "A fence is repeated as a fence"); b.LineIndex = 7;
+        }
+        // A window keeps the keys and the clicks from the map (docs/remake-keys.md).
+        async System.Threading.Tasks.Task KeyChecks()
+        {
+            await Fresh(); var men = new[] { b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(3, 6), 0), b.SpawnForTest(10, b.PlayerCastle.Cell + new Vector2I(4, 6), 0) }; Run(.1); void Press(Key key, bool ctrl = false) => overlay._UnhandledInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true, CtrlPressed = ctrl });
+            game.SelectOne(men[0].Id); overlay.ToggleJournal(); Press(Key.F6); Press(KeySettings.Of("M")); Press(Key.Key1, true); Check(overlay.JournalPage != null && !overlay.Alarm.On && game.PendingOrder == 0 && overlay.Groups.Members(b, 1).Count == 0, "Behind the journal no key gives an order"); Press(KeySettings.Of("journal")); Check(overlay.JournalPage == null, "its own key closes it"); Press(KeySettings.Of("M")); Check(game.PendingOrder == 2, "and the keys are back"); game.CancelOrder();
+            bool fog = game.ShowFog; Press(Key.F4, true); Check(game.ShowFog == fog, "Ctrl+F4 opens nothing"); string? why = KeySettings.Bind("graphics", Key.Y) ?? KeySettings.Bind("graphics", Key.F12); Check(why == null && KeySettings.Of("graphics") == Key.F12 && KeySettings.ByNames, $"F12 can be given back ({why})");
+            foreach (bool grid in new[] { false, true })
+            {
+                KeySettings.Use(grid); ControlGroups.SelectUnits(game, [.. men.Select(a => a.Id)]); var card = overlay.Panel.Commands.Card(); var letters = card.Where(c => c.Key != "").Select(c => c.Key).ToList();
+                Check(letters.Distinct().Count() == letters.Count && card.Select(c => c.Cell).Distinct().Count() == card.Count, $"Soldiers and workers together: every order has its letter and its place ({string.Join(" ", card.Select(c => $"{c.Cell}{c.Key}"))})");
+            }
+            KeySettings.Use(false); await Frames(1);
+        }
         // 38, 39: the workers and the mine.
         async System.Threading.Tasks.Task WorkChecks()
         {

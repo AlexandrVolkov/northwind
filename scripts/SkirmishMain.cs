@@ -157,8 +157,9 @@ public partial class SkirmishMain : Node2D
         void Arrive()
         {
             StopAmbient();   // 14201 (327D)
+            string? extra = KeepMapExtra?.Invoke();
             bool newClock = Battle.ArrivalClock != null || Battle.ArrivalFile == null;   // false: a save of the version 5, the map he leaves began its time anew
-            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map, image: true)))); Battle = null!;   // the record (place, 0x11) of FAB4
+            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map, image: true) with { Extra = extra })), extra); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
             if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, forged, taught, tribute, gift, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
             Restart();
@@ -179,7 +180,7 @@ public partial class SkirmishMain : Node2D
     public byte[] CrossingMessages { get; private set; } = [];
     /// <summary>The maps the leader has left, by their places: the world itself and its save (null world: known only from a loaded save, replayed on the return).</summary>
     private readonly Dictionary<(int X, int Y), LeftWorld> _left = [];
-    private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
+    private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save, string? Extra = null);
     /// <summary>The places whose worlds are kept.</summary>
     public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
     /// <summary>The world of a place the leader has left; null: it is known only from a loaded save.</summary>
@@ -188,15 +189,16 @@ public partial class SkirmishMain : Node2D
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
     private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, byte[] forged, byte[] taught, int tribute, byte gift, uint? now)
     {
-        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false; WorldReopened?.Invoke(Battle);
+        var kept = left.World == null ? SkirmishSave.Unpack(left.Save.Saved) : null; Battle = left.World ?? RestoreSkirmish(kept!); _leaderRecorded = false; WorldReopened?.Invoke(Battle);
         Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
-        Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute); Battle.TakeGift(gift);
+        var known = Battle.SmithyState(); Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.DropOutrun(known); Battle.TakeTributeWait(tribute); Battle.TakeGift(gift);
         // 335B..3361: [1CA9] kept over the loading less the one of the map; nothing when it is not above it. A save of the version 5 has no common clock: there the campaign counts the updates, two world steps each.
         uint saved = Battle.Clock.Time, away = now is { } time ? time > saved ? time - saved : 0 : 2 * unchecked(Campaign.Counter - left.Save.Counter);
         int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
         var arrived = Battle.Return((byte)nx, (byte)ny, away, Campaign.Regions.AsSpan(region, OriginalCampaignRegions.Region).ToArray(), ProjectSettings.GlobalizePath(CampaignSavePath));
-        BeginBattle();
+        Battle.TakeTributeWait(tribute);   // the collections of the time away have been counted on the other map
+        BeginBattle(); MapExtraLoaded?.Invoke(left.Extra ?? kept?.Extra);
         Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
         if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {MapAssets.Current}: предводитель вернулся.");
         if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
@@ -331,6 +333,9 @@ public partial class SkirmishMain : Node2D
     /// <summary>A line kept in every save of F5, F8 and the autosaves, and the same line after a load (null: the save has none). Both are null in the port.</summary>
     public Func<string>? KeepExtra { get; set; }
     public Action<string?>? ExtraLoaded { get; set; }
+    /// <summary>The same for the save of a map the leader leaves, and when he is back there. Null in the port.</summary>
+    public Func<string>? KeepMapExtra { get; set; }
+    public Action<string?>? MapExtraLoaded { get; set; }
     /// <summary>The world of a map the leader comes back to, before it catches up with the time that passed elsewhere. Null in the port.</summary>
     public Action<Skirmish>? WorldReopened { get; set; }
     /// <summary>The line of the last load: the scene may load a save before anybody listens.</summary>

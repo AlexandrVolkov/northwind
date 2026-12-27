@@ -30,12 +30,12 @@ public sealed partial class Skirmish
         if (actor.Hero)
         {   // 10756: [1EC6] = 1 at once, and the frame runs to its end without him
             try { if (CampaignEpisode.Load().MapAt(to.PlaceX, to.PlaceY) == 0 || !SendToMap(actor, (byte)to.PlaceX, (byte)to.PlaceY, to.X, to.Y, dos)) return false; WriteTree(dos); } finally { dos.Close(); }
-            LeaveWorld(actor); EndLeaving(actor); LeaderExit = true; LeaderSent = ((byte)to.PlaceX, (byte)to.PlaceY); return true;
+            LeaveWorld(actor, CampaignEpisode.Load().MapAt(to.PlaceX, to.PlaceY)); EndLeaving(actor); LeaderExit = true; LeaderSent = ((byte)to.PlaceX, (byte)to.PlaceY); return true;
         }
         try { if (SendRecord(actor.Record, (byte)to.PlaceX, (byte)to.PlaceY, to.X, to.Y, dos, actor) == null) return false; } finally { dos.Close(); }
-        LeaveWorld(actor); EndLeaving(actor); Log($"{actor.Source.TemplateName}: {Gender(actor.Source.TemplateName, ("ушёл", "ушла", "ушли"))} на соседнюю карту и ждёт там предводителя."); return true;
+        LeaveWorld(actor, CampaignEpisode.Load().MapAt(to.PlaceX, to.PlaceY)); EndLeaving(actor); Log($"{actor.Source.TemplateName}: {Gender(actor.Source.TemplateName, ("ушёл", "ушла", "ушли"))} на соседнюю карту и ждёт там предводителя."); return true;
     }
-    internal bool SendAheadForTest(SkirmishActor actor, byte x, byte y, uint px, uint py, ISaveDos dos) { if (!SendToMap(actor, x, y, px, py, dos)) return false; LeaveWorld(actor); return true; }
+    internal bool SendAheadForTest(SkirmishActor actor, byte x, byte y, uint px, uint py, ISaveDos dos) { if (!SendToMap(actor, x, y, px, py, dos)) return false; LeaveWorld(actor, CampaignEpisode.Load().MapAt(x, y)); return true; }
     /// <summary>933C → 95D3 → A4DF in the turn of the sending: the bit 80h leads to A5A9, the first count of the record that is left; then the tail 434D..4384.</summary>
     private void EndLeaving(SkirmishActor actor)
     {
@@ -43,9 +43,9 @@ public sealed partial class Skirmish
         OriginalDeathRules.Step(actor.Record, actor.Parameters, new OldRecordDeath(this, actor)); Tail(actor.Record, 0);
     }
     /// <summary>10771..10789 on the side of the port: the cells of the object are free, its record is dead; the next object pass takes it out of the chain (<see cref="DetachDeparted"/>).</summary>
-    private void LeaveWorld(SkirmishActor actor)
+    private void LeaveWorld(SkirmishActor actor, int map = 0)
     {
-        BookOf(LedgerKind.Left, actor); Occupancy.ClearReference(actor.Id); actor.Route.Clear();
+        BookOf(LedgerKind.Left, actor, map); Occupancy.ClearReference(actor.Id); actor.Route.Clear();
         actor.Record[0x19] = 0; actor.Stepping = false; actor.Dying = false; actor.Removed = true; actor.Target = 0; actor.Goal = actor.ResumeGoal = null;
         if (Rules.OldHandOver) { _departed.Add(actor); return; }
         LeaveRecord(actor, actor.Record); actor.PoolRecord = PoolDetached;   // 1077D..10789: the same bits as D298..D2A4, the record counts itself out (A5A9)

@@ -9,6 +9,8 @@ public sealed class Gates(SkirmishMain game)
     public List<SkirmishActor> All() => [.. game.Battle.Actors.Where(a => a is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } && a.Source.TemplateName == "Ворота")];
     public bool AllShut => All() is { Count: > 0 } gates && gates.TrueForAll(g => g.GateMode == Shut);
     private void Set(int mode) { foreach (var gate in All()) if (gate.GateMode != mode) game.Battle.SetGateMode(gate, mode); }
+    public List<RemakeState.Gate> Keep() => _battle == game.Battle ? [.. _before.Select(g => new RemakeState.Gate(g.Key, g.Value))] : [];
+    public void Restore(List<RemakeState.Gate> kept) { _battle = game.Battle; _before.Clear(); foreach (var gate in kept) _before[gate.Id] = gate.Mode; }
     /// <summary>The button and the key: shuts them, or opens them when all are shut.</summary>
     public string? Toggle()
     {

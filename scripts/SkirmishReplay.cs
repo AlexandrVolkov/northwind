@@ -75,7 +75,7 @@ public sealed partial class Skirmish
                     case "OrderCapture": For(u => OrderCapture(u, (uint)e.Ints[0])); break;
                     case "OrderLeaderBuild": For(u => OrderLeaderBuild(u, new Vector2I(e.Ints[0], e.Ints[1]))); break;
                     case "OrderDig": For(u => OrderDig(u, new Vector2I(e.Ints[0], e.Ints[1]))); break;
-                    case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
+                    case "BuildBridge": if (e.Ints.Length > 4) LineIndex = e.Ints[4]; BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
                     case "Repair": For(b => StartRepair(b, e.Ints[0] != 0)); break;
                     case "Tribute": CollectTribute(); break;
                     case "Trade": Trade(e.Ints[0] != 0, e.Ints[1] != 0, e.Ints[2]); break;
@@ -94,10 +94,12 @@ public sealed partial class Skirmish
                     case "AutoGrades": SetAutoGrades(e.Ints[0]); break;
                     case "LateRepair": SetLateRepair(e.Ints[0] != 0); break;
                     case "RoundShots": SetRoundShots(e.Ints[0] != 0); break;
+                    case "CarefulAim": SetCarefulAim(e.Ints[0] != 0); break;
                     case "SlowMood": SetSlowMood(e.Ints[0] != 0); break;
                     case "LongPeace": SetLongPeace(e.Ints[0] != 0); break;
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
+                    case "Outrun": DropOutrun(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Learn": For(b => Learn(b, (SkillKind)e.Ints[0])); break;
                     case "LearnCancel": For(b => CancelLesson(b)); break;
                     case "Skill": UseSkill(e.Ids, (SkillKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2]), (uint)e.Ints[3]); break;
@@ -109,7 +111,7 @@ public sealed partial class Skirmish
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;
-                    case "Research": For(b => StartResearch(b, ResearchRows().First(r => r.Id == e.Ints[0]))); break;
+                    case "Research": For(b => { if (ResearchRows().FirstOrDefault(r => r.Id == e.Ints[0]) is { } row) StartResearch(b, row); }); break;
                     case "QuickLab": TakeQuickLab(); break;
                     case "OpenDoors": TakeOpenDoors(); break;
                     case "WarySites": TakeWarySites(); break;

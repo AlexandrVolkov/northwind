@@ -38,7 +38,7 @@ public sealed class Statistics(SkirmishMain game, Action<LedgerLine> listener)
     /// <summary>How many the unit or the tower has killed, on the maps it was on before too.</summary>
     public int KillsOf(SkirmishActor actor) => Counts.Kills.GetValueOrDefault(MapAssets.Current)?.GetValueOrDefault(actor.Id) ?? 0;
     /// <summary>A man on his way to another map: the ids there are others, the kind and the experience tell who he is.</summary>
-    public sealed record Traveller(string File, int Index, int Experience, bool Hero, int Kills, string? Name = null);
+    public sealed record Traveller(string File, int Index, int Experience, bool Hero, int Kills, string? Name = null, int Map = 0, bool ByOrder = false);
     // ---- the veterans ----
     private Dictionary<uint, string> NamesHere => Counts.Names.TryGetValue(_map, out var known) ? known : Counts.Names[_map] = [];
     /// <summary>The name of the veteran; null: he has none.</summary>
@@ -55,8 +55,8 @@ public sealed class Statistics(SkirmishMain game, Action<LedgerLine> listener)
     private void Come()
     {
         if (_there == null) return; var fresh = game.Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !_there.Contains(a.Id)).ToList(); _there = null;
-        foreach (var man in Counts.Way.ToList())
-            if (fresh.Find(a => a.Hero == man.Hero && a.Source.TemplateFile == man.File && a.Source.TemplateIndex == man.Index && (man.Hero || a.Record[0x16] == man.Experience)) is { } same) { if (man.Kills > 0) Kills[same.Id] = man.Kills; if (man.Name != null) NamesHere[same.Id] = man.Name; fresh.Remove(same); Counts.Way.Remove(man); }
+        foreach (var man in Counts.Way.Where(m => m.Map == 0 || m.Map == MapAssets.Current).ToList())
+            if (fresh.Find(a => a.Hero == man.Hero && a.Source.TemplateFile == man.File && a.Source.TemplateIndex == man.Index && (man.Hero || a.Record[0x16] == man.Experience)) is { } same) { if (man.Kills > 0) Kills[same.Id] = man.Kills; if (man.Name != null) NamesHere[same.Id] = man.Name; if (man.ByOrder) foreach (var kind in Skirmish.SkillsOf(same).Where(Skirmish.SkillHasAuto)) game.Battle.SetSkillAuto([same.Id], kind, false); fresh.Remove(same); Counts.Way.Remove(man); }
     }
     private void Attach(Skirmish battle) { _battle = battle; _map = MapAssets.Current; _rebel = -1; _elapsed = battle.Elapsed; battle.Booked = listener; }
     public void Tick(double delta)
@@ -93,7 +93,7 @@ public sealed class Statistics(SkirmishMain game, Action<LedgerLine> listener)
             case LedgerKind.MutinyBegins: _rebel = line.Slot; of.Add(Row.Mutiny, -line.Metal, -line.Wood, -line.Gold); Of(line.Other).Add(Row.Gifts, line.Metal, line.Wood, line.Gold); break;
             case LedgerKind.MutinyEnds: _rebel = -1; break;
             case LedgerKind.Made: of.Count(NameOf(line.Actor!), 0); break;
-            case LedgerKind.Left: bool killer = Kills.Remove(line.Actor!.Id, out int done), named = NamesHere.Remove(line.Actor!.Id, out string? bore); if (of.Mine && (killer || named)) { var a = line.Actor; Counts.Way.Add(new(a.Source.TemplateFile, a.Source.TemplateIndex, a.Record[0x16], a.Hero, done, bore)); } break;
+            case LedgerKind.Left: bool killer = Kills.Remove(line.Actor!.Id, out int done), named = NamesHere.Remove(line.Actor!.Id, out string? bore); if (of.Mine && (killer || named || line.Actor.SkillByOrder)) { var a = line.Actor; Counts.Way.Add(new(a.Source.TemplateFile, a.Source.TemplateIndex, a.Record[0x16], a.Hero, done, bore, line.Other, a.SkillByOrder)); } break;
             case LedgerKind.Slain: if (Living(line.Actor!)) { of.Slain++; var kills = Kills; uint by = (uint)line.Other; int n = kills[by] = kills.GetValueOrDefault(by) + 1; if (of.Mine && NamesHere.GetValueOrDefault(by) is { } hero) { if (line.Actor!.Hero) Told?.Invoke($"{hero} сразил предводителя врагов", line.Actor.Position); if (Array.IndexOf(Veterans.Deeds, n) >= 0) Told?.Invoke($"{hero}: на счету уже {n} врагов", line.Actor.Position); } } break;
             case LedgerKind.Lost or LedgerKind.Demolished or LedgerKind.Passed: Lose(of, line); break;
         }
