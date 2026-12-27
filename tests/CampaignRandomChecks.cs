@@ -1,0 +1,157 @@
+using Godot;
+using Northwind;
+using System.Text.Json;
+
+public partial class TestRunner
+{
+    private void CampaignRandomChecks()
+    {
+        static int Option(string key, int fallback) => int.Parse(System.Environment.GetEnvironmentVariable(key) ?? fallback.ToString());
+        bool full = Option("RANDOM_LONG", 0) == 1;
+        int count = Option("RANDOM_COUNT", full ? 20 : 1), ticks = Option("RANDOM_TICKS", full ? 10000 : 200);
+        int first = Option("RANDOM_SEED", 1), only = Option("RANDOM_MAP", 0);
+        if (ticks < 2 || count < 1 || only is < 0 or > 10) throw new ArgumentOutOfRangeException();
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+        var fresh = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+        using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/player-maps.json");
+        int previous = MapAssets.Current;
+        try
+        {
+            for (int map = 1; map <= 10; map++)
+            {
+                if (only != 0 && only != map) continue;
+                MapAssets.Current = map;
+                string scene = map == 1 ? "town" : map == 10 ? "road" : "stand";
+                var row = fixture.RootElement.GetProperty("rows").EnumerateArray().Single(r =>
+                    r.GetProperty("map").GetInt32() == map && r.GetProperty("scene").GetString() == scene);
+                int owner = row.GetProperty("owner").GetInt32();
+                for (int n = 0; n < count; n++)
+                {
+                    int seed = checked(first + n);
+                    GD.Print($"C143 start map={map} seed={seed} ticks={ticks}");
+                    var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+                    using var b = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, templates,
+                        SkirmishMain.CampaignRules(scenario, owner)) { ImprovedAi = false, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
+                    SkirmishMain.StartTweaks(b);
+                    foreach (var a in row.GetProperty("actors").EnumerateArray())
+                    {
+                        int slot = a.GetProperty("slot").GetInt32();
+                        b.SpawnForTest(a.GetProperty("k").GetInt32(), new(a.GetProperty("x").GetInt32(), a.GetProperty("y").GetInt32()),
+                            b.TeamOfSlot(slot), a.GetProperty("army").GetInt32() == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT");
+                    }
+                    b.Recording = true;
+                    var watch = new SoakWatch(b);
+                    Skirmish? twin = null;
+                    var orders = new List<string>();
+                    int tick = 0, continued = 0;
+                    int checkpoint = ticks / 2, horizon = Math.Min(1000, ticks - checkpoint);
+                    void Compare()
+                    {
+                        string diff = WorldImage.Differ(b, twin!);
+                        if (diff != "") throw new InvalidOperationException($"image {diff}");
+                    }
+                    try
+                    {
+                        for (; tick < ticks && b.Outcome == ""; tick++)
+                        {
+                            if (tick == checkpoint)
+                            {
+                                twin = WorldImage.Read(WorldImage.Write(b), fresh) ?? throw new InvalidDataException("image");
+                                Compare();
+                            }
+                            if (tick % 25 == 0)
+                            {
+                                int key = unchecked(seed * 100003 + map * 1009 + tick);
+                                string order = RandomOrder(b, key);
+                                orders.Add($"{tick}:{order}");
+                                if (twin != null && RandomOrder(twin, key) != order) throw new InvalidOperationException("order divergence");
+                            }
+                            long before = b.UpdatesRun;
+                            watch.Step(tick, () => b.Advance(1 / b.Rules.TicksPerSecond));
+                            if (b.UpdatesRun == before && b.Outcome == "") throw new InvalidOperationException("clock stalled");
+                            if (twin != null)
+                            {
+                                twin.Advance(1 / twin.Rules.TicksPerSecond);
+                                continued++;
+                                if (continued % 100 == 0 || continued == horizon || b.Outcome != "") Compare();
+                                if (continued == horizon) { twin.Dispose(); twin = null; }
+                            }
+                            if (tick % 40 == 39 || tick == ticks - 1)
+                            {
+                                foreach (var a in b.Actors)
+                                    if (a.Alive && a.Record[3] >= b.ParticipantCount) throw new InvalidOperationException($"owner {a.Id} {a.Record[3]}");
+                                foreach (var pair in watch.Findings)
+                                    if (pair.Value.Count > 0) throw new InvalidOperationException($"{pair.Key}: {pair.Value[0]}");
+                            }
+                        }
+                        GD.Print($"C143 end map={map} seed={seed} tick={tick} compared={continued} outcome={b.Outcome} orders={string.Join(";", orders)}");
+                        Check(continued == horizon, $"C143 incomplete continuation {continued}/{horizon}");
+                    }
+                    catch (Exception error)
+                    {
+                        throw new InvalidOperationException($"C143 map={map} seed={seed} tick={tick} orders={string.Join(";", orders)}", error);
+                    }
+                    finally { twin?.Dispose(); }
+                }
+            }
+        }
+        finally { MapAssets.Current = previous; }
+    }
+
+    private static string RandomOrder(Skirmish b, int key)
+    {
+        var rng = new Random(key);
+        if (b.CurrentDialog() is { Answers.Count: > 0 } line)
+        {
+            byte answer = line.Answers[rng.Next(line.Answers.Count)].Type;
+            b.AnswerDialog(line, answer);
+            return $"answer {line.Speaker} {answer}";
+        }
+        var own = b.Actors.Where(a => a.Team == 0 && a.Standing && !a.Removed).ToArray();
+        var units = own.Where(a => !a.Structure).ToArray();
+        if (units.Length == 0) return "empty";
+        var actor = units[rng.Next(units.Length)];
+        var foes = b.Actors.Where(a => a.Standing && b.Attackable(a) && (a.VisibleTo & (1 << b.Rules.PlayerSlot)) != 0).ToArray();
+        var worker = units.FirstOrDefault(a => a.Worker);
+        var castle = own.FirstOrDefault(a => a.Structure && a.Record[14] == 2);
+        Vector2I Near(Vector2I cell) => new(Math.Clamp(cell.X + rng.Next(-9,10), 1, b.Map.Width-2),
+            Math.Clamp(cell.Y + rng.Next(-9,10), 1, b.Map.Height-2));
+        var point = Near(actor.Cell);
+        if (b.Hero.Standing && b.GroundItems.FirstOrDefault(a => a.Standing &&
+            (a.VisibleTo & (1 << b.Rules.PlayerSlot)) != 0) is {} item && rng.Next(5) == 0)
+            return $"pickup-move {item.Id} {b.Move([b.Hero.Id],item.Cell)}";
+        switch (rng.Next(11))
+        {
+            case 0 when foes.Length > 0:
+                var enemy = foes[rng.Next(foes.Length)];
+                return $"attack {actor.Id} {enemy.Id} {b.Attack([actor.Id], enemy.Id)}";
+            case 1 when foes.FirstOrDefault(a => a.Structure) is {} fort:
+                return $"capture {actor.Id} {fort.Id} {b.OrderCapture(actor, fort.Id)}";
+            case 2 when worker != null:
+                for (int i=0;i<32;i++)
+                {
+                    var tree = Near(worker.Cell);
+                    if (b.Harvestable(tree)) return $"wood {worker.Id} {tree} {b.GatherTimber([worker.Id], tree)}";
+                }
+                break;
+            case 3 when worker != null && own.FirstOrDefault(a => a.Structure && Skirmish.IsMine(a)) is {} mine:
+                return $"mine {worker.Id} {mine.Id} {b.WorkMine([worker.Id],mine.Id)}";
+            case 4 when castle != null:
+                var site = Near(castle.Cell);
+                return $"mill {site} {b.BuildMill(site) != null}";
+            case 5 when castle != null && b.Available(10):
+                return $"hire {b.OrderUnit(castle,10) && b.StartProduction(castle)}";
+            case 6 when castle != null && b.RecruitmentCount > 0:
+                return $"cancel {b.CancelOrderAt(castle,0)}";
+            case 7 when own.FirstOrDefault(a => a.Structure && a.Health < a.Record[26]) is {} hurt:
+                return $"repair {hurt.Id} {b.StartRepair(hurt)}";
+            case 8 when own.FirstOrDefault(a => a.Structure && a != castle) is {} building:
+                return $"demolish {building.Id} {b.Demolish(building)}";
+            case 9 when units.Length > 1:
+                var squad = b.SelectBox(actor.Cell, units[rng.Next(units.Length)].Cell).Squad;
+                if (squad != 0) return $"group {squad} {point} {b.SquadMove(squad,point)}";
+                break;
+        }
+        return $"move {actor.Id} {point} {b.Move([actor.Id],point)}";
+    }
+}
