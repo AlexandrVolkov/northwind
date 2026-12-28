@@ -1702,3 +1702,15 @@
 
 
 
+
+## G178: Панель и окна на разных экранах — 2026-12-28
+Коммиты: (текущий коммит)
+Сделано: создан отчёт [docs/remake-screens.md](remake-screens.md) по 7 размерам окна (`1280×720` = `DisplaySettings.Minimum`, `1366×768`, `1920×1080`, `1920×1200`, `2560×1440`, `3440×1440`, `3840×2160`) × 3 размерам панели (`80 %`, `100 %`, `120 %`), все прямоугольники посчитаны в экранных пикселях по формулам `remake/RemakePanel.cs` (`Arrange`, `Drop`, `ToScreen`, `ToLayout`, `S`) и ширине шрифтов `remake/art/alegreya-sans-cyrillic-{500,800}.woff2`.
+Доказательства: прямой расчёт по формулам `RemakePanel`, `HousesPage`, `TradePanel`, `WorkStrip`, `Adviser`, `Unrest`, `TributePanel`, `SkillPanel`, `SettingsPages`, `JournalPages`, `TrekPage`, `BribePage`, `CountPages`, `KeyBoard`, `ItemWords`, `InfoPages` и `DisplaySettings.Minimum`. Миникарта (`MiniRect`, `DrawMap`, `ClickMap`) проверена на всех 21 сочетаниях — рисунок и щелчок сходятся везде.
+Проверки: `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+Находки для Claude (все — только ремейк):
+- `L01` (критично): при `120 %` (`Drop = −180`) на всех 7 экранах верхняя полоса `ReturnBox` (`layout.Y ∈ [202, 380]` → `sy / Unit ∈ [22, 200]`) не ловит щелчки (`ToLayout` не вычитает `Drop` при `sy / Unit ≤ 200`) и перекрывает `MenuRect`/`GoodsRect`; в числе заблокированных — `SizeRect` (нельзя вернуться со `120 %` на `100 %`).
+- `L02`–`L03` (критично): `HousesPage` и `TradePanel` пересекают границу `Y = 200` — при `80 %` и `120 %` на всех 7 экранах нижняя часть (`LevelRect`, `HouseRow(0..9)`, `TradeRow(3)`) отрывается от рамки, а при `120 %` улетает поверх `GoodsRect` в мёртвую зону щелчка (`TradeRow(2)` теряет кликабельность в нижней половине на обоих размерах).
+- `L04`: `WorkStrip` `WorkRect(2..4)` при `120 %` уходят в `sy / Unit ≤ 200` (не нажимаются); `WorkAt` режет `p.X > 300`, обрезая 5-й столбец (`place ≥ 20`).
+- `L05`–`L11`: `AdviceRect` перекрывает `HousesRect` (и теряет щелчок) на всех 21 сочетаниях; подсказки `TributePanel`/`Unrest` конфликтуют с `TradeBox`/`HousesRect`; при `120 %` `TabRect(6..8)` залезают под `CardRect`, `KeyBoard` закрывает миникарту/умения/карточку, `DrawHalt` перекрывает `TributeRect`/`TradeBox`, `DrawItemWords` на `1920×1200` перекрывает `SkillRect(0)` и `CardRect`; сообщения `DrawMap` залезают на `HousesButton`/`AutoButton`; `DrawTip` рвётся и прыгает через `Y = 200`.
+- `L12`: шрифты `< 12 px` на `1280×720` (`80 %`: кегли `15–21` → `8–11 px`; `100 %`: `15–17` → `10–11 px`) и `1366×768` (`80 %`: `15–20` → `9–11 px`; `100 %`: `15–16` → `11 px`).
