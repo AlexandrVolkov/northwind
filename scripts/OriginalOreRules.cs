@@ -58,8 +58,8 @@ public static class OriginalOreRules
         worker[0x0e] = EmptyWorker; Initialize(worker, emptyTemplate, 0x3f, random);
     }
 
-    /// <summary>B47F..B502 for one update of a working mine. Visitor is the C4CD fixed-entry result.</summary>
-    public static OreExtraction Extract(Span<byte> mine, byte radius, byte tick, Span<byte> visitor, OreGrant grant, OreDepletion deplete)
+    /// <summary>B47F..B502 for one update of a working mine. Visitor is the C4CD fixed-entry result. <paramref name="mark"/>: the ore of one marked cell of the map, 2048 in the original (its shift by 11).</summary>
+    public static OreExtraction Extract(Span<byte> mine, byte radius, byte tick, Span<byte> visitor, OreGrant grant, OreDepletion deplete, uint mark = 2048)
     {
         uint stock = U32(mine, 0x24);
         if (stock == 0)
@@ -79,7 +79,7 @@ public static class OriginalOreRules
         if (!grant(visitor, mine[0x23])) { mine[0x17] &= 0xbf; return OreExtraction.Refused; }
         uint left = stock >= 100 ? stock - 100 : 0;
         BinaryPrimitives.WriteUInt32LittleEndian(mine[0x24..], left);
-        if ((stock >> 11) != (left >> 11)) deplete(mine[0x23], radius);
+        if (stock / mark != left / mark) deplete(mine[0x23], radius);
         mine[0x17] &= 0xbf; return OreExtraction.Granted;
     }
 
