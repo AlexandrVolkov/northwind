@@ -21,6 +21,8 @@ public interface IEnemySearchWorld
     byte TerrainClass(ReadOnlySpan<byte> record);
     /// <summary>EDD5: first contact with another settlement.</summary>
     void Contacted(FirstContact contact);
+    /// <summary>Not the original (<see cref="RoundReach"/>): the shooters reach a circle.</summary>
+    bool Round => false;
 }
 
 /// <summary>Enemy search LE:1 D895 used by idle (82C3/8D3E, sight radius) and moving (8E81, attack range) units.</summary>
@@ -88,6 +90,7 @@ public static class OriginalTargetRules
             }
             if ((flags & 0x400000) == 0 && (hostile & bit) == 0) { others++; continue; }
             if ((flags & 0x8020) != 0) continue;
+            if (moving && world.Round && RoundReach.Shoots(template) && RoundReach.Cells(RoundReach.Gap(unit, record, template, targetTemplate)) > radius) continue;
             enemies++;
             if (((template[0x74] >> (record[0x0d] & 3)) & 1) == 0) continue;
             if (template[0x71] <= targetTemplate[0x44]) continue;

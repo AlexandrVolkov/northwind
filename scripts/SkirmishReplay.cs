@@ -75,7 +75,7 @@ public sealed partial class Skirmish
                     case "OrderCapture": For(u => OrderCapture(u, (uint)e.Ints[0])); break;
                     case "OrderLeaderBuild": For(u => OrderLeaderBuild(u, new Vector2I(e.Ints[0], e.Ints[1]))); break;
                     case "OrderDig": For(u => OrderDig(u, new Vector2I(e.Ints[0], e.Ints[1]))); break;
-                    case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
+                    case "BuildBridge": if (e.Ints.Length > 4) LineIndex = e.Ints[4]; BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
                     case "Repair": For(b => StartRepair(b, e.Ints[0] != 0)); break;
                     case "Tribute": CollectTribute(); break;
                     case "Trade": Trade(e.Ints[0] != 0, e.Ints[1] != 0, e.Ints[2]); break;
@@ -92,9 +92,14 @@ public sealed partial class Skirmish
                     case "Improve": For(b => Improve(b)); break;
                     case "CancelImprove": For(b => CancelImprove(b)); break;
                     case "AutoGrades": SetAutoGrades(e.Ints[0]); break;
+                    case "LateRepair": SetLateRepair(e.Ints[0] != 0); break;
+                    case "RoundShots": SetRoundShots(e.Ints[0] != 0); break;
+                    case "CarefulAim": SetCarefulAim(e.Ints[0] != 0); break;
                     case "SlowMood": SetSlowMood(e.Ints[0] != 0); break;
+                    case "LongPeace": SetLongPeace(e.Ints[0] != 0); break;
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
+                    case "Outrun": DropOutrun(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Learn": For(b => Learn(b, (SkillKind)e.Ints[0])); break;
                     case "LearnCancel": For(b => CancelLesson(b)); break;
                     case "Skill": UseSkill(e.Ids, (SkillKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2]), (uint)e.Ints[3]); break;
@@ -106,8 +111,11 @@ public sealed partial class Skirmish
                     case "HeroHome": PromiseHeroHome(); break;
                     case "Demolish": For(b => Demolish(b)); break;
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;
-                    case "Research": For(b => StartResearch(b, ResearchRows().First(r => r.Id == e.Ints[0]))); break;
+                    case "Research": For(b => { if (ResearchRows().FirstOrDefault(r => r.Id == e.Ints[0]) is { } row) StartResearch(b, row); }); break;
                     case "QuickLab": TakeQuickLab(); break;
+                    case "OpenDoors": TakeOpenDoors(); break;
+                    case "WarySites": TakeWarySites(); break;
+                    case "LabScreen": For(b => TakeLabScreen(b, (byte)e.Ints[0], (byte)e.Ints[1])); break;
                     case "LabPace": For(b => SetLabPace(b, e.Ints[0] != 0)); break;
                     case "LabStaff": For(b => StaffLab(b, e.Ints[0])); break;
                     case "Visit": break;   // the order of the port until 24.12: the "Move" it gave stands after it in the journal
@@ -234,6 +242,7 @@ public static class SkirmishSave
         {   // the leader came from another map: the arrival reads the same file of the campaign before the first update, as in SkirmishMain.CheckBorderCrossing
             string path = Skirmish.TempFile(); battle.CampaignFile = path;
             System.IO.File.WriteAllBytes(path, arrival);
+            if (data.Journal.TakeWhile(e => e.Op != "Ticks").FirstOrDefault(e => e.Op == "FreeRegions") is { } regions) battle.SetFreeRegions([.. regions.Ints.Select(v => (byte)v)]);   // the game counts them before the steps of the arrival
             var dos = new FileSaveDos(path); battle.FirstArrival((byte)data.ArrivalX, (byte)data.ArrivalY, dos, data.Clock); dos.Close();
             battle.ArrivalFile = arrival; battle.ArrivalPlace = ((byte)data.ArrivalX, (byte)data.ArrivalY);
         }

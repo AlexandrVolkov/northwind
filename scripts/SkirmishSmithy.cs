@@ -220,6 +220,18 @@ public sealed partial class Skirmish
         for (int k = 0; k < Math.Min(levels.Length, UpgradeKinds); k++) SetUpgrade(Rules.PlayerSlot, (UpgradeKind)k, Math.Max(levels[k], UpgradeLevel(Rules.PlayerSlot, (UpgradeKind)k)));
     }
 
+    /// <summary>The leader is back: what he has learned elsewhere is no longer made here, and its price returns. <paramref name="before"/>: the levels of this map before he brought the others.</summary>
+    public void DropOutrun(byte[] before)
+    {
+        if (!Rules.Smithy && !Rules.Skills) return; int me = Rules.PlayerSlot; bool Raised(byte k) => k < before.Length && UpgradeLevel(me, (UpgradeKind)k) > before[k];
+        var smithies = Actors.Where(a => a is { Team: 0, Alive: true, Forge: not null } && a.Forge.Any(Raised)).ToList(); var houses = Actors.Where(a => a is { Team: 0, Alive: true } && LessonOf(a) is { } kind && HasLearned(me, kind)).ToList();
+        if (smithies.Count + houses.Count == 0) return; LogOrder("Outrun", null, before.Select(l => (int)l).ToArray()); var have = Resources; var back = have;
+        void Return(ResourceQuad price) => back = new(back.First + price.First, back.Second + price.Second, back.Third + price.Third, back.Fourth);
+        foreach (var a in smithies) for (int k = ForgeQueue - 1; k >= 0; k--) if (a.Forge![k] is var kind && Raised(kind)) { Return(UpgradeCost((UpgradeKind)kind, before[kind] + 1).Price); DropForge(a, k); }
+        foreach (var a in houses) { Return(SkillPrice(LessonOf(a)!.Value)); a.Lesson = 0; }
+        Book(LedgerKind.Research, me, have, back); SetResources(back);
+    }
+
     // ---- the AI ----
     /// <summary>The settlements of the later maps have had time to forge before the leader comes: a level from the 5th map, two from the 9th.</summary>
     private void ArmAi()

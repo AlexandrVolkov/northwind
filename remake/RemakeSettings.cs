@@ -74,7 +74,7 @@ public static class KeySettings
         new("hero", "Главный герой", Key.F1), new("army", "Всё войско", Key.F2), new("worker", "Рабочий без дела", Key.F3), new("castle", "К замку", Key.Backspace), new("event", "К последнему событию", Key.Space),
         new("alarm", "Тревога: рабочих к замку", Key.F6), new("houses", "Уровни зданий", Key.Y), new("gates", "Все ворота", Key.End), new("tribute", "Собрать дань", Key.Insert), new("swap", "Захватывать / ломать", Key.O), new("keys", "Памятка клавиш (держать)", Key.Quoteleft), new("kinds", "Типы бойцов в отряде", Key.Tab), new("pause", "Пауза", Key.Pause), new("faster", "Быстрее", Key.Equal), new("slower", "Медленнее", Key.Minus), new("map", "Карта похода", Key.N), new("journal", "Журнал", Key.J), new("graphics", "Графика: новая / 1999", Key.F12), new("saves", "Сохранения", Key.F8), new("settings", "Настройки", Key.F7),
         new("M", "Идти", Key.M, 0), new("S", "Стоять", Key.S, 1), new("H", "Держать позицию", Key.H, 2), new("P", "Патруль", Key.P, 3), new("A", "Атаковать", Key.A, 4), new("C", "Захватить", Key.C, 5),
-        new("G", "Рубить лес", Key.G, 5), new("V", "Работать в шахте", Key.V, 6), new("K", "Отнести груз", Key.C, 7), new("L", "Идти вместе", Key.L, 7), new("F", "Построиться", Key.F, 6), new("T", "Отступить", Key.T, 9), new("B", "Построить", Key.B, 10), new("I", "Вещи", Key.I, 11), new("U", "В поход", Key.U, 14), new("R", "Отвести раненых", Key.R, 8), new("E", "Выбрать опытных", Key.E, 12), new("W", "Выбрать раненых", Key.W, 13),
+        new("G", "Рубить лес", Key.G, 5), new("V", "Работать в шахте", Key.V, 6), new("K", "Отнести груз", Key.K, 7), new("L", "Идти вместе", Key.L, 7), new("F", "Построиться", Key.F, 6), new("T", "Отступить", Key.T, 9), new("B", "Построить", Key.B, 10), new("I", "Вещи", Key.I, 11), new("U", "В поход", Key.U, 14), new("R", "Отвести раненых", Key.R, 8), new("E", "Выбрать опытных", Key.E, 12), new("W", "Выбрать раненых", Key.W, 13),
     ];
     private static readonly Dictionary<string, Key> Chosen = All.ToDictionary(a => a.Id, a => a.Usual);
 
@@ -94,7 +94,7 @@ public static class KeySettings
     /// <summary>A ready set: the letters by the names of the orders, or by their places on the card.</summary>
     public static void Use(bool grid) { foreach (var act in All) Chosen[act.Id] = grid ? Grid(act) : act.Usual; RemakeSettings.Save(); }
 
-    private static readonly Key[] Free = [Key.F1, Key.F2, Key.F3, Key.F6, Key.F7, Key.F8, Key.Space, Key.Tab, Key.Backspace, Key.Pause, Key.Equal, Key.Minus, Key.Period, Key.Comma, Key.Slash, Key.Semicolon, Key.Quoteleft, Key.Bracketleft, Key.Bracketright,
+    private static readonly Key[] Free = [Key.F1, Key.F2, Key.F3, Key.F6, Key.F7, Key.F8, Key.F12, Key.Space, Key.Tab, Key.Backspace, Key.Pause, Key.Equal, Key.Minus, Key.Period, Key.Comma, Key.Slash, Key.Semicolon, Key.Quoteleft, Key.Bracketleft, Key.Bracketright,
         Key.Insert, Key.Delete, Key.Home, Key.End, Key.Pageup, Key.Pagedown];
     /// <summary>The worker's orders and the soldiers' never stand on one card, so they may share a letter.</summary>
     private static bool Apart(Act a, Act b) => a.Order && b.Order && (Soldiers.Contains(a.Id) && Workers.Contains(b.Id) || Soldiers.Contains(b.Id) && Workers.Contains(a.Id));
@@ -114,6 +114,7 @@ public static class KeySettings
     {
         foreach (var act in All) Chosen[act.Id] = act.Usual;
         foreach (var act in All) if (kept.TryGetValue(act.Id, out var name) && Enum.TryParse<Key>(name, out var key) && (key is >= Key.A and <= Key.Z || !act.Order && Free.Contains(key))) Chosen[act.Id] = key;
+        if (!kept.ContainsKey("K") && All.Any(a => a.Id != "K" && Chosen[a.Id] == Key.K)) Chosen["K"] = Key.C;   // K was free until 27.12, the load was on C
         // A file written by hand may give one key to two actions: then the usual set is safer.
         if (All.Any(a => All.Any(b => a.Id != b.Id && Chosen[a.Id] == Chosen[b.Id] && !Apart(a, b)))) foreach (var act in All) Chosen[act.Id] = act.Usual;
     }

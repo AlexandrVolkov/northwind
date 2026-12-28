@@ -20,6 +20,7 @@ public partial class TestRunner
         Check(menus.Current == OriginalMenus.Screen.Main, "The history ends after its last line leaves the screen");
         Check(menus.Music.Playing == 5, "The main menu plays MENU.FX 5 looped (1879C -> 1CBF7)");
         if (DisplayServer.GetName() != "headless") { await Shot(menus, "menus-main"); Compare("menus-main", "original-main-menu", 12); }
+        await CreditsMenuChecks(menus);
         var (resolution, fullscreen, classic) = (DisplaySettings.Resolution, DisplaySettings.Fullscreen, DisplaySettings.ClassicLayout);
         menus.Click(OriginalMenus.ScreenButton.GetCenter());
         Check(DisplaySettings.WindowOpen, "«Экран» on the main menu opens the screen settings");

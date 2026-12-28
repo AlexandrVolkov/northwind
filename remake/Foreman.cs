@@ -22,14 +22,16 @@ public sealed class Foreman(SkirmishMain game, OrderChain chain, AttackMove marc
     public static int Hands(Skirmish b, SkirmishActor mine) => b.Actors.Count(a => a is { Team: 0, Alive: true, Worker: true } && !Idle(a) && (a.LastJob is { Kind: WorkerJobKind.Mine } job ? job.Id == mine.Id : BitConverter.ToUInt32(a.Record, 0x32) == mine.Id));
     public static uint Stock(SkirmishActor mine) => BitConverter.ToUInt32(mine.Record, 0x24);
 
+    private void Forget() { if (_battle == game.Battle) return; _battle = game.Battle; _jobs.Clear(); _idle.Clear(); _told.Clear(); _read = 0; _next = 0; }
+    public RemakeState.Work Keep() { Forget(); ReadOrders(game.Battle); return new([.. _jobs.Select(j => new RemakeState.Worker(j.Key, j.Value.Mine, j.Value.Tree.X, j.Value.Tree.Y))], [.. _told]); }
+    /// <summary>The journal names squads, and who was in them then is known no longer: the save tells it.</summary>
+    public void Restore(RemakeState.Work? kept)
+    {
+        Forget(); if (kept == null) return; _jobs.Clear(); _told.Clear(); _told.UnionWith(kept.Told); _read = game.Battle.Journal.Count; foreach (var w in kept.Jobs) _jobs[w.Id] = (w.Mine, new(w.X, w.Y));
+    }
     public void Tick()
     {
-        var b = game.Battle; if (_battle != b) { _battle = b; _jobs.Clear(); _idle.Clear(); _told.Clear(); _read = 0; _next = 0; }
-        for (; _read < b.Journal.Count; _read++)
-        {
-            var e = b.Journal[_read]; var ids = AttackMove.Ordered(b, e);
-            foreach (uint id in ids) { _idle.Remove(id); if (e.Op == "Stop") _told.Add(id); else _told.Remove(id); if (e.Op == "WorkMine") _jobs[id] = ((uint)e.Ints[0], default); else if (e.Op == "GatherTimber") _jobs[id] = (0, new(e.Ints[0], e.Ints[1])); }
-        }
+        Forget(); var b = game.Battle; ReadOrders(b);
         if (Rest) { _idle.Clear(); return; } if (!RemakeSettings.On("work") || b.Paused || b.Outcome != "" || b.UpdatesRun < _next) return; _next = b.UpdatesRun + 9;
         foreach (var a in b.Actors.Where(a => a is { Team: 0, Worker: true }).ToList())
         {
@@ -39,6 +41,18 @@ public sealed class Foreman(SkirmishMain game, OrderChain chain, AttackMove marc
             _idle[a.Id] = b.Elapsed; Employ(b, a);
         }
         _read = b.Journal.Count;
+    }
+    private void ReadOrders(Skirmish b)
+    {
+        for (; _read < b.Journal.Count; _read++)
+        {
+            var e = b.Journal[_read]; var ids = AttackMove.Ordered(b, e);
+            foreach (uint id in ids)
+            {
+                _idle.Remove(id); if (e.Op == "Stop") _told.Add(id); else _told.Remove(id);
+                if (e.Op is "WorkMine" or "SquadMine") _jobs[id] = ((uint)e.Ints[^1], default); else if (e.Op is "GatherTimber" or "SquadTimber") _jobs[id] = (0, new(e.Ints[^2], e.Ints[^1]));
+            }
+        }
     }
     /// <summary>He waits with empty hands for the ore of a mine that has none left.</summary>
     private static bool Stranded(Skirmish b, SkirmishActor a) => (a.Record[0x14] & 7) == 4 && a.Record[0x31] == 0 && a.LastJob is { Kind: WorkerJobKind.Mine } job && b.Find(job.Id) is var mine && (mine == null || Stock(mine) == 0);

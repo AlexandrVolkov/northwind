@@ -12,9 +12,9 @@ public sealed class CarefulHero(SkirmishMain game, AttackMove marches)
         var b = game.Battle; if (_battle != b) { _battle = b; _gone = false; } if (!RemakeSettings.On("careful") || b.Paused || b.Outcome != "" || !b.Rules.Retreats || b.Hero is not { Alive: true, Removed: false } hero) return;
         if (hero.Health * 2 > hero.MaxHealth || _gone && b.UpdatesRun - _since > Again) _gone = false;
         if (_gone || hero.Health * 3 > hero.MaxHealth || hero.Withdraws != null) return;
-        var foes = b.Actors.Where(f => f.Rules.Damage > 0 && marches.IsFoe(b, f)).Select(f => f.Cell).ToList();
+        var foes = b.Actors.Where(f => f.Rules.Damage > 0 && marches.Threatens(b, f)).Select(f => f.Cell).ToList();
         if (!foes.Any(f => Far(f, hero.Cell) <= Danger) || Refuge(b, hero, foes) is not { } place) return;
-        AttackMove.LeaveSquads(b, [hero]); if (!b.Retreat([hero.Id], place.Cell)) return; _gone = true; _since = b.UpdatesRun; Tell?.Invoke($"Герой ранен и отходит {place.Where}");
+        AttackMove.LeaveSquads(b, [hero]); if (!b.Retreat([hero.Id], place.Cell)) return; _gone = true; _since = b.UpdatesRun; game.InterfaceSound(Alerts.WithdrawSound); Tell?.Invoke($"Герой ранен и отходит {place.Where}");
     }
     private static int Far(Vector2I a, Vector2I c) => Math.Max(Math.Abs(a.X - c.X), Math.Abs(a.Y - c.Y));
     /// <summary>The castle, or five of his men together away from the enemies when they are twice as near.</summary>

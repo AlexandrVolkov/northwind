@@ -48,6 +48,32 @@ Check(b.BuildTower(TowerKind.Scout, tower.Cell + new Vector2I(6, 0)) == null, "W
         Check(found[TowerKind.Plain].Damage == 0 && found[TowerKind.Catapult].Damage > 0 && found[TowerKind.Ballista].Damage > 0, "The machines break buildings, the arrows do not");
         Check(found[TowerKind.Catapult].Kills > 0 && found[TowerKind.Ballista].Kills > 0, "The machines kill men");
 
+        // Under construction and under repair a tower is silent, whole or only damaged it shoots; the repair begins at the half. Without the late repair (older journals) it shoots on.
+        Vector2I Free(Skirmish w) { for (int r = 4; r < 24; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { var c = w.PlayerCastle.Cell + new Vector2I(x, y); if (w.ProbeIndex(13, c).Status == ConstructionPlacementStatus.Clear) return c; } throw new InvalidOperationException("no site"); }
+        foreach (var kind in new[] { TowerKind.Plain, TowerKind.Catapult, TowerKind.Ballista }) foreach (bool late in new[] { true, false })
+        {
+            b = Fresh(); b.SetLateRepair(late); var guard = b.BuildIndex(13, Free(b))!; guard.TowerKind = kind; var target = b.SpawnForTest(0, guard.Cell + new Vector2I(4, 0), 1); int full = guard.MaxHealth;
+            // The shots by the state of the tower: the loading falls back only at a shot. The man stands where he is.
+            (int Built, int Mended, int Ready) Shots(int updates)
+            {
+                int built = 0, mended = 0, ready = 0;
+                for (int k = 0; k < updates; k++)
+                {
+                    target.Health = target.MaxHealth; target.Target = 0; target.Goal = null; target.Route.Clear(); target.Record[0x2d] = 0; target.Record.AsSpan(0x1c, 4).Clear(); target.Record[0x14] &= 0xb8;
+                    bool under = guard.ConstructionRemaining > 0, mends = guard.Repairing; byte load = guard.Record[0x24]; b.Advance(1 / b.Rules.TicksPerSecond); if (guard.Record[0x24] >= load) continue; if (under) built++; else if (mends && guard.Repairing) mended++; else ready++;
+                }
+                return (built, mended, ready);
+            }
+            var raised = Shots(600); Check(guard.ConstructionRemaining <= 0 && raised.Built == 0 && raised.Ready > 0, $"{kind}: no shots before the tower stands ({raised})");
+            guard.Health = full / 2 + 1; var scratched = Shots(200); if (late) Check(guard.Health == full / 2 + 1 && scratched is { Mended: 0, Ready: > 0 }, $"{kind}: above the half it shoots and is not mended ({scratched}, {guard.Health})");
+            guard.Health = full / 2; var mending = Shots(130); Check(guard.Repairing && guard.Health > full / 2 + 1 && (late ? mending.Mended == 0 : mending.Mended > 0), $"{kind}, late {late}: silent while it is mended ({mending}, {guard.Health})");
+            if (!late) continue; var saved = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "mending", image: true)); Check(saved.LateRepair && saved.Find(guard.Id) is { Repairing: true } kept && kept.Health == guard.Health, $"{kind}: the save keeps the repair ({saved.LateRepair}, {saved.Find(guard.Id)?.Repairing}, {saved.Find(guard.Id)?.Health} of {guard.Health}, {saved.UpdatesRun} of {b.UpdatesRun})"); saved.Dispose();
+            var healed = Shots(400); Check(!guard.Repairing && guard.Health == full && healed is { Mended: 0, Ready: > 0 }, $"{kind}: whole again it shoots ({healed}, {guard.Health})");
+        }
+        // The tower of an AI is mended from the half too, his other buildings at once.
+        b = Fresh(); b.ImprovedAi = true; b.SetLateRepair(true); Run(b, 1); var theirs = b.SpawnForTest(13, Field(b), 1); var hut = b.SpawnForTest(3, theirs.Cell + new Vector2I(6, 0), 1); b.SetAiResources(theirs.Record[3], new(5000, 5000, 5000, 50));
+        theirs.Health = theirs.MaxHealth / 2 + 1; hut.Health = hut.MaxHealth - 10; b.Advance(8 / b.Rules.TicksPerSecond); Check(!theirs.Repairing && hut.Repairing, "A scratch does not silence the tower of an AI"); theirs.Health = theirs.MaxHealth / 2; b.Advance(8 / b.Rules.TicksPerSecond); Check(theirs.Repairing, "but the half begins the repair"); b = Fresh(); b.SetLateRepair(true); Run(b, 3); var repeated = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "late")); Check(repeated.LateRepair && repeated.UpdatesRun == b.UpdatesRun, "The journal repeats the late repair"); repeated.Dispose();
+
         // The stone of a tower breaks up over the enemies around the place, but not over the friends; not in a match with the first numbers.
         (int Near, int Friend) Splinters(int balance)
         {

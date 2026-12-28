@@ -46,7 +46,7 @@ public sealed partial class Skirmish
             if (reference == 0) { battle.Occupancy.ClearReference(gate.Id); return; }
             battle.Occupancy.WriteFootprint(gate.Parameters[3], gate.Parameters[4], gate.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(gate.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(gate.Record.AsSpan(8)), reference);
         }
-        public bool SearchEnemy(byte mode) => OriginalTargetRules.FindEnemy(gate.Id, gate.Record, gate.Parameters, mode != 0, new SearchWorld(battle, gate.Record[3])).Target != 0;
+        public bool SearchEnemy(byte mode) => OriginalTargetRules.FindEnemy(gate.Id, gate.Record, gate.Parameters, mode != 0, new SearchWorld(battle, gate.Record[3], gate: true)).Target != 0;
         public uint Reference => gate.Id;
     }
     /// <summary>A finished gate steps its WRK script (ARMY__02.WRK D85 = k 15, <see cref="OriginalBuildingScripts.Run"/> AH = 1): the frame by the condition (FS:8D = CA49), the half-damage closing,

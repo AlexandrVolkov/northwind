@@ -29,9 +29,9 @@ public partial class SkirmishMain : Node2D
     public byte Pan { get; private set; } = OriginalScrollRules.DefaultPan;
     public (ushort First, ushort Last) CursorFamily { get; private set; } = OriginalScrollRules.Arrow;
     public int CursorHotSpot { get; private set; }
-    /// <summary>For a game with signs of its own (docs/remake.md): the cursor in place of the plain arrow, and a note of every order given on the map (the place, whether it is a strike). Null in the port.</summary>
+    /// <summary>For a game with signs of its own (docs/remake.md): the cursor in place of the plain arrow, and a note of every order given on the map (the place and the mode of the original: 1 a walk, 2 a strike, 4 timber). Null in the port.</summary>
     public Func<(ushort First, ushort Last)?>? CursorHint { get; set; }
-    public Action<Vector2, bool>? OrderNoted { get; set; }
+    public Action<Vector2, int>? OrderNoted { get; set; }
     /// <summary>WASD scrolling speed in original pixels per second (port convenience).</summary>
     public const float WasdSpeed = 560;
     /// <summary>Wheel zoom limits relative to one original pixel per interface pixel (port convenience).</summary>
@@ -157,8 +157,9 @@ public partial class SkirmishMain : Node2D
         void Arrive()
         {
             StopAmbient();   // 14201 (327D)
+            string? extra = KeepMapExtra?.Invoke();
             bool newClock = Battle.ArrivalClock != null || Battle.ArrivalFile == null;   // false: a save of the version 5, the map he leaves began its time anew
-            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map, image: true)))); Battle = null!;   // the record (place, 0x11) of FAB4
+            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map, image: true) with { Extra = extra })), extra); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
             if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, forged, taught, tribute, gift, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
             Restart();
@@ -179,7 +180,7 @@ public partial class SkirmishMain : Node2D
     public byte[] CrossingMessages { get; private set; } = [];
     /// <summary>The maps the leader has left, by their places: the world itself and its save (null world: known only from a loaded save, replayed on the return).</summary>
     private readonly Dictionary<(int X, int Y), LeftWorld> _left = [];
-    private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
+    private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save, string? Extra = null);
     /// <summary>The places whose worlds are kept.</summary>
     public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
     /// <summary>The world of a place the leader has left; null: it is known only from a loaded save.</summary>
@@ -188,15 +189,16 @@ public partial class SkirmishMain : Node2D
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
     private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, byte[] forged, byte[] taught, int tribute, byte gift, uint? now)
     {
-        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false; WorldReopened?.Invoke(Battle);
+        var kept = left.World == null ? SkirmishSave.Unpack(left.Save.Saved) : null; Battle = left.World ?? RestoreSkirmish(kept!); _leaderRecorded = false; WorldReopened?.Invoke(Battle);
         Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
-        Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.TakeTributeWait(tribute); Battle.TakeGift(gift);
+        var known = Battle.SmithyState(); Battle.TakeItemState(items); Battle.TakeSmithyState(forged); Battle.TakeSkillState(taught); Battle.DropOutrun(known); Battle.TakeTributeWait(tribute); Battle.TakeGift(gift);
         // 335B..3361: [1CA9] kept over the loading less the one of the map; nothing when it is not above it. A save of the version 5 has no common clock: there the campaign counts the updates, two world steps each.
         uint saved = Battle.Clock.Time, away = now is { } time ? time > saved ? time - saved : 0 : 2 * unchecked(Campaign.Counter - left.Save.Counter);
         int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
         var arrived = Battle.Return((byte)nx, (byte)ny, away, Campaign.Regions.AsSpan(region, OriginalCampaignRegions.Region).ToArray(), ProjectSettings.GlobalizePath(CampaignSavePath));
-        BeginBattle();
+        Battle.TakeTributeWait(tribute);   // the collections of the time away have been counted on the other map
+        BeginBattle(); MapExtraLoaded?.Invoke(left.Extra ?? kept?.Extra);
         Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
         if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {MapAssets.Current}: предводитель вернулся.");
         if (Battle.Rules.TestMode) AutoSave(); else Checkpoint();
@@ -331,6 +333,9 @@ public partial class SkirmishMain : Node2D
     /// <summary>A line kept in every save of F5, F8 and the autosaves, and the same line after a load (null: the save has none). Both are null in the port.</summary>
     public Func<string>? KeepExtra { get; set; }
     public Action<string?>? ExtraLoaded { get; set; }
+    /// <summary>The same for the save of a map the leader leaves, and when he is back there. Null in the port.</summary>
+    public Func<string>? KeepMapExtra { get; set; }
+    public Action<string?>? MapExtraLoaded { get; set; }
     /// <summary>The world of a map the leader comes back to, before it catches up with the time that passed elsewhere. Null in the port.</summary>
     public Action<Skirmish>? WorldReopened { get; set; }
     /// <summary>The line of the last load: the scene may load a save before anybody listens.</summary>
@@ -786,7 +791,7 @@ public partial class SkirmishMain : Node2D
         // 4DA1, 4EF4, 5128, 5315, 543E: the confirmed click, for the strike before the question about the war 4F04. 4D50 and 50F4 take any place of the map and end the tool (4938), whatever comes of the walk.
         accepted |= PendingOrder is 2 or 4 && Battle.Inside(cell) || PendingOrder == 6 && target != null && Battle.PlayerObjectClass(target) is var cl && (cl & 0x10) != 0 && (cl & 3) != 2;
         if (accepted || PendingOrder == 3 && target != null && Battle.Attackable(target)) InterfaceSound(OrderSound);
-        if (accepted) { OrderNoted?.Invoke(point, PendingOrder == 3); PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
+        if (accepted) { OrderNoted?.Invoke(point, PendingOrder switch { 3 => 2, 4 => 4, _ => 1 }); PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
     }
     /// <summary>LE:1 3FA1 (OriginalScrollRules): whole-cell steps at the screen edge or with the arrow keys.</summary>
     public void ScrollMap(double delta)
@@ -804,12 +809,12 @@ public partial class SkirmishMain : Node2D
         if (CursorFamily == OriginalScrollRules.Arrow && Hud.BuildItemAt(logical) != null) CursorFamily = OriginalOrderCursor.Select;   // sickle over the list
         else if (CursorFamily == OriginalScrollRules.Arrow && PlacingBuilding && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
         { CursorFamily = OriginalOrderCursor.Place; CursorHotSpot = OriginalOrderCursor.HotSpot; }
-        else if (CursorFamily == OriginalScrollRules.Arrow && PendingOrder is 2 or 3 && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
+        else if (CursorFamily == OriginalScrollRules.Arrow && PendingOrder is 2 or 3 or 4 && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
         {
-            // Port pending orders 2 (move) and 3 (attack) correspond to the original modes 1 and 2; gather/mine cursors are not confirmed.
+            // Port pending orders 2 (move) and 3 (attack) correspond to the original modes 1 and 2, 4 (timber) to the mode 4 (50F4).
             var hovered = Pick(GetGlobalMousePosition());
             byte? cls = hovered == null ? null : Battle.PlayerObjectClass(hovered);
-            CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
+            CursorFamily = OriginalOrderCursor.For(PendingOrder switch { 2 => 1, 4 => 4, _ => 2 }, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
         }
         if (_flagCursor && CursorFamily == OriginalScrollRules.Arrow) CursorFamily = OriginalOrderCursor.Select;
         if (CursorFamily == OriginalScrollRules.Arrow && MapScreenRect.HasPoint(GetViewport().GetMousePosition()) && CursorHint?.Invoke() is { } hint) { CursorFamily = hint; CursorHotSpot = OriginalOrderCursor.HotSpot; }
@@ -954,17 +959,17 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
-        var target = Pick(point); bool strike = false;
+        var target = Pick(point); int mode = 1;
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         // 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать».
         // ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
         if (target != null && Skirmish.IsMine(target) && (HasButton(4, 8) || target.Team == 0 && Selection.Any(id => Battle.Find(id)?.Worker == true)) && StopAndMine(target)) InterfaceSound(OrderSound);   // 543E
         else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { bool taken = OrderCapture(target); if (taken || (Battle.PlayerObjectClass(target) & 3) != 2) InterfaceSound(OrderSound); if (!taken) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
-        else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); strike = true; if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
+        else if (target != null && Battle.Attackable(target)) { bool struck = OrderAttack(target); mode = 2; if (struck || HasButton(2, 2)) InterfaceSound(OrderSound); }   // 4EF4 comes before the question about the war 4F04
         else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
-        else if (target == null && Battle.Fellable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
+        else if (target == null && Battle.Fellable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) { OrderTimber(cell); InterfaceSound(OrderSound); mode = 4; }   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else { bool went = OrderMove(cell); if (went || HasButton(1, 1)) InterfaceSound(OrderSound); }   // 4DA1: the click is confirmed whatever comes of the walk; without the button «Идти» 4CA2 gives nothing
-        _orderMark = point; _markUntil = Battle.Elapsed + 2; OrderNoted?.Invoke(point, strike);
+        _orderMark = point; _markUntil = Battle.Elapsed + 2; OrderNoted?.Invoke(point, mode);
     }
     public override void _Input(InputEvent e)
     {
@@ -1136,6 +1141,7 @@ public partial class SkirmishMain : Node2D
                 DrawFrame(pitFrame, spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]));
         }
         foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7 || Skirmish.IsWorkerPit(a))) DrawActor(actor);   // the bridges and the pits (plane 0) lie under everything that walks
+        if (RuinsUnder) DrawRuins();
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
@@ -1217,31 +1223,7 @@ public partial class SkirmishMain : Node2D
                 DrawString(ThemeDB.FallbackFont, pointOfEntry + new Vector2(-24, -10), "Приём груза", HorizontalAlignment.Left, -1, 12, new Color("e7cd82"));
             }
         }
-        foreach (var (template, finalFrame, at, owner, left) in Battle.Ruins)
-        {
-            // A building that dies goes through the rest of its destruction frames (the block [4A+4B-1, 2·4A+4B-1] of its shape that a damaged building
-            // shows by its condition, C88C), the port's collapse asked for by the user; the ruin that stays is the pool's (below).
-            var (a4, b4, baseFrame, line) = Battle.Templates02(template);
-            int stride = 2 * a4 + b4, shape = line && stride > 0 ? Math.Max(0, (finalFrame - baseFrame) / stride) : 0;
-            int blockStart = baseFrame + shape * stride + a4 + b4 - 1, blockEnd = baseFrame + shape * stride + 2 * a4 + b4 - 1;
-            int from = finalFrame >= blockStart && finalFrame <= blockEnd ? finalFrame : blockStart;
-            int falling = left;   // collapse ticks still to go
-            float progress = 1f - falling / (float)Skirmish.CollapseTicks;
-            ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
-            if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
-            var ruinAt = at - new Vector2(ruin.Width >> 1, ruin.Height >> 1);   // the building it replaces is drawn by 1D3A4 (OriginalAnchor), so is its fall
-            DrawFrame(ruin, ruinAt, owner);
-        }
-        foreach (var ruin in Battle.PoolRuins)
-        {
-            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h; ARMY__01 117B..11C0: types 16h..1Ah) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame
-            // numbers are those of the sprite of its army (+1), so any template of that army that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
-            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(0xc)));
-            if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
-            string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
-            if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
-            DrawFrame(frame, OriginalEffectAnchor(ruin, frame.Width, frame.Height), ruin[2]);
-        }
+        if (!RuinsUnder) DrawRuins();
         foreach (var remains in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) != 0 || r[0] == 1 && r[1] is 1 or 2)) DrawDeathPicture(remains);
         foreach (var arrow in Battle.Arrows)
         {
@@ -1357,6 +1339,36 @@ public partial class SkirmishMain : Node2D
         if (!_framesByNumber.TryGetValue(file, out var byNumber))
             _framesByNumber[file] = byNumber = _frames.Where(f => f.Key.Item1 == file).GroupBy(f => f.Key.Item3).ToDictionary(g => g.Key, g => g.First().Value);
         return byNumber.TryGetValue(number, out frame!);
+    }
+    /// <summary>The ruins have the mode 6: 1D53F draws them over the sorted list, whoever stands there. For a game that wants the men in front of them (docs/remake.md) they lie on the ground under everybody. Off in the port.</summary>
+    public bool RuinsUnder { get; set; }
+    private void DrawRuins()
+    {
+        foreach (var (template, finalFrame, at, owner, left) in Battle.Ruins)
+        {
+            // A building that dies goes through the rest of its destruction frames (the block [4A+4B-1, 2·4A+4B-1] of its shape that a damaged building
+            // shows by its condition, C88C), the port's collapse asked for by the user; the ruin that stays is the pool's (below).
+            var (a4, b4, baseFrame, line) = Battle.Templates02(template);
+            int stride = 2 * a4 + b4, shape = line && stride > 0 ? Math.Max(0, (finalFrame - baseFrame) / stride) : 0;
+            int blockStart = baseFrame + shape * stride + a4 + b4 - 1, blockEnd = baseFrame + shape * stride + 2 * a4 + b4 - 1;
+            int from = finalFrame >= blockStart && finalFrame <= blockEnd ? finalFrame : blockStart;
+            int falling = left;   // collapse ticks still to go
+            float progress = 1f - falling / (float)Skirmish.CollapseTicks;
+            ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
+            if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
+            var ruinAt = at - new Vector2(ruin.Width >> 1, ruin.Height >> 1);   // the building it replaces is drawn by 1D3A4 (OriginalAnchor), so is its fall
+            DrawFrame(ruin, ruinAt, owner);
+        }
+        foreach (var ruin in Battle.PoolRuins)
+        {
+            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h; ARMY__01 117B..11C0: types 16h..1Ah) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame
+            // numbers are those of the sprite of its army (+1), so any template of that army that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
+            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(0xc)));
+            if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
+            string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
+            if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
+            DrawFrame(frame, OriginalEffectAnchor(ruin, frame.Width, frame.Height), ruin[2]);
+        }
     }
     /// <summary>The top-left corner of an object's frame as 1D3A4 computes it (1D505..1D528): (X − (W >> 1), Y − OBE[+0C] − (H >> 1)).</summary>
     public static Vector2 OriginalAnchor(SkirmishActor actor, int width, int height)

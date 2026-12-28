@@ -6,40 +6,39 @@ using Northwind;
 
 namespace Northwind.Remake;
 
-/// <summary>How far the chosen shooters and towers reach. The original looks for an enemy in a rectangle of cells (D895: the size DAT[3], DAT[4] of the unit and DAT[72] cells on every side),
-/// so the border is drawn along the cells and not as a circle; the rectangles of a squad are joined into one.</summary>
+/// <summary>How far the chosen towers reach: the circle of <see cref="RoundReach"/>, in which the middle of a man must be to be shot. The circles of several towers are joined into one border.</summary>
 public static class Reach
 {
+    public readonly record struct Circle(Vector2 Centre, float Radius);
     /// <summary>Units that strike the next cell have nothing to show.</summary>
-    public static bool Shoots(ReadOnlySpan<byte> template) => template[0x72] > 1 && template[0x71] > 0;
-    public static Rect2I Area(Vector2I cell, ReadOnlySpan<byte> template, int radius)
-    {
-        var size = new Vector2I(template[3] + 2 * radius, template[4] + 2 * radius); return new Rect2I(cell - size / 2, size);
-    }
-    public static Rect2I? Of(SkirmishActor a)
+    public static bool Shoots(ReadOnlySpan<byte> template) => RoundReach.Shoots(template) && template[0x71] > 0;
+    public static Circle Area(Vector2 centre, ReadOnlySpan<byte> template, int radius) => new(centre, RoundReach.Radius(template[3], template[4], radius));
+    public static Circle? Of(SkirmishActor a)
     {
         if (!a.Alive || a.ConstructionRemaining > 0) return null;
         if (a.TowerKind == TowerKind.Scout) return Sight(a.Cell, Skirmish.ScoutSight(a));
-        return Shoots(a.Parameters) ? Area(a.Cell, a.Parameters, a.Parameters[0x72]) : null;
+        return Shoots(a.Parameters) ? Area(a.Position, a.Parameters, a.Parameters[0x72]) : null;
     }
-    /// <summary>The scout tower looks the same number of cells to every side of its middle.</summary>
-    public static Rect2I Sight(Vector2I cell, int radius = Skirmish.ScoutRadius) => new(cell - Vector2I.One * radius, Vector2I.One * (2 * radius + 1));
+    /// <summary>The scout tower looks the same number of cells to every side of its cell.</summary>
+    public static Circle Sight(Vector2I cell, int radius = Skirmish.ScoutRadius) => new((Vector2)cell * 32 + Vector2.One * 16, RoundReach.Radius(1, 1, radius));
 
-    /// <summary>The border of the areas together: the sides of cells with an area on one hand only.</summary>
-    public static List<(Vector2I From, Vector2I To)> Border(IReadOnlyCollection<Rect2I> areas)
+    private const int Points = 180;
+    /// <summary>The border of the circles together: the parts of every circle that lie in no other.</summary>
+    public static List<Vector2[]> Border(IReadOnlyCollection<Circle> circles)
     {
-        var lines = new List<(Vector2I, Vector2I)>(); if (areas.Count == 0) return lines;
-        var all = areas.Aggregate((a, b) => a.Merge(b)); int w = all.Size.X + 2, h = all.Size.Y + 2; var inside = new bool[w * h];
-        foreach (var a in areas)
-            for (int y = 0; y < a.Size.Y; y++) Array.Fill(inside, true, (a.Position.Y - all.Position.Y + y + 1) * w + a.Position.X - all.Position.X + 1, a.Size.X);
-        var corner = all.Position - Vector2I.One;
-        for (int y = 1; y < h; y++)
-            for (int x = 1; x < w; x++)
+        var lines = new List<Vector2[]>(); var all = circles.Distinct().ToList();
+        foreach (var c in all)
+        {
+            var rim = Enumerable.Range(0, Points).Select(k => c.Centre + Vector2.Right.Rotated(k * Mathf.Tau / Points) * c.Radius).ToArray();
+            var open = rim.Select(p => all.TrueForAll(o => o == c || o.Centre.DistanceTo(p) >= o.Radius)).ToArray();
+            if (open.All(x => x)) { lines.Add([.. rim, rim[0]]); continue; }
+            int start = Array.FindIndex(open, x => !x); var part = new List<Vector2>();
+            for (int k = 1; k <= Points; k++)
             {
-                if (inside[y * w + x] != inside[(y - 1) * w + x]) Add(new(x, y), new(x + 1, y));
-                if (inside[y * w + x] != inside[y * w + x - 1]) Add(new(x, y), new(x, y + 1));
+                int at = (start + k) % Points; if (open[at]) { part.Add(rim[at]); continue; }
+                if (part.Count > 1) lines.Add([.. part]); part.Clear();
             }
+        }
         return lines;
-        void Add(Vector2I a, Vector2I b) => lines.Add((a + corner, b + corner));
     }
 }

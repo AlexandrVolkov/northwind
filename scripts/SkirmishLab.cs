@@ -12,11 +12,18 @@ public sealed partial class Skirmish
     /// the free people that the staff slider BE5 hands to the laboratory (+22) and takes back. Returns false when the screen is left (5DA5).</summary>
     public bool LabScreenPass(OriginalLabDialog dialog, SkirmishActor lab, byte fs13d, uint buttons, ushort x, ushort y, ushort key)
     {
-        var participant = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x24), FreePeople);
+        byte staff = lab.Record[0x22], rate = lab.Record[0x23]; var participant = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x24), FreePeople);
         bool open = dialog.Pass(lab.Record, (sbyte)lab.Parameters[0x46], participant, fs13d, buttons, x, y, key);
         uint free = BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x24));
         if (free != FreePeople) SetResources(Resources with { Fourth = free });
+        if (lab.Record[0x22] != staff || lab.Record[0x23] != rate) LogOrder("LabScreen", [lab.Id], lab.Record[0x22], lab.Record[0x23]);
         return open;
+    }
+    /// <summary>The replay of the sliders of the screen «Вход»: the staff +22 and the rate +23 as they were left, the free people make up the difference (BE5).</summary>
+    private void TakeLabScreen(SkirmishActor lab, byte staff, byte rate)
+    {
+        if (staff != lab.Record[0x22]) SetResources(Resources with { Fourth = unchecked(FreePeople + lab.Record[0x22] - staff) });
+        lab.Record[0x22] = staff; lab.Record[0x23] = rate;
     }
     public static bool IsPlayerLab(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Structure && actor.Index02 == 12 && !actor.Smithy && actor.ConstructionRemaining <= 0;
 

@@ -217,6 +217,11 @@ public sealed class SkirmishActor
     [field: ImageDefault] public int TowerFacing { get; set; }
     /// <summary>The strong AI has thought about what stands on this tower of its own.</summary>
     [field: ImageDefault] internal bool TowerThought { get; set; }
+    /// <summary>Where the men before the door of this building stood at the last look, and how many looks they have stood there (<see cref="Skirmish.OpenDoors"/>).</summary>
+    [field: ImageDefault] internal uint DoorQueue { get; set; }
+    [field: ImageDefault] internal int DoorLooks { get; set; }
+    /// <summary>The enemy this soldier of an AI goes after, taken out of his squad (<see cref="Skirmish.WarySites"/>); 0: none.</summary>
+    [field: ImageDefault] internal uint Hunting { get; set; }
     /// <summary>This laboratory is a smithy (<see cref="SkirmishRules.Smithy"/>).</summary>
     [field: ImageDefault] public bool Smithy { get; set; }
     /// <summary>What the smithy has to forge (<see cref="UpgradeKind"/>, FFh: nothing) and the seconds spent on the first of them.</summary>
@@ -521,8 +526,6 @@ public sealed partial class Skirmish : IDisposable
         // D1BA does not compare the owners: a building held by a soldier of the participant who owns it already (two of them went in one after another) is copied inside the same chain and loses 280h of +17 like any
         // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
         if (newOwner >= SkirmishObjectPool.Owners) return false;
-        if (newOwner != unit[3]) { actor.Forge = null; actor.GradeLeft = 0; actor.Waiting = actor.Lines = null; }   // the smiths and the masons leave their work
-        actor.Turncoat = false; actor.TurncoatAim = 0;   // whoever takes him takes him as he is
         // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
         if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
         int copy = actor.PoolRecord;
@@ -533,6 +536,8 @@ public sealed partial class Skirmish : IDisposable
             if (copy < 0) return false;
             if (Rules.OldHandOver) actor.PoolRecord = copy;
         }
+        if (newOwner != unit[3]) { actor.Forge = null; actor.GradeLeft = 0; actor.Waiting = actor.Lines = null; }   // the smiths and the masons leave their work
+        actor.Turncoat = false; actor.TurncoatAim = 0;   // whoever takes him takes him as he is
         if (unit[3] != newOwner) BookOf(LedgerKind.Passed, actor, newOwner);
         if (Rules.OldPlayerMaps || Rules.OldHandOver || actor.PoolRecord < 0)
             foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
@@ -2037,6 +2042,7 @@ public sealed partial class Skirmish : IDisposable
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false, bool ordered = false)
     {
         if (IsWorkerPit(target) || IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || IsManuscript(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
+        if (target.Structure && !ordered && target is { Removed: false, Collapsing: false, Demolished: false }) SiteFell(target);
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         if (!target.Removed) BookOf(ordered || target.Structure && target.Demolished && !target.Struck ? LedgerKind.Demolished : LedgerKind.Lost, target);
         target.Collapsing = false; target.Removed = true;
@@ -2107,8 +2113,9 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>World inputs of D895 for one searching settlement: war mask and relations from the diplomacy state.</summary>
     internal IEnemySearchWorld SearchWorldForTest(byte owner) => new SearchWorld(this, owner);
-    private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false) : IEnemySearchWorld
+    private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false, bool gate = false) : IEnemySearchWorld
     {
+        public bool Round => battle.RoundShots && !gate;
         public byte MapWidth => (byte)battle.Map.Width;
         public byte MapHeight => (byte)battle.Map.Height;
         public uint Occupant(int plane, int cell) => battle.Occupancy.Cells[plane * battle.Occupancy.Width * battle.Occupancy.Height + cell];

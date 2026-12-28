@@ -23,7 +23,7 @@ public sealed partial class RemakeCommands
             var men = own.Where(a => Skirmish.HasSkill(a, kind)).ToList(); bool known = b.HasLearned(b.Rules.PlayerSlot, kind); string key = "";
             if (!Skirmish.SkillPassive(kind))
             {   // the letters of the card, of the whole game and those promised to other buttons stay theirs
-                taken ??= [.. Card().Select(c => c.Key), "F", "L", "T"];
+                taken ??= [.. Card().Select(c => c.Key), KeySettings.Letter("F"), KeySettings.Letter("L"), KeySettings.Letter("T")];
                 key = new[] { Wish(kind) }.Concat("QDXZYOJNHKV".Select(c => c.ToString())).FirstOrDefault(k => !taken.Contains(k) && KeySettings.Everywhere((Key)k[0]) == null) ?? ""; taken.Add(key);
             }
             var waiting = men.Where(a => a.SkillWait > 0).ToList(); int ready = men.Count(a => b.SkillReady(a, kind)); var next = waiting.MinBy(a => a.SkillWait);
