@@ -8,7 +8,12 @@ public sealed partial class Skirmish
     /// <summary>The usual collections left until the button works again. It goes with the leader from map to map, like the levels of the smithy.</summary>
     [field: ImageDefault] public int TributeWait { get; private set; }
     /// <summary>What the people of the player pay at a collection: the metal and the wood (as much of each), the gold (21EAC..21EBA). The church of a level adds to the gold (SkirmishGrades.cs). The forecast and the tribute out of turn both read it.</summary>
-    public (int Goods, int Gold) TributeNow => (2 * (int)FreePeople, (int)Tithe(Rules.PlayerSlot, 8 * FreePeople));
+    public (int Goods, int Gold) TributeNow => ((int)TaxGoods((byte)Rules.PlayerSlot, 2 * FreePeople, Tithe(Rules.PlayerSlot, 8 * FreePeople)), (int)Tithe(Rules.PlayerSlot, 8 * FreePeople));
+    /// <summary>NOT the original (docs/remake.md, asked for by the user, 28.12: the tax gave almost only gold): the player gets metal and wood, each, at 30 % of the gold of his tax. An order of the journal, so it works in the maps begun before it.</summary>
+    [field: ImageDefault] public bool EvenTax { get; private set; }
+    public const int EvenTaxPercent = 30;
+    public void TakeEvenTax() { if (EvenTax) return; LogOrder("EvenTax", null); EvenTax = true; }
+    internal uint TaxGoods(byte participant, uint goods, uint gold) => EvenTax && participant == Rules.PlayerSlot ? gold * EvenTaxPercent / 100 : goods;
     /// <summary>What the soldiers get at a collection (21EDC).</summary>
     public int WagesNow => Rules.PlayerSlot < _aiBlocks.Length && _aiBlocks[Rules.PlayerSlot] is { } block ? 16 * (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19ed)) : 0;
     public bool CanCollectTribute => Rules.ExtraTribute && TributeWait == 0 && FreePeople > 0 && !Paused && Outcome == "";
