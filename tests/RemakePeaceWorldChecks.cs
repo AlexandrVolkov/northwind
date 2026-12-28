@@ -38,6 +38,16 @@ public partial class TestRunner
                 var relations = slots.ToDictionary(s => s, s => b.Diplomacy.Relations[s, owner]);
                 var contacts = new HashSet<int>(); var arrivals = new HashSet<int>();
                 string tag = $"map={map} seed={seed} profile={profile} calm={calm} level={rules.AiLevel}";
+                var actualBook = b.Booked;
+                b.Booked = line =>
+                {
+                    actualBook?.Invoke(line);
+                    if (line.Actor is {} a && a.Record[3] == owner && line.Kind is LedgerKind.Made or LedgerKind.Lost or LedgerKind.Slain)
+                    {
+                        var by = line.Other >= 0 ? b.Find((uint)line.Other) : null;
+                        GD.Print($"C155 life {tag} tick={b.UpdatesRun} time={b.Elapsed:R} kind={line.Kind} unit={a.Id} name={a.Source.TemplateName} cell={a.Cell} hp={a.Health}/{a.MaxHealth} by={line.Other} attacker={by?.Source.TemplateName}");
+                    }
+                };
                 var diplomacy = (OriginalDiplomacyRules)typeof(Skirmish).GetField("_diplomacyRules", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(b)!;
                 var actualFilter = diplomacy.Refuses;
                 var turnWorld = (IAiTurnWorld)Activator.CreateInstance(typeof(Skirmish).GetNestedType("AiTurnWorld", BindingFlags.NonPublic)!,
