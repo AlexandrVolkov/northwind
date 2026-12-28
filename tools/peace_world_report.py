@@ -31,6 +31,7 @@ def summarize(log, require_pairs=True):
         {},
         {},
     )
+    native_samples = {}
     for line in log.splitlines():
         if match := re.fullmatch(
             r"C155 start " + TAG + r" seconds=(\d+) peace=([\d.,]+)(?: meet=(-?\d+))?(?: visit=(-?\d+))?",
@@ -54,10 +55,22 @@ def summarize(log, require_pairs=True):
                 raise ValueError("duplicate end")
             ends[key] = match.groups()[5:]
         elif match := re.fullmatch(
-            r"C155 sample " + TAG + r" tick=(\d+) slot=(\d+) relation=(\d+) them=([\d.,]+) player=([\d.,]+)",
+            r"C155 sample " + TAG + r" tick=(\d+) slot=(\d+) relation=(\d+) them=([\d.,]+) player=([\d.,]+)"
+            r"(?: native=(\d+) gate=(\d+) guests=(\d+) player_native=(\d+))?",
             line,
         ):
             samples.setdefault(match.groups()[:5], set()).add(int(match[7]))
+            if match[11] is not None:
+                native_samples.setdefault(match.groups()[:5], []).append(
+                    dict(
+                        slot=int(match[7]),
+                        time=int(match[6]) / TICKS_PER_SECOND,
+                        strength=int(match[11]),
+                        gate=int(match[12]),
+                        guests=int(match[13]),
+                        player_strength=int(match[14]),
+                    )
+                )
         elif match := re.fullmatch(
             r"C155 relation "
             + TAG
@@ -168,6 +181,7 @@ def summarize(log, require_pairs=True):
                 contacts=int(contacts),
                 arrivals=int(arrivals),
                 countries=sorted(samples[key]),
+                native_samples=native_samples.get(key, []),
                 wars=wars.get(key, []),
                 attempts=attempts.get(key, []),
                 eligible_attempt=candidate,

@@ -39,6 +39,8 @@ public partial class TestRunner
                 string tag = $"map={map} seed={seed} profile={profile} calm={calm} level={rules.AiLevel}";
                 var diplomacy = (OriginalDiplomacyRules)typeof(Skirmish).GetField("_diplomacyRules", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(b)!;
                 var actualFilter = diplomacy.Refuses;
+                var turnWorld = (IAiTurnWorld)Activator.CreateInstance(typeof(Skirmish).GetNestedType("AiTurnWorld", BindingFlags.NonPublic)!,
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [b], null)!;
                 diplomacy.Refuses = (me, other) =>
                 {
                     bool held = actualFilter?.Invoke(me, other) ?? false;
@@ -52,10 +54,10 @@ public partial class TestRunner
                 };
                 GD.Print($"C155 start {tag} seconds={seconds} peace={b.PeaceTime} meet={meet} visit={visit}");
                 int ticks = (int)Math.Ceiling(seconds * b.Rules.TicksPerSecond), n = 0, actions = 0;
-                bool introduced = false, visitSent = false, entered = false, visitDone = false;
+                bool introduced = false, visitSent = false, entered = false;
                 uint visitor = 0; byte visitOwner = 0;
                 double nextVisit = visit;
-                Vector2I? visitDestination = null;
+                var visitDestinations = new Dictionary<uint, Vector2I>();
                 for (; n < ticks && b.Outcome == ""; n++)
                 {
                     bool introducing = meet >= 0 && !introduced && b.Elapsed >= meet;
@@ -65,37 +67,40 @@ public partial class TestRunner
                         introduced = true;
                         GD.Print($"C155 scripted-contact {tag} tick={n+1} time={b.Elapsed:R} parties={slots.Length}");
                     }
-                    if (visit >= 0 && !visitDone && b.Elapsed >= nextVisit)
+                    if (visit >= 0 && b.Elapsed >= nextVisit)
                     {
                         var town = b.Actors.FirstOrDefault(a => a.Standing && a.Index02 == 2 && slots.Contains((int)a.Record[3]));
                         var unit = visitSent ? b.Find(visitor) : b.Hero.Standing ? b.Hero : null;
                         if (town == null || unit == null) throw new InvalidOperationException($"C155 visit setup has no town or unit {tag}");
                         visitOwner = town.Record[3];
-                        if (visitDestination == null || unit.Cell.DistanceSquaredTo(visitDestination.Value) <= 2)
-                            visitDestination = PeaceVisitWaypoint(b, unit, visitOwner);
                         visitor = unit.Id; visitSent = true; nextVisit = b.Elapsed + 5;
-                        if (visitDestination is {} destination)
+                        var area = b.AiBlock(visitOwner);
+                        int left = area[0x63], top = area[0x64], right = area[0x65], bottom = area[0x66];
+                        int mx = Math.Min(6, (right-left)/4), my = Math.Min(6, (bottom-top)/4);
+                        foreach (var man in b.Actors.Where(a => a.Team == 0 && a.Standing && !a.Structure && !a.Worker && b.BrainLed(a)).ToArray())
                         {
-                            if (b.Move([visitor], destination) == 0) throw new InvalidOperationException($"C155 visit command rejected {tag}");
-                            var followers = b.Actors.Where(a => a.Team == 0 && a.Id != visitor && a.Standing && !a.Structure && !a.Worker && b.BrainLed(a)).Select(a => a.Id).ToArray();
-                            b.Move(followers, unit.Cell);
-                            GD.Print($"C155 scripted-visit {tag} tick={n+1} time={b.Elapsed:R} unit={visitor} slot={visitOwner} cell={destination}");
+                            if (man.Cell.X >= left + mx && man.Cell.X <= right - mx && man.Cell.Y >= top + my && man.Cell.Y <= bottom - my) continue;
+                            bool had = visitDestinations.TryGetValue(man.Id, out var before);
+                            Vector2I? destination = !had || man.Cell.DistanceSquaredTo(before) <= 2 ? PeaceVisitWaypoint(b, man, visitOwner) : before;
+                            if (destination is {} goal)
+                            {
+                                if (b.Move([man.Id], goal) == 0) throw new InvalidOperationException($"C155 visit command rejected {tag} unit={man.Id}");
+                                visitDestinations[man.Id] = goal;
+                                if (!had || goal != before) GD.Print($"C155 scripted-visit {tag} tick={n+1} time={b.Elapsed:R} unit={man.Id} slot={visitOwner} cell={goal}");
+                            }
                         }
-                        else GD.Print($"C155 visit-wait {tag} tick={n+1} time={b.Elapsed:R} unit={visitor} cell={unit.Cell}");
                     }
                     if (profile != 0 && n % 50 == 0) actions += OpponentOrders(b, true, n + seed * 50, profile == 2);
                     long at = b.UpdatesRun;
                     b.Advance(1 / b.Rules.TicksPerSecond);
                     Check(b.UpdatesRun > at || b.Outcome != "", $"C155 clock {tag} tick={n}");
-                    if (visitSent && !visitDone && b.Find(visitor) is { Standing: true } guest)
+                    if (visitSent && !entered && b.Find(visitor) is { Standing: true } guest)
                     {
                         var area = b.AiBlock(visitOwner);
                         if (guest.Cell.X >= area[0x63] && guest.Cell.X <= area[0x65] && guest.Cell.Y >= area[0x64] && guest.Cell.Y <= area[0x66])
                         {
-                            if (!entered) GD.Print($"C155 entered {tag} tick={n+1} time={b.Elapsed:R} unit={visitor} slot={visitOwner}");
+                            GD.Print($"C155 entered {tag} tick={n+1} time={b.Elapsed:R} unit={visitor} slot={visitOwner}");
                             entered = true;
-                            int mx = Math.Min(6, (area[0x65] - area[0x63]) / 4), my = Math.Min(6, (area[0x66] - area[0x64]) / 4);
-                            visitDone = guest.Cell.X >= area[0x63] + mx && guest.Cell.X <= area[0x65] - mx && guest.Cell.Y >= area[0x64] + my && guest.Cell.Y <= area[0x66] - my;
                         }
                     }
                     if (introducing)
@@ -116,7 +121,11 @@ public partial class TestRunner
                             arrivals.Add(s); GD.Print($"C155 arrival {tag} tick={n+1} slot={s}");
                         }
                         if (n == 0 || (n + 1) % 1092 == 0)
-                            GD.Print($"C155 sample {tag} tick={n+1} slot={s} relation={relation} them={b.Compare((byte)s).Own:R} player={b.Compare((byte)s).Foe:R}");
+                        {
+                            var ai = b.AiBlock(s); uint native = BitConverter.ToUInt32(ai[0x19f1..]), gate = BitConverter.ToUInt32(ai[0x3d..]);
+                            uint threat = OriginalAiRules.Threat(ai, turnWorld)[owner], playerNative = BitConverter.ToUInt32(b.AiBlock(owner)[0x19f1..]);
+                            GD.Print($"C155 sample {tag} tick={n+1} slot={s} relation={relation} them={b.Compare((byte)s).Own:R} player={b.Compare((byte)s).Foe:R} native={native} gate={gate} guests={threat} player_native={playerNative}");
+                        }
                     }
                 }
                 if (visitSent && b.Find(visitor) is {} last)

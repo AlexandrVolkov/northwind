@@ -22,6 +22,26 @@ class PeaceWorldReportTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(r["complete"] for r in rows))
         self.assertEqual(rows[0]["wars"], [dict(slot=3, time=30, them=300, player=100)])
+        measured = summarize(
+            log.replace(
+                "them=300 player=100\n",
+                "them=300 player=100 native=4000 gate=3000 guests=220 player_native=3500\n",
+                1,
+            )
+        )
+        self.assertEqual(
+            measured[0]["native_samples"],
+            [
+                dict(
+                    slot=3,
+                    time=1 / (1193182 / 65536),
+                    strength=4000,
+                    gate=3000,
+                    guests=220,
+                    player_strength=3500,
+                )
+            ],
+        )
         for bad in (
             leg(False) + "C# remake-peace-world: PASS (1092 checks)\n",
             log.replace("ticks=1093/1093", "ticks=1092/1093"),
