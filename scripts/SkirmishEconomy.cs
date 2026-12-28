@@ -71,6 +71,7 @@ public sealed partial class Skirmish
         _templates = templates;
         var slot = scenario.Slots.Single(s => s.SlotIndex == Rules.PlayerSlot);
         var start = Rules.Economy.StartingResources ?? OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
+        if (Rules.RichStart && slot.Objects.Length > 0) start = new ResourceQuad(10000, 10000, 20000, 50);   // his own settlement stands only on his first map
         SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // the multiplier is 1 in a new game (SkirmishRules.PlayerStartBoost)
         _terrainCatalog = new OriginalTerrainCatalog(_properties, GameData.Read<OriginalTerrainData>("res://data/original_terrain.json"));
     }
