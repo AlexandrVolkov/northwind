@@ -468,7 +468,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (game.PlacingBuilding && game.PlacingTemplate is { TemplateIndex: 13 } tower && game.PlacingFactory)
         {
             var cell = CellOf(GetGlobalMousePosition()); if (Panel.Covers(GetViewport().GetMousePosition())) return [];
-            var raw = Convert.FromHexString(tower.RawRecordHex); return [game.PlacingTower == TowerKind.Scout ? Reach.Sight(cell) : Reach.Area(new Vector2(cell.X, cell.Y) * 32 + Skirmish.TowerMiddle, raw, raw[0x72])];
+            var raw = game.MovingBuilding?.Parameters ?? Convert.FromHexString(tower.RawRecordHex); return [game.PlacingTower == TowerKind.Scout ? Reach.Sight(cell) : Reach.Area(new Vector2(cell.X, cell.Y) * 32 + Skirmish.TowerMiddle, raw, raw[0x72])];
         }
         return [.. game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Structure: true }).Select(Reach.Of).OfType<Reach.Circle>()];
     }
@@ -481,12 +481,12 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     {
         if (!game.PlacingBuilding || game.PlacingTemplate is not { } template || Panel.Covers(GetViewport().GetMousePosition())) return;
         var b = game.Battle; var cell = CellOf(GetGlobalMousePosition()); var size = new Vector2I(template.Construction.FootprintWidth, template.Construction.FootprintHeight); var first = cell - size / 2;
-        bool clear = game.PlacementClear(cell), free = SiteCells(cell, template).TrueForAll(c => c.Free); bool clearing = !game.PlacingLeader && b.WantsClearing(template, cell, out _) && Rebuild.Kinds.Contains(template.TemplateIndex), waits = Waiting(cell, template, free); string why = clearing ? "Рабочие расчистят место" : WhyNot(cell, template, free) + (waits ? " · щелчок: построить, когда хватит" : "");
+        bool clear = game.PlacementClear(cell), free = SiteCells(cell, template).TrueForAll(c => c.Free); bool clearing = !game.PlacingLeader && game.MovingBuilding == null && b.WantsClearing(template, cell, out _) && Rebuild.Kinds.Contains(template.TemplateIndex), waits = Waiting(cell, template, free); string why = clearing ? "Рабочие расчистят место" : WhyNot(cell, template, free) + (waits ? " · щелчок: построить, когда хватит" : "");
         foreach (var (at, ok) in SiteCells(cell, template))
         {
             bool later = clearing || waits; var color = b.Bush(at) && clearing ? RemakeSettings.Warn : ok && (clear || !free || later) ? RemakeSettings.Good : RemakeSettings.Bad; var r = new Rect2((Vector2)at * 32, new Vector2(32, 32)).Grow(-1); DrawRect(r, new Color(color, .34f)); DrawRect(r, new Color(color, .85f), false, 1);
         }
-        if (b.NearCastleOnly(template) && !game.PlacingLeader) DrawBuildReach([.. b.ReachCentres()]);
+        if (b.NearCastleOnly(template) && !game.PlacingLeader) DrawBuildReach([.. b.ReachCentres(game.MovingBuilding)]);
         if (Lands.Building(cell) is { Length: > 0 } land && (clear || waits || clearing)) (why, waits, clear) = (why == "" ? land : $"{why} · {land}", true, false);
         if (clear || why == "") return;
         var place = new Vector2(first.X + size.X / 2f, first.Y) * 32 - new Vector2(150, 8); DrawStringOutline(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, 4, Colors.Black); DrawString(ThemeDB.FallbackFont, place, why, HorizontalAlignment.Center, 300, 13, clearing || waits ? RemakeSettings.Warn.Lightened(.3f) : RemakeSettings.Bad.Lightened(.35f));
@@ -503,7 +503,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         }
     }
     /// <summary>Only the stores are missing: the place can be marked for later.</summary>
-    private bool Waiting(Vector2I cell, TemplateEntry template, bool free) => free && !game.PlacingLeader && Rebuild.Kinds.Contains(template.TemplateIndex) && !game.PlacementClear(cell) && game.Battle.ProbeIndex(template.TemplateIndex, cell).Status == ConstructionPlacementStatus.Clear;
+    private bool Waiting(Vector2I cell, TemplateEntry template, bool free) => free && !game.PlacingLeader && game.MovingBuilding == null && Rebuild.Kinds.Contains(template.TemplateIndex) && !game.PlacementClear(cell) && game.Battle.ProbeIndex(template.TemplateIndex, cell).Status == ConstructionPlacementStatus.Clear;
     /// <summary>The border of the settlement: the circles around the castle and the buildings joined into one line.</summary>
     private void DrawBuildReach((Vector2 Centre, float Radius)[] circles)
     {
@@ -531,13 +531,14 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public List<(Vector2I At, bool Free)> SiteCells(Vector2I cell, TemplateEntry template)
     {
         int w = template.Construction.FootprintWidth, h = template.Construction.FootprintHeight; var first = cell - new Vector2I(w / 2, h / 2);
-        return [.. Enumerable.Range(0, w * h).Select(k => first + new Vector2I(k % w, k / w)).Select(at => (at, game.Battle.Inside(cell) && game.Explored(cell) && game.Battle.BuildCellFree(template, at)))];
+        return [.. Enumerable.Range(0, w * h).Select(k => first + new Vector2I(k % w, k / w)).Select(at => (at, game.Battle.Inside(cell) && game.Explored(cell) && game.Battle.BuildCellFree(template, at, game.MovingBuilding?.Id ?? 0)))];
     }
     /// <summary>Why a building cannot stand at the cell, in a few words.</summary>
     public string WhyNot(Vector2I cell, TemplateEntry template, bool free)
     {
         if (game.PlacementClear(cell)) return "";
         if (!free) return "Место занято или не подходит";
+        if (game.MovingBuilding is { } house) return game.Battle.MissingResources(game.Battle.MovePrice(house)) is { Length: > 0 } lacks ? lacks : cell == house.Cell ? "Здание уже здесь" : Skirmish.IsMine(house) ? "Здесь нет руды" : "Слишком далеко от замка";
         if (!game.PlacingLeader && game.Battle.MissingResources(game.PlacingSmithy ? Skirmish.SmithyPrice : template.TemplateIndex == 13 ? game.Battle.TowerPrice(game.PlacingTower) : Skirmish.Price(template)) is { Length: > 0 } missing) return missing;
         return game.Battle.NearCastleOnly(template) && !game.PlacingLeader ? "Слишком далеко от замка" : "Здесь строить нельзя";
     }
