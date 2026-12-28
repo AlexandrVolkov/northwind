@@ -26,6 +26,7 @@ public partial class TestRunner : Node
                 case "footprint-scene": await FootprintSceneChecks(); break;
                 case "campaign-soak": CampaignSoakChecks(); break;
                 case "campaign-random": CampaignRandomChecks(); break;
+                case "remake-refunds": RemakeRefundChecks(); break;
                 case "campaign-hour": CampaignHourChecks(); break;
                 case "player-research": PlayerResearchChecks(); break;
                 case "remake-opponents": RemakeOpponentChecks(); break;
