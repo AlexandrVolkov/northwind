@@ -100,7 +100,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Pointer Pointer { get; private set; } = null!;
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.RuinsUnder = true; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.KeepMapExtra = () => MapState().Write(); game.MapExtraLoaded = line => RestoreMap(RemakeState.Read(line)); game.ExtraLoaded = line => { RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.RuinsUnder = true; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.KeepMapExtra = () => MapState().Write(); game.MapExtraLoaded = line => RestoreMap(RemakeState.Read(line)); CheatSettings.Set(game.Battle.Cheats); DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); TreeExiting += () => DisplaySettingsWindow.Extra = null; game.ExtraLoaded = line => { CheatSettings.Set(game.Battle.Cheats); RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         Shades = new Shades(game, this); AddChild(Shades); var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Panel.Commands.Tell = Tell; Trek.Tell = Tell; Plans.Tell = Tell; Careful.Tell = Tell; Lands.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
@@ -347,7 +347,17 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         }
         return false;
     }
-    private bool _gift;
+    private Skirmish? _giftsOf; private readonly int[] _giftRanks = new int[Skirmish.Gifts.Length];
+    /// <summary>A skill of the leader has opened or grown with his experience.</summary>
+    private void TickGifts()
+    {
+        var b = game.Battle; bool told = _giftsOf == b; _giftsOf = b; if (!b.Rules.HeroSkills || !b.HasPlayer) return;
+        for (int k = 0; k < _giftRanks.Length; k++)
+        {
+            int rank = b.GiftRank(Skirmish.Gifts[k]), was = _giftRanks[k]; if (rank == was) continue; _giftRanks[k] = rank; if (!told || rank < was || rank == 0) continue;
+            string name = Skirmish.SkillName(Skirmish.Gifts[k]); Tell(was == 0 ? $"Предводитель научился: «{name}»" : $"«{name}»: ступень {rank}");
+        }
+    }
     private static readonly Color Strike = new("ff6a4a"), Walk = new("7fe08a");
     private void Mark(Vector2 at, Color color, bool timber = false)
     {
@@ -375,8 +385,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
-        if (game.Battle.CanChooseGift != _gift && (_gift = !_gift)) Tell($"Предводитель может выбрать умение: {KeySettings.Name("hero")} и кнопки над приказами");
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
+        TickGifts();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
         {   // the same tool once more, until the right button or Esc. A refused place and the first end of a line keep it by themselves.

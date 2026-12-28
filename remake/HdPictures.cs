@@ -20,23 +20,39 @@ public sealed class HdPictures : SkirmishMain.IPictures
     };
     private static Color Of(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f);
 
-    private static Sheet? Load(string file, int template)
+    private static Sheet? Load(string file, int template, bool pixels = false)
     {
-        string stem = $"{Folder}{file.Replace('.', '_')}_{template}"; if (!Godot.FileAccess.FileExists(stem + ".json")) return null;
+        string stem = $"{(pixels ? HordeFolder : Folder)}{file.Replace('.', '_')}_{template}"; if (!Godot.FileAccess.FileExists(stem + ".json")) return null;
         using var data = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(stem + ".json")); var frames = new Dictionary<int, int[]>();
         foreach (var f in data.RootElement.GetProperty("frames").EnumerateObject()) frames[int.Parse(f.Name)] = f.Value.Deserialize<int[]>()!;
-        if (Picture(stem + ".webp") is not { } body) return null;
-        return new Sheet(body, data.RootElement.GetProperty("team").GetBoolean() ? Picture(stem + "-team.webp") : null, data.RootElement.GetProperty("scale").GetSingle(), frames);
+        if (Picture(stem + ".webp", pixels) is not { } body) return null;
+        return new Sheet(body, data.RootElement.GetProperty("team").GetBoolean() ? Picture(stem + "-team.webp", pixels) : null, data.RootElement.GetProperty("scale").GetSingle(), frames);
     }
     /// <summary>The world is drawn pixel by pixel; an enlarged picture asks for smooth reading itself.</summary>
-    private static Texture2D? Picture(string path)
-        => ResourceLoader.Exists(path) && GD.Load<Texture2D>(path) is { } texture ? new CanvasTexture { DiffuseTexture = texture, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps } : null;
+    private static Texture2D? Picture(string path, bool pixels = false)
+        => ResourceLoader.Exists(path) && GD.Load<Texture2D>(path) is { } texture ? new CanvasTexture { DiffuseTexture = texture, TextureFilter = pixels ? CanvasItem.TextureFilterEnum.Nearest : CanvasItem.TextureFilterEnum.LinearWithMipmaps } : null;
 
     private static Texture2D? _tops, _scout;
     /// <summary>The machines and the lookout on the towers (tools/render_tower_tops.py): the same cells, four times larger.</summary>
     public static Texture2D? TowerTops => RemakeSettings.Hd ? _tops ??= Picture(Folder + "tower_tops.webp") : null;
     public static Texture2D? TowerScout => RemakeSettings.Hd ? _scout ??= Picture(Folder + "tower_scout.webp") : null;
     public bool Has(string file, int template) => Find(file, template) != null;
+    /// <summary>The workers of the horde have no pictures in the atlas of the port: they are the ordinary workers in white (tools/make_horde_workers.py), here also in the pixels of 1999.</summary>
+    private const string HordeFolder = "res://assets/remake/horde/";
+    private static readonly (int Worker, int Horde)[] Workers = [(OriginalOreRules.EmptyWorker, OriginalOreRules.HordeEmptyWorker), (OriginalOreRules.OreWorker, OriginalOreRules.HordeOreWorker), (OriginalOreRules.TimberWorker, OriginalOreRules.HordeTimberWorker)];
+    private static readonly Dictionary<int, Sheet?> Horde = [];
+    /// <summary>Their frames for <see cref="SkirmishMain.ExtraFrames"/>: the numbers are those of the horde's templates, the order is that of the ordinary worker.</summary>
+    public static IEnumerable<BattleFrame> HordeFrames(IReadOnlyList<BattleFrame> frames)
+    {
+        var armies = GameData.Read<TemplatesData>("res://assets/imported/templates.json").Armies; int First(string file, int index) => BitConverter.ToUInt16(Convert.FromHexString(armies[file].Templates[index].RawRecordHex), 0x48);
+        return from pair in Workers let move = First("ARMY__01.DAT", pair.Horde) - First("ARMY__02.DAT", pair.Worker)
+            from f in frames where f.TemplateFile == "ARMY__02.DAT" && f.TemplateIndex == pair.Worker select new BattleFrame { TemplateFile = "ARMY__01.DAT", TemplateIndex = pair.Horde, Frame = f.Frame + move, X = f.X, Y = f.Y, Width = f.Width, Height = f.Height, TeamSlot = f.TeamSlot, Page = f.Page };
+    }
+    private static Sheet? Shown(BattleFrame frame)
+    {
+        if (RemakeSettings.Hd) return Find(frame.TemplateFile, frame.TemplateIndex); if (frame.TemplateFile != "ARMY__01.DAT" || !Workers.Any(w => w.Horde == frame.TemplateIndex)) return null;
+        if (!Horde.TryGetValue(frame.TemplateIndex, out var sheet)) Horde[frame.TemplateIndex] = sheet = Load(frame.TemplateFile, frame.TemplateIndex, true); return sheet;
+    }
     private static Sheet? Find(string file, int template)
     {
         if (!Sheets.TryGetValue((file, template), out var sheet)) Sheets[(file, template)] = sheet = Load(file, template);
@@ -46,7 +62,7 @@ public sealed class HdPictures : SkirmishMain.IPictures
     /// <summary>The enlarged picture of a frame and where it goes; null when there is none.</summary>
     public (Texture2D Sheet, Rect2 Place, Rect2 Region)? Look(BattleFrame frame, Vector2 at)
     {
-        if (!RemakeSettings.Hd || Find(frame.TemplateFile, frame.TemplateIndex) is not { } sheet || !sheet.Frames.TryGetValue(frame.Frame, out var f)) return null;
+        if (Shown(frame) is not { } sheet || !sheet.Frames.TryGetValue(frame.Frame, out var f)) return null;
         // one original pixel more on every side: the smooth edge reaches out of the hard one
         var place = new Rect2(at + new Vector2(f[4] - 1, f[5] - 1), new Vector2(f[2] + 2, f[3] + 2)); return (sheet.Body, place, new Rect2((f[0] - 1) * sheet.Scale, (f[1] - 1) * sheet.Scale, place.Size * sheet.Scale));
     }
@@ -54,7 +70,7 @@ public sealed class HdPictures : SkirmishMain.IPictures
     {
         if (Look(frame, at) is not var (body, place, region)) return false;
         on.DrawTextureRectRegion(body, place, region);
-        if (Find(frame.TemplateFile, frame.TemplateIndex)?.Cloth is { } cloth) on.DrawTextureRectRegion(cloth, place, region, Cloths.GetValueOrDefault(colours, Cloths[2]));
+        if (Shown(frame)?.Cloth is { } cloth) on.DrawTextureRectRegion(cloth, place, region, Cloths.GetValueOrDefault(colours, Cloths[2]));
         return true;
     }
     private static readonly Dictionary<int, Texture2D?> Roofs = [];
