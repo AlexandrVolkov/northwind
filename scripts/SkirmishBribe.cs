@@ -78,7 +78,7 @@ public sealed partial class Skirmish
         foreach (var man in offer.Men)
         {
             ForgetInSquads(man.Id); man.Record[0x1b] = 0; man.Detached = false; man.Turncoat = true; man.TurncoatAim = 0; Halt(man);
-            foreach (var a in Actors) if (a.Team == 0 && a.Target == man.Id) Forget(a);
+            foreach (var a in Actors) if (a.Target == man.Id && Befriends(a.Record[3])) Forget(a);
         }
         Log($"Подкуплено бойцов: {offer.Men.Count}, золота: {offer.Gold}."); return true;
     }
@@ -108,13 +108,13 @@ public sealed partial class Skirmish
         if (!Rules.Bribes || _bribes == null) return;
         List<SkirmishActor>? men = null; foreach (var a in Actors) { if (a.Turncoat && a.Alive) (men ??= []).Add(a); if (a.Surprise > 0) a.Surprise = Math.Max(0, a.Surprise - dt); }
         if (men == null) return;
-        var ids = men.Select(a => a.Id).ToHashSet(); foreach (var a in Actors) if (a.Team == 0 && a.Target != 0 && ids.Contains(a.Target)) Forget(a);   // an order from before the bribe
+        var ids = men.Select(a => a.Id).ToHashSet(); foreach (var a in Actors) if (a.Target != 0 && ids.Contains(a.Target) && Befriends(a.Record[3])) Forget(a);   // an order from before the bribe
         var alone = men.Select(a => a.Record[3]).Distinct().Where(slot => !Actors.Any(a => a.Record[3] == slot && a is { Alive: true, Structure: false, Worker: false, Turncoat: false, Scenery: false })).ToHashSet();
         var castles = Actors.Where(a => a is { Team: 0, Standing: true, ConstructionRemaining: <= 0, Source.TemplateName: "Замок" or "Ворота" }).ToList(); int home = 0, left = 0;
         foreach (var man in men)
         {
             var at = man.Record; OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, (byte)Rules.PlayerSlot, BinaryPrimitives.ReadUInt32LittleEndian(at.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(at.AsSpan(8)), man.Parameters[0x47], at[0x16]);
-            if (man.Target != 0 && Find(man.Target) is { Team: 0 }) Halt(man);
+            if (man.Target != 0 && Find(man.Target) is { } mark && Befriends(mark.Record[3])) Halt(man);
             var foe = man.TurncoatAim != 0 ? Find(man.TurncoatAim) : null;
             if (man.TurncoatAim != 0 && (foe is not { Standing: true } || IsHidden(foe) || !Attackable(foe))) { man.TurncoatAim = 0; foe = null; Halt(man); }
             if (foe != null)
@@ -130,15 +130,20 @@ public sealed partial class Skirmish
         if (home > 0) Log($"Оборотни пришли к вам открыто: {home}."); if (left > 0) Log($"Оборотни раскрылись, у их народа не осталось других бойцов: {left}.");
     }
 
+    /// <summary>Asked for by the user, 28.12: the allies of the player leave his turncoats alone, and these leave them. An order of the journal, so that it also works in the maps begun before it.</summary>
+    [field: ImageDefault] public bool AlliesSpare { get; private set; }
+    public void SetAlliesSpare(bool on) { if (AlliesSpare == on) return; LogOrder("AlliesSpare", null, on ? 1 : 0); AlliesSpare = on; }
+    /// <summary>The people know the turncoats for friends: the player's own and, with <see cref="AlliesSpare"/>, his allies (the relation 3 both ways).</summary>
+    private bool Befriends(int slot) => slot == Rules.PlayerSlot || AlliesSpare && slot < Diplomacy.Count && Diplomacy.Relations[slot, Rules.PlayerSlot] == 3 && Diplomacy.Relations[Rules.PlayerSlot, slot] == 3;
     /// <summary>The search of <paramref name="owner"/> passes the object by: the player's people do not strike turncoats, a turncoat does not strike them, and the comrades have not understood yet who has just come over.</summary>
     private bool Overlooked(byte owner, SkirmishActor? seeker, SkirmishActor found) => _bribes != null
-        && (found.Turncoat && owner == Rules.PlayerSlot || seeker is { Turncoat: true } && found.Record[3] == Rules.PlayerSlot || found.Surprise > 0 && found.FormerOwner == owner);
+        && (found.Turncoat && Befriends(owner) || seeker is { Turncoat: true } && Befriends(found.Record[3]) || found.Surprise > 0 && found.FormerOwner == owner);
     /// <summary>The war mask of a step (7C63) without the war between the player's people and the turncoats: they do not ride each other down.</summary>
     private uint StepMask(SkirmishActor actor, uint mask, int left, int top)
     {
         if (_bribes == null) return mask;
-        if (actor.Turncoat) return mask & ~(1u << Rules.PlayerSlot);
-        if (actor.Team != 0) return mask;
+        if (actor.Turncoat) { for (int slot = 0; slot < Diplomacy.Count; slot++) if (Befriends(slot)) mask &= ~(1u << slot); return mask; }
+        if (!Befriends(actor.Record[3])) return mask;
         int plane = (actor.Record[0x0d] & 3) * Occupancy.Width * Occupancy.Height;
         for (int y = Math.Max(0, top); y < Math.Min(Occupancy.Height, top + actor.Parameters[4]); y++) for (int x = Math.Max(0, left); x < Math.Min(Occupancy.Width, left + actor.Parameters[3]); x++)
             if (Occupancy.Cells[plane + y * Occupancy.Width + x] is not 0 and var id && Find(id) is { Turncoat: true } friend) mask &= ~(1u << friend.Record[3]);
