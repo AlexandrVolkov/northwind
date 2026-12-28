@@ -294,7 +294,7 @@ public sealed partial class Skirmish
         private void OreCount(BuildingRegs g)
         {
             if (((g.Eax >> 8) & 0xff) != 1) No<int>($"FS:59 AH={(g.Eax >> 8) & 0xff:X}");
-            g.Eax = (uint)OriginalMineRules.Count(battle.Map.Cells, battle.Map.Width, battle.Map.Height, g.Ecx, g.Edx, (byte)g.Eax);
+            g.Eax = (uint)OriginalMineRules.Count(battle.Map.Cells, battle.Map.Width, battle.Map.Height, g.Ecx, g.Edx, (byte)g.Eax) * battle.OreShare;
         }
         /// <summary>FS:6D: the participant record of the owner (+2C the farm support the farm raises by DAT[78]) and the template.</summary>
         public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => building.Record[3] < battle._participants.Length ? (battle._participants[building.Record[3]], building.Parameters, building.Record[3]) : No<(byte[], byte[], uint)>("FS:6D owner");

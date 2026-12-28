@@ -60,6 +60,8 @@ public sealed class SkirmishRules
     /// the rules kept in a save made before that, so that its journal is played on the stores it was made with, and from the checks that need rich sides.</summary>
     public uint PlayerStartBoost { get; set; } = 1;
     public uint AiStartBoost { get; set; } = 1;
+    /// <summary>Not the original, off in the port (asked for by the user, 28.12): on the first map of his campaign the player has the stores of Илья, 10000 metal and wood, 20000 gold and 50 free people. Off in the saves made before it.</summary>
+    public bool RichStart { get; set; }
     /// <summary>The pit traps of slot 6 (docs/campaign-items.md); off by default.</summary>
     public bool Pits { get; set; }
     public int RivalShiftX { get; set; } = 44;
