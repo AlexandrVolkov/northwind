@@ -8,7 +8,7 @@
 CHECK_CONTINUE=1 timeout 180 "$GODOT" --headless --path . tests/TestRunner.tscn -- remake-refunds
 ```
 
-При `CHECK_CONTINUE=1` смотреть строки `CHECK FAILED`, даже если TestRunner печатает PASS в конце. Обычный запуск останавливается на первой ошибке.
+При `CHECK_CONTINUE=1` выводятся все строки CHECK FAILED, после чего TestRunner завершает запуск с ошибкой и общим числом ошибок. Обычный запуск останавливается на первой ошибке. В старом TestRunner при таком диагностическом запуске ошибочно печаталось PASS, поэтому старые журналы надо читать по строкам CHECK FAILED.
 
 ## Смена бесплатного найма после оплаты
 
