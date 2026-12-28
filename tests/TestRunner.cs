@@ -28,6 +28,7 @@ public partial class TestRunner : Node
                 case "campaign-random": CampaignRandomChecks(); break;
                 case "remake-peace-world": RemakePeaceWorldChecks(); break;
                 case "remake-random": CampaignRandomChecks(true); break;
+                case "remake-dead-forge-report": RemakeDeadForgeReport(); break;
                 case "remake-refunds": RemakeRefundChecks(); break;
                 case "campaign-hour": CampaignHourChecks(); break;
                 case "player-research": PlayerResearchChecks(); break;
