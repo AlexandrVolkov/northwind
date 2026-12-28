@@ -80,13 +80,16 @@ public partial class TestRunner
                             if (tick % 25 == 0)
                             {
                                 int key = unchecked(seed * 100003 + map * 1009 + tick);
+                                bool preparing = remake && Option("RANDOM_PREPARE", 0) == 1 && tick < 6000;
                                 bool economy = map == 1 && seed % 5 == 0 && tick < 6000;
-                                string Issue(Skirmish world) => remake ? RemakeOrder(world, key, tick) : RandomOrder(world, key, economy);
+                                string Issue(Skirmish world) => preparing ? RemakePreparationOrder(world) : remake ? RemakeOrder(world, key, tick) : RandomOrder(world, key, economy);
                                 string order = delivery && miner != 0 && !delivered ? "wait cargo" : Issue(b);
                                 if (delivery && miner == 0 && order.StartsWith("mine ") && order.EndsWith(" True"))
                                     miner = uint.Parse(order.Split(' ')[1]);
                                 orders.Add($"{tick}:{order}");
                                 if (trace > 0) GD.Print($"{label} order tick={tick} {order}");
+                                if (remake && Option("RANDOM_DETAIL", 0) == 1 && (order.EndsWith("False") || order.EndsWith(" 0")))
+                                    GD.Print($"C150 detail tick={tick} castle={b.PlayerCastle.Alive} standing={b.PlayerCastle.Standing} wallet={b.Resources} event={b.Events.LastOrDefault()}");
                                 if (twin != null && order != "wait cargo" && Issue(twin) != order) throw new InvalidOperationException("order divergence");
                             }
                             long before = b.UpdatesRun;

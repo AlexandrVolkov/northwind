@@ -144,6 +144,7 @@ def main():
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--resume", action="store_true")
     p.add_argument("--delivery", action="store_true", help="wait for the first miner to deliver ore on map 1")
+    p.add_argument("--prepare", action="store_true", help="ordinary economy opening for C150")
     p.add_argument("--remake", action="store_true", help="C150, 10 seeds, 20000 updates")
     args = p.parse_args()
     mode = "remake-random" if args.remake else "campaign-random"
@@ -152,6 +153,8 @@ def main():
         args.count = 10 if args.remake else 20
     if args.ticks is None:
         args.ticks = 20000 if args.remake else 10000
+    if args.prepare and not args.remake:
+        p.error("--prepare requires --remake")
     if args.remake and args.delivery:
         p.error("--delivery is only for C143")
     if args.delivery and args.maps != "1":
@@ -162,6 +165,8 @@ def main():
     folder = ROOT / "build" / mode / version
     if args.delivery:
         folder = folder / "delivery"
+    if args.prepare:
+        folder = folder / "prepared"
     folder.mkdir(parents=True, exist_ok=True)
     results, commands = Counter(), Counter()
     for world in map(int, args.maps.split(",")):
@@ -180,6 +185,7 @@ def main():
             env = dict(
                 os.environ,
                 RANDOM_TRACE=str(args.trace),
+                RANDOM_PREPARE="1" if args.prepare else "0",
                 RANDOM_DELIVERY="1" if args.delivery else "0",
                 RANDOM_MAP=str(world),
                 RANDOM_SEED=str(seed),

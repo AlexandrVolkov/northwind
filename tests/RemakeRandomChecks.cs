@@ -3,6 +3,71 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private static string RemakePreparationOrder(Skirmish b)
+    {
+        b.SetAutoGrades(false);
+        var own = b.Actors.Where(a => a.Team == 0 && a.Alive && !a.Removed).ToArray();
+        if (!b.PlayerCastle.Standing) return "wait castle";
+        string Build(int kind, string name, Func<Vector2I, SkirmishActor?> create, ResourceQuad price)
+        {
+            if (!b.CanAfford(price))
+            {
+                // Sell a surplus through the ordinary market, while retaining materials for construction.
+                if (b.Gold < price.Third && b.Metal >= price.First + 200 && b.Metal > 400)
+                    return $"prepare-trade metal {b.Trade(false, false, 1)}";
+                if (b.Gold < price.Third && b.Wood >= price.Second + 200 && b.Wood > 400)
+                    return $"prepare-trade wood {b.Trade(true, false, 1)}";
+                return $"wait {name} wallet={b.Resources}";
+            }
+            var home = b.PlayerCastle.Cell;
+            for (int r = 6; r <= 18; r++)
+                for (int x = -r; x <= r; x++)
+                    for (int y = -r; y <= r; y++)
+                    {
+                        if (Math.Max(Math.Abs(x), Math.Abs(y)) != r) continue;
+                        var cell = home + new Vector2I(x,y);
+                        if (cell.X < 1 || cell.Y < 1 || cell.X >= b.Map.Width-1 || cell.Y >= b.Map.Height-1) continue;
+                        if (own.Any(a => a.Structure && a.Cell.DistanceSquaredTo(cell) < 36)) continue;
+                        if (b.ProbeIndex(kind, cell).Status == ConstructionPlacementStatus.Clear)
+                            return $"prepare-{name} {cell} {create(cell) != null}";
+                    }
+            return $"wait {name} site";
+        }
+        if (own.Count(a => a.Index02 == 9) < 2)
+            return Build(9, "farm", b.BuildFarm, Skirmish.Price(b.FarmTemplate));
+        var barracks = own.FirstOrDefault(a => a.Index02 == 3);
+        if (barracks == null) return Build(3, "barracks", b.BuildBarracks, Skirmish.Price(b.BarracksTemplate));
+        if (barracks.ConstructionRemaining > 0) return "wait barracks";
+        var smithy = own.FirstOrDefault(a => a.Smithy);
+        if (smithy == null) return Build(12, "smithy", b.BuildSmithy, Skirmish.SmithyPrice);
+        if (!Skirmish.IsSmithy(smithy)) return "wait smithy";
+        if (b.UpgradeLevel(b.Rules.PlayerSlot, UpgradeKind.FootAttack) == 0)
+        {
+            if (b.Forging(b.Rules.PlayerSlot, UpgradeKind.FootAttack)) return "wait forge";
+            return $"prepare-forge {b.Forge(smithy, UpgradeKind.FootAttack)}";
+        }
+        if (!b.HasLearned(b.Rules.PlayerSlot, SkillKind.Shields))
+        {
+            if (b.Learning(b.Rules.PlayerSlot, SkillKind.Shields)) return "wait lesson";
+            return $"prepare-learn {b.Learn(barracks, SkillKind.Shields)}";
+        }
+        if (own.Any(a => !a.Structure && b.SkillReady(a, SkillKind.Shields)))
+            return $"prepare-skill {b.UseSkill(own.Where(a => !a.Structure).Select(a => a.Id), SkillKind.Shields)}";
+        var lab = own.FirstOrDefault(a => a.Index02 == 12 && !a.Smithy);
+        if (lab == null) return Build(12, "laboratory", c => b.BuildIndex(12, c), Skirmish.Price(b.TemplateOf(12)));
+        if (!Skirmish.IsPlayerLab(lab)) return "wait laboratory";
+        if (lab.Record[0x22] == 0) return $"prepare-staff {b.StaffLab(lab, 1)}";
+        b.SetLabPace(lab, true);
+        if (lab.Record[0x15] != 0)
+        {
+            if (b.Gold < Skirmish.LabPayment(lab) && b.Metal > 400) return $"prepare-trade metal {b.Trade(false, false, 1)}";
+            if (b.Gold < Skirmish.LabPayment(lab) && b.Wood > 400) return $"prepare-trade wood {b.Trade(true, false, 1)}";
+            return "wait research";
+        }
+        var row = b.ResearchRows().OrderBy(r => r.Cost).FirstOrDefault();
+        return row == null ? "wait research tree" : $"prepare-research {row.Id} {b.StartResearch(lab, row)}";
+    }
+
     private static string RemakeOrder(Skirmish b, int key, int tick)
     {
         var rng = new Random(key);
