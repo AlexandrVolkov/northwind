@@ -17,7 +17,7 @@ public sealed partial class Skirmish
     /// <summary>Since when (<see cref="Elapsed"/>) every people is at peace with the player: from the acquaintance, the peace or the first tribute; 0 while it does not know him or is at war with him.</summary>
     [ImageDefault] private double[]? _peaceSince;
     /// <summary>The shortest peace in seconds: half an hour on the first map of the campaign, 12 minutes on the last ones.</summary>
-    public double PeaceTime => 60 * (32 - 2 * Math.Max(1, Level));
+    public double PeaceTime => 60 * (32 - 2 * Math.Max(1, MapLevel));
     /// <summary>For the checks: the peace with the people has lasted so many seconds more.</summary>
     internal void AgePeaceForTest(int slot, double seconds) { if (_peaceSince != null && _peaceSince[slot] != 0) _peaceSince[slot] -= seconds; }
     internal double PeaceSinceForTest(int slot) => _peaceSince?[slot] ?? 0;
@@ -44,7 +44,20 @@ public sealed partial class Skirmish
         if (!LongPeace || them != Rules.PlayerSlot || me == them || me >= Diplomacy.Count) return false;
         double since = _peaceSince?[me] ?? 0;
         if (since == 0 || Elapsed - since < PeaceTime) return true;
+        if (Hostile) return false;
         var (own, foe) = Compare(me); return own < foe * SureVictory;
+    }
+
+    /// <summary>NOT the original (docs/remake.md, «Мир с соседями», asked for by the user, 28.12: Илья never came). The settlements and the horde go to war with the player when the peace is over, whether his troops stand on their land or not
+    /// and however strong he is. An order of the journal, so it works in the maps begun before it.</summary>
+    [field: ImageDefault] public bool Hostile { get; private set; }
+    public void TakeHostile() { if (Hostile) return; LogOrder("Hostile", null); Hostile = true; }
+    /// <summary>The people <paramref name="me"/> plans a war on <paramref name="them"/> without a reason of the original (2323A: troops on its land, a common border, losses): <paramref name="them"/> is the player, and the peace is over.</summary>
+    internal bool Provoked(byte me, byte them)
+    {
+        if (!Hostile || them != Rules.PlayerSlot || me == them || me >= Diplomacy.Count || _participants[me][0] is not (1 or 2)) return false;
+        if (!LongPeace) return true;
+        double since = _peaceSince?[me] ?? 0; return since != 0 && Elapsed - since >= PeaceTime;
     }
 
     /// <summary>A war of others draws nobody against the player who would not start one himself (EF3F).</summary>
