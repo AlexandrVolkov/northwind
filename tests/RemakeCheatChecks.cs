@@ -15,7 +15,7 @@ public partial class TestRunner
         void Run(Skirmish w, double seconds) { for (int k = 0; k < seconds * 18.2; k++) w.Advance(1 / w.Rules.TicksPerSecond); }
         Skirmish Fresh(SkirmishCheats cheats)
         {
-            CheatSettings.Set(cheats, keep: false); game.Restart(); var w = game.Battle; w.GrantPeople(30); w.SetCheats(cheats); byte p = (byte)w.Rules.PlayerSlot, e = (byte)w.Rules.EnemySlot;
+            CheatSettings.Set(cheats); game.Restart(); var w = game.Battle; w.GrantPeople(30); w.SetCheats(cheats); byte p = (byte)w.Rules.PlayerSlot, e = (byte)w.Rules.EnemySlot;
             w.Diplomacy.Hostile[p] |= 1u << e; w.Diplomacy.Hostile[e] |= 1u << p; w.Diplomacy.Relations[p, e] = w.Diplomacy.Relations[e, p] = 1; return w;
         }
         Vector2I Site(Skirmish w, int index) { for (int r = 4; r < 24; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { var c = w.PlayerCastle.Cell + new Vector2I(x, y); if (w.ProbeIndex(index, c).Status == ConstructionPlacementStatus.Clear) return c; } throw new InvalidOperationException("no site"); }
@@ -54,11 +54,16 @@ public partial class TestRunner
         b.SetCheats(SkirmishCheats.FastUnits | SkirmishCheats.EndlessStores); b.QueueWorker(); Run(b, 3); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "cheats")); Check(again.Cheats == b.Cheats && Men(again) == Men(b) && again.Gold == b.Gold && again.UpdatesRun == b.UpdatesRun, "The save keeps the cheats and the world"); again.Dispose();
 
         // The page of the settings, and the choice reaches the battle.
-        CheatSettings.Set(SkirmishCheats.None, keep: false); var window = new DisplaySettingsWindow(); var layer = new CanvasLayer { Layer = 100 }; AddChild(layer); layer.AddChild(window); await Frames(1);
+        CheatSettings.Set(SkirmishCheats.None); var window = new DisplaySettingsWindow(); var layer = new CanvasLayer { Layer = 100 }; AddChild(layer); layer.AddChild(window); await Frames(1);
         window.Click(window.Items().First(i => i.Text == "Читы").Hit.GetCenter()); Check(window.ShowsExtra && window.Items().Count == 10, $"The page has its rows ({window.Items().Count})");
         foreach (var row in CheatSettings.Rows().Take(2).ToArray()) row.Do(); Check(window.Items().Count(i => i.Current) == 3, "Two switches are on"); overlay._Process(.01); Check(game.Battle.Cheats == (SkirmishCheats.FastUnits | SkirmishCheats.FastBuildings), "The battle has them"); await RemakeShot("remake-cheats");
-        CheatSettings.Set(SkirmishCheats.None); overlay._Process(.01); Check(game.Battle.Cheats == SkirmishCheats.None, "and lets them go");
+        // They belong to the game that is played: they go along to another map, a save has its own, a new game begins without them.
+        Check(game.TravelTo(2), "To another map"); overlay._Process(.01); Check(game.Battle.Cheats == (SkirmishCheats.FastUnits | SkirmishCheats.FastBuildings), "The cheats go along");
+        string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "remake-cheats.nws"); CheatSettings.Set(SkirmishCheats.None); overlay._Process(.01); Check(game.Battle.Cheats == SkirmishCheats.None, "The battle lets them go"); game.SaveGame(file, "Игра");
+        CheatSettings.Set(SkirmishCheats.OneBlow); overlay._Process(.01); Check(game.LoadGame(file), "The save is loaded"); overlay._Process(.01); Check(CheatSettings.Chosen == SkirmishCheats.None && game.Battle.Cheats == SkirmishCheats.None, "A save without cheats stays without them");
+        CheatSettings.Set(SkirmishCheats.OneBlow); overlay._Process(.01); game.SaveGame(file, "Игра"); CheatSettings.Set(SkirmishCheats.None); overlay._Process(.01); game.LoadGame(file); Check(CheatSettings.Chosen == SkirmishCheats.OneBlow, "and one with a cheat brings it back"); System.IO.File.Delete(file);
         window.Click(window.Items().First(i => i.Text == "Экран").Hit.GetCenter()); Check(!window.ShowsExtra && window.Items().Count > 10, "The page of the screen is still there"); await RemakeShot("remake-screen");
+        CheatSettings.Set(SkirmishCheats.OneBlow); var next = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(next); await Frames(3); Check(CheatSettings.Chosen == SkirmishCheats.None && next.Battle.Cheats == SkirmishCheats.None, "A new game begins without them"); next.QueueFree(); await Frames(1);
         layer.QueueFree(); director.QueueFree(); game.QueueFree(); await Frames(1); if (drawn) RenderingServer.RenderLoopEnabled = true;
     }
 }

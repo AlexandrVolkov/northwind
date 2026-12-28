@@ -94,6 +94,7 @@ public partial class SkirmishMain : Node2D
             if (_terrain == null || _sprites == null || _spritesHorde == null) throw new InvalidDataException("Bundled textures are missing");
             var framesData = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json");
             foreach (var frame in framesData.Frames) _frames[(frame.TemplateFile, frame.TemplateIndex, frame.Frame)] = frame;
+            if (ExtraFrames != null) foreach (var frame in ExtraFrames(framesData.Frames)) _frames.TryAdd((frame.TemplateFile, frame.TemplateIndex, frame.Frame), frame);
             foreach (int table in framesData.TeamTables) _teamSheets[table] = GD.Load<Texture2D>($"res://assets/imported/battle_frames_team_{table:00}.png");
             Restart(); _ready = true;
             if (GameSession.LoadPath is { } load) LoadGame(load);
@@ -1291,6 +1292,8 @@ public partial class SkirmishMain : Node2D
         bool Tile(CanvasItem on, int tile, Vector2 at);
     }
     public IPictures? Pictures { get; set; }
+    /// <summary>For a game with pictures of its own (docs/remake.md): frames of templates the atlas lacks. Null in the port.</summary>
+    public static Func<IReadOnlyList<BattleFrame>, IEnumerable<BattleFrame>>? ExtraFrames { get; set; }
     /// <summary>A frame of the atlas with its corner at <paramref name="at"/>, in the colours of the owner (−1: as in the sprite).</summary>
     private void DrawFrame(BattleFrame f, Vector2 at, int owner = -1)
     {

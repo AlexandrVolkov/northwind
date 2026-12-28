@@ -89,7 +89,7 @@ public sealed partial class Skirmish
     public static int SkillRank(SkirmishActor actor) => (sbyte)actor.Record[0x16] switch { >= ThirdRank => 3, >= SecondRank => 2, _ => 1 };
 
     // ---- the lesson ----
-    public bool HasLearned(int owner, SkillKind kind) => IsGift(kind) ? Rules.HeroSkills && owner == Rules.PlayerSlot && Gift == kind : _skills != null && owner is >= 0 and < SkillOwners && _skills[owner * SkillKinds + (int)kind] != 0;
+    public bool HasLearned(int owner, SkillKind kind) => IsGift(kind) ? Rules.HeroSkills && owner == Rules.PlayerSlot && GiftRank(kind) > 0 : _skills != null && owner is >= 0 and < SkillOwners && _skills[owner * SkillKinds + (int)kind] != 0;
     private void Teach(int owner, SkillKind kind) => (_skills ??= new byte[SkillOwners * SkillKinds])[owner * SkillKinds + (int)kind] = 1;
     internal void TeachForTest(int owner, SkillKind kind) => Teach(owner, kind);
     internal void GiveAiForTest(int slot, uint gold) => SetAiResources(slot, new(3000, 3000, gold, 30));
@@ -148,7 +148,7 @@ public sealed partial class Skirmish
 
     // ---- the orders ----
     /// <summary>The skill can be used now: learned, recharged and not at work.</summary>
-    public bool SkillReady(SkirmishActor actor, SkillKind kind) => actor.Alive && Can(actor, kind) && actor.SkillWait <= 0 && actor.SkillLeft <= 0;
+    public bool SkillReady(SkirmishActor actor, SkillKind kind) => actor.Alive && Can(actor, kind) && (IsGift(kind) ? GiftWait(kind) <= 0 && GiftLeft(kind) <= 0 : actor.SkillWait <= 0 && actor.SkillLeft <= 0);
     /// <summary>The order of the player. The shields close at once; the next blow or shot is a heavy blow, a volley, a grapeshot, a piercing bolt; one arsonist, the nearest that is ready, sets fire to the place; the workers mend the machine.</summary>
     public int UseSkill(IEnumerable<uint> ids, SkillKind kind, Vector2I cell = default, uint target = 0)
     {

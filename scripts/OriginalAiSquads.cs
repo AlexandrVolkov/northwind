@@ -1925,6 +1925,8 @@ public interface IAiEconomyWorld : IAiMilitaryWorld
     void Taxed(byte participant, uint goods, uint gold, uint wages) { }
     /// <summary>The gold of the tax before it is given: the original takes it as it is.</summary>
     uint Tithe(byte participant, uint gold) => gold;
+    /// <summary>The discontent +73h after wages that were not paid: past the threshold at once in the original.</summary>
+    uint Unpaid(uint mood) => 0x2711;
     byte Random2();
     Span<byte> ParticipantRecord(byte participant);
     /// <summary>[18DA]: bit n set while participant n has not seen the cell.</summary>
@@ -1970,7 +1972,7 @@ public sealed class OriginalAiEconomy(IAiEconomyWorld world, OriginalAiMilitary 
         if (U32(p, 0x20) < upkeep)
         {
             W32(p, 0x20, 0);
-            if ((ai[0x1a27] & 2) == 0 && U32(ai, 0x19ed) > 0x1e) W32(ai, 0x73, 0x2711);
+            if ((ai[0x1a27] & 2) == 0 && U32(ai, 0x19ed) > 0x1e) W32(ai, 0x73, world.Unpaid(U32(ai, 0x73)));
         }
         else W32(p, 0x20, U32(p, 0x20) - upkeep);
     }
