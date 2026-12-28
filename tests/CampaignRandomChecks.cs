@@ -4,11 +4,12 @@ using System.Text.Json;
 
 public partial class TestRunner
 {
-    private void CampaignRandomChecks()
+    private void CampaignRandomChecks(bool remake = false)
     {
         static int Option(string key, int fallback) => int.Parse(System.Environment.GetEnvironmentVariable(key) ?? fallback.ToString());
+        string label = remake ? "C150" : "C143";
         bool full = Option("RANDOM_LONG", 0) == 1;
-        int count = Option("RANDOM_COUNT", full ? 20 : 1), ticks = Option("RANDOM_TICKS", full ? 10000 : 200);
+        int count = Option("RANDOM_COUNT", full ? (remake ? 10 : 20) : 1), ticks = Option("RANDOM_TICKS", full ? (remake ? 20000 : 10000) : 200);
         int first = Option("RANDOM_SEED", 1), only = Option("RANDOM_MAP", 0);
         if (ticks < 2 || count < 1 || only is < 0 or > 10) throw new ArgumentOutOfRangeException();
         var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
@@ -32,10 +33,17 @@ public partial class TestRunner
                 for (int n = 0; n < count; n++)
                 {
                     int seed = checked(first + n);
-                    GD.Print($"C143 start map={map} seed={seed} ticks={ticks}");
+                    GD.Print($"{label} start map={map} seed={seed} ticks={ticks}");
                     var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+                    var rules = SkirmishMain.CampaignRules(scenario, owner);
+                    if (remake)
+                    {
+                        Northwind.Remake.RemakeDirector.Rules(rules);
+                        rules.AiLevel = Option("RANDOM_LEVEL", map switch { 1 or 7 or 9 => 1, 2 or 4 => 2, 3 or 5 => 3, 6 or 8 => 4, _ => 6 });
+                        rules.TestMode = false;
+                    }
                     using var b = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, templates,
-                        SkirmishMain.CampaignRules(scenario, owner)) { ImprovedAi = false, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
+                        rules) { ImprovedAi = remake, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
                     SkirmishMain.StartTweaks(b);
                     foreach (var a in row.GetProperty("actors").EnumerateArray())
                     {
@@ -43,14 +51,16 @@ public partial class TestRunner
                         b.SpawnForTest(a.GetProperty("k").GetInt32(), new(a.GetProperty("x").GetInt32(), a.GetProperty("y").GetInt32()),
                             b.TeamOfSlot(slot), a.GetProperty("army").GetInt32() == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT");
                     }
+                    if (remake) b.CurrentDialog(); // load the same dialog table before the snapshot and the orders
                     b.Recording = true;
+                    byte[]? initial = remake ? WorldImage.Write(b) : null;
                     var watch = new SoakWatch(b);
                     Skirmish? twin = null;
                     var orders = new List<string>();
                     int tick = 0, continued = 0;
                     uint miner = 0;
                     bool delivered = false;
-                    int checkpoint = ticks / 2, horizon = Math.Min(1000, ticks - checkpoint);
+                    int checkpoint = ticks / 2, horizon = Math.Min(remake ? 2000 : 1000, ticks - checkpoint);
                     void Compare()
                     {
                         string diff = WorldImage.Differ(b, twin!);
@@ -61,22 +71,23 @@ public partial class TestRunner
                         for (; tick < ticks && b.Outcome == ""; tick++)
                         {
                             if (trace > 0 && tick % trace == 0)
-                                GD.Print($"C143 progress map={map} seed={seed} completed={tick} compared={continued}");
+                                GD.Print($"{label} progress map={map} seed={seed} completed={tick} compared={continued}");
                             if (tick == checkpoint)
                             {
-                                twin = WorldImage.Read(WorldImage.Write(b), fresh) ?? throw new InvalidDataException("image");
+                                twin = WorldImage.Read(WorldImage.Write(b), fresh, b.Rules) ?? throw new InvalidDataException(WorldImage.Refused);
                                 Compare();
                             }
                             if (tick % 25 == 0)
                             {
                                 int key = unchecked(seed * 100003 + map * 1009 + tick);
                                 bool economy = map == 1 && seed % 5 == 0 && tick < 6000;
-                                string order = delivery && miner != 0 && !delivered ? "wait cargo" : RandomOrder(b, key, economy);
+                                string Issue(Skirmish world) => remake ? RemakeOrder(world, key, tick) : RandomOrder(world, key, economy);
+                                string order = delivery && miner != 0 && !delivered ? "wait cargo" : Issue(b);
                                 if (delivery && miner == 0 && order.StartsWith("mine ") && order.EndsWith(" True"))
                                     miner = uint.Parse(order.Split(' ')[1]);
                                 orders.Add($"{tick}:{order}");
-                                if (trace > 0) GD.Print($"C143 order tick={tick} {order}");
-                                if (twin != null && order != "wait cargo" && RandomOrder(twin, key, economy) != order) throw new InvalidOperationException("order divergence");
+                                if (trace > 0) GD.Print($"{label} order tick={tick} {order}");
+                                if (twin != null && order != "wait cargo" && Issue(twin) != order) throw new InvalidOperationException("order divergence");
                             }
                             long before = b.UpdatesRun;
                             var carrier = miner != 0 && !delivered ? b.Find(miner) : null;
@@ -87,7 +98,7 @@ public partial class TestRunner
                                 (cargo == 1 ? b.ProducedGold - gold == 100 : b.ProducedMetal - metal == 100))
                             {
                                 delivered = true;
-                                GD.Print($"C143 delivery tick={tick + 1} worker={miner} cargo={cargo} gold={b.ProducedGold - gold} metal={b.ProducedMetal - metal}");
+                                GD.Print($"{label} delivery tick={tick + 1} worker={miner} cargo={cargo} gold={b.ProducedGold - gold} metal={b.ProducedMetal - metal}");
                             }
                             if (b.UpdatesRun == before && b.Outcome == "") throw new InvalidOperationException("clock stalled");
                             if (twin != null)
@@ -99,19 +110,35 @@ public partial class TestRunner
                             }
                             if (tick % 40 == 39 || tick == ticks - 1)
                             {
+                                if (remake) CheckRemakeActors(b);
                                 foreach (var a in b.Actors)
                                     if (a.Alive && a.Record[3] >= b.ParticipantCount) throw new InvalidOperationException($"owner {a.Id} {a.Record[3]}");
                                 foreach (var pair in watch.Findings)
                                     if (pair.Value.Count > 0) throw new InvalidOperationException($"{pair.Key}: {pair.Value[0]}");
                             }
                         }
-                        GD.Print($"C143 end map={map} seed={seed} tick={tick} compared={continued} outcome={b.Outcome} orders={string.Join(";", orders)}");
-                        if (delivery) Check(delivered, $"C143 missing delivery worker={miner}");
-                        Check(continued == horizon, $"C143 incomplete continuation {continued}/{horizon}");
+                        if (initial != null)
+                        {
+                            using var replay = WorldImage.Read(initial, fresh, b.Rules)
+                                ?? throw new InvalidDataException(WorldImage.Refused);
+                            replay.Replay(b.Journal, b.SearchCuts, b.HealKept);
+                            b.SyncObjectPool();
+                            replay.SyncObjectPool();
+                            b.Sounds.Clear(); // Replay clears the delivered sound events too, as in WorldImageChecks.
+                            replay.Sounds.Clear();
+                            string diff = WorldImage.Differ(b, replay, WorldImage.OfReplay);
+                            if (diff != "") GD.Print($"C150 replay diagnostic updates={tick} records={BuildEventsDigest(b, true) == BuildEventsDigest(replay, true)} rng={b.RandomIndices.AsSpan().SequenceEqual(replay.RandomIndices)} actors={b.Actors.Count}/{replay.Actors.Count}");
+                            Check(diff == "" && b.UpdatesRun == replay.UpdatesRun,
+                                $"C150 replay {diff} ticks={b.UpdatesRun}/{replay.UpdatesRun}");
+                            GD.Print($"C150 replay map={map} seed={seed} ticks={tick} events={b.Journal.Count}");
+                        }
+                        GD.Print($"{label} end map={map} seed={seed} tick={tick} compared={continued} outcome={b.Outcome} orders={string.Join(";", orders)}");
+                        if (delivery) Check(delivered, $"{label} missing delivery worker={miner}");
+                        Check(continued == horizon, $"{label} incomplete continuation {continued}/{horizon}");
                     }
                     catch (Exception error)
                     {
-                        throw new InvalidOperationException($"C143 map={map} seed={seed} tick={tick} orders={string.Join(";", orders)}", error);
+                        throw new InvalidOperationException($"{label} map={map} seed={seed} tick={tick} orders={string.Join(";", orders)}", error);
                     }
                     finally { twin?.Dispose(); }
                 }
