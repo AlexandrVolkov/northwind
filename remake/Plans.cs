@@ -27,7 +27,7 @@ public sealed class Plans(SkirmishMain game, Rebuild rebuild)
     /// <summary>The click with a building in the hand where it cannot be begun at once; false: the place will not do for it later either.</summary>
     public bool Take(Vector2I cell)
     {
-        Forget(); var b = game.Battle; if (game.PlacingLeader || game.PlacingTemplate is not { } template || !Rebuild.Kinds.Contains(template.TemplateIndex) || !game.Explored(cell) || Places.Count >= Most) return false;
+        Forget(); var b = game.Battle; if (game.PlacingLeader || game.MovingBuilding != null || game.PlacingTemplate is not { } template || !Rebuild.Kinds.Contains(template.TemplateIndex) || !game.Explored(cell) || Places.Count >= Most) return false;
         bool smithy = game.PlacingSmithy; int tower = template.TemplateIndex == 13 ? (int)game.PlacingTower : 0; string title = smithy ? "Кузница" : tower != 0 ? Skirmish.TowerName((TowerKind)tower) : template.Name;
         var plan = new Rebuild.Lost(template.TemplateIndex, tower, smithy, cell.X, cell.Y, title); bool clearing = b.WantsClearing(template, cell, out _);
         if (!clearing && (b.ProbeIndex(template.TemplateIndex, cell).Status != ConstructionPlacementStatus.Clear || b.MissingResources(rebuild.Price(plan)).Length == 0)) return false;

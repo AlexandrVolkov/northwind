@@ -15,9 +15,17 @@ public sealed partial class RemakeCommands
         bool busy = house.GradeLeft > 0; string why = busy ? "Щелчок отменяет и возвращает цену" : !b.CanImprove(house) ? "Сначала почините здание" : b.MissingResources(b.GradePrice(house, house.Grade + 1));
         card.Add(new(cell, busy ? "" : Grid[cell].ToString(), busy ? $"Улучшается до уровня {Roman(house.Grade + 1)}" : $"Улучшить до уровня {Roman(house.Grade + 1)}", null, null, busy || why == "", busy, Grade: GradeAct.Improve, Why: why));
     }
+    /// <summary>«Перенести» (the wish of the user, 28.12.2026): the building goes to another place for half of its price.</summary>
+    private void AddMove(List<RemakeCommand> card)
+    {
+        var b = game.Battle; if (Single is not { Team: 0 } house || !b.CanMove(house)) return;
+        int[] places = [7, 6, 5, 9, 4, 3, 2, 1, 0]; int cell = places.FirstOrDefault(k => card.TrueForAll(c => c.Cell != k), -1); if (cell < 0) { cell = 12; if (card.Exists(c => c.Cell == 12 && c.Grade != GradeAct.None)) cell = 11; card.RemoveAll(c => c.Cell == cell); }
+        string why = b.MissingResources(b.MovePrice(house)); card.Add(new(cell, Grid[cell].ToString(), "Перенести", null, null, why == "", game.MovingBuilding == house, Grade: GradeAct.Move, Why: why));
+    }
     private bool Do(GradeAct act, bool all)
     {
         if (Single is not { } house) return false; var b = game.Battle; bool done;
+        if (act == GradeAct.Move) { if (game.MovingBuilding == house) { game.EndPlacement(); return true; } game.BeginMove(house); ForgetPlacement(); return game.MovingBuilding == house; }
         if (act == GradeAct.Auto)
         {
             bool on = house.NoAutoGrade; done = b.SetAutoGrade(house, on);
@@ -47,7 +55,7 @@ public sealed partial class RemakeCommands
         2 => $"стройка +{Skirmish.TowerShare(a.Grade)} %", 12 => $"работа +{Skirmish.TowerShare(a.Grade)} %", _ => "",
     };
 }
-public enum GradeAct { None, Improve, Auto }
+public enum GradeAct { None, Improve, Auto, Move }
 
 /// <summary>The levels in the panel: the picture and the hint of the button, the line under the name.</summary>
 public partial class RemakePanel
@@ -55,6 +63,10 @@ public partial class RemakePanel
     private void GradePicture(RemakeCommand command, Rect2 r, Color light)
     {
         var house = Selected()[0]; Face(house, r, light); if (house.TowerKind != TowerKind.Plain) TowerPicture(house.TowerKind, r, light); DrawRect(S(r), new Color(0, 0, 0, .3f)); var c = ToScreen(r.GetCenter()); float u = Unit;
+        if (command.Grade == GradeAct.Move)
+        {
+            Vector2[] way = [new(-20, -6), new(3, -6), new(3, -15), new(20, 0), new(3, 15), new(3, 6), new(-20, 6)]; var sign = way.Select(v => c + v * u).ToArray(); DrawPolyline([.. sign, sign[0]], new Color(0, 0, 0, .85f), 5 * u, true); DrawColoredPolygon(sign, Ready * light); return;
+        }
         if (command.Grade == GradeAct.Improve || command.Grade == GradeAct.Auto)
         {
             var tone = (command.Grade == GradeAct.Auto && !command.Armed ? new Color("8a7a66") : Ready) * light; Vector2[] arrow = [new(0, -19), new(14, -3), new(6, -3), new(6, 15), new(-6, 15), new(-6, -3), new(-14, -3)];
@@ -70,17 +82,17 @@ public partial class RemakePanel
     }
     private void GradeHint(RemakeCommand command)
     {
-        var b = game.Battle; var house = Selected()[0]; bool busy = house.GradeLeft > 0; var lines = command.Grade == GradeAct.Improve ? RemakeCommands.GradeText(b, house, house.Grade + 1) : [$"Сейчас {(house.NoAutoGrade ? "только по вашему приказу" : "сама, когда хватает запасов")}"];
-        bool priced = command.Grade == GradeAct.Improve && !busy; float width = Math.Max(400, Math.Max(TextWidth(_bold, command.Label, 21) + 80, lines.Append(command.Why).Max(l => TextWidth(_font, l, 18)) + 32)), height = 44 + 23 * lines.Count + (priced ? 32 : 0) + (command.Why != "" ? 26 : 0);
+        var b = game.Battle; var house = Selected()[0]; bool busy = house.GradeLeft > 0; bool move = command.Grade == GradeAct.Move; List<string> lines = move ? ["Сразу встаёт на новое место за половину цены.", "Уровень, прочность и заказы сохраняются."] : command.Grade == GradeAct.Improve ? RemakeCommands.GradeText(b, house, house.Grade + 1) : [$"Сейчас {(house.NoAutoGrade ? "только по вашему приказу" : "сама, когда хватает запасов")}"];
+        bool priced = move || command.Grade == GradeAct.Improve && !busy; float width = Math.Max(400, Math.Max(TextWidth(_bold, command.Label, 21) + 80, lines.Append(command.Why).Max(l => TextWidth(_font, l, 18)) + 32)), height = 44 + 23 * lines.Count + (priced ? 32 : 0) + (command.Why != "" ? 26 : 0);
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2); float x = r.Position.X + 16, y = r.Position.Y + 36;
         Write(command.Label, r.Position + new Vector2(16, 7), 21, Ink, true); if (command.Key != "") Write($"[{command.Key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true);
         foreach (string line in lines) { Write(line, new(x, y), 18, Dim); y += 23; }
         if (priced)
         {
-            y += 4; var price = b.GradePrice(house, house.Grade + 1);
+            y += 4; var price = move ? b.MovePrice(house) : b.GradePrice(house, house.Grade + 1);
             foreach (var (icon, value) in new[] { (1, price.First), (2, price.Second), (0, price.Third) })
                 if (value > 0) { DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(x, y + 2, 34, 19)), new Rect2(icon * 128, 0, 117, 64)); Write(value.ToString(), new(x + 38, y - 1), 19, Ink, true); x += 82; }
-            Write($"{Skirmish.GradeSeconds(house.Grade + 1) / b.MillSpeed(house.Record[3]):0} с", new(r.End.X - 16, y - 1), 19, Ink, true, true); y += 28;
+            if (!move) Write($"{Skirmish.GradeSeconds(house.Grade + 1) / b.MillSpeed(house.Record[3]):0} с", new(r.End.X - 16, y - 1), 19, Ink, true, true); y += 28;
         }
         if (command.Why != "") Write(command.Why, new(r.Position.X + 16, y), 17, priced ? new Color("ff8f6a") : Dim);
     }
