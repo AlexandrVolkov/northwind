@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("back", BackChecks), ("aim", AimChecks), ("keys", KeyChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("horde", HordeChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("back", BackChecks), ("aim", AimChecks), ("keys", KeyChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("mines", MineChecks), ("horde", HordeChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -365,6 +365,20 @@ public partial class TestRunner
             var dragon = b.SceneryObjects.First(Skirmish.IsDragon); dragon.Record[0x15] = 1; dragon.Record[0x17] &= 0x7f; for (int k = 0; k < 400 && dragon.Record[0x15] < 2; k++) b.Advance(1.001 / b.Rules.TicksPerSecond);
             foreach (bool hd in new[] { false, true }) { RemakeSettings.Set(hd: hd); game.FocusWorld(dragon.Position); await Frames(2); b.SetCheats(SkirmishCheats.OpenMap); await Shot($"remake-dragon-{(hd ? "hd" : "pixels")}"); }
             RemakeSettings.Set(hd: fine);
+        }
+        // The mines hold twenty times more; on a map begun before, what is left grows.
+        async System.Threading.Tasks.Task MineChecks()
+        {
+            SkirmishActor Dig(bool rich)
+            {
+                game.Restart(); b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; b.SetResources(new(9000, 9000, 9000, 60)); if (rich) b.TakeRichMines(); var home = b.PlayerCastle.Cell;
+                var site = (from r in Enumerable.Range(3, 20) from y in Enumerable.Range(-r, 2 * r + 1) from x in Enumerable.Range(-r, 2 * r + 1) let c = home + new Vector2I(x, y) where Math.Max(Math.Abs(x), Math.Abs(y)) == r && b.ProbeMine(c).Status == ConstructionPlacementStatus.Clear && b.MineDepositAt(c).Count > 0 select c).First();
+                uint marks = (uint)b.MineDepositAt(site).Count; var mine = b.BuildMine(site)!; b.SetCheats(SkirmishCheats.FastBuildings); for (int k = 0; k < 60; k++) b.Advance(1.001 / b.Rules.TicksPerSecond); Check(mine.ConstructionRemaining <= 0 && Foreman.Stock(mine) == marks * 2048 * (rich ? 20u : 1), $"The ore of a mine, rich {rich} ({marks}, {Foreman.Stock(mine)})"); return mine;
+            }
+            await Fresh(); Check(b.RichMines, "The remake asks for it"); var old = Dig(false); uint had = Foreman.Stock(old); b.TakeRichMines(); Check(Foreman.Stock(old) == had * 20, "An older mine grows"); Dig(true);
+            var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "mines", image: true)); Check(again.RichMines, "The save keeps it"); again.Dispose();
+            // The marks of the ore on the map go twenty times slower: one for 40960.
+            var raw = new byte[0x28]; int gone = 0; raw[3] = 0; raw[0x23] = 2; BitConverter.TryWriteBytes(raw.AsSpan(0x24), 2 * 40960u); var man = new byte[0x35]; for (int k = 0; k < 820; k++) { raw[0x17] |= 0x40; OriginalOreRules.Extract(raw, 1, 0, man, (_, _) => true, (_, _) => gone++, 40960); } Check(gone == 2 && BitConverter.ToUInt32(raw, 0x24) == 0, $"Two marks for two loads of the map ({gone})");
         }
         // The workers of the horde (map 3): the ordinary ones in white, in both graphics.
         async System.Threading.Tasks.Task HordeChecks()

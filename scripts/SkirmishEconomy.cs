@@ -300,7 +300,7 @@ public sealed partial class Skirmish
         var mine = NewEconomyActor(6, cell, false);
         var deposit = OriginalMineRules.Initialize(Map.Cells, Map.Width, Map.Height, (uint)mine.Position.X, (uint)mine.Position.Y);
         mine.Record[0x23] = deposit.Type;
-        BinaryPrimitives.WriteUInt32LittleEndian(mine.Record.AsSpan(0x24), deposit.Remaining);
+        BinaryPrimitives.WriteUInt32LittleEndian(mine.Record.AsSpan(0x24), deposit.Remaining * OreShare);
         mine.ConstructionDuration = mine.ConstructionRemaining = mine.Template.InitialCondition * Math.Max(1, (int)mine.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(mine.Record);
         Actors.Add(mine);

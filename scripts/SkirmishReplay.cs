@@ -108,6 +108,7 @@ public sealed partial class Skirmish
                     case "Skills": TakeSkillState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Gift": ChooseGift((SkillKind)e.Ints[0]); break;
                     case "GiftTaken": TakeGift((byte)e.Ints[0]); break;
+                    case "RichMines": TakeRichMines(); break;
                     case "GiftsInOrder": TakeGiftsInOrder(); break;
                     case "WageMood": SetWageMood(e.Ints[0] != 0); break;
                     case "AlliesSpare": SetAlliesSpare(e.Ints[0] != 0); break;
