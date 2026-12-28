@@ -87,6 +87,11 @@ public partial class TestRunner
         Check(b.Bribe(he, 50), $"The army the AI has hired by {b.WorldTime} ({b.ArmyOf(he).Count})"); Run(b, 5); one = b.Turncoats.First(); b.Move([one.Id], one.Cell + new Vector2I(3, 1)); Run(b, 5); if (b.ArmyOf(he).FirstOrDefault(a => !a.Turncoat) is { } prey) b.Attack([one.Id], prey.Id); Run(b, 8);
         var twin = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "bribe")); string State(Skirmish w) => string.Join(";", w.Actors.Where(a => a.Alive).Select(a => $"{a.Id} {a.Cell} {a.Health} {a.Record[3]} {a.Turncoat}")) + w.Resources + w.UpdatesRun; Check(State(twin) == State(b), "The journal repeats the bribe and the orders"); twin.Dispose();
 
+        // The allies of the player pass his turncoats by (28.12): the relation 3 both ways, only with the switch.
+        b = Fresh(); troop = Troop(b, Field(b), 6); Alone(b, troop); b.SetResources(b.Resources with { Third = 20000 }); b.Bribe(he, 50); one = b.Turncoats.First(); int third = Enumerable.Range(0, b.Diplomacy.Count).First(s => s != me && s != he);
+        bool Sees(int owner) => (sbyte)b.SearchWorldForTest((byte)owner).Resolve(one.Id).Record[0x19] > 0; b.SetAlliesSpare(true); Check(Sees(third) && !Sees(me), "A stranger strikes him");
+        b.Diplomacy.Relations[me, third] = b.Diplomacy.Relations[third, me] = 3; Check(!Sees(third), "An ally does not"); b.SetAlliesSpare(false); Check(Sees(third), "Without the switch as before"); b.SetAlliesSpare(true); twin = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "bribe", image: true)); Check(twin.AlliesSpare, "The save keeps it"); twin.Dispose();
+
         b = Fresh(false); troop = Troop(b, Field(b), 8); Check(b.OfferBribe(he, 50).Men.Count == 0 && !b.Bribe(he, 50) && !b.Turncoats.Any(), "Without the rule nobody can be bribed");
 
         // ---- the window, the icon, the card ----

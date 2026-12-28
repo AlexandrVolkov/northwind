@@ -38,6 +38,16 @@ public sealed partial class Skirmish
         => Find(OriginalWorkerDelivery.WaitingWorker(Occupancy.Width, Occupancy.Height, Occupancy.Cells, building.Record[0x0d],
             (uint)building.Position.X, (uint)building.Position.Y, building.Parameters));
 
+    /// <summary>NOT in the original (asked for by the user, 28.12), off in the port: the mines of everybody hold twenty times more ore. An order of the journal: on a map begun before it what is left in every mine grows too.</summary>
+    [field: ImageDefault] public bool RichMines { get; private set; }
+    public const uint RichOre = 20;
+    private uint OreShare => RichMines ? RichOre : 1;
+    public void TakeRichMines()
+    {
+        if (RichMines) return; LogOrder("RichMines", null); RichMines = true;
+        foreach (var mine in Actors.Where(a => a.Alive && IsMine(a) && a.Record.Length >= 0x28)) BinaryPrimitives.WriteUInt32LittleEndian(mine.Record.AsSpan(0x24), BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24)) * RichOre);
+    }
+
     /// <summary>FS:65 = B47F (<see cref="OriginalOreRules.Extract"/>) from the state 0 handler of the mine's script (ARMY__02 k 13): the ore of the worker at the entry.</summary>
     internal void MineExtract(SkirmishActor mine)
     {
@@ -58,7 +68,7 @@ public sealed partial class Skirmish
                 {
                     if (OriginalOreRules.Deplete(Map.Cells, (byte)Map.Width, (byte)Map.Height, (uint)mine.Position.X, (uint)mine.Position.Y,
                         cargo, radius, _terrainCatalog) >= 0) TerrainRevision++;
-                });
+                }, 2048 * OreShare);
             if (result == OreExtraction.Granted && before >= 100 && BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24)) == 0 && mine.Team == 0)
                 Log("Шахта истощена: руда закончилась.");
         }

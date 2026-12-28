@@ -712,7 +712,7 @@ public sealed partial class Skirmish
         if (building.Index02 != -1 && template.Name == "Шахта" && building.Record.Length >= 0x28)
         {
             var deposit = OriginalMineRules.Initialize(Map.Cells, Map.Width, Map.Height, (uint)building.Position.X, (uint)building.Position.Y);
-            building.Record[0x23] = deposit.Type; BinaryPrimitives.WriteUInt32LittleEndian(building.Record.AsSpan(0x24), deposit.Remaining);
+            building.Record[0x23] = deposit.Type; BinaryPrimitives.WriteUInt32LittleEndian(building.Record.AsSpan(0x24), deposit.Remaining * OreShare);
         }
         Actors.Add(building);
         Occupancy.WriteFootprint(building.Parameters[3], building.Parameters[4], building.Record[0x0d], (uint)building.Position.X, (uint)building.Position.Y, building.Id);
@@ -752,6 +752,7 @@ public sealed partial class Skirmish
         public void Taxed(byte participant, uint goods, uint gold, uint wages)
         { if (participant == battle.Rules.PlayerSlot && battle.TributeWait > 0) battle.TributeWait--; if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
         public uint Tithe(byte participant, uint gold) => battle.Tithe(participant, gold);
+        public uint Unpaid(uint mood) => battle.WageMood ? mood + WageMoodStep : 0x2711;
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant, true) : battle.AiChain(participant, true);   // the turncoats of the player take no orders of their people
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);

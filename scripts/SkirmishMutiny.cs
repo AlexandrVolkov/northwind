@@ -23,10 +23,16 @@ public sealed partial class Skirmish
 
     /// <summary>What a strong participant without neighbours gains in a step of 1188F: 156 in the original.</summary>
     public const uint MoodStep = 0x9c, SlowMoodStep = 8;
-    /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12), off in the port: the discontent grows by <see cref="SlowMoodStep"/> instead of 156, about twenty times slower, for everybody. Unpaid wages still raise it at once.</summary>
+    /// <summary>NOT in the original (docs/remake.md, asked for by the user, 27.12), off in the port: the discontent grows by <see cref="SlowMoodStep"/> instead of 156, about twenty times slower, for everybody.</summary>
     [field: ImageDefault] public bool SlowMood { get; private set; }
     /// <summary>The slow discontent from now on. An order of the journal and not a rule, so that it also works in the maps begun before it, and their saves repeat what was played.</summary>
     public void SetSlowMood(bool on) { if (SlowMood == on) return; LogOrder("SlowMood", null, on ? 1 : 0); SlowMood = on; }
+
+    /// <summary>A fifth of the threshold of 10000.</summary>
+    public const uint WageMoodStep = 2000;
+    /// <summary>NOT in the original (asked for by the user, 28.12), off in the port: wages that were not paid add <see cref="WageMoodStep"/> to the discontent instead of putting it past the threshold at once, for everybody.</summary>
+    [field: ImageDefault] public bool WageMood { get; private set; }
+    public void SetWageMood(bool on) { if (WageMood == on) return; LogOrder("WageMood", null, on ? 1 : 0); WageMood = on; }
 
     /// <summary>1188F, the last call of D3E5: only in the steps with [19EA] = 0. The discontent of a participant with the strength +19F1 of 25000 and more grows by 156 when no living settlement (strength over 1999, character byte +5 = 0)
     /// is in contact with him, at war or in the relation 4; above 10000 it breaks out with the chance 1/64.</summary>

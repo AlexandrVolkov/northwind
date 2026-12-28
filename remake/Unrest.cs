@@ -10,8 +10,8 @@ public partial class RemakePanel
     {
         var b = game.Battle; if (!b.HasPlayer) return null; var (discontent, lonely) = b.PlayerDiscontent; var (updates, _, gold) = b.NextTax; if ((b.Cheats & SkirmishCheats.NoMutiny) != 0) return null;
         bool unpaid = updates > 0 && gold < 0 && b.Gold + gold < 0; int share = Math.Min(100, discontent / 100); bool few = b.WagesNow / 16 <= 30;   // 21E99: the mutiny of the unpaid takes more than thirty men
-        if (discontent > 10000) return ("Люди готовы к мятежу", lonely ? "Войско сильное, а соседей у вас нет." : "Причина прежде всего в невыплаченном жалованье.", "Исследование успокаивает на 6 %, объявленная вам война на 25 %.", true);
-        if (unpaid) return ($"Не хватает на жалованье: {-(b.Gold + gold)}", few ? "Золото кончится. Пока бойцов не больше 30, мятежа не будет." : "Если его не выплатить, люди взбунтуются.", "Нужны золото, фермы или меньше войска.", !few);
+        if (discontent > 10000) return ("Люди готовы к мятежу", lonely ? "Войско сильное, а соседей у вас нет." : "Причина прежде всего в невыплатах жалованья.", "Исследование успокаивает на 6 %, объявленная вам война на 25 %.", true);
+        if (unpaid) return ($"Не хватает на жалованье: {-(b.Gold + gold)}", few ? "Золото кончится. Пока бойцов не больше 30, мятежа не будет." : "Каждая невыплата добавляет 20 % недовольства.", "Нужны золото, фермы или меньше войска.", !few);
         if (lonely) return ($"Недовольство растёт: {share} %", "Войско сильное, а соседей у вас нет.", "Познакомьтесь с соседом: разведайте карту.", share >= 50);
         return discontent >= 1000 ? ($"Недовольство: {share} %", "Больше оно не растёт, но само не проходит.", "Каждое исследование снижает его на 6 %.", share >= 50) : null;
     }

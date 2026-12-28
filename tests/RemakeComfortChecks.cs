@@ -20,7 +20,7 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("back", BackChecks), ("aim", AimChecks), ("keys", KeyChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("mines", MineChecks), ("back", BackChecks), ("aim", AimChecks), ("keys", KeyChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("horde", HordeChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
@@ -349,13 +349,14 @@ public partial class TestRunner
             b.TakeTributeWait(1); while (b.NextTax.Updates > 2) b.Advance(Math.Min(200, b.NextTax.Updates - 2) / b.Rules.TicksPerSecond); b.Advance(4 / b.Rules.TicksPerSecond); Check(b.TributeWait == 0 && (b.Outcome != "" || b.CanCollectTribute), $"Then it may be taken again ({b.TributeWait}, {b.Outcome})");
             await Fresh(); Run(1); Check(b.CollectTribute(), "Before a save"); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "tribute")); Check(again.TributeWait == 10, $"A save keeps the term ({again.TributeWait})"); again.Dispose();
         }
-        // 71: ore and wood for gold and back.
+        // 71: goods for goods, six bargains.
         async System.Threading.Tasks.Task TradeChecks()
         {
-            await Fresh(); b.SetResources(new(250, 90, 450, 60)); var p = overlay.Panel; Check(!p.TradeOpen && b.MarketOpen, "The trade is there and shut"); p.Press(p.TradeRect.GetCenter(), MouseButton.Left); Check(p.TradeOpen, "The button opens it"); await Shot("remake-trade");
-            void Row(int k, bool many = false) => p.Press(p.TradeRow(k).GetCenter(), MouseButton.Left, many); Row(0); Check(b.Resources is { First: 150, Second: 90, Third: 500 }, $"Ore for gold ({b.Resources})"); Row(1); Check(b.Resources.Second == 90 && overlay.Notice.Contains("Нужно 100 дерева"), $"Too little wood ({overlay.Notice})");
-            Row(3, true); Check(b.Resources is { First: 150, Second: 290, Third: 100 }, $"With Shift as much as the gold allows ({b.Resources})"); Row(2); Check(b.Resources.First == 150, "No more gold"); var sum = overlay.Statistics.Sum(-1, false).Of(Northwind.Remake.Statistics.Row.Trade); Check(sum is [-100, 200, -350], $"The statistics know of it ({string.Join(", ", sum)})");
-            overlay.ShowJournal(4); await Shot("remake-trade-counts"); overlay.ShowJournal(null); await Fresh(); var start = b.Resources; Check(b.Trade(false, false, 3) == 3 && b.Resources.Third == start.Third + 150, "Three loads at once"); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "trade") with { Image = null }); Check(again.Resources is { First: 700, Third: 1150 }, $"The journal repeats it ({again.Resources})"); again.Dispose(); p.TradeOpen = false;
+            await Fresh(); b.SetResources(new(250, 190, 450, 60)); var p = overlay.Panel; Check(!p.TradeOpen && b.MarketOpen, "The trade is there and shut"); p.Press(p.TradeRect.GetCenter(), MouseButton.Left); Check(p.TradeOpen, "The button opens it"); await Shot("remake-trade");
+            void Row(int k, bool many = false) => p.Press(p.TradeRow(k).GetCenter(), MouseButton.Left, many); Row(3); Check(b.Resources is { Second: 190, Third: 450 } && overlay.Notice.Contains("Нужно 200 дерева"), $"Too little wood ({overlay.Notice})"); Row(0); Check(b.Resources is { First: 150, Second: 290, Third: 450 }, $"Wood for metal ({b.Resources})");
+            Row(1, true); Check(b.Resources is { First: 150, Second: 690, Third: 50 }, $"With Shift as much as the gold allows ({b.Resources})"); Row(2); Check(b.Resources is { First: 50, Third: 150 }, $"Gold for metal ({b.Resources})"); Row(3); Check(b.Resources is { Second: 490, Third: 250 }, $"Gold for two of wood ({b.Resources})"); Row(4); Check(b.Resources is { First: 150, Second: 290 }, $"Metal for two of wood ({b.Resources})"); Row(5); Check(b.Resources is { First: 250, Second: 290, Third: 150 }, $"Metal for gold ({b.Resources})");
+            var sum = overlay.Statistics.Sum(-1, false).Of(Northwind.Remake.Statistics.Row.Trade); Check(sum is [0, 100, -300], $"The statistics know of it ({string.Join(", ", sum)})");
+            overlay.ShowJournal(4); await Shot("remake-trade-counts"); overlay.ShowJournal(null); await Fresh(); var start = b.Resources; Check(b.Barter(2, 3) == 3 && b.Resources.Third == start.Third + 300 && b.Barter(9, 1) == 0, "Three loads at once"); b.Advance(.2); var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "trade") with { Image = null }); Check(again.Resources is { First: 9700, Third: 20300 }, $"The journal repeats it ({again.Resources})"); again.Dispose(); p.TradeOpen = false;
         }
         // The dragon of the map 10 in both graphics: his frames are larger than the cells of the atlas (tests/AtlasChecks.cs).
         async System.Threading.Tasks.Task DragonShots()
@@ -364,6 +365,30 @@ public partial class TestRunner
             var dragon = b.SceneryObjects.First(Skirmish.IsDragon); dragon.Record[0x15] = 1; dragon.Record[0x17] &= 0x7f; for (int k = 0; k < 400 && dragon.Record[0x15] < 2; k++) b.Advance(1.001 / b.Rules.TicksPerSecond);
             foreach (bool hd in new[] { false, true }) { RemakeSettings.Set(hd: hd); game.FocusWorld(dragon.Position); await Frames(2); b.SetCheats(SkirmishCheats.OpenMap); await Shot($"remake-dragon-{(hd ? "hd" : "pixels")}"); }
             RemakeSettings.Set(hd: fine);
+        }
+        // The mines hold twenty times more; on a map begun before, what is left grows.
+        async System.Threading.Tasks.Task MineChecks()
+        {
+            SkirmishActor Dig(bool rich)
+            {
+                game.Restart(); b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; b.SetResources(new(9000, 9000, 9000, 60)); if (rich) b.TakeRichMines(); var home = b.PlayerCastle.Cell;
+                var site = (from r in Enumerable.Range(3, 20) from y in Enumerable.Range(-r, 2 * r + 1) from x in Enumerable.Range(-r, 2 * r + 1) let c = home + new Vector2I(x, y) where Math.Max(Math.Abs(x), Math.Abs(y)) == r && b.ProbeMine(c).Status == ConstructionPlacementStatus.Clear && b.MineDepositAt(c).Count > 0 select c).First();
+                uint marks = (uint)b.MineDepositAt(site).Count; var mine = b.BuildMine(site)!; b.SetCheats(SkirmishCheats.FastBuildings); for (int k = 0; k < 60; k++) b.Advance(1.001 / b.Rules.TicksPerSecond); Check(mine.ConstructionRemaining <= 0 && Foreman.Stock(mine) == marks * 2048 * (rich ? 20u : 1), $"The ore of a mine, rich {rich} ({marks}, {Foreman.Stock(mine)})"); return mine;
+            }
+            await Fresh(); Check(b.RichMines, "The remake asks for it"); var old = Dig(false); uint had = Foreman.Stock(old); b.TakeRichMines(); Check(Foreman.Stock(old) == had * 20, "An older mine grows"); Dig(true);
+            var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "mines", image: true)); Check(again.RichMines, "The save keeps it"); again.Dispose();
+            // The marks of the ore on the map go twenty times slower: one for 40960.
+            var raw = new byte[0x28]; int gone = 0; raw[3] = 0; raw[0x23] = 2; BitConverter.TryWriteBytes(raw.AsSpan(0x24), 2 * 40960u); var man = new byte[0x35]; for (int k = 0; k < 820; k++) { raw[0x17] |= 0x40; OriginalOreRules.Extract(raw, 1, 0, man, (_, _) => true, (_, _) => gone++, 40960); } Check(gone == 2 && BitConverter.ToUInt32(raw, 0x24) == 0, $"Two marks for two loads of the map ({gone})");
+        }
+        // The workers of the horde (map 3): the ordinary ones in white, in both graphics.
+        async System.Threading.Tasks.Task HordeChecks()
+        {
+            bool fine = RemakeSettings.Hd; int start = MapAssets.Current; MapAssets.Current = 3; await Fresh(); Run(4); var men = b.Actors.Where(a => a.Alive && a.Source.TemplateFile == "ARMY__01.DAT" && a.Source.TemplateIndex is 15 or 16 or 17).ToList();
+            foreach (bool hd in new[] { false, true })
+            {
+                RemakeSettings.Set(hd: hd); Check(men.Count > 0 && men.TrueForAll(a => game.PictureOf(a) is { } p && p.Frame.TemplateIndex == a.Source.TemplateIndex && ((Northwind.Remake.HdPictures)game.Pictures!).Look(p.Frame, p.At) != null), $"Every worker of the horde has his picture ({men.Count}, hd {hd})");
+            }
+            RemakeSettings.Set(hd: fine); MapAssets.Current = start;
         }
         // 78: the veterans have names.
         async System.Threading.Tasks.Task VeteranChecks()
@@ -437,6 +462,10 @@ public partial class TestRunner
             await Fresh(); Run(1); Check(overlay.Panel.Unrest() == null, $"All is well at first ({overlay.Panel.Unrest()})"); b.SetPlayerDiscontentForTest(6000); Run(1); var shown = overlay.Panel.Unrest();
             Check(shown is { Bad: true } && shown.Value.Title.Contains("60 %") && overlay.Journal.Entries.Any(e => e.Text == "Люди недовольны"), $"The badge tells of it ({shown})"); overlay.Panel.Pointer = overlay.Panel.UnrestRect.GetCenter(); await Shot("remake-unrest"); overlay.Panel.Pointer = null;
             for (int k = 0; k < 30; k++) b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(-10 + k % 10, 9 + k / 10), 0); b.SetPlayerDiscontentForTest(0); b.SetResources(b.Resources with { Third = 0 }); Run(16); Check(overlay.Panel.Unrest() is { Bad: true } poor && poor.Title.StartsWith("Не хватает на жалованье"), $"The wages are counted ahead ({overlay.Panel.Unrest()}, {b.NextTax})");
+            // Wages not paid: a fifth of the threshold; the jump of the original is checked in TaxChecks.
+            for (int k = 0; k < 600 && b.NextTax.Updates > 60; k++) Run(1); for (int k = 0; k < 40; k++) b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(-10 + k % 20, 9 + k / 20), 0);
+            b.SetPlayerDiscontentForTest(1000); int now = 1000; for (int k = 0; k < 8 && now < 2000 && now > 0; k++) { b.SetResources(new(0, 0, 0, 0)); Run(1); now = b.PlayerDiscontent.Discontent; }
+            Check(b.WageMood && now is >= 3000 and < 3400, $"Wages not paid (1000 -> {now}, {b.NextTax}, {b.WagesNow})");
         }
     }
 }
