@@ -10,7 +10,7 @@ public partial class TestRunner
     private void RemakeWildsChecks()
     {
         int before = MapAssets.Current;
-        try { HostileChecks(); TopAiChecks(); HordePayChecks(); BeastChecks(); WideSiteChecks(); WildsSaveChecks(); }
+        try { HostileChecks(); TopAiChecks(); HordePayChecks(); BeastChecks(); WideSiteChecks(); WildsSaveChecks(); TaxAndPeopleChecks(); MillChecks(); }
         finally { MapAssets.Current = before; }
     }
 
@@ -101,11 +101,58 @@ public partial class TestRunner
         foreach (bool image in new[] { true, false })
             using (var b = StrongBattle(1, 1))
             {
-                b.Recording = true; b.TakeHostile(); b.TakeTopAi(); b.TakeWideSites(); b.TakeHordeIncome(); b.TakeWildBeasts(); Steps(b, 300);
+                b.Recording = true; b.TakeHostile(); b.TakeTopAi(); b.TakeWideSites(); b.TakeHordeIncome(); b.TakeWildBeasts(); b.TakeEvenTax(); b.TakeCrowds(); b.TakeMillDetours(); Steps(b, 300);
                 var kept = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "wilds", image: image));
-                Check(kept is { Hostile: true, TopAi: true, WideSites: true, HordeIncome: true, WildBeasts: true } && kept.UpdatesRun == b.UpdatesRun && kept.Animals.Count(a => a.Alive) == b.Animals.Count(a => a.Alive) && kept.AiResources(kept.Rules.HordeSlot) == b.AiResources(b.Rules.HordeSlot),
+                Check(kept is { Hostile: true, TopAi: true, WideSites: true, HordeIncome: true, WildBeasts: true, EvenTax: true, Crowds: true, MillDetours: true } && kept.UpdatesRun == b.UpdatesRun && kept.Animals.Count(a => a.Alive) == b.Animals.Count(a => a.Alive) && kept.AiResources(kept.Rules.HordeSlot) == b.AiResources(b.Rules.HordeSlot),
                     $"The save keeps them (image {image}: {kept.Animals.Count(a => a.Alive)} of {b.Animals.Count(a => a.Alive)} beasts)");
                 kept.Dispose();
             }
+    }
+}
+
+public partial class TestRunner
+{
+    /// <summary>Map 1 of the campaign with the remake's rules and without the test mode, so that the stores move.</summary>
+    private Skirmish PlainRemakeBattle()
+    {
+        MapAssets.Current = 1; var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")); var rules = SkirmishMain.CampaignRules(scenario, 0);
+        Northwind.Remake.RemakeDirector.Rules(rules); rules.AiLevel = 1; var b = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules) { ImprovedAi = true };
+        SkirmishMain.StartTweaks(b); return b;
+    }
+
+    private void TaxAndPeopleChecks()
+    {
+        using var b = PlainRemakeBattle(); b.GrantPeople(100); var (goods, gold) = b.TributeNow; Check(goods == 2 * b.FreePeople && gold >= 8 * b.FreePeople, $"The original tax: 2 metal and wood a person ({goods}/{gold} for {b.FreePeople})");
+        b.TakeEvenTax(); (goods, gold) = b.TributeNow; Check(goods == gold * Skirmish.EvenTaxPercent / 100 && goods > 200, $"Metal and wood are 30 % of the gold ({goods}/{gold})");
+        var taxed = new System.Collections.Generic.List<string>(); b.Booked = e => { if (e.Kind == LedgerKind.Tax && e.Slot == b.Rules.PlayerSlot) taxed.Add($"{e.Metal}/{e.Wood}/{e.Gold}"); };
+        Steps(b, b.NextTax.Updates + 4); b.Booked = null; string paid = taxed.FirstOrDefault() ?? "";
+        Check(paid.StartsWith($"{gold * Skirmish.EvenTaxPercent / 100}/{gold * Skirmish.EvenTaxPercent / 100}/"), $"The collection pays them ({paid}, gold {gold})");
+        Check(b.PeopleLimit < 10000, $"The original limit of the people ({b.PeopleLimit})");
+        b.TakeCrowds(); uint before = b.FreePeople; Steps(b, 4000); Check(b.PeopleLimit == 10000 && b.FreePeople > before, $"Up to 10000 and still growing ({before} -> {b.FreePeople})");
+    }
+
+    private void MillChecks()
+    {
+        using var b = PlainRemakeBattle(); b.TakeMillDetours(); var home = b.PlayerCastle.Cell; var mills = new System.Collections.Generic.List<SkirmishActor>();
+        b.SetResources(new ResourceQuad(20000, 20000, 20000, 0)); b.GrantPeople(40);
+        foreach (var cell in (from r in Enumerable.Range(4, 30) from y in Enumerable.Range(-r, 2 * r + 1) from x in Enumerable.Range(-r, 2 * r + 1) where Math.Max(Math.Abs(x), Math.Abs(y)) == r select home + new Vector2I(x, y)))
+        {
+            if (mills.Count == 2) break;
+            if (b.ProbeMill(cell).Status != ConstructionPlacementStatus.Clear || mills.Any(m => Math.Max(Math.Abs(m.Cell.X - cell.X), Math.Abs(m.Cell.Y - cell.Y)) < 12)) continue;
+            if (!Enumerable.Range(-5, 11).SelectMany(dy => Enumerable.Range(-5, 11).Select(dx => cell + new Vector2I(dx, dy))).Any(b.Harvestable)) continue;
+            var mill = b.SpawnForTest(4, cell, 0); mill.ConstructionRemaining = 0; mills.Add(mill);
+        }
+        Check(mills.Count == 2, $"Two sawmills near the forest ({mills.Count})"); if (mills.Count < 2) return;
+        for (int k = 0; k < 10; k++) b.QueueWorker(); Steps(b, 1500);
+        var men = b.Actors.Where(a => a is { Team: 0, Alive: true, Worker: true }).ToList();
+        var tree = Enumerable.Range(0, 400).Select(k => mills[0].Cell + new Vector2I(k % 20 - 10, k / 20 - 10)).Where(b.Harvestable).OrderBy(c => (c - mills[0].Cell).LengthSquared()).First();
+        b.GatherTimber(men.Select(a => a.Id), tree);
+        // One loaded man sent to the other sawmill delivers there.
+        SkirmishActor? carrier = null; Steps(b, 6000, () => (carrier = men.FirstOrDefault(a => a.Alive && a.Record[0x31] != 0)) != null);
+        Check(carrier != null, $"A man has cut his wood ({men.Count} men)"); if (carrier == null) return;
+        b.DetourForTest(carrier, mills[1]); int nearest = 99; uint wood = b.Wood;
+        Steps(b, 3000, () => { nearest = Math.Min(nearest, Math.Max(Math.Abs(carrier.Cell.X - mills[1].Cell.X), Math.Abs(carrier.Cell.Y - mills[1].Cell.Y))); return carrier.Record[0x31] == 0; });
+        Check(carrier.Record[0x31] == 0 && nearest <= 4 && carrier.DetourMill == 0, $"He takes it to the other sawmill (came within {nearest} cells, wood {wood} -> {b.Wood}, load {carrier.Record[0x31]}, {carrier.JobText}, +14 {carrier.Record[0x14]:x2}, at {carrier.Cell}, mill {mills[1].Cell}, alive {carrier.Alive}, detour {carrier.DetourMill})");
+        Steps(b, 9000); GD.Print($"WILDS mills: {men.Count} men at one sawmill, {b.MillJams} jams in 9000 updates, the last {(b.MillJamDetoured ? "sent elsewhere" : "waited")}");
     }
 }

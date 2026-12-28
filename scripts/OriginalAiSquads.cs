@@ -1925,6 +1925,8 @@ public interface IAiEconomyWorld : IAiMilitaryWorld
     void Taxed(byte participant, uint goods, uint gold, uint wages) { }
     /// <summary>The gold of the tax before it is given: the original takes it as it is.</summary>
     uint Tithe(byte participant, uint gold) => gold;
+    /// <summary>NOT the original's, never in the port: the metal and the wood of the tax, each (<see cref="Skirmish.EvenTax"/>); the original gives 2 a person, a quarter of the gold.</summary>
+    uint Goods(byte participant, uint goods, uint gold) => goods;
     /// <summary>The discontent +73h after wages that were not paid: past the threshold at once in the original.</summary>
     uint Unpaid(uint mood) => 0x2711;
     byte Random2();
@@ -1965,8 +1967,9 @@ public sealed class OriginalAiEconomy(IAiEconomyWorld world, OriginalAiMilitary 
     {
         if ((turn & 0x1fff) != 0) return;
         uint income = U32(p, 0x24) << 1;
-        W32(p, 0x18, U32(p, 0x18) + income); W32(p, 0x1c, U32(p, 0x1c) + income);
-        uint goods = income; income = world.Tithe(ai[0], income << 2); W32(p, 0x20, U32(p, 0x20) + income);
+        uint goods = world.Goods(ai[0], income, world.Tithe(ai[0], income << 2));
+        W32(p, 0x18, U32(p, 0x18) + goods); W32(p, 0x1c, U32(p, 0x1c) + goods);
+        income = world.Tithe(ai[0], income << 2); W32(p, 0x20, U32(p, 0x20) + income);
         world.Send(9, ai[0], ai[0], 0, income);
         uint upkeep = U32(ai, 0x19ed) << 4; world.Taxed(ai[0], goods, income, Math.Min(upkeep, U32(p, 0x20)));
         if (U32(p, 0x20) < upkeep)
