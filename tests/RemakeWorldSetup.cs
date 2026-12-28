@@ -19,6 +19,9 @@ public partial class TestRunner
         b.TakeHostile();
         b.TakeHordeIncome();
         b.TakeWildBeasts();
+        b.TakeEvenTax();
+        b.TakeCrowds();
+        b.TakeMillDetours();
         if (b.Rules.AiLevel > 0) { b.TakeOpenDoors(); b.TakeWarySites(); b.TakeTopAi(); b.TakeWideSites(); }
         b.SetAbsence(AbsenceOrder.AsOriginal);
         if (b.Rules.Grades) b.SetAutoGrades(true);
