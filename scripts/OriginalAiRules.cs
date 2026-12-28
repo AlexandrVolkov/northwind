@@ -202,6 +202,8 @@ public interface IAiTurnWorld : IEnemySearchWorld
     void Paid(int from, int to, int resource, uint amount) { }
     /// <summary>NOT the original's, never in the port: the participant does not start a war with the target and does not refuse him the tribute now (<see cref="Skirmish.LongPeace"/>).</summary>
     bool Restrained(byte me, byte target) => false;
+    /// <summary>NOT the original's, never in the port: the participant plans a war on the target although none of the reasons of 2323A is there (<see cref="Skirmish.Hostile"/>).</summary>
+    bool Provoked(byte me, byte target) => false;
     int Count { get; }
     Span<byte> Block(int participant);
     Span<byte> Participant(int participant);
@@ -244,7 +246,7 @@ public static class OriginalAiTurn
             {
                 case 1:
                     if (strength < U32(ai, 0x3d)) break;
-                    if (threat[target] > ThreatLimit) { AddPlan(ai, vassalFlag ? (byte)2 : (byte)1, t, parameter); break; }
+                    if (threat[target] > ThreatLimit || world.Provoked(me, t)) { AddPlan(ai, vassalFlag ? (byte)2 : (byte)1, t, parameter); break; }
                     if (Overlaps(ai, other)) { AddPlan(ai, vassalFlag ? (byte)2 : (byte)3, t, parameter); break; }
                     if (U32(other, 0x6f) >= LossLimit) { AddPlan(ai, 2, t, parameter); break; }
                     if (Queued(world.Participant(target), 0xc, me)) { AddPlan(ai, vassalFlag ? (byte)2 : (byte)3, t, parameter); break; }

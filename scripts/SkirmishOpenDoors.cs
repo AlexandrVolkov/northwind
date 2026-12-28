@@ -39,6 +39,24 @@ public sealed partial class Skirmish
         }
         return true;
     }
+    /// <summary>NOT the original (docs/remake.md, asked for by the user, 28.12: the settlements stood so close that their own troops and workers got stuck): two free cells between the buildings of the strong AI, one beside a
+    /// mine or a tower. Fences and walls may stand closer. An order of the journal, so it works in the maps begun before it.</summary>
+    [field: ImageDefault] public bool WideSites { get; private set; }
+    public void TakeWideSites() { if (WideSites || Level == 0) return; LogOrder("WideSites", null); WideSites = true; }
+    private static bool Line(byte[] parameters) => (BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40)) & 0x80) != 0;
+    /// <summary>Two cells, and one beside a mine, a tower and the houses of the troops (barracks, stable, factory): the planner of the original finds no other place for those.</summary>
+    private static int Room(byte[] parameters) => (BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40)) & 0xf00) is 0 or 0x400 or 0x900 ? 1 : 2;
+    private bool Roomy(byte[] parameters, int slot, Vector2I cell)
+    {
+        if (!WideSites || Level == 0 || slot == Rules.PlayerSlot && !PlayerLed || !StandsInTheWay(parameters) || Line(parameters)) return true;
+        var ground = Ground(parameters, cell);
+        foreach (var a in Actors)
+        {
+            if (!a.Alive || !a.Structure || !StandsInTheWay(a.Parameters) || Line(a.Parameters)) continue;
+            if (ground.Grow(Math.Min(Room(parameters), Room(a.Parameters))).Intersects(Ground(a.Parameters, a.Cell))) return false;
+        }
+        return true;
+    }
     /// <summary>One free cell on every side, as 22FE4 asks of the places the planner finds by itself.</summary>
     private bool WalkedRound(byte[] parameters, int slot, Vector2I cell)
     {

@@ -98,6 +98,11 @@ public sealed partial class Skirmish
                     case "CarefulAim": SetCarefulAim(e.Ints[0] != 0); break;
                     case "SlowMood": SetSlowMood(e.Ints[0] != 0); break;
                     case "LongPeace": SetLongPeace(e.Ints[0] != 0); break;
+                    case "Hostile": TakeHostile(); break;
+                    case "TopAi": TakeTopAi(); break;
+                    case "WideSites": TakeWideSites(); break;
+                    case "HordeIncome": TakeHordeIncome(); break;
+                    case "WildBeasts": TakeWildBeasts(); break;
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Outrun": DropOutrun(e.Ints.Select(v => (byte)v).ToArray()); break;

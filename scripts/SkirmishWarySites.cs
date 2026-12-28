@@ -82,5 +82,5 @@ public sealed partial class Skirmish
         return false;
     }
     /// <summary>What the strong AI asks of a place besides the rules of the original: the doors stay free (<see cref="LeavesDoors"/>) and nobody has just knocked a building down there.</summary>
-    private bool GoodGround(byte[] parameters, int slot, Vector2I cell) => (!OpenDoors || LeavesDoors(parameters, slot, cell)) && (LostSites.Count == 0 || !LostGroundAt(slot, cell));
+    private bool GoodGround(byte[] parameters, int slot, Vector2I cell) => (!OpenDoors || LeavesDoors(parameters, slot, cell)) && (LostSites.Count == 0 || !LostGroundAt(slot, cell)) && Roomy(parameters, slot, cell);
 }
