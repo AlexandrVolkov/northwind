@@ -1,0 +1,145 @@
+"""Validate paired C155 logs before counting completed games."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+import re
+
+TICKS_PER_SECOND = 1193182 / 65536
+
+TAG = r"map=(\d+) seed=(\d+) profile=(\d+) calm=(True|False) level=(\d+)"
+
+
+def summarize(log):
+    if (
+        "ERROR:" in log
+        or "CHECK FAILED:" in log
+        or not re.search(r"^C# remake-peace-world: PASS \(\d+ checks\)$", log, re.M)
+    ):
+        raise ValueError("missing clean completion")
+    starts, ends, samples, wars, attempts, periods = {}, {}, {}, {}, {}, {}
+    for line in log.splitlines():
+        if match := re.fullmatch(r"C155 start " + TAG + r" seconds=(\d+) peace=([\d.,]+)", line):
+            key = match.groups()[:5]
+            if key in starts:
+                raise ValueError("duplicate start")
+            starts[key] = int(match[6])
+            periods[key] = float(match[7].replace(",", "."))
+        elif match := re.fullmatch(
+            r"C155 end "
+            + TAG
+            + r" ticks=(\d+)/(\d+) elapsed=([\d.,]+) outcome=(.*?) contacts=(\d+) arrivals=(\d+)",
+            line,
+        ):
+            key = match.groups()[:5]
+            if key in ends:
+                raise ValueError("duplicate end")
+            ends[key] = match.groups()[5:]
+        elif match := re.fullmatch(
+            r"C155 sample " + TAG + r" tick=(\d+) slot=(\d+) relation=(\d+) them=([\d.,]+) player=([\d.,]+)",
+            line,
+        ):
+            samples.setdefault(match.groups()[:5], set()).add(int(match[7]))
+        elif match := re.fullmatch(
+            r"C155 relation "
+            + TAG
+            + r" tick=(\d+) time=([\d.,]+) slot=(\d+) before=(\d+) after=(\d+) them=([\d.,]+) player=([\d.,]+)",
+            line,
+        ):
+            if match[10] == "2":
+                wars.setdefault(match.groups()[:5], []).append(
+                    dict(
+                        slot=int(match[8]),
+                        time=float(match[7].replace(",", ".")),
+                        them=float(match[11].replace(",", ".")),
+                        player=float(match[12].replace(",", ".")),
+                    )
+                )
+        elif match := re.fullmatch(
+            r"C155 attempt "
+            + TAG
+            + r" update=(\d+) time=([\d.,]+) sender=(\d+) other=(\d+) held=(True|False) war=(True|False) since=([\d.,]+) them=([\d.,]+) player=([\d.,]+)",
+            line,
+        ):
+            attempts.setdefault(match.groups()[:5], []).append(
+                dict(
+                    update=int(match[6]),
+                    time=float(match[7].replace(",", ".")),
+                    sender=int(match[8]),
+                    other=int(match[9]),
+                    held=match[10] == "True",
+                    war=match[11] == "True",
+                    since=float(match[12].replace(",", ".")),
+                    them=float(match[13].replace(",", ".")),
+                    player=float(match[14].replace(",", ".")),
+                )
+            )
+    if not starts or starts.keys() != ends.keys() or starts.keys() != samples.keys():
+        raise ValueError("missing start, end or country samples")
+    rows = []
+    for key, seconds in starts.items():
+        opposite = (*key[:3], "False" if key[3] == "True" else "True", key[4])
+        if starts.get(opposite) != seconds:
+            raise ValueError("missing matching pair")
+        tick, total, elapsed, outcome, contacts, arrivals = ends[key]
+        tick, total, elapsed = int(tick), int(total), float(elapsed.replace(",", "."))
+        if (
+            total != math.ceil(seconds * TICKS_PER_SECOND)
+            or not 0 < tick <= total
+            or tick < total
+            and not outcome
+        ):
+            raise ValueError("incomplete game without outcome")
+        if abs(elapsed - tick / TICKS_PER_SECOND) > 0.1:
+            raise ValueError("wrong elapsed time")
+        for event in attempts.get(key, []):
+            if (
+                not 0 <= event["since"] <= event["time"] <= elapsed + 0.001
+                or abs(event["time"] - event["update"] / TICKS_PER_SECOND) > 1 / TICKS_PER_SECOND + 0.001
+            ):
+                raise ValueError("invalid attempt timeline")
+        candidate = {}
+        for threshold in (1.0, 1.1, 1.5, 2.0):
+            candidate[str(threshold)] = next(
+                (
+                    event["time"]
+                    for event in attempts.get(key, [])
+                    if key[3] == "True"
+                    and event["other"] == ({7: 1, 9: 2}.get(int(key[0]), 0))
+                    and event["sender"] != event["other"]
+                    and not event["war"]
+                    and event["since"] > 0
+                    and event["time"] - event["since"] >= periods[key]
+                    and event["them"] >= threshold * event["player"]
+                ),
+                None,
+            )
+        rows.append(
+            dict(
+                map=int(key[0]),
+                seed=int(key[1]),
+                profile=int(key[2]),
+                calm=key[3] == "True",
+                level=int(key[4]),
+                seconds=seconds,
+                ticks=tick,
+                complete=tick == total,
+                contacts=int(contacts),
+                arrivals=int(arrivals),
+                countries=sorted(samples[key]),
+                wars=wars.get(key, []),
+                attempts=attempts.get(key, []),
+                eligible_attempt=candidate,
+            )
+        )
+    return rows
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("logs", nargs="+", type=Path)
+    args = parser.parse_args()
+    print(
+        json.dumps([row for f in args.logs for row in summarize(f.read_text())], ensure_ascii=False, indent=1)
+    )

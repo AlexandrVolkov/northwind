@@ -75,7 +75,7 @@ public partial class TestRunner
         finally { MapAssets.Current = previous; }
     }
 
-    private static int OpponentOrders(Skirmish b, bool careful, int tick)
+    private static int OpponentOrders(Skirmish b, bool careful, int tick, bool campaign = true)
     {
         var home = b.PlayerCastle;
         if (!home.Standing) return 0;
@@ -135,7 +135,7 @@ public partial class TestRunner
         {
             var enemy = b.Actors.Where(a => a.Standing && b.Attackable(a) && b.AtWar(home, a) &&
                 (a.VisibleTo & (1 << b.Rules.PlayerSlot)) != 0).OrderBy(a => a.Cell.DistanceSquaredTo(home.Cell)).FirstOrDefault();
-            if (enemy != null && (enemy.Cell.DistanceSquaredTo(home.Cell) < 400 || troops.Length >= 12) &&
+            if (enemy != null && (enemy.Cell.DistanceSquaredTo(home.Cell) < 400 || campaign && troops.Length >= 12) &&
                 b.Attack(troops.Select(a => a.Id).ToArray(), enemy.Id)) actions++;
         }
         return actions;
