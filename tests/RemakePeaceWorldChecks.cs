@@ -31,6 +31,7 @@ public partial class TestRunner
                     GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules)
                     { ImprovedAi = true, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
                 SkirmishMain.StartTweaks(b);
+                ApplyRemakeWorldPolicy(b);
                 b.SeedForTest((byte)(seed * 17), (byte)(seed * 43));
                 b.SetLongPeace(calm);
                 var slots = b.AiSlots.Where(s => s != owner && s < b.ParticipantCount).ToArray();

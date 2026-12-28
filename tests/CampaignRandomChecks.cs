@@ -51,7 +51,7 @@ public partial class TestRunner
                         b.SpawnForTest(a.GetProperty("k").GetInt32(), new(a.GetProperty("x").GetInt32(), a.GetProperty("y").GetInt32()),
                             b.TeamOfSlot(slot), a.GetProperty("army").GetInt32() == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT");
                     }
-                    if (remake) { b.CurrentDialog(); b.ResearchRows(); } // load the same tables before the snapshot and the orders
+                    if (remake) { ApplyRemakeWorldPolicy(b); b.CurrentDialog(); b.ResearchRows(); } // the live policy and the same tables before the snapshot and the orders
                     b.Recording = true;
                     byte[]? initial = remake ? WorldImage.Write(b) : null;
                     var watch = new SoakWatch(b);

@@ -1,0 +1,23 @@
+using Northwind;
+
+public partial class TestRunner
+{
+    // Match RemakeOverlay._Process without loading UI or personal settings. These are the defaults of a new game.
+    private static void ApplyRemakeWorldPolicy(Skirmish b)
+    {
+        b.SetCheats(0);
+        b.SetSlowMood(true);
+        b.SetRoundShots(true);
+        b.SetCarefulAim(true);
+        b.SetLateRepair(true);
+        b.SetLongPeace(true);
+        b.SetWageMood(true);
+        b.SetAlliesSpare(true);
+        b.TakeGiftsInOrder();
+        b.TakeRichMines();
+        if (b.Rules.ChooseResearch) b.TakeQuickLab();
+        if (b.Rules.AiLevel > 0) { b.TakeOpenDoors(); b.TakeWarySites(); }
+        b.SetAbsence(AbsenceOrder.AsOriginal);
+        if (b.Rules.Grades) b.SetAutoGrades(true);
+    }
+}
