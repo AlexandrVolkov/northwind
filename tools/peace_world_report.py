@@ -20,10 +20,21 @@ def summarize(log, require_pairs=True):
         raise ValueError("missing clean completion")
     if any(int(code) != 0 for code in re.findall(r"^exit=(-?\d+)$", log, re.M)):
         raise ValueError("nonzero process exit")
-    starts, ends, samples, wars, attempts, periods, meetings = {}, {}, {}, {}, {}, {}, {}
+    starts, ends, samples, wars, attempts, periods, meetings, visits, entries = (
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+    )
     for line in log.splitlines():
         if match := re.fullmatch(
-            r"C155 start " + TAG + r" seconds=(\d+) peace=([\d.,]+)(?: meet=(-?\d+))?", line
+            r"C155 start " + TAG + r" seconds=(\d+) peace=([\d.,]+)(?: meet=(-?\d+))?(?: visit=(-?\d+))?",
+            line,
         ):
             key = match.groups()[:5]
             if key in starts:
@@ -31,10 +42,11 @@ def summarize(log, require_pairs=True):
             starts[key] = int(match[6])
             periods[key] = float(match[7].replace(",", "."))
             meetings[key] = int(match[8]) if match[8] is not None else -1
+            visits[key] = int(match[9]) if match[9] is not None else -1
         elif match := re.fullmatch(
             r"C155 end "
             + TAG
-            + r" ticks=(\d+)/(\d+) elapsed=([\d.,]+) outcome=(.*?) contacts=(\d+) arrivals=(\d+)(?: actions=(\d+))?",
+            + r" ticks=(\d+)/(\d+) elapsed=([\d.,]+) outcome=(.*?) contacts=(\d+) arrivals=(\d+)(?: actions=(\d+))?(?: entered=(True|False))?",
             line,
         ):
             key = match.groups()[:5]
@@ -80,6 +92,10 @@ def summarize(log, require_pairs=True):
                     player=float(match[14].replace(",", ".")),
                 )
             )
+        elif match := re.fullmatch(
+            r"C155 entered " + TAG + r" tick=(\d+) time=([\d.,]+) unit=(\d+) slot=(\d+)", line
+        ):
+            entries.setdefault(match.groups()[:5], []).append(float(match[7].replace(",", ".")))
     if not starts or starts.keys() != ends.keys() or starts.keys() != samples.keys():
         raise ValueError("missing start, end or country samples")
     identities = re.findall(r"^C155 identity ([0-9a-f]{64})$", log, re.M)
@@ -88,9 +104,13 @@ def summarize(log, require_pairs=True):
     rows = []
     for key, seconds in starts.items():
         opposite = (*key[:3], "False" if key[3] == "True" else "True", key[4])
-        if require_pairs and (starts.get(opposite) != seconds or meetings[opposite] != meetings[key]):
+        if require_pairs and (
+            starts.get(opposite) != seconds
+            or meetings[opposite] != meetings[key]
+            or visits[opposite] != visits[key]
+        ):
             raise ValueError("missing matching pair")
-        tick, total, elapsed, outcome, contacts, arrivals, actions = ends[key]
+        tick, total, elapsed, outcome, contacts, arrivals, actions, entered = ends[key]
         tick, total, elapsed = int(tick), int(total), float(elapsed.replace(",", "."))
         if (
             total != math.ceil(seconds * TICKS_PER_SECOND)
@@ -107,6 +127,13 @@ def summarize(log, require_pairs=True):
                 or abs(event["time"] - event["update"] / TICKS_PER_SECOND) > 1 / TICKS_PER_SECOND + 0.001
             ):
                 raise ValueError("invalid attempt timeline")
+        entry_times = entries.get(key, [])
+        if (entered == "True") != bool(entry_times) or len(entry_times) > 1:
+            raise ValueError("entry not recorded")
+        if entry_times and (visits[key] < 0 or not visits[key] <= entry_times[0] <= elapsed + 0.001):
+            raise ValueError("invalid entry timeline")
+        if visits[key] >= 0 and tick == total and entered != "True":
+            raise ValueError("visit not confirmed")
         candidate = {}
         for threshold in (1.0, 1.1, 1.5, 2.0):
             candidate[str(threshold)] = next(
@@ -132,6 +159,9 @@ def summarize(log, require_pairs=True):
                 level=int(key[4]),
                 seconds=seconds,
                 meet=meetings[key],
+                visit=visits[key],
+                entered=entered == "True" if entered is not None else None,
+                entry_times=entries.get(key, []),
                 actions=int(actions) if actions is not None else None,
                 ticks=tick,
                 complete=tick == total,

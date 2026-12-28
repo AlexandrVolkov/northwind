@@ -11,37 +11,22 @@ import subprocess
 import time
 
 from peace_world_report import summarize
+from native_run import data_fingerprint, publish
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def audit_leg(log, world, seed, profile, calm, seconds, meet):
+def audit_leg(log, world, seed, profile, calm, seconds, meet, visit=-1):
     if not log.endswith("exit=0\n"):
         return "TIMEOUT" if log.endswith("exit=124\n") else "REVIEW"
     try:
         rows = summarize(log, require_pairs=False)
     except ValueError:
         return "REVIEW"
-    expected = dict(map=world, seed=seed, profile=profile, calm=calm, seconds=seconds, meet=meet)
+    expected = dict(map=world, seed=seed, profile=profile, calm=calm, seconds=seconds, meet=meet, visit=visit)
     if len(rows) != 1 or any(rows[0][key] != value for key, value in expected.items()):
         return "REVIEW"
     return "PASS" if rows[0]["complete"] else "EARLY"
-
-
-def data_fingerprint(project):
-    digest = hashlib.sha256()
-    paths = sorted((project / "data").rglob("*.json")) + sorted((project / "assets/imported").rglob("*.json"))
-    for path in paths:
-        digest.update(path.relative_to(project).as_posix().encode())
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
-    return digest.hexdigest()
-
-
-def publish(attempt, path, status):
-    if status in ("PASS", "EARLY"):
-        attempt.replace(path)
-    else:
-        attempt.replace(path.with_name(path.stem + f".failure-{time.time_ns()}.log"))
 
 
 def run_leg(command, env, path, timeout, identity):
@@ -70,6 +55,12 @@ def main():
     parser.add_argument(
         "--meet", type=int, default=-1, help="scripted contact time, -1 keeps natural encounters"
     )
+    parser.add_argument(
+        "--visit",
+        type=int,
+        default=-1,
+        help="move the starting party into a neighbour territory, -1 disables",
+    )
     parser.add_argument("--timeout", type=int, default=1200, help="wall seconds for each individual policy")
     parser.add_argument("--max-legs", type=int, default=0, help="new processes in this batch, 0 means all")
     parser.add_argument("--resume", action="store_true")
@@ -85,6 +76,7 @@ def main():
         or args.count < 1
         or not 1 <= args.seconds <= 5400
         or not -1 <= args.meet <= args.seconds
+        or not -1 <= args.visit <= args.seconds
         or args.timeout < 1
         or args.max_legs < 0
     ):
@@ -110,6 +102,7 @@ def main():
         count=args.count,
         seconds=args.seconds,
         meet=args.meet,
+        visit=args.visit,
         timeout=args.timeout,
     )
     (folder / f"batch-{version[:12]}-{time.time_ns()}.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -120,9 +113,12 @@ def main():
             for profile in profiles:
                 files = []
                 for calm in (False, True):
-                    path = folder / f"{world}-{seed}-{profile}-{int(calm)}-{args.seconds}-meet{args.meet}.log"
+                    path = (
+                        folder
+                        / f"{world}-{seed}-{profile}-{int(calm)}-{args.seconds}-meet{args.meet}-visit{args.visit}.log"
+                    )
                     files.append(path)
-                    config = (world, seed, profile, calm, args.seconds, args.meet)
+                    config = (world, seed, profile, calm, args.seconds, args.meet, args.visit)
                     if (
                         args.resume
                         and path.exists()
@@ -138,7 +134,7 @@ def main():
 
     def execute(case):
         path, config = case
-        world, seed, profile, calm, seconds, meet = config
+        world, seed, profile, calm, seconds, meet, visit = config
         env = dict(
             os.environ,
             C155_MAP=str(world),
@@ -148,6 +144,7 @@ def main():
             C155_CALM=str(int(calm)),
             C155_SECONDS=str(seconds),
             C155_MEET=str(meet),
+            C155_VISIT=str(visit),
             XDG_DATA_HOME=str(folder / "runtime" / path.stem),
         )
         command = [

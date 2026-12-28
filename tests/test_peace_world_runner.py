@@ -55,3 +55,30 @@ class PeaceWorldRunnerTests(unittest.TestCase):
             publish(attempt, path, "PASS")
             self.assertFalse(attempt.exists())
             self.assertEqual(path.read_text(), good)
+
+    def test_visit_requires_recorded_entry(self):
+        def visit_leg(calm):
+            tag = f"map=1 seed=2 profile=0 calm={calm} level=1"
+            return (
+                self.leg(calm)
+                .replace("meet=1", "meet=1 visit=2")
+                .replace(
+                    f"C155 end {tag}", f"C155 entered {tag} tick=46 time=2.5 unit=50 slot=3\nC155 end {tag}"
+                )
+                .replace("actions=0", "actions=0 entered=True")
+            )
+
+        left, right = visit_leg(False), visit_leg(True)
+        self.assertEqual(audit_leg(left, 1, 2, 0, False, 3, 1, 2), "PASS")
+        self.assertEqual(summarize(left + right)[0]["entry_times"], [2.5])
+        for before, after in (
+            ("entered=True", "entered=False"),
+            ("time=2.5", "time=1"),
+            ("time=2.5", "time=4"),
+            ("visit=2", "visit=-1"),
+            ("C155 entered", "C155 missing"),
+        ):
+            with self.assertRaises(ValueError):
+                summarize(left.replace(before, after) + right)
+        with self.assertRaisesRegex(ValueError, "pair"):
+            summarize(left + right.replace("visit=2", "visit=1"))
