@@ -1746,3 +1746,15 @@
 - `B02` (критично, порт и ремейк): `FileSaveDos` (`0x3d`) открывает файлы с `FileAccess.ReadWrite` даже при чтении — файл «только для чтения» невозможно загрузить.
 - `B03` (критично, порт и ремейк): `SkirmishSave.Read`/`Decode` и `LoadGame` падают без перехвата на `OverflowException` (отрицательные длины), `JsonException` (`RulesJson`), `OutOfMemoryException` (непроверенный `size`) и `File.WriteAllBytes(CampaignSavePath)` вне `try/catch`.
 - `B04`–`B07`: `ReturnPoints.Shift/Clear/Keep`, `SkirmishCheckpoints` и `CampaignSavePath` без `try/catch` на файловых операциях; `CheatSettings.Load` принимает произвольные числа через `Enum.TryParse`; настройки (`remake.cfg`, `cheats.txt`, `display.json`) игнорируют ошибки записи, пишут без временного файла и сбрасываются молча; сообщения об ошибках загрузки содержат сырые английские исключения .NET.
+
+## G173: Надписи и числа нового — 2026-12-28
+Коммиты: (текущий коммит)
+Сделано: создан отчёт [`docs/remake-new-texts.md`](remake-new-texts.md) с 11 найденными ошибками (`N01`–`N11`, все — только ремейк) по окну зданий, подсказкам уровня, торговле, умениям предводителя, ветеранам, советнику, лаборатории (`Q`, `A`, `S`), вещам героя и сообщениям о войне/мире.
+Доказательства: проверка формул и текстов в `ItemWords.cs`, `Fighter.cs`, `GradeCommands.cs`, `HousesPage.cs`, `InfoPages.cs`, `SkirmishLab.cs`, `SkirmishBuildingScripts.cs`, `SkirmishSkills.cs`, `SkirmishGifts.cs`, `Adviser.cs`, `TradePanel.cs`, `Chronicle.cs`, `Statistics.cs`, `CountPages.cs` плюс замер ширин строк по шрифтам `alegreya-sans-cyrillic-{500,800}.woff2`.
+Проверки: `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+Находки для Claude (все — только ремейк):
+- `N01`: `ItemWords` делит таймер проклятий `15/17/18` на `TicksPerSecond` (`18`), тогда как `ItemStep` тикает `36` раз/с (`2 * TicksPerSecond`) — показанное время проклятий ровно вдвое больше реального (`9 мин` вместо `5 мин`).
+- `N02`: `Fighter.Blow` возвращает постоянную `10` для башен с катапультой/баллистой до формулы `TowerShare(Grade)` — на уровнях I–III карточка и подсказка показывают `Удар 10` вместо `12/15/20`.
+- `N03`: `GradeHint` не учитывает чит `FastBuildings` и показывает `40/60/90 с` вместо «сразу».
+- `N04`: в лаборатории (`QuickLab`) `LabSeconds` игнорирует снижение шага платежа при `10*staff <= Gold < LabPayment`, печатает «осталось 60 с» при `59 < s < 60` и повторяет слово «Осталось заплатить …, осталось …».
+- `N05`–`N11`: `HousesPage` пишет «Ждёт запасов» по первому зданию при `GradesAtOnce`; `Adviser` пишет «Занято 21 мест»; `SkillText` выводит десятичную точку на нерусской локали ОС; `GradeText` опускает обзор башен и пишет «бойца» для завода; длинная переназначенная клавиша вылезает за `HousesButton`; на узкой `InfoRect` строка лаборатории сжимается до `9,6 pt`, а значок «Каменной кладки» пропадает; `Chronicle.Tick` пропускает войны/перемирия игрока без сообщения в очереди.
