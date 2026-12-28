@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -65,15 +66,20 @@ class SaveCompatProjectSafetyTests(unittest.TestCase):
             git("commit", "-qm", "new")
             current_revision = git("rev-parse", "HEAD")
             (repo / "assets/dirty").write_bytes(b"uncommitted bytes")
+            (repo / "tools").mkdir()
+            driver = b"public partial class SaveCompatDriver {}"
+            (repo / "tools/save_compat_driver.cs.txt").write_bytes(driver)
             destination = Path(temp) / "nested" / "old-project"
             with patch.object(MODULE, "REVISIONS", {revision}):
-                result = MODULE.prepare(repo, revision, destination)
+                result = MODULE.prepare(repo, revision, destination, with_driver=True)
             self.assertEqual(result["commit"], revision)
             self.assertEqual((result["asset_links"], result["asset_copies"]), (1, 3))
             self.assertTrue((destination / "assets/same").is_symlink())
             for name in ("same", "changed", "dirty", "removed"):
                 self.assertEqual((destination / "assets" / name).read_bytes(), b"old bytes")
             self.assertEqual((destination / "scripts/Old.cs").read_text(), "old source")
+            self.assertEqual((destination / "scratch/SaveCompatDriver.cs").read_bytes(), driver)
+            self.assertEqual(result["driver_sha256"], hashlib.sha256(driver).hexdigest())
             self.assertEqual(git("rev-parse", "HEAD"), current_revision)
             self.assertFalse((destination / ".git").exists())
 

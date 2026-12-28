@@ -96,7 +96,7 @@ def validate_destination(repo: Path, destination: Path) -> Path:
     return destination
 
 
-def prepare(repo: Path, revision: str, destination: Path) -> dict:
+def prepare(repo: Path, revision: str, destination: Path, with_driver: bool = False) -> dict:
     if revision not in REVISIONS:
         raise ValueError(f"revision is not allowlisted: {revision}")
     destination = validate_destination(repo, destination)
@@ -152,6 +152,17 @@ def prepare(repo: Path, revision: str, destination: Path) -> dict:
             "asset_links": linked,
             "asset_copies": copied,
         }
+        if with_driver:
+            driver = (repo / "tools/save_compat_driver.cs.txt").read_bytes()
+            scratch = stage / "scratch"
+            scratch.mkdir()
+            (scratch / "SaveCompatDriver.cs").write_bytes(driver)
+            (scratch / "SaveCompatDriver.tscn").write_text(
+                "[gd_scene load_steps=2 format=3]\n\n"
+                '[ext_resource type="Script" path="res://scratch/SaveCompatDriver.cs" id="1"]\n\n'
+                '[node name="SaveCompatDriver" type="Node"]\nscript = ExtResource("1")\n'
+            )
+            provenance["driver_sha256"] = hashlib.sha256(driver).hexdigest()
         (stage / "save-compat-project.json").write_text(
             json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
         )
@@ -165,9 +176,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True, choices=sorted(REVISIONS))
     parser.add_argument("--project", required=True, type=Path)
+    parser.add_argument("--driver", action="store_true", help="include the standalone native save driver")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
-    result = prepare(repo, args.revision, args.project)
+    result = prepare(repo, args.revision, args.project, with_driver=args.driver)
     print(json.dumps(result, indent=2))
     return 0
 

@@ -1,0 +1,406 @@
+// Copy this file to tests/SaveCompatDriver.cs in an isolated historical project.
+// Instantiate SaveCompatDriver in a one-off scene to write a normal image save.
+using Godot;
+using Environment = System.Environment;
+using Northwind;
+using Northwind.Remake;
+using System.Globalization;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+public partial class SaveCompatDriver : Node
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private readonly List<string> _policyCalls = [];
+    private readonly HashSet<string> _seenPolicyCalls = [];
+    private readonly List<string> _orders = [];
+    private string? _policyStatements;
+    private Vector2I? _farmSite, _barracksSite, _smithySite;
+    private bool _searchedFarm, _searchedBarracks, _searchedSmithy;
+
+    public override void _Ready()
+    {
+        try
+        {
+            string mode = Env("C157_MODE", "write");
+            if (mode == "write") WriteSave();
+            else if (mode == "load") LoadSave();
+            else throw new NotSupportedException("C157_MODE must be write or load");
+            GetTree().Quit();
+        }
+        catch (Exception e)
+        {
+            GD.PushError("C157 driver: " + e);
+            GetTree().Quit(1);
+        }
+    }
+
+    private void WriteSave()
+    {
+        string revision = Environment.GetEnvironmentVariable("C157_REVISION") ?? throw new InvalidOperationException("C157_REVISION is required");
+        int mapNumber = int.Parse(Env("C157_MAP", "1"), CultureInfo.InvariantCulture);
+        int ticks = int.Parse(Env("C157_TICKS", "500"), CultureInfo.InvariantCulture);
+        string output = Environment.GetEnvironmentVariable("C157_OUTPUT") ?? throw new InvalidOperationException("C157_OUTPUT is required");
+        if (mapNumber is not (1 or 3 or 6) || ticks is not (500 or 6000 or 20000)) throw new ArgumentOutOfRangeException("C157_MAP/C157_TICKS");
+        if (string.IsNullOrWhiteSpace(output)) throw new InvalidOperationException("C157_OUTPUT is empty");
+
+        int previousMap = MapAssets.Current;
+        try
+        {
+            MapAssets.Current = mapNumber;
+            var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+            var map = GameData.Read<MapData>(MapAssets.Path("map.json"));
+            var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+            DisplaySettings.UseStrongAi();
+            var rules = SkirmishMain.CampaignRules(scenario, 0);
+            RemakeDirector.Rules(rules);
+            using var battle = new Skirmish(map, scenario, templates, rules)
+                { ImprovedAi = !DisplaySettings.OriginalAi, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
+            SkirmishMain.StartTweaks(battle);
+            battle.Recording = true; // orders below must be kept by the fallback journal
+
+            ApplyLiveOverlayPolicy(battle);
+            TryNormalOrders(battle);
+            for (int n = 0; n < ticks; n++)
+            {
+                ApplyLiveOverlayPolicy(battle);
+                if (n % 50 == 0) TryNormalOrders(battle);
+                if (battle.Outcome != "") throw new InvalidOperationException($"Outcome before requested tick {n}: {battle.Outcome}");
+                battle.Advance(1 / battle.Rules.TicksPerSecond);
+            }
+            if (battle.UpdatesRun != ticks) throw new InvalidOperationException($"clock {battle.UpdatesRun}, wanted {ticks}");
+
+            var save = SkirmishSave.Capture(battle, $"C157 {revision} map {mapNumber} tick {ticks}", mapNumber, image: true);
+            if (save.Image is not { Length: > 0 }) throw new InvalidOperationException("WorldImage was not captured");
+            byte[] packed = SkirmishSave.Pack(save);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
+            File.WriteAllBytes(output, packed);
+            var sidecar = new
+            {
+                schema = 1,
+                source_revision = revision,
+                mode = "write",
+                map = mapNumber,
+                requested_ticks = ticks,
+                ai_level = rules.AiLevel,
+                rules = new { rules.ChooseResearch, Grades = ReadProperty(rules, "Grades") is true, rules.Skills, rules.Smithy },
+                state = State(battle, mapNumber),
+                orders = _orders.ToArray(),
+                overlay_policy_calls = _policyCalls.ToArray(),
+                overlay_tick_orders = "not instantiated: fresh driver has no selection, chains, plans, or saved overlay controls",
+                journal_kinds = battle.Journal.GroupBy(e => e.Op).OrderBy(g => g.Key).Select(g => new { kind = g.Key, count = g.Count() }).ToArray(),
+                image_bytes = save.Image!.Length,
+                packed_bytes = packed.Length
+            };
+            File.WriteAllText(output + ".json", JsonSerializer.Serialize(sidecar, JsonOptions));
+            GD.Print($"C157 wrote {output} tick={ticks} image={save.Image.Length} orders={_orders.Count}");
+            if (_orders.Count == 0) throw new InvalidOperationException("no successful normal order was issued");
+        }
+        finally { MapAssets.Current = previousMap; }
+    }
+
+    private void LoadSave()
+    {
+        string input = Environment.GetEnvironmentVariable("C157_INPUT") ?? throw new InvalidOperationException("C157_INPUT is required");
+        string output = Environment.GetEnvironmentVariable("C157_OUTPUT") ?? throw new InvalidOperationException("C157_OUTPUT is required");
+        var report = new Dictionary<string, object?> { ["schema"] = 1, ["input"] = Path.GetFileName(input), ["passed"] = false };
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
+        int previousMap = MapAssets.Current;
+        try
+        {
+            using var expected = JsonDocument.Parse(File.ReadAllText(input + ".json"));
+            report["source_revision"] = expected.RootElement.GetProperty("source_revision").GetString();
+            report["loader_revision"] = Env("C157_REVISION", "unknown");
+            byte[] packed = File.ReadAllBytes(input);
+            report["input_sha256"] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(packed));
+            var data = SkirmishSave.Unpack(packed);
+            int mapNumber = data.MapNumber;
+            MapAssets.Current = mapNumber;
+            var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+            MapData Map() => GameData.Read<MapData>(MapAssets.Path("map.json"));
+            TemplatesData Tables() => GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+            using var loaded = SkirmishSave.Restore(data, Map(), scenario, Tables(), SkirmishMain.StartTweaks);
+            report["loaded_from_image"] = loaded.LoadedFromImage;
+            report["image_refused"] = loaded.LoadedFromImage ? "" : WorldImage.Refused;
+            report["map"] = mapNumber;
+            report["saved_tick"] = loaded.UpdatesRun;
+            var actual = JsonSerializer.SerializeToNode(State(loaded, mapNumber));
+            var original = JsonNode.Parse(expected.RootElement.GetProperty("state").GetRawText());
+            string difference = JsonDifference(original, actual);
+            report["initial_difference"] = difference;
+            if (difference != "") throw new InvalidOperationException("Historical state differs at " + difference);
+
+            ApplyLiveOverlayPolicy(loaded);
+            int journalCount = loaded.Journal.Count;
+            using var once = WorldImage.Read(WorldImage.Write(loaded), Tables(), loaded.Rules)
+                ?? throw new InvalidOperationException("Cannot copy migrated world: " + WorldImage.Refused);
+            ApplyLiveOverlayPolicy(loaded);
+            difference = WorldImage.Differ(loaded, once);
+            report["second_policy_difference"] = difference;
+            report["second_policy_extra_orders"] = loaded.Journal.Count - journalCount;
+            if (difference != "" || loaded.Journal.Count != journalCount) throw new InvalidOperationException("Live policy was not idempotent: " + difference);
+            report["overlay_policy_calls"] = _policyCalls.ToArray();
+            long before = loaded.UpdatesRun;
+            for (int n = 0; n < 6000; n++)
+            {
+                if (loaded.Outcome != "") throw new InvalidOperationException($"Outcome after {n}/6000 updates: {loaded.Outcome}");
+                ApplyLiveOverlayPolicy(loaded);
+                loaded.Advance(1 / loaded.Rules.TicksPerSecond);
+            }
+            if (loaded.UpdatesRun != before + 6000) throw new InvalidOperationException("Continuation clock stalled");
+            report["continued_updates"] = loaded.UpdatesRun - before;
+            var again = SkirmishSave.Capture(loaded, "C157 current roundtrip", mapNumber, image: true);
+            File.WriteAllBytes(output + ".sav", SkirmishSave.Pack(again));
+            using var roundtrip = SkirmishSave.Restore(SkirmishSave.Unpack(File.ReadAllBytes(output + ".sav")), Map(), scenario, Tables(), SkirmishMain.StartTweaks);
+            difference = WorldImage.Differ(loaded, roundtrip);
+            report["roundtrip_loaded_from_image"] = roundtrip.LoadedFromImage;
+            report["roundtrip_difference"] = difference;
+            if (!roundtrip.LoadedFromImage || difference != "") throw new InvalidOperationException("Current roundtrip failed: " + difference);
+            for (int n = 0; n < 100; n++)
+            {
+                loaded.Advance(1 / loaded.Rules.TicksPerSecond);
+                roundtrip.Advance(1 / roundtrip.Rules.TicksPerSecond);
+            }
+            difference = WorldImage.Differ(loaded, roundtrip);
+            report["roundtrip_after_100_difference"] = difference;
+            if (difference != "") throw new InvalidOperationException("Roundtrip continuation differs: " + difference);
+            report["passed"] = true;
+            GD.Print($"C157 loaded {input}: image={loaded.LoadedFromImage} initial=equal continued=6000 roundtrip=equal+100");
+        }
+        catch (Exception e) { report["error"] = e.Message; throw; }
+        finally
+        {
+            MapAssets.Current = previousMap;
+            File.WriteAllText(output + ".json", JsonSerializer.Serialize(report, JsonOptions));
+        }
+    }
+
+    private static string JsonDifference(JsonNode? expected, JsonNode? actual, string path = "$")
+    {
+        if (JsonNode.DeepEquals(expected, actual)) return "";
+        if (expected is JsonObject e && actual is JsonObject a)
+        {
+            foreach (var item in e)
+            {
+                if (!a.ContainsKey(item.Key)) return path + "." + item.Key + " (missing)";
+                string difference = JsonDifference(item.Value, a[item.Key], path + "." + item.Key);
+                if (difference != "") return difference;
+            }
+            return path + " (extra properties)";
+        }
+        if (expected is JsonArray ea && actual is JsonArray aa)
+        {
+            if (ea.Count != aa.Count) return path + $" (length {ea.Count}/{aa.Count})";
+            for (int i = 0; i < ea.Count; i++)
+            {
+                string difference = JsonDifference(ea[i], aa[i], path + $"[{i}]");
+                if (difference != "") return difference;
+            }
+        }
+        return path + $" (expected {expected?.ToJsonString()}, actual {actual?.ToJsonString()})";
+    }
+
+    // Read the actual per-build _Process command list. Only invoke its public Skirmish
+    // methods; reflection is used to tolerate methods absent from older revisions.
+    private void ApplyLiveOverlayPolicy(Skirmish battle)
+    {
+        if (_policyStatements == null)
+        {
+            string sourcePath = ProjectSettings.GlobalizePath("res://remake/RemakeOverlay.cs");
+            string source = File.ReadAllText(sourcePath);
+            int process = source.IndexOf("public override void _Process(double delta)", StringComparison.Ordinal);
+            int tickOrders = process < 0 ? -1 : source.IndexOf("TickOrders()", process, StringComparison.Ordinal);
+            int policy = process < 0 ? -1 : source.IndexOf("game.Battle.SetCheats(", process, StringComparison.Ordinal);
+            if (policy < 0 || tickOrders < policy) throw new InvalidDataException("Cannot locate the historical overlay policy line");
+            _policyStatements = Regex.Replace(source[policy..tickOrders], @"game\.Battle\.SetCheats\([^)]*\);", "game.Battle.SetCheats(SkirmishCheats.None);");
+        }
+        RunPolicyStatements(_policyStatements, battle);
+    }
+
+    private void RunPolicyStatements(string text, Skirmish battle)
+    {
+        int at = 0;
+        while (at < text.Length)
+        {
+            int conditional = text.IndexOf("if (", at, StringComparison.Ordinal);
+            int end = conditional < 0 ? text.Length : conditional;
+            InvokePolicyCalls(text[at..end], battle);
+            if (conditional < 0) break;
+            int conditionStart = conditional + 4;
+            int close = text.IndexOf(')', conditionStart);
+            if (close < 0) throw new InvalidDataException("Unclosed overlay policy condition");
+            string condition = text[conditionStart..close].Trim();
+            int bodyStart = close + 1;
+            while (bodyStart < text.Length && char.IsWhiteSpace(text[bodyStart])) bodyStart++;
+            string body;
+            int next;
+            if (bodyStart < text.Length && text[bodyStart] == '{')
+            {
+                int depth = 0, cursor = bodyStart;
+                for (; cursor < text.Length; cursor++)
+                {
+                    if (text[cursor] == '{') depth++;
+                    else if (text[cursor] == '}' && --depth == 0) break;
+                }
+                if (cursor >= text.Length) throw new InvalidDataException("Unclosed overlay policy block");
+                body = text[(bodyStart + 1)..cursor]; next = cursor + 1;
+            }
+            else
+            {
+                int semicolon = text.IndexOf(';', bodyStart);
+                if (semicolon < 0) throw new InvalidDataException("Unterminated overlay policy statement");
+                body = text[bodyStart..(semicolon + 1)]; next = semicolon + 1;
+            }
+            if (Condition(condition, battle)) RunPolicyStatements(body, battle);
+            at = next;
+        }
+    }
+
+    private static bool Condition(string expression, Skirmish battle)
+    {
+        if (expression == "game.Battle.Outcome == \"\"") return battle.Outcome == "";
+        if (expression.StartsWith("game.Battle.Rules.", StringComparison.Ordinal))
+        {
+            string rest = expression["game.Battle.Rules.".Length..];
+            if (rest.EndsWith("> 0", StringComparison.Ordinal))
+            {
+                string name = rest[..rest.IndexOf('>')].Trim();
+                return Convert.ToInt32(typeof(SkirmishRules).GetProperty(name)?.GetValue(battle.Rules) ?? 0, CultureInfo.InvariantCulture) > 0;
+            }
+            return Convert.ToBoolean(typeof(SkirmishRules).GetProperty(rest)?.GetValue(battle.Rules) ?? false, CultureInfo.InvariantCulture);
+        }
+        throw new NotSupportedException("Unknown historical overlay policy condition: " + expression);
+    }
+
+    private void InvokePolicyCalls(string text, Skirmish battle)
+    {
+        foreach (Match call in Regex.Matches(text, @"game\.Battle\.(?<name>\w+)\((?<arg>[^()]*)\)"))
+        {
+            string name = call.Groups["name"].Value;
+            string arg = call.Groups["arg"].Value.Trim();
+            object? value = arg switch
+            {
+                "" => null,
+                "SkirmishCheats.None" => SkirmishCheats.None,
+                "true" => true,
+                "false" => false,
+                "RemakeSettings.Absence" => AbsenceOrder.AsOriginal,
+                "RemakeSettings.AutoGrade" => true,
+                _ => throw new NotSupportedException("Unknown overlay policy argument: " + arg)
+            };
+            Type[] signature = value == null ? Type.EmptyTypes : [value.GetType()];
+            MethodInfo? method = typeof(Skirmish).GetMethod(name, BindingFlags.Instance | BindingFlags.Public, null, signature, null);
+            if (method == null) throw new MissingMethodException(typeof(Skirmish).FullName, name);
+            string record = name;
+            if (_seenPolicyCalls.Add(record)) _policyCalls.Add(record);
+            method?.Invoke(battle, value == null ? null : [value]);
+        }
+    }
+
+    private void TryNormalOrders(Skirmish battle)
+    {
+        int owner = battle.Rules.PlayerSlot;
+        if (!battle.Actors.Any(a => a.Team == 0 && a.Index02 == 9 && a.Alive))
+        {
+            if (!_searchedFarm) { _farmSite = FindCell(battle, battle.ProbeFarm); _searchedFarm = true; }
+            if (_farmSite is { } farmCell && battle.CanAfford(battle.FarmTemplate)
+                && battle.BuildFarm(farmCell) is { } farm) _orders.Add($"BuildFarm:{farm.Id}");
+        }
+
+        if (!battle.Actors.Any(a => a.Team == 0 && a.Index02 == 3 && a.Alive))
+        {
+            if (!_searchedBarracks) { _barracksSite = FindCell(battle, battle.ProbeBarracks); _searchedBarracks = true; }
+            if (_barracksSite is { } barracksCell && battle.CanAfford(battle.BarracksTemplate)
+                && battle.BuildBarracks(barracksCell) is { } barracks) _orders.Add($"BuildBarracks:{barracks.Id}");
+        }
+
+        if (battle.KnowsSmithy(owner) && !battle.Actors.Any(a => a.Team == 0 && a.Smithy && a.Alive)
+            && battle.CanAfford(Skirmish.SmithyPrice))
+        {
+            if (!_searchedSmithy) { _smithySite = FindCell(battle, cell => battle.ProbeIndex(12, cell)); _searchedSmithy = true; }
+            if (_smithySite is { } smithyCell && battle.BuildSmithy(smithyCell) is { } smithyBuilt) _orders.Add($"BuildSmithy:{smithyBuilt.Id}");
+        }
+
+        var smithy = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Smithy && a.Standing && a.ConstructionRemaining <= 0);
+        if (smithy != null && !battle.Forging(owner, UpgradeKind.FootAttack) && battle.CanForge(smithy, UpgradeKind.FootAttack)
+            && battle.Forge(smithy, UpgradeKind.FootAttack)) _orders.Add($"Forge:{smithy.Id}:FootAttack");
+
+        var barracksReady = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Index02 == 3 && a.Standing && a.ConstructionRemaining <= 0);
+        if (barracksReady != null && !barracksReady.Record.AsSpan(0x22, 5).ToArray().Any(k => k != 0xff)
+            && !_orders.Any(s => s.StartsWith("Train:", StringComparison.Ordinal))
+            && battle.Available(0) && battle.OrderUnit(barracksReady, 0) && battle.StartProduction(barracksReady)) _orders.Add($"Train:{barracksReady.Id}:0");
+
+        if (battle.Rules.Skills && !_orders.Any(s => s.StartsWith("Learn:", StringComparison.Ordinal)))
+        {
+            var teacher = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Standing && a.ConstructionRemaining <= 0 && Skirmish.Teaches(a, SkillKind.Shields));
+            if (teacher != null && battle.Learn(teacher, SkillKind.Shields)) _orders.Add($"Learn:{teacher.Id}:Shields");
+        }
+
+        if (battle.Rules.ChooseResearch)
+        {
+            var lab = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Index02 == 12 && !a.Smithy && a.Standing && a.ConstructionRemaining <= 0);
+            var row = battle.ResearchRows().FirstOrDefault();
+            if (lab != null && row != null && battle.StartResearch(lab, row)) _orders.Add($"Research:{lab.Id}:{row.Id}");
+        }
+
+        var mover = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker);
+        if (mover != null && !_orders.Any(s => s.StartsWith("Move:", StringComparison.Ordinal)))
+        {
+            foreach (var d in new[] { Vector2I.Right, Vector2I.Down, Vector2I.Left, Vector2I.Up })
+            {
+                var cell = mover.Cell + d;
+                if (battle.Inside(cell) && battle.CanStand(mover, cell) && battle.Move([mover.Id], cell) > 0) { _orders.Add($"Move:{mover.Id}:{cell.X},{cell.Y}"); break; }
+            }
+        }
+    }
+
+    private static Vector2I? FindCell(Skirmish battle, Func<Vector2I, ConstructionPlacement> probe)
+    {
+        var center = battle.PlayerCastle.Cell;
+        for (int radius = 2; radius <= 18; radius++)
+            for (int y = -radius; y <= radius; y++)
+                for (int x = -radius; x <= radius; x++)
+                {
+                    if (Math.Max(Math.Abs(x), Math.Abs(y)) != radius) continue;
+                    var cell = center + new Vector2I(x, y);
+                    if (battle.Inside(cell) && probe(cell).Status == ConstructionPlacementStatus.Clear) return cell;
+                }
+        return null;
+    }
+
+    // Stable comparison schema consumed by both historical writer and current loader.
+    public static object State(Skirmish battle, int mapNumber)
+    {
+        var actors = battle.Actors.OrderBy(a => a.Id).Select(a => new
+            {
+                id = a.Id, record = Convert.ToHexStringLower(a.Record), owner = a.Record[3], team = a.Team, file = a.Source.TemplateFile, template = a.Source.TemplateIndex,
+                name = a.Source.TemplateName, alive = a.Alive, removed = a.Removed, cell = new[] { a.Cell.X, a.Cell.Y },
+                hp = a.Health, construction = a.ConstructionRemaining,
+                unit_queue = a.Record.Length >= 0x27 ? a.Record.AsSpan(0x22, 5).ToArray() : null, forge_queue = ReadByteArray(a, "Forge"),
+                forge_work = ReadNumber(a, "ForgeDone"), grade = ReadNumber(a, "Grade"), grade_work = ReadNumber(a, "GradeLeft"),
+                lesson = ReadNumber(a, "Lesson"), lesson_work = ReadNumber(a, "LessonDone"), research_id = a.Record.Length > 0x28 ? a.Record[0x28] : 0, researching = a.Record[0x15],
+                research_remaining = a.Record.Length >= 0x28 ? BitConverter.ToUInt32(a.Record, 0x24) : 0
+            }).ToArray();
+        var relations = Enumerable.Range(0, battle.Diplomacy.Count).Select(i =>
+            Enumerable.Range(0, battle.Diplomacy.Count).Select(j => (int)battle.Diplomacy.Relations[i, j]).ToArray()).ToArray();
+        return new
+        {
+            schema = 1, map = mapNumber, actor_count = actors.Length, tick = battle.UpdatesRun, elapsed = battle.Elapsed, outcome = battle.Outcome,
+            resources = new[] { battle.Metal, battle.Wood, battle.Gold, battle.FreePeople },
+            grades = ReadBytes(battle, "SmithyState"), skills = ReadBytes(battle, "SkillState"), relations, actors,
+            participant_stores = Enumerable.Range(0, battle.ParticipantCount).Select(i => { var q = battle.AiResources(i); return new[] { q.First, q.Second, q.Third, q.Fourth }; }).ToArray()
+        };
+    }
+
+    private static byte[]? ReadByteArray(object instance, string name) => ReadProperty(instance, name) as byte[];
+    private static byte[]? ReadBytes(object instance, string methodName) => instance.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.Public)?.Invoke(instance, null) as byte[];
+    private static double ReadNumber(object instance, string name)
+    {
+        object? value = ReadProperty(instance, name);
+        return value == null ? 0 : Convert.ToDouble(value, CultureInfo.InvariantCulture);
+    }
+    private static object? ReadProperty(object instance, string name) => instance.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(instance);
+    private static string Env(string name, string fallback) => Environment.GetEnvironmentVariable(name) ?? fallback;
+}
