@@ -1,11 +1,15 @@
 """C143 and C150. Run isolated seeded games with a wall-clock timeout and resumable logs."""
 
 import argparse
+import hashlib
+import json
 import os
 import re
 from collections import Counter
 from pathlib import Path
 import subprocess
+import time
+from native_run import data_fingerprint, publish
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -162,12 +166,32 @@ def main():
     if args.trace < 0 or args.count < 1 or args.ticks < 2 or args.timeout <= 0:
         p.error("invalid trace, count, ticks or timeout")
     version = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    folder = ROOT / "build" / mode / version
+    binary = args.project / ".godot/mono/temp/bin/Debug/Northwind.dll"
+    dll_hash = hashlib.sha256(binary.read_bytes()).hexdigest()
+    data_hash = data_fingerprint(args.project)
+    engine = subprocess.check_output([args.godot, "--version"], text=True, timeout=30).strip()
+    if not engine.startswith("4.7.2.") or "mono" not in engine:
+        p.error("Godot 4.7.2 .NET is required")
+    identity = hashlib.sha256(
+        json.dumps([dll_hash, data_hash, engine, os.getenv("RANDOM_LEVEL")]).encode()
+    ).hexdigest()
+    folder = ROOT / "build" / mode / identity[:24]
     if args.delivery:
         folder = folder / "delivery"
     if args.prepare:
         folder = folder / "prepared"
     folder.mkdir(parents=True, exist_ok=True)
+    manifest = dict(
+        revision=version, dll=dll_hash, data=data_hash, engine=engine, identity=identity, options=vars(args)
+    )
+    (folder / f"batch-{time.time_ns()}.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
+
+    def unchanged():
+        return (
+            hashlib.sha256(binary.read_bytes()).hexdigest() == dll_hash
+            and data_fingerprint(args.project) == data_hash
+        )
+
     results, commands = Counter(), Counter()
     for world in map(int, args.maps.split(",")):
         if not 1 <= world <= 10:
@@ -177,6 +201,7 @@ def main():
             if (
                 args.resume
                 and path.exists()
+                and f"{label} identity {identity}\n" in path.read_text()
                 and audit(path.read_text(errors="replace"), world, seed, args.ticks, args.remake)[0] == "PASS"
             ):
                 results["PASS"] += 1
@@ -192,7 +217,11 @@ def main():
                 RANDOM_COUNT="1",
                 RANDOM_TICKS=str(args.ticks),
             )
-            with path.open("w") as stream:
+            if not unchanged():
+                raise RuntimeError("The compiled project or game data changed during the batch")
+            attempt = path.with_suffix(".running")
+            with attempt.open("w") as stream:
+                print(f"{label} identity {identity}", file=stream, flush=True)
                 try:
                     code = subprocess.run(
                         [
@@ -212,8 +241,11 @@ def main():
                 except subprocess.TimeoutExpired:
                     code = 124
                 print(f"exit={code}", file=stream)
-            log = path.read_text(errors="replace")
+            if not unchanged():
+                raise RuntimeError("The compiled project or game data changed during a game")
+            log = attempt.read_text(errors="replace")
             status, calls = audit(log, world, seed, args.ticks, args.remake)
+            publish(attempt, path, status)
             results[status] += 1
             commands.update(calls)
             print(status, path, flush=True)
