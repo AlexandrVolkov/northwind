@@ -14,9 +14,9 @@ public partial class TestRunner
             {
                 // Sell a surplus through the ordinary market, while retaining materials for construction.
                 if (b.Gold < price.Third && b.Metal >= price.First + 200 && b.Metal > 400)
-                    return $"prepare-trade metal {b.Trade(false, false, 1)}";
+                    return $"prepare-trade metal {b.Barter(2, 1)}";
                 if (b.Gold < price.Third && b.Wood >= price.Second + 200 && b.Wood > 400)
-                    return $"prepare-trade wood {b.Trade(true, false, 1)}";
+                    return $"prepare-trade wood {b.Barter(3, 1)}";
                 return $"wait {name} wallet={b.Resources}";
             }
             var home = b.PlayerCastle.Cell;
@@ -60,8 +60,8 @@ public partial class TestRunner
         b.SetLabPace(lab, true);
         if (lab.Record[0x15] != 0)
         {
-            if (b.Gold < Skirmish.LabPayment(lab) && b.Metal > 400) return $"prepare-trade metal {b.Trade(false, false, 1)}";
-            if (b.Gold < Skirmish.LabPayment(lab) && b.Wood > 400) return $"prepare-trade wood {b.Trade(true, false, 1)}";
+            if (b.Gold < Skirmish.LabPayment(lab) && b.Metal > 400) return $"prepare-trade metal {b.Barter(2, 1)}";
+            if (b.Gold < Skirmish.LabPayment(lab) && b.Wood > 400) return $"prepare-trade wood {b.Barter(3, 1)}";
             return "wait research";
         }
         var row = b.ResearchRows().OrderBy(r => r.Cost).FirstOrDefault();
@@ -138,9 +138,9 @@ public partial class TestRunner
                 building = upgradeHouse[rng.Next(upgradeHouse.Length)];
                 return $"improve {building.Id} {b.Improve(building)}";
             case 12:
-                bool wood = rng.Next(2) == 0, buy = rng.Next(2) == 0;
+                int bargain = rng.Next(Skirmish.Bargains.Length);
                 int loads = rng.Next(1, 3);
-                return $"trade {wood} {buy} {loads} {b.Trade(wood, buy, loads)}";
+                return $"trade {bargain} {loads} {b.Barter(bargain, loads)}";
             case 13:
                 var gift = Skirmish.Gifts[rng.Next(Skirmish.Gifts.Length)];
                 return $"gift {gift} {b.ChooseGift(gift)}";
