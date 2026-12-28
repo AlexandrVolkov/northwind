@@ -11,25 +11,30 @@ TICKS_PER_SECOND = 1193182 / 65536
 TAG = r"map=(\d+) seed=(\d+) profile=(\d+) calm=(True|False) level=(\d+)"
 
 
-def summarize(log):
+def summarize(log, require_pairs=True):
     if (
         "ERROR:" in log
         or "CHECK FAILED:" in log
         or not re.search(r"^C# remake-peace-world: PASS \(\d+ checks\)$", log, re.M)
     ):
         raise ValueError("missing clean completion")
-    starts, ends, samples, wars, attempts, periods = {}, {}, {}, {}, {}, {}
+    if any(int(code) != 0 for code in re.findall(r"^exit=(-?\d+)$", log, re.M)):
+        raise ValueError("nonzero process exit")
+    starts, ends, samples, wars, attempts, periods, meetings = {}, {}, {}, {}, {}, {}, {}
     for line in log.splitlines():
-        if match := re.fullmatch(r"C155 start " + TAG + r" seconds=(\d+) peace=([\d.,]+)", line):
+        if match := re.fullmatch(
+            r"C155 start " + TAG + r" seconds=(\d+) peace=([\d.,]+)(?: meet=(-?\d+))?", line
+        ):
             key = match.groups()[:5]
             if key in starts:
                 raise ValueError("duplicate start")
             starts[key] = int(match[6])
             periods[key] = float(match[7].replace(",", "."))
+            meetings[key] = int(match[8]) if match[8] is not None else -1
         elif match := re.fullmatch(
             r"C155 end "
             + TAG
-            + r" ticks=(\d+)/(\d+) elapsed=([\d.,]+) outcome=(.*?) contacts=(\d+) arrivals=(\d+)",
+            + r" ticks=(\d+)/(\d+) elapsed=([\d.,]+) outcome=(.*?) contacts=(\d+) arrivals=(\d+)(?: actions=(\d+))?",
             line,
         ):
             key = match.groups()[:5]
@@ -77,12 +82,15 @@ def summarize(log):
             )
     if not starts or starts.keys() != ends.keys() or starts.keys() != samples.keys():
         raise ValueError("missing start, end or country samples")
+    identities = re.findall(r"^C155 identity ([0-9a-f]{64})$", log, re.M)
+    if identities and (len(set(identities)) != 1 or len(identities) != len(starts)):
+        raise ValueError("different or missing run identities")
     rows = []
     for key, seconds in starts.items():
         opposite = (*key[:3], "False" if key[3] == "True" else "True", key[4])
-        if starts.get(opposite) != seconds:
+        if require_pairs and (starts.get(opposite) != seconds or meetings[opposite] != meetings[key]):
             raise ValueError("missing matching pair")
-        tick, total, elapsed, outcome, contacts, arrivals = ends[key]
+        tick, total, elapsed, outcome, contacts, arrivals, actions = ends[key]
         tick, total, elapsed = int(tick), int(total), float(elapsed.replace(",", "."))
         if (
             total != math.ceil(seconds * TICKS_PER_SECOND)
@@ -123,6 +131,8 @@ def summarize(log):
                 calm=key[3] == "True",
                 level=int(key[4]),
                 seconds=seconds,
+                meet=meetings[key],
+                actions=int(actions) if actions is not None else None,
                 ticks=tick,
                 complete=tick == total,
                 contacts=int(contacts),
@@ -140,6 +150,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", type=Path)
     args = parser.parse_args()
-    print(
-        json.dumps([row for f in args.logs for row in summarize(f.read_text())], ensure_ascii=False, indent=1)
-    )
+    print(json.dumps(summarize("\n".join(f.read_text() for f in args.logs)), ensure_ascii=False, indent=1))

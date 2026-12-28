@@ -10,14 +10,17 @@ public partial class TestRunner
     {
         static int Opt(string name, int fallback) => int.Parse(System.Environment.GetEnvironmentVariable(name) ?? fallback.ToString(), CultureInfo.InvariantCulture);
         int map = Opt("C155_MAP", 1), count = Opt("C155_COUNT", 1), seconds = Opt("C155_SECONDS", 60), profile = Opt("C155_PROFILE", 0);
+        int first = Opt("C155_SEED", 1), onlyCalm = Opt("C155_CALM", -1), meet = Opt("C155_MEET", -1);
+        if (first < 1 || onlyCalm is < -1 or > 1 || meet < -1 || meet > seconds) throw new ArgumentOutOfRangeException();
         if (map is < 1 or > 10 || count < 1 || seconds is < 1 or > 5400 || profile is < 0 or > 2) throw new ArgumentOutOfRangeException();
         int previous = MapAssets.Current;
         try
         {
             MapAssets.Current = map;
-            for (int seed = 1; seed <= count; seed++)
+            for (int seed = first; seed < checked(first + count); seed++)
             foreach (bool calm in new[] { false, true })
             {
+                if (onlyCalm >= 0 && calm != (onlyCalm == 1)) continue;
                 var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
                 int owner = map == 7 ? 1 : map == 9 ? 2 : 0;
                 var rules = SkirmishMain.CampaignRules(scenario, owner);
@@ -47,14 +50,25 @@ public partial class TestRunner
                     }
                     return held;
                 };
-                GD.Print($"C155 start {tag} seconds={seconds} peace={b.PeaceTime}");
-                int ticks = (int)Math.Ceiling(seconds * b.Rules.TicksPerSecond), n = 0;
+                GD.Print($"C155 start {tag} seconds={seconds} peace={b.PeaceTime} meet={meet}");
+                int ticks = (int)Math.Ceiling(seconds * b.Rules.TicksPerSecond), n = 0, actions = 0;
+                bool introduced = false;
                 for (; n < ticks && b.Outcome == ""; n++)
                 {
-                    if (profile != 0 && n % 50 == 0) OpponentOrders(b, true, n + seed * 50, profile == 2);
+                    bool introducing = meet >= 0 && !introduced && b.Elapsed >= meet;
+                    if (introducing)
+                    {
+                        foreach (int s in slots) b.SendMessage(3, (byte)s, (byte)owner);
+                        introduced = true;
+                        GD.Print($"C155 scripted-contact {tag} tick={n+1} time={b.Elapsed:R} parties={slots.Length}");
+                    }
+                    if (profile != 0 && n % 50 == 0) actions += OpponentOrders(b, true, n + seed * 50, profile == 2);
                     long at = b.UpdatesRun;
                     b.Advance(1 / b.Rules.TicksPerSecond);
                     Check(b.UpdatesRun > at || b.Outcome != "", $"C155 clock {tag} tick={n}");
+                    if (introducing)
+                        foreach (int s in slots) Check(b.Diplomacy.Relations[s, owner] != 0 && b.Diplomacy.Relations[owner, s] != 0,
+                            $"C155 contact input {tag} slot={s}");
                     foreach (int s in slots)
                     {
                         byte relation = b.Diplomacy.Relations[s, owner];
@@ -73,7 +87,7 @@ public partial class TestRunner
                             GD.Print($"C155 sample {tag} tick={n+1} slot={s} relation={relation} them={b.Compare((byte)s).Own:R} player={b.Compare((byte)s).Foe:R}");
                     }
                 }
-                GD.Print($"C155 end {tag} ticks={n}/{ticks} elapsed={b.Elapsed:R} outcome={b.Outcome} contacts={contacts.Count} arrivals={arrivals.Count}");
+                GD.Print($"C155 end {tag} ticks={n}/{ticks} elapsed={b.Elapsed:R} outcome={b.Outcome} contacts={contacts.Count} arrivals={arrivals.Count} actions={actions}");
                 Check(n == ticks || b.Outcome != "", $"C155 incomplete {tag}");
             }
         }
