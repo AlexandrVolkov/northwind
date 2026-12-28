@@ -54,7 +54,15 @@ public partial class SkirmishMain : Node2D
     public bool PlacingMine { get; private set; }
     public bool PlacingFactory { get; private set; }
     /// <summary>ARMY__02 index of the building placed from the castle's or the factory's list (15 factory, 13 tower).</summary>
-    private int _placingIndex = 15;
+    private int _placingIndex { get; set { field = value; _moving = 0; } } = 15;
+    private uint _moving;
+    /// <summary>The building in the hand is not a new one but this one, which moves (<see cref="Skirmish.MoveBuilding"/>); never in the port.</summary>
+    public SkirmishActor? MovingBuilding => PlacingFactory && _moving != 0 ? Battle.Find(_moving) : null;
+    public void BeginMove(SkirmishActor house)
+    {
+        if (Battle.Paused || Battle.Outcome != "" || !Battle.CanMove(house)) return;
+        EndPlacement(); PlacingTower = house.TowerKind; _placingIndex = house.Smithy ? SmithyIndex : house.Index02; _moving = house.Id; PlacingFactory = true; RefreshUi();
+    }
     /// <summary>The bridge takes two clicks: the first end, then the second (docs/bridges.md).</summary>
     public bool PlacingBridge { get; private set; }
     private Vector2I? _bridgeStart;
@@ -547,7 +555,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>The list is on the screen: a chosen building closes it (5C2E: the state is 0Ah, 5CC2), the end of the placing brings it back (5580 → 538D).</summary>
     public bool BuildMenuVisible => BuildMenuOpen && BuildMenuProducer != null && !PlacingBuilding && !PlacingBridge;
     /// <summary>The chosen building may be placed with its middle at the cell: the ground, the fog and the money.</summary>
-    public bool PlacementClear(Vector2I cell) => !Battle.Paused && Explored(cell) && (PlacingLeader || (PlacingSmithy ? Battle.CanAfford(Skirmish.SmithyPrice) : PlacingFactory && _placingIndex == 13 ? Battle.CanAfford(Battle.TowerPrice(PlacingTower)) : Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate))) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(Math.Abs(_placingIndex), cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+    public bool PlacementClear(Vector2I cell) => _moving != 0 && PlacingFactory ? !Battle.Paused && Explored(cell) && MovingBuilding is { } house && Battle.CanAfford(Battle.MovePrice(house)) && Battle.MoveFits(house, cell) : !Battle.Paused && Explored(cell) && (PlacingLeader || (PlacingSmithy ? Battle.CanAfford(Skirmish.SmithyPrice) : PlacingFactory && _placingIndex == 13 ? Battle.CanAfford(Battle.TowerPrice(PlacingTower)) : Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate))) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(Math.Abs(_placingIndex), cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
     public TemplateEntry? PlacingTemplate => PlacingLeader ? (Battle.Find(_placingLeader) is { } leader ? Battle.PlaceableOf(leader) : null) : PlacingFactory ? Battle.TemplateOf(Math.Abs(_placingIndex)) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
     public void HireWorker()
     {
@@ -1081,7 +1089,8 @@ public partial class SkirmishMain : Node2D
                     RefreshUi(); return;
                 }
                 if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
-                var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingSmithy ? Battle.BuildSmithy(cell) : PlacingFactory ? _placingIndex == 13 && PlacingTower != TowerKind.Plain ? Battle.BuildTower(PlacingTower, cell) : Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
+                if (_moving != 0 && PlacingFactory && MovingBuilding == null) { EndPlacement(); return; }   // it has fallen meanwhile
+                var mill = MovingBuilding is { } house ? Battle.MoveBuilding(house, cell) : PlacingFarm ? Battle.BuildFarm(cell) : PlacingSmithy ? Battle.BuildSmithy(cell) : PlacingFactory ? _placingIndex == 13 && PlacingTower != TowerKind.Plain ? Battle.BuildTower(PlacingTower, cell) : Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and brings its list back after placing (5580 → 538D).
                 if (mill != null) InterfaceSound(SiteSound);   // 5084
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }

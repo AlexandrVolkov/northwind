@@ -53,9 +53,19 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public Rect2 SaveRect(int row) { var r = ReturnRect(row); return new(r.End.X - 118, r.Position.Y + 6, 112, 28); }
     private Rect2 ReturnBox => new(Wide / 2 - 392, 202, 784, 558);   // below 200: the lower part of the layout moves with a narrow window
     private bool HasHero => game.Battle is { HasPlayer: true, Hero.Alive: true };
-    public Rect2 MenuRect => new(0, 0, 706, 46);
+    public Rect2 MenuRect => new(0, 0, SpeedLeft + 141, 46);
+    /// <summary>The items of the upper plank with their keys and the ends of their places. A narrow window has no room for the keys.</summary>
+    public List<(string Text, string Key, float From, float To)> TopItems()
+    {
+        (string Text, string Key)[] all = [("Меню", "F10"), ("Дипломатия", ""), ("Сохранения", KeySettings.Name("saves")), ("Журнал", KeySettings.Name("journal")), ("Карта", KeySettings.Name("map")), ("Настройки", KeySettings.Name("settings"))];
+        var words = all.Select(i => TextWidth(_bold, i.Text, 21)).ToArray(); var keys = all.Select(i => i.Key == "" ? 0 : Math.Min(TextWidth(_font, i.Key, 21) + 6, 40)).ToArray(); float x = 20, gap = 12;
+        bool roomy = x + words.Sum() + keys.Sum() + gap * all.Length + 141 + GoodsRect.Size.X + 2 <= Wide; if (!roomy) { x = 12; gap = Math.Min(gap, (1400 - GoodsRect.Size.X - 2 - 141 - x - words.Sum()) / all.Length); }
+        var list = new List<(string, string, float, float)>(); for (int k = 0; k < all.Length; k++) { float to = x + words[k] + (roomy ? keys[k] : 0); list.Add((all[k].Text, roomy ? all[k].Key : "", x, to + 1)); x = to + gap; }
+        return list;
+    }
+    private float SpeedLeft { get { var last = TopItems()[^1]; return last.To + 8; } }
     /// <summary>The buttons ×½, ×1, ×2, ×4 in the upper plank.</summary>
-    public Rect2 SpeedRect(int k) => new(565 + 34 * k, 9, 32, 28);
+    public Rect2 SpeedRect(int k) => new(SpeedLeft + 34 * k, 9, 32, 28);
     public Rect2 GoodsRect => new(Wide - 692, 0, 692, 50);
     public Rect2 InfoRect => new(404, 900, Wide - 1158, 164);
     public Rect2 WhoRect => new(Wide - 736, 900, 210, 164);
@@ -159,7 +169,12 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (GatesRect.HasPoint(p) && HasGates) { overlay.TurnGates(button == MouseButton.Right); return; }
         if (button != MouseButton.Left) return;
         for (int k = 0; k < RemakeOverlay.Speeds.Length; k++) if (SpeedRect(k).HasPoint(p)) { overlay.SetSpeed(RemakeOverlay.Speeds[k]); return; }
-        if (MenuRect.HasPoint(p)) { if (p.X >= 562) return; if (p.X < 116) game.Hud.MenuOpen = true; else if (p.X < 242) overlay.OpenDiplomacy(); else if (p.X < 342) overlay.ToggleJournal(); else if (p.X < 426) game.ToggleCampaignMap(); else overlay.ToggleSettings(); return; }
+        if (MenuRect.HasPoint(p))
+        {
+            if (p.X >= SpeedLeft - 3) return;
+            switch (TopItems().LastOrDefault(i => p.X >= i.From - 4).Text) { case "Дипломатия": overlay.OpenDiplomacy(); break; case "Сохранения": overlay.ToggleReturns(); break; case "Журнал": overlay.ToggleJournal(); break; case "Карта": game.ToggleCampaignMap(); break; case "Настройки": overlay.ToggleSettings(); break; default: game.Hud.MenuOpen = true; break; }
+            return;
+        }
         if (HasTribute && TributeRect.HasPoint(p)) { TakeTribute(); return; } if (PressTrade(p, shift)) return;
         if (PressWork(p) || PressAdvice(p)) return;
         if (HeroRect.HasPoint(p) && HasHero) { overlay.SelectHero(); return; }
@@ -267,9 +282,9 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawTop()
     {
         Plank(MenuRect); float x;
-        foreach (var (text, key, from, to) in new[] { ("Меню", "F10", 20, 118), ("Дипломатия", "", 122, 242), ("Журнал", KeySettings.Name("journal"), 248, 340), ("Карта", KeySettings.Name("map"), 346, 424), ("Настройки", KeySettings.Name("settings"), 430, 552) })
+        foreach (var (text, key, from, to) in TopItems())
         {
-            Write(text, new(from, 9), 21, Ink, true); float at = from + TextWidth(_bold, text, 21) + 6; if (at + TextWidth(_font, key, 21) <= to + 4) Write(key, new(at, 9), 21, Dim);   // a long name of a key has no room here
+            Write(text, new(from, 9), 21, Ink, true); float at = from + TextWidth(_bold, text, 21) + 6; if (at + TextWidth(_font, key, 21) <= to) Write(key, new(at, 9), 21, Dim);   // a long name of a key has no room here
         }
         for (int k = 0; k < RemakeOverlay.Speeds.Length; k++)
         { var r = SpeedRect(k); bool on = Mathf.IsEqualApprox((float)game.Speed, RemakeOverlay.Speeds[k]); Box(r, on ? new Color("5a3416") : Well, on || r.HasPoint(Mouse) ? Gold : Edge, 1.5f); Write(RemakeOverlay.SpeedName(RemakeOverlay.Speeds[k]), new(r.GetCenter().X - TextWidth(_bold, RemakeOverlay.SpeedName(RemakeOverlay.Speeds[k]), 18) / 2, r.Position.Y + 1), 18, on ? Gold : Dim, true); }
@@ -421,7 +436,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         bool placing = game.PlacingBuilding || game.PlacingBridge; int first = Array.FindIndex(slots, s => s != 0xff); var template = game.Battle.TemplateOf(slots[first]);
         float share = !placing && first == 0 && producer.Record[0x27] <= template.InitialCondition ? (float)producer.Record[0x27] / Math.Max(1, (int)template.InitialCondition) : 0; bool working = producer.Record[0x15] != 0;
         string head = placing ? $"Укажите место: {(game.PlacingSmithy ? "Кузница" : template.Name)}" : working ? $"Готовится: {template.Name}" : $"В очереди: {template.Name}", missing = placing || working ? "" : game.Battle.MissingForUnit(template);
-        Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); if (placing) { if (!game.PlacingLeader) Write("Можно ставить подряд, правая кнопка заканчивает", at + new Vector2(0, 32), Fit(_font, "Можно ставить подряд, правая кнопка заканчивает", 17, room), Dim); return; }
+        Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); if (placing) { if (!game.PlacingLeader) Write((game.MovingBuilding != null ? "Перенос за половину цены, правая кнопка отменяет" : "Можно ставить подряд, правая кнопка заканчивает"), at + new Vector2(0, 32), Fit(_font, (game.MovingBuilding != null ? "Перенос за половину цены, правая кнопка отменяет" : "Можно ставить подряд, правая кнопка заканчивает"), 17, room), Dim); return; }
         Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
         if (missing != "") Write(missing, at + new Vector2(0, 46), Fit(_font, missing, 17, room), new Color("ff8f6a"));
         for (int k = 0; k < 5; k++) { var r = QueueRect(k); if (slots[k] != 0xff) Kind(slots[k], r); else DrawRect(S(r), new Color(CellBack, .5f)); bool over = slots[k] != 0xff && r.HasPoint(Mouse); Box(r, Colors.Transparent, over ? Gold : slots[k] != 0xff ? Bronze : Edge); if (over) Write("×", new(r.End.X - 5, r.Position.Y - 4), 24, new Color("ff8f6a"), true, true, true); }

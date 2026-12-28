@@ -63,7 +63,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
             card.Add(new(9, "G", producers.Repeats(maker.Id) ? "Повтор заказов включён" : "Повторять заказы", null, null, true, producers.Repeats(maker.Id), Repeat: true));
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true, Why: building.Index02 == 13 ? "С половины прочности, башня при этом не стреляет" : "Начинается с половины прочности, до полной"));
-        AddGrade(card);
+        AddGrade(card); AddMove(card);
         AddLessons(card);
         if (First is { Structure: false }) OwnLetters(card);
         return card;

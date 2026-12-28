@@ -114,6 +114,7 @@ public sealed partial class Skirmish
                     case "AlliesSpare": SetAlliesSpare(e.Ints[0] != 0); break;
                     case "Bribe": Bribe(e.Ints[0], e.Ints[1]); break;
                     case "HeroHome": PromiseHeroHome(); break;
+                    case "MoveBuilding": For(b => MoveBuilding(b, new Vector2I(e.Ints[0], e.Ints[1]))); break;
                     case "Demolish": For(b => Demolish(b)); break;
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;
                     case "Research": For(b => { if (ResearchRows().FirstOrDefault(r => r.Id == e.Ints[0]) is { } row) StartResearch(b, row); }); break;
