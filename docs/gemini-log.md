@@ -1714,3 +1714,15 @@
 - `L04`: `WorkStrip` `WorkRect(2..4)` при `120 %` уходят в `sy / Unit ≤ 200` (не нажимаются); `WorkAt` режет `p.X > 300`, обрезая 5-й столбец (`place ≥ 20`).
 - `L05`–`L11`: `AdviceRect` перекрывает `HousesRect` (и теряет щелчок) на всех 21 сочетаниях; подсказки `TributePanel`/`Unrest` конфликтуют с `TradeBox`/`HousesRect`; при `120 %` `TabRect(6..8)` залезают под `CardRect`, `KeyBoard` закрывает миникарту/умения/карточку, `DrawHalt` перекрывает `TributeRect`/`TradeBox`, `DrawItemWords` на `1920×1200` перекрывает `SkillRect(0)` и `CardRect`; сообщения `DrawMap` залезают на `HousesButton`/`AutoButton`; `DrawTip` рвётся и прыгает через `Y = 200`.
 - `L12`: шрифты `< 12 px` на `1280×720` (`80 %`: кегли `15–21` → `8–11 px`; `100 %`: `15–17` → `10–11 px`) и `1366×768` (`80 %`: `15–20` → `9–11 px`; `100 %`: `15–16` → `11 px`).
+
+## G179: Всё ли попадает в готовую игру — 2026-12-28
+Коммиты: (текущий коммит)
+Сделано: создан инструмент [`tools/export_files_audit.py`](../tools/export_files_audit.py), живой тест [`tests/test_export_files.py`](../tests/test_export_files.py) (без зашитых чисел файлов, хешей и номеров строк) и отчёт [`docs/export-files.md`](export-files.md).
+Доказательства: проверены все обращения к файлам в `scripts/`, `remake/`, `scenes/`, `project.godot` и JSON-каталогах (`882` обращения: `549` общих, `333` ремейка; `585` ресурсов, `297` сырых чтений) против `include_filter` (`*.json, *.OBE, *.SCN`) и `exclude_filter` обеих сборок в `export_presets.cfg`.
+Поломка: в `tests/test_export_files.py` добавлены 6 синтетических тестов: добавление нового валидного `.json`/`.webp`/ремейк-файла проходит; сырое чтение `FileAccess` по `.png`, чтение `.csv` вне `include_filter`, `GlobalizePath("res://...")`, чтение `remake/` из порта, несовпадение регистра и чтение `tests/fixtures/` ловятся.
+Проверки: `python3 -W default -m unittest tests/test_export_files.py -v` — 7/7 OK, 0 предупреждений; `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+Находки для Claude:
+- `E01` (критично — **порт и ремейк**): `OriginalFogGraphics.ReadPng` (`scripts/OriginalFogGraphics.cs`, вызывается `SkirmishFog.Graphics` при каждом бое) открывает `fog_weights.png`, `shade_indices.png`, `palette.png` через `Godot.FileAccess.Open`, хотя у всех трёх `importer="texture"` (`.ctex`) и `*.png` нет в `include_filter` — в собранном `.pck` сырых `.png` нет, бой падает с `InvalidDataException`.
+- `E02` (**порт и ремейк**): `TemplateGallery` (`scripts/TemplateGallery.cs`) проверяет `Godot.FileAccess.FileExists("res://assets/imported/template_previews.png")` вместо `ResourceLoader.Exists`, что вернёт `false` в `.pck`.
+- `E03` (**только порт**): `exclude_filter` пресета `Port Windows Desktop` исключает `remake/*`, но не `assets/remake/*`, поэтому 312 HD-файлов ремейка пакуются в `Northwind.pck` впустую.
+- Прочее чисто: 0 отсутствующих файлов, 0 расхождений регистра, 0 вызовов `GlobalizePath`/`System.IO` на `res://`, 0 чтений `tests/fixtures/` и `docs/`, 0 зависимостей порта от `remake/`.
