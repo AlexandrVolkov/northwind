@@ -16,6 +16,10 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "campaign_hour": "C# campaign-hour: XOR 1 первого байта ожидаемого хеша, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py)",
+    "lab_world": "C# campaign-hour: XOR 1 поля оставшейся оплаты лаборатории, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py)",
+    "talk_world": "C# campaign-hour: XOR 1 отношения к соседу после знакомства, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py)",
+    "player_research": "C# player-research: XOR 1 ожидаемой цены первого исследования, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py)",
     "absent_player_world": "Unicorn: 3 валидные поломки оплаты/допуска постройки; 14×800h настоящих шагов, исходы ИИ игрока с замком и без; [test_absent_player_world](../tests/test_absent_player_world.py)",
     "hermit_turn": "Unicorn: 3 валидные поломки 209B0 (приказ отшельника, частота и отбор зверей), 640 ходов карты 4, у каждой свои ходы; [test_hermit_turn](../tests/test_hermit_turn.py)",
     "worker_squad_world": "Unicorn: 3 валидные поломки рубки/раздачи шахты; 8×300 шагов мира, настоящие WRK и приёмники; [test_worker_squad_world](../tests/test_worker_squad_world.py)",
@@ -151,6 +155,9 @@ def render():
              'Эталонные хэши остаются прежними. Учитывается только отказ TestRunner.Check. '
              'Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.', '',
              'После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.', '',
+             'Для C144/C145/C147 выполнить `python tools/world_fixture_mutations.py /путь/к/godot --project /путь/к/собранному/проекту`. '
+             'Четыре эталона сначала обязаны пройти. Затем меняется одно ожидаемое поле и требуется отказ именно соответствующего сравнения. '
+             'Это проверка чувствительности потребителя C#, а не поломка машинного кода оригинала.', '',
              'Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.', '',
              'Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: '
              '[make_player_group_oracle](../tools/make_player_group_oracle.py), '

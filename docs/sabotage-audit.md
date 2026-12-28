@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 263 проверок. Для 244 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 267 проверок. Для 246 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -12,6 +12,8 @@
 
 После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.
 
+Для C144/C145/C147 выполнить `python tools/world_fixture_mutations.py /путь/к/godot --project /путь/к/собранному/проекту`. Четыре эталона сначала обязаны пройти. Затем меняется одно ожидаемое поле и требуется отказ именно соответствующего сравнения. Это проверка чувствительности потребителя C#, а не поломка машинного кода оригинала.
+
 Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.
 
 Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: [make_player_group_oracle](../tools/make_player_group_oracle.py), [PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), [три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).
@@ -22,7 +24,7 @@
 
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
-| [verify_absent_player_world](../tools/verify_absent_player_world.py) | [AbsentPlayerChecks](../tests/AbsentPlayerChecks.cs) | Unicorn: 3 валидные поломки оплаты/допуска постройки; 14×800h настоящих шагов, исходы ИИ игрока с замком и без; [test_absent_player_world](../tests/test_absent_player_world.py) |
+| [verify_absent_player_world](../tools/verify_absent_player_world.py) | [AbsentPlayerChecks](../tests/AbsentPlayerChecks.cs), [AbsentSettlementReplayChecks](../tests/AbsentSettlementReplayChecks.cs) | Unicorn: 3 валидные поломки оплаты/допуска постройки; 14×800h настоящих шагов, исходы ИИ игрока с замком и без; [test_absent_player_world](../tests/test_absent_player_world.py) |
 | [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# previous_gold XOR 1 |
 | [verify_ai_economy](../tools/verify_ai_economy.py) | [OriginalAiEconomyChecks](../tests/OriginalAiEconomyChecks.cs) | C# seed XOR 1 |
 | [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
@@ -92,6 +94,7 @@
 | [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_endings](../tools/verify_campaign_endings.py) | [CampaignEndingChecks](../tests/CampaignEndingChecks.cs) | Unicorn: 6 поломок условий кампании, 135 региональных / 216 лидерских / 144 выходных случаев; [test_campaign_endings](../tests/test_campaign_endings.py) |
 | [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | C# recs[].x XOR 1 |
+| [verify_campaign_hour](../tools/verify_campaign_hour.py) | [CampaignHourChecks](../tests/CampaignHourChecks.cs) | C# campaign-hour: XOR 1 первого байта ожидаемого хеша, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py) |
 | [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | Unicorn 1A67B, 10 → 11 |
 | [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | C# population XOR 1 |
 | [verify_campaign_map_input](../tools/verify_campaign_map_input.py) | [CampaignMapInputChecks](../tests/CampaignMapInputChecks.cs) | Unicorn: 3 поломки кнопок/закрытия, реальные косвенные вызовы и 96 кадров; [test_campaign_map_input](../tests/test_campaign_map_input.py) |
@@ -166,6 +169,7 @@
 | [verify_key_translation](../tools/verify_key_translation.py) | [KeyTranslationChecks](../tests/KeyTranslationChecks.cs) | три замены операндов |
 | [verify_lab](../tools/verify_lab.py) | [OriginalLabResearchChecks](../tests/OriginalLabResearchChecks.cs) | C# remaining XOR 1 |
 | [verify_lab_screen](../tools/verify_lab_screen.py) | [OriginalLabScreenChecks](../tests/OriginalLabScreenChecks.cs) | Unicorn BF58, 01 → 02 |
+| [verify_lab_world](../tools/verify_lab_world.py) | — | C# campaign-hour: XOR 1 поля оставшейся оплаты лаборатории, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py) |
 | [verify_le_data](../tools/verify_le_data.py) | — | LE:1 XOR 1 в каждом байте девяти диапазонов данных |
 | [verify_leader_buildcheck](../tools/verify_leader_buildcheck.py) | [BuildCheckOracleChecks](../tests/BuildCheckOracleChecks.cs) | Unicorn: 10 поломок AF07 и DAT замка; [test_leader_buildcheck](../tests/test_leader_buildcheck.py) |
 | [verify_load_dialog](../tools/verify_load_dialog.py) | [OriginalLoadDialogChecks](../tests/OriginalLoadDialogChecks.cs) | Unicorn 12E6D, 60 → 61 |
@@ -213,7 +217,8 @@
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
 | [verify_player_away_ai](../tools/verify_player_away_ai.py) | [PlayerAwayAiChecks](../tests/PlayerAwayAiChecks.cs) | Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py) |
-| [verify_player_maps](../tools/verify_player_maps.py) | [PlayerMapsChecks](../tests/PlayerMapsChecks.cs) | Unicorn: 2 валидные поломки (ссылка на павшую цель остаётся 436E, здоровье 912E не убывает); карты 1–10 с войском игрока, до 9000 обновлений; [test_player_maps](../tests/test_player_maps.py) |
+| [verify_player_maps](../tools/verify_player_maps.py) | [CampaignRandomChecks](../tests/CampaignRandomChecks.cs), [PlayerMapsChecks](../tests/PlayerMapsChecks.cs) | Unicorn: 2 валидные поломки (ссылка на павшую цель остаётся 436E, здоровье 912E не убывает); карты 1–10 с войском игрока, до 9000 обновлений; [test_player_maps](../tests/test_player_maps.py) |
+| [verify_player_research](../tools/verify_player_research.py) | [PlayerResearchChecks](../tests/PlayerResearchChecks.cs) | C# player-research: XOR 1 ожидаемой цены первого исследования, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py) |
 | [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | Unicorn 1B594, 01 → 00 |
 | [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
 | [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | Unicorn D42D, 05 → 06 |
@@ -249,6 +254,7 @@
 | [verify_state_writer](../tools/verify_state_writer.py) | [OriginalStateWriterChecks](../tests/OriginalStateWriterChecks.cs) | C# seed XOR 1 |
 | [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | Unicorn 63EC, 22 → 23 |
 | [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | Unicorn 13F57, 80 → 81 |
+| [verify_talk_world](../tools/verify_talk_world.py) | — | C# campaign-hour: XOR 1 отношения к соседу после знакомства, эталон проходит, поломка отклоняется; [world_fixture_mutations](../tools/world_fixture_mutations.py) |
 | [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | Unicorn A6D0, 80 → 40 |
 | [verify_template_pointer](../tools/verify_template_pointer.py) | [TemplatePointerChecks](../tests/TemplatePointerChecks.cs) | Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py) |
 | [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | Unicorn 692A, 1F → 1E |
