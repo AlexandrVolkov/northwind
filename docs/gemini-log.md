@@ -1676,5 +1676,18 @@
 - `F07`–`F11`: `DropOutrun` не проверяет `Standing` у горящей кузницы (но повторный возврат после загрузки не происходит — возврат ровно один раз); `RestoreMap` после `CatchUp` пропускает разрушения за время отсутствия и не фильтрует мёртвых в `OrderChain`/`Alarm`/`Plans`; `F9` при открытом окне `F8`/`J`/`U`/Подкуп оставляет старое окно поверх загруженной карты; в чистом порте `StartCampaign` всё ещё не убирает старый `F5`.
 Проверки: `python3 tools/docs_link_audit.py --check` (0 битых ссылок), проверка отсутствия `/tmp/` и константных столбцов в `docs/remake-fixes-check.md`.
 
+## G171: Переключатели, которые включаются на начатой карте — 2026-12-28
+Коммиты: см. git log (`G171:`)
+Сделано: проверены все 11 переключателей ремейка (`SlowMood`, `RoundShots`, `LateRepair`, `LongPeace`, `QuickLab`, `OpenDoors`, `WarySites`, `AutoGrades`, `Absence`, `Cheats`, `CarefulAim`) во всех 9 случаях (новая партия, сохранение до появления, `WorldImage` и `Replay`, новая карта похода, возврат `ComeBack`/`CatchUp`, 1-й кадр, после `Outcome != ""`, чистый порт) и все 19 полей с `[ImageDefault]`. Написан отчёт `docs/remake-switches.md`. Игровой код не менялся.
+Доказательства: в чистом порте (`scenes/menus.tscn`) все 11 правил выключены (`NoAutoGrades = false` перекрыто `Rules.Grades == false`); все 19 полей имеют `[ImageDefault]` (включая `LostSites` с `Empty = true` и делегат `OriginalDiplomacyRules.Refuses`). Найдено 6 ошибок (все — Ремейк):
+- `S01` (`remake/RemakeDirector.cs:21`, `SkirmishMain.cs:165-171`, `RemakeOverlay.cs:378`): `SkirmishMain._Process` бежит раньше дочернего `RemakeOverlay._Process`, поэтому 5 шагов `FirstArrival` и весь 1-й кадр новой/загруженной карты идут без всех 11 переключателей.
+- `S02` (`scripts/SkirmishMain.cs:192-201`, `RemakeOverlay.cs:378`): при возврате `ComeBack` весь `CatchUp` (до 2048 шагов) выполняется до `RemakeOverlay._Process` — смена `RemakeSettings.Absence` на другой карте не влияет на `CatchUp`, а карты из старых сохранений прокручивают `CatchUp` без новых правил.
+- `S03` (`remake/RemakeOverlay.cs:378`): `SetCheats(CheatSettings.Chosen)` вызывается вне проверки `Outcome == ""`, дописывая `"Cheats"`, открывая карту и наполняя склады после победы/поражения.
+- `S04` (`scripts/SkirmishGrades.cs:119-124,130,140-144`): при выключенном `RemakeSettings.AutoGrade == false` дефолт `NoAutoGrades = false` оставляет автоулучшение включённым (режим 1) на `FirstArrival` и 1-м кадре.
+- `S05` (`scripts/SkirmishPeace.cs:18,38,45-46`): при включении `LongPeace` на старом сохранении `WatchPeace` ставит `_peaceSince[me] = Elapsed`, сбрасывая прошедший срок мира и добавляя новый полный `PeaceTime`.
+- `S06` (`scripts/SkirmishMain.cs:171`): стартовый чекпоинт при входе на карту пишется до первого `_Process` `RemakeOverlay` (без записей переключателей в журнале).
+Проверки: `python3 tools/docs_link_audit.py --check` (0 битых ссылок), проверка отсутствия `/tmp/` и константных столбцов во всех таблицах `docs/remake-switches.md`.
+
+
 
 
