@@ -91,7 +91,8 @@ public partial class TestRunner
                             }
                         }
                     }
-                    if (profile != 0 && n % 50 == 0) actions += OpponentOrders(b, true, n + seed * 50, profile == 2);
+                    if (profile != 0 && n % 50 == 0)
+                        actions += profile == 2 && visit >= 0 ? PeaceArmyOrders(b) : OpponentOrders(b, true, n + seed * 50, profile == 2);
                     long at = b.UpdatesRun;
                     b.Advance(1 / b.Rules.TicksPerSecond);
                     Check(b.UpdatesRun > at || b.Outcome != "", $"C155 clock {tag} tick={n}");
@@ -140,6 +141,35 @@ public partial class TestRunner
             }
         }
         finally { MapAssets.Current = previous; }
+    }
+
+    // The incursion control reserves the ordinary starting stores for farms, a barracks and militia.
+    private static int PeaceArmyOrders(Skirmish b)
+    {
+        b.SetAutoGrades(false);
+        if (!b.PlayerCastle.Standing) return 0;
+        var own = b.Actors.Where(a => a.Team == 0 && a.Alive && !a.Removed).ToArray();
+        int kind = own.Count(a => a.Index02 == 9) < 5 ? 9 : own.Any(a => a.Index02 == 3) ? -1 : 3;
+        if (kind >= 0)
+        {
+            if (!b.Available(kind) || !b.CanAfford(b.TemplateOf(kind))) return 0;
+            var home = b.PlayerCastle.Cell;
+            for (int r = 6; r <= 18; r++)
+                for (int x = -r; x <= r; x++)
+                    for (int y = -r; y <= r; y++)
+                    {
+                        if (Math.Max(Math.Abs(x), Math.Abs(y)) != r) continue;
+                        var cell = home + new Vector2I(x,y);
+                        if (cell.X < 1 || cell.Y < 1 || cell.X >= b.Map.Width-1 || cell.Y >= b.Map.Height-1 || own.Any(a => a.Structure && a.Cell.DistanceSquaredTo(cell) < 36)) continue;
+                        if (b.ProbeIndex(kind, cell).Status == ConstructionPlacementStatus.Clear)
+                            return (kind == 9 ? b.BuildFarm(cell) : b.BuildBarracks(cell)) != null ? 1 : 0;
+                    }
+            return 0;
+        }
+        var barracks = own.FirstOrDefault(a => a.Index02 == 3 && a.ConstructionRemaining <= 0);
+        if (barracks != null && own.Count(a => !a.Structure && !a.Worker && !a.Hero && b.BrainLed(a)) < 18 &&
+            b.FreePeople > 0 && b.BarracksRecruitmentCount == 0 && b.OrderUnit(barracks, 0) && b.StartProduction(barracks)) return 1;
+        return 0;
     }
 
     // The test player's route planning. Only ordinary Move orders affect the world.
