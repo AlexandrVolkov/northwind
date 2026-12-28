@@ -1653,3 +1653,16 @@
 Поломки: (1) затирание `mov word ptr [1C35], 1` (`1C918`, 9 байт `NOP`) срывает выход за один щелчок по `DD2F`; (2) замена `cmp bl, 5` → `cmp bl, 255` (`1C7EB`) полностью останавливает перелистывание правил вперёд (`[297]`, пропадает щелчок `1C7F8`).
 Проверки: `python3 tools/credits_screen_oracle.py --game ... --check` OK (Unicorn-verified) и без `--game` OK, `NORTHWIND_GAME=... python3 -W default -m unittest tests/test_credits_screen.py tests/test_credits_source.py -v` (8/8 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок по 350 документам).
 
+## G170: Журнал приказов: тест, который живёт — 2026-12-28
+Коммиты: см. git log (`G170:`)
+Сделано: переработаны `tools/order_journal_audit.py` и `tests/test_order_journal.py` в живой тест для `main` без хешей исходников, номеров строк, фиксированных счётчиков приказов и сверки с замороженным markdown. Игровой код и ассеты не менялись.
+Доказательства: проверяются 4 инварианта прямо по `scripts/` и `remake/`:
+1. У каждого `LogOrder("Op", ...)` в `scripts/*.cs` есть ветка `case "Op"` в `scripts/SkirmishReplay.cs` (проверено 100 % совпадение извлечённых приказов с сырым поиском `LogOrder(`).
+2. Использование `Ids`, точное число и порядок `Ints` (включая пары `Vector2I(Ints[i], Ints[i+1])` и свойства перед вызовом вроде `LineIndex = e.Ints[4]`) совпадают между записью и исполнителем.
+3. Ни один метод приказа (и его вспомогательные методы в `Skirmish`) не читает изменяемое свойство `Skirmish`, устанавливаемое экраном (`scripts/SkirmishMain.cs`, `remake/*.cs`), если оно не записано в `LogOrder` и не восстановлено в повторе (и не покрыто другим приказом вроде `Pause` → `Paused` или `SkirmishSave.Capture`/`Restore`).
+4. Ветви `SkirmishReplay` не используют бросающие выборки `.First(...)`/`.Single(...)`/`.Last(...)` и `Find(...)!` на отклонённых приказах.
+На свежем `main` (`#1130`, `#1131`) все 4 правила проходят с 0 нарушений и 0 исключений; на коммите `14e94eb6` тест автоматически находит ровно `J02` (`BuildBridge` читает `LineIndex` мимо `LogOrder`) и `J03` (`Research` зовёт `ResearchRows().First(...)`).
+Поломки: новый приказ `TradeShip` с исполнителем проходит; без исполнителя, с удалённой веткой `Bribe`, с лишним значением в `Bribe`, с переставленными аргументами `wood`/`buy` в `Trade`, с пропавшим `LineIndex` в `BuildBridge`, с новым экранным свойством `ScreenTaxMode` и с возвратом `ResearchRows().First(...)` — падают.
+Проверки: `python3 tools/order_journal_audit.py --check` OK, `python3 -W default -m unittest tests/test_order_journal.py -v` (7/7 OK, 0 предупреждений), `python3 tools/docs_link_audit.py --check` (0 битых ссылок по 350 документам).
+
+
