@@ -74,3 +74,7 @@ class PeaceWorldReportTests(unittest.TestCase):
         rows = summarize(log)
         self.assertEqual(rows[0]["eligible_attempt"], {"1.0": None, "1.1": None, "1.5": None, "2.0": None})
         self.assertEqual(rows[1]["eligible_attempt"], {"1.0": 2000, "1.1": 2000, "1.5": None, "2.0": None})
+        self.assertEqual(rows[1]["premature_allowed_attempts"], [])
+        early = summarize(log.replace("held=True", "held=False"))
+        self.assertEqual(early[0]["premature_allowed_attempts"], [])
+        self.assertEqual([event["time"] for event in early[1]["premature_allowed_attempts"]], [100])

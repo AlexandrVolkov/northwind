@@ -56,6 +56,18 @@ class PeaceWorldRunnerTests(unittest.TestCase):
             self.assertFalse(attempt.exists())
             self.assertEqual(path.read_text(), good)
 
+    def test_allowed_war_before_peace_deadline_requires_review(self):
+        tag = "map=1 seed=2 profile=0 calm=True level=1"
+        event = f"C155 attempt {tag} update=27 time=1.5 sender=3 other=0 held=False war=False since=1 them=300 player=100\n"
+        log = self.leg(True).replace("C155 end", event + "C155 end")
+        self.assertEqual(audit_leg(log, 1, 2, 0, True, 3, 1), "REVIEW")
+        for safe in (
+            log.replace("held=False", "held=True"),
+            log.replace("sender=3 other=0", "sender=0 other=3"),
+            log.replace("war=False", "war=True"),
+        ):
+            self.assertEqual(audit_leg(safe, 1, 2, 0, True, 3, 1), "PASS")
+
     def test_visit_requires_recorded_entry(self):
         def visit_leg(calm):
             tag = f"map=1 seed=2 profile=0 calm={calm} level=1"

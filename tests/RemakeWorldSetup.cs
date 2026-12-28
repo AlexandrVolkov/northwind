@@ -16,7 +16,10 @@ public partial class TestRunner
         b.TakeGiftsInOrder();
         b.TakeRichMines();
         if (b.Rules.ChooseResearch) b.TakeQuickLab();
-        if (b.Rules.AiLevel > 0) { b.TakeOpenDoors(); b.TakeWarySites(); }
+        b.TakeHostile();
+        b.TakeHordeIncome();
+        b.TakeWildBeasts();
+        if (b.Rules.AiLevel > 0) { b.TakeOpenDoors(); b.TakeWarySites(); b.TakeTopAi(); b.TakeWideSites(); }
         b.SetAbsence(AbsenceOrder.AsOriginal);
         if (b.Rules.Grades) b.SetAutoGrades(true);
     }

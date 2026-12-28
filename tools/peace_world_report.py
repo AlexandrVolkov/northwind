@@ -184,6 +184,16 @@ def summarize(log, require_pairs=True):
                 native_samples=native_samples.get(key, []),
                 wars=wars.get(key, []),
                 attempts=attempts.get(key, []),
+                premature_allowed_attempts=[
+                    event
+                    for event in attempts.get(key, [])
+                    if key[3] == "True"
+                    and event["other"] == ({7: 1, 9: 2}.get(int(key[0]), 0))
+                    and event["sender"] != event["other"]
+                    and not event["war"]
+                    and not event["held"]
+                    and (event["since"] == 0 or event["time"] - event["since"] < periods[key])
+                ],
                 eligible_attempt=candidate,
             )
         )

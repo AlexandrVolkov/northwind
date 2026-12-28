@@ -3,6 +3,7 @@ using Northwind;
 using Northwind.Remake;
 using System.Globalization;
 using System.Reflection;
+using System.Text.Json;
 
 public partial class TestRunner
 {
@@ -69,6 +70,8 @@ public partial class TestRunner
                 uint visitor = 0; byte visitOwner = 0;
                 double nextVisit = visit;
                 var visitDestinations = new Dictionary<uint, Vector2I>();
+                Vector2I? partyWaypoint = null;
+                bool partyRallied = false;
                 for (; n < ticks && b.Outcome == ""; n++)
                 {
                     bool introducing = meet >= 0 && !introduced && b.Elapsed >= meet;
@@ -82,22 +85,42 @@ public partial class TestRunner
                     {
                         var town = b.Actors.FirstOrDefault(a => a.Standing && a.Index02 == 2 && slots.Contains((int)a.Record[3]));
                         var unit = visitSent ? b.Find(visitor) : b.Hero.Standing ? b.Hero : null;
-                        if (town == null || unit == null) throw new InvalidOperationException($"C155 visit setup has no town or unit {tag}");
-                        visitOwner = town.Record[3];
-                        visitor = unit.Id; visitSent = true; nextVisit = b.Elapsed + 5;
-                        var area = b.AiBlock(visitOwner);
-                        int left = area[0x63], top = area[0x64], right = area[0x65], bottom = area[0x66];
-                        int mx = Math.Min(6, (right-left)/4), my = Math.Min(6, (bottom-top)/4);
-                        foreach (var man in b.Actors.Where(a => a.Team == 0 && a.Standing && !a.Structure && !a.Worker && b.BrainLed(a)).ToArray())
+                        if (town == null || unit == null || !unit.Standing)
                         {
-                            if (man.Cell.X >= left + mx && man.Cell.X <= right - mx && man.Cell.Y >= top + my && man.Cell.Y <= bottom - my) continue;
-                            bool had = visitDestinations.TryGetValue(man.Id, out var before);
-                            Vector2I? destination = !had || man.Cell.DistanceSquaredTo(before) <= 2 ? PeaceVisitWaypoint(b, man, visitOwner) : before;
-                            if (destination is {} goal)
+                            if (!visitSent) throw new InvalidOperationException($"C155 visit setup has no town or unit {tag}");
+                            GD.Print($"C155 march-ended {tag} tick={n+1} time={b.Elapsed:R} town={town?.Id} unit={unit?.Id} standing={unit?.Standing}");
+                            nextVisit = double.PositiveInfinity;
+                        }
+                        else
+                        {
+                            visitOwner = town.Record[3];
+                            nextVisit = b.Elapsed + 5;
+                            var party = b.Actors.Where(a => a.Team == 0 && a.Standing && !a.Structure && !a.Worker && b.BrainLed(a)).ToArray();
+                            if (profile != 2 || visitSent || party.Count(a => !a.Hero) >= 18)
                             {
-                                if (b.Move([man.Id], goal) == 0) throw new InvalidOperationException($"C155 visit command rejected {tag} unit={man.Id}");
-                                visitDestinations[man.Id] = goal;
-                                if (!had || goal != before) GD.Print($"C155 scripted-visit {tag} tick={n+1} time={b.Elapsed:R} unit={man.Id} slot={visitOwner} cell={goal}");
+                                visitor = unit.Id; visitSent = true;
+                                if (profile == 2)
+                                {
+                                    PeacePartyMarch(b, party, unit, visitOwner, ref partyRallied, ref partyWaypoint);
+                                }
+                                else
+                                {
+                                    var area = b.AiBlock(visitOwner);
+                                    int left = area[0x63], top = area[0x64], right = area[0x65], bottom = area[0x66];
+                                    int mx = Math.Min(6, (right-left)/4), my = Math.Min(6, (bottom-top)/4);
+                                    foreach (var man in b.Actors.Where(a => a.Team == 0 && a.Standing && !a.Structure && !a.Worker && b.BrainLed(a)).ToArray())
+                                    {
+                                        if (man.Cell.X >= left + mx && man.Cell.X <= right - mx && man.Cell.Y >= top + my && man.Cell.Y <= bottom - my) continue;
+                                        bool had = visitDestinations.TryGetValue(man.Id, out var before);
+                                        Vector2I? destination = !had || man.Cell.DistanceSquaredTo(before) <= 2 ? PeaceVisitWaypoint(b, man, visitOwner) : before;
+                                        if (destination is {} goal)
+                                        {
+                                            if (b.Move([man.Id], goal) == 0) throw new InvalidOperationException($"C155 visit command rejected {tag} unit={man.Id}");
+                                            visitDestinations[man.Id] = goal;
+                                            if (!had || goal != before) GD.Print($"C155 scripted-visit {tag} tick={n+1} time={b.Elapsed:R} unit={man.Id} slot={visitOwner} cell={goal}");
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -143,7 +166,12 @@ public partial class TestRunner
                 if (visitSent && b.Find(visitor) is {} last)
                 {
                     var area = b.AiBlock(visitOwner);
-                    GD.Print($"C155 visit-state {tag} unit={visitor} standing={last.Standing} cell={last.Cell} goal={last.Goal} target={last.Target} route={last.Route.Count} order={last.Record[0x14]:X2} state={last.Record[0x2d]:X2} area={area[0x63]},{area[0x64]}..{area[0x65]},{area[0x66]}");
+                    var foe = b.Find(last.Target);
+                    GD.Print($"C155 visit-state {tag} unit={visitor} standing={last.Standing} cell={last.Cell} goal={last.Goal} target={last.Target} target_name={foe?.Source.TemplateName} target_slot={foe?.Record[3]} target_cell={foe?.Cell} route={last.Route.Count} order={last.Record[0x14]:X2} state={last.Record[0x2d]:X2} rallied={partyRallied} waypoint={partyWaypoint} area={area[0x63]},{area[0x64]}..{area[0x65]},{area[0x66]}");
+                    GD.Print("C155 party-state " + JsonSerializer.Serialize(b.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker).Select(a => new {
+                        a.Id, a.Standing, x=a.Cell.X, y=a.Cell.Y, gx=a.Goal?.X, gy=a.Goal?.Y, a.Target, a.Health, a.Hero,
+                        name=a.Source.TemplateName, route=a.Route.Count, order=a.Record[0x14], state=a.Record[0x2d]
+                    })));
                 }
                 GD.Print($"C155 end {tag} ticks={n}/{ticks} elapsed={b.Elapsed:R} outcome={b.Outcome} contacts={contacts.Count} arrivals={arrivals.Count} actions={actions} entered={entered}");
                 Check(visit < 0 || entered || b.Outcome != "", $"C155 visit did not enter {tag}");
@@ -182,6 +210,40 @@ public partial class TestRunner
         return 0;
     }
 
+    private static void PeacePartyMarch(Skirmish b, SkirmishActor[] party, SkirmishActor hero, byte owner,
+        ref bool rallied, ref Vector2I? waypoint)
+    {
+        uint[] ids = party.Select(a => a.Id).ToArray();
+        b.WalkTogether(ids, true);
+        if (!rallied)
+        {
+            b.Move(ids, hero.Cell); rallied = true;
+            return;
+        }
+        // Wild animals are the last participant and can be attacked without declaring a settlement war (4EF9..4F02).
+        bool Dangerous(SkirmishActor a) => a.Alive && a.Record[3] == b.ParticipantCount - 1 && a.Source.TemplateFile == "ARMY__05.DAT"
+            && a.Source.TemplateIndex is 2 or 3 && a.Cell.DistanceSquaredTo(hero.Cell) <= 144;
+        var beast = party.Select(a => b.Find(a.Target)).OfType<SkirmishActor>().FirstOrDefault(Dangerous)
+            ?? b.Actors.Where(a => Dangerous(a) && b.Attackable(a)
+                && a.Cell.DistanceSquaredTo(hero.Cell) <= 36).OrderBy(a => a.Cell.DistanceSquaredTo(hero.Cell)).FirstOrDefault();
+        if (beast != null)
+        {
+            if (party.Any(a => a.Target != beast.Id)) b.Attack(ids, beast.Id);
+            return; // do not replace an ongoing fight by another movement request
+        }
+        var far = party.Where(a => Math.Max(Math.Abs(a.Cell.X - hero.Cell.X), Math.Abs(a.Cell.Y - hero.Cell.Y)) > 8).ToArray();
+        if (far.Length > 0)
+        {
+            b.Move(far.Select(a => a.Id), hero.Cell);
+            return;
+        }
+        if (waypoint == null || hero.Cell.DistanceSquaredTo(waypoint.Value) <= 2 || hero.Goal == null)
+        {
+            waypoint = PeaceVisitWaypoint(b, hero, owner);
+            if (waypoint is {} goal && hero.Cell.DistanceSquaredTo(goal) > 2) b.Move(ids, goal);
+        }
+    }
+
     // The test player's route planning. Only ordinary Move orders affect the world.
     private static Vector2I? PeaceVisitWaypoint(Skirmish b, SkirmishActor unit, byte owner)
     {
@@ -190,6 +252,11 @@ public partial class TestRunner
         int marginX = Math.Min(6, (right - left) / 4), marginY = Math.Min(6, (bottom - top) / 4);
         left += marginX; right -= marginX; top += marginY; bottom -= marginY;
         bool Inside(Vector2I cell) => cell.X >= left && cell.X <= right && cell.Y >= top && cell.Y <= bottom;
+        // The player plans a group order: equally sized friendly movers can leave these cells together.
+        // This only chooses click points; the game's own movement still performs every admission check.
+        var friends = b.Actors.Where(a => a.Team == unit.Team && a.Standing && !a.Structure && !a.Worker && b.BrainLed(a)
+            && a.Parameters[3] == unit.Parameters[3] && a.Parameters[4] == unit.Parameters[4] && (a.Record[0x0d] & 3) == (unit.Record[0x0d] & 3))
+            .Select(a => a.Cell).ToHashSet();
         var previous = new Dictionary<Vector2I, Vector2I> { [unit.Cell] = unit.Cell };
         var queue = new Queue<Vector2I>(); queue.Enqueue(unit.Cell);
         Vector2I[] directions = [Vector2I.Left, Vector2I.Up, Vector2I.Right, Vector2I.Down];
@@ -205,7 +272,7 @@ public partial class TestRunner
             foreach (var direction in directions)
             {
                 var next = cell + direction;
-                if (next.X < 0 || next.Y < 0 || next.X >= b.Map.Width || next.Y >= b.Map.Height || previous.ContainsKey(next) || !b.CanStand(unit, next)) continue;
+                if (next.X < 0 || next.Y < 0 || next.X >= b.Map.Width || next.Y >= b.Map.Height || previous.ContainsKey(next) || !friends.Contains(next) && !b.CanStand(unit, next)) continue;
                 previous[next] = cell; queue.Enqueue(next);
             }
         }

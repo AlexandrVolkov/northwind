@@ -26,6 +26,8 @@ def audit_leg(log, world, seed, profile, calm, seconds, meet, visit=-1):
     expected = dict(map=world, seed=seed, profile=profile, calm=calm, seconds=seconds, meet=meet, visit=visit)
     if len(rows) != 1 or any(rows[0][key] != value for key, value in expected.items()):
         return "REVIEW"
+    if rows[0]["premature_allowed_attempts"]:
+        return "REVIEW"
     return "PASS" if rows[0]["complete"] else "EARLY"
 
 
