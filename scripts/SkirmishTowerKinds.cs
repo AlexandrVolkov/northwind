@@ -79,7 +79,7 @@ public sealed partial class Skirmish
     {
         if (!Rules.TowerKinds) return false;
         foreach (var a in Actors)
-            if (a.TowerKind == TowerKind.Scout && a.ConstructionRemaining <= 0 && a.Record[3] == participant && a.Standing && Math.Max(Math.Abs(a.Cell.X - cell.X), Math.Abs(a.Cell.Y - cell.Y)) <= ScoutSight(a)) return true;
+            if (a.TowerKind == TowerKind.Scout && a.ConstructionRemaining <= 0 && a.Record[3] == participant && a.Standing && Within(a.Cell, cell, ScoutSight(a))) return true;
         return false;
     }
 }

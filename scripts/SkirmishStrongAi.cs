@@ -27,11 +27,12 @@ public sealed partial class Skirmish
 
     private void StrongSettlement(int slot)
     {
-        if (Level > 0 && slot != Rules.PlayerSlot) { ForgeAi(slot); GradeAi(slot); LearnAi(slot); }
+        if (Level > 0 && slot != Rules.PlayerSlot) { Hunt(slot); ForgeAi(slot); GradeAi(slot); LearnAi(slot); }
         if (Level == 0 || slot == Rules.PlayerSlot || _participants[slot][0] != 2 || _aiBlocks[slot] is not { } ai) return;
         if (Rules.TowerKinds && Level >= 3) foreach (var t in Actors) if (t.Index02 == TowerIndex && t.Record[3] == slot && t is { Alive: true, TowerThought: false, ConstructionRemaining: > 0 }) CrownTower(t, slot);
         TidyOrders(ai, slot);   // after every turn: an order of the planner is carried out in the turn that makes it, and the barracks takes the money in the next update
         if (((_globalTick + slot * 16) & 127) != 0) return;
+        FreeDoors(slot);
         // What the planner wants (the bytes of the character): people fed by farms, sawmills by the load, other buildings, mines of gold and metal.
         W32(ai, 0x4e, (uint)Math.Min(200, 90 + 12 * Level)); ai[0x1b] = (byte)(4 + Level / 3); ai[0x20] = (byte)(3 + Level / 3);
         ai[0x27] = ai[0x28] = (byte)(16 * Math.Min(4, 1 + (Level + 1) / 3));
@@ -51,6 +52,8 @@ public sealed partial class Skirmish
             OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 3, StrongKey, 0xc4, (byte)cell.X, (byte)cell.Y, (byte)cell.X, (byte)cell.Y, TowerIndex | 2u << 8);
     }
 
+    /// <summary>Another run of the random numbers, for the measures.</summary>
+    internal void StirForTest() { _terrainCatalog.NextRandomByte(); _terrainCatalog.NextSecondaryByte(); }
     private bool KnowsBuilding(byte template, int slot) => OriginalTechRules.Available(TreeOf(slot), template);
     private int Soldiers(int slot) => Actors.Count(a => a.Alive && !a.Structure && !a.Worker && a.Record[3] == slot);
 
@@ -79,7 +82,7 @@ public sealed partial class Skirmish
     private Vector2 Threat(int slot, Vector2 home) =>
         Actors.Where(a => a.Alive && a.Structure && a.Index02 == 2 && a.Record[3] != slot).Select(a => a.Position).OrderBy(p => p.DistanceSquaredTo(home)).ThenBy(p => p.X).Cast<Vector2?>().FirstOrDefault() ?? new Vector2(Map.Width, Map.Height) * 16;
 
-    private bool Free(byte template, int slot, Vector2I cell) => Inside(cell) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(this, slot), _aiTemplates[template], template, 2, (byte)slot, (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
+    private bool Free(byte template, int slot, Vector2I cell) => Inside(cell) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(this, slot), _aiTemplates[template], template, 2, (byte)slot, (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16)) && (template == FenceTemplate || WalkedRound(_aiTemplates[template], slot, cell));
 
     /// <summary>A free place 3..6 cells from one of the buildings, far from the other towers and rather on the side of the enemy.</summary>
     private Vector2I? TowerPlace(int slot, List<SkirmishActor> own, List<SkirmishActor> towers)

@@ -28,6 +28,7 @@ public sealed class Alerts(SkirmishMain game)
     {
         PeaceBroken = false; var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
         bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _ore.Clear(); _grades.Clear(); _unrest = b.PlayerDiscontent.Discontent; _heroLow = _heroFallen = false; _struck = 0; }
+        var open = b.Actors.Where(a => a is { Team: 0, Surprise: > 0 }).Select(a => a.Id).ToHashSet(); if (!first && !open.IsSubsetOf(_unmasked)) game.InterfaceSound(UnmaskSound); _unmasked = open;
         Forged(b, first); Taught(b, first); _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
@@ -53,11 +54,13 @@ public sealed class Alerts(SkirmishMain game)
         var (unrest, _) = b.PlayerDiscontent; if (unrest >= 5000 && _unrest < 5000) Add(unrest > 10000 ? "Люди готовы к мятежу!" : "Люди недовольны", b.PlayerCastle.Position, true); _unrest = unrest;
         bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
     }
-    private byte[] _taught = [];
+    /// <summary>WORK.FX 10, 7 and 9, which the original never plays: a work of the smithy or a lesson is done, the leader withdraws, a turncoat shows himself.</summary>
+    public const int DoneSound = 10, WithdrawSound = 7, UnmaskSound = 9;
+    private byte[] _taught = []; private HashSet<uint> _unmasked = [];
     /// <summary>A skill has been learned: told at the castle.</summary>
     private void Taught(Skirmish b, bool first)
     {
-        if (!b.Rules.Skills) return; var now = b.SkillState(); for (int k = 0; !first && k < now.Length && k < _taught.Length; k++) if (now[k] > _taught[k]) Add($"Изучено умение: {Skirmish.SkillName((SkillKind)k)}", b.PlayerCastle.Position, false); _taught = now;
+        if (!b.Rules.Skills) return; var now = b.SkillState(); for (int k = 0; !first && k < now.Length && k < _taught.Length; k++) if (now[k] > _taught[k]) { game.InterfaceSound(DoneSound); Add($"Изучено умение: {Skirmish.SkillName((SkillKind)k)}", b.PlayerCastle.Position, false); } _taught = now;
     }
     private byte[] _forged = [];
     /// <summary>A new level of the smithy: told at the smithy that is nearest to the leader's castle.</summary>
@@ -65,7 +68,7 @@ public sealed class Alerts(SkirmishMain game)
     {
         if (!b.Rules.Smithy) return; var now = b.SmithyState();
         for (int k = 0; !first && k < now.Length && k < _forged.Length; k++)
-            if (now[k] > _forged[k] && b.Actors.Find(a => a.Team == 0 && Skirmish.IsSmithy(a)) is { } smithy) Add($"Кузница: {RemakeCommands.LevelName((UpgradeKind)k, now[k])}", smithy.Position, false);
+            if (now[k] > _forged[k] && b.Actors.Find(a => a.Team == 0 && Skirmish.IsSmithy(a)) is { } smithy) { game.InterfaceSound(DoneSound); Add($"Кузница: {RemakeCommands.LevelName((UpgradeKind)k, now[k])}", smithy.Position, false); }
         _forged = now;
     }
     private string Name(SkirmishActor a) => game.Hud.Leader(a)?.Name ?? a.Title;

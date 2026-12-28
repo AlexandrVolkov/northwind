@@ -59,7 +59,7 @@ PORT_SYMBOL_CHECKS: list[tuple[str, str, str]] = [
     ("scripts/SkirmishMainMinimap.cs", "ClickMinimap", "OrderMove(cell)"),
     ("scripts/OriginalMenus.cs", "PlayMusic", "OriginalMenuMusic.Track"),
     ("scripts/OriginalMenus.cs", "PlayClick", "OriginalMenuMusic.Click"),
-    ("scripts/OriginalMenus.cs", "SignAuthors", "not ported yet"),
+    ("scripts/OriginalMenus.cs", "SignAuthors", "FadeTo(Screen.Credits)"),
     ("scripts/OriginalMenuMusic.cs", "Track", "OriginalMenus.Screen.Victory => 4"),
     ("scripts/SkirmishAi.cs", "WorkSound", "battle.WorkSound(text, squad[0x20], squad[0x21])"),
     ("remake/RemakeCommands.cs", "Hold", "InterfaceSound(SkirmishMain.OrderSound)"),
@@ -752,9 +752,9 @@ def build_action_matrix() -> list[dict[str, Any]]:
             "orig_addr": "1C7F8, 1C90D, 1C937, 1C94C, 1C9F7, 1CA44 (`1CC32`)",
             "orig_sound": "MENU.FX 1 (`BX=0101h`)",
             "orig_cond": "перелистывание и переключение вкладок `[DDC6]` = 0..3 на экране «От авторов»",
-            "port_symbol": "`OriginalMenus.Click` (`scripts/OriginalMenus.cs:344–345`: экран не перенесён)",
-            "port_sound": "в порте нет (экран «От авторов» ещё не перенесён)",
-            "status": "в порте нет",
+            "port_symbol": "`OriginalMenus.StepCredits` (`scripts/OriginalMenusCredits.cs`), `OriginalCreditsScreen.Clicks`",
+            "port_sound": "MENU.FX 1 (`PlayClick()`)",
+            "status": "совпадает",
         },
         {
             "action": "Реплики отрядов ИИ на карте (`A4C2` → `1416B` с `WORK.FX`)",
@@ -887,7 +887,7 @@ def render_doc(report: dict[str, Any]) -> str:
     s = report["summary"]
     scan = report["le1_scan"]
     lines: list[str] = [
-        "**Какие звуки игрок не услышит в порте:** 6 щелчков `MENU.FX 1` (`1C7F8..1CA44`) на экране «От авторов» (сам экран в порте ещё не перенесён). Выделение предводителя клавишами `F`/`End`, вооружённые кнопки «Идти», «Рубить», «Захватить» и два сообщения сразу исправлены 27.12.2026. Все остальные игровые звуки интерфейса (`WORK.FX` 1, 2, 4, 5, 6, 19 и музыка `MENU.FX` 0, 1, 3, 4, 5) в порте звучат.",
+        "**Какие звуки игрок не услышит в порте:** никаких, все звуки интерфейса и меню (`WORK.FX` 1, 2, 4, 5, 6, 19 и `MENU.FX` 0, 1, 3, 4, 5) в порте звучат. Выделение предводителя клавишами `F`/`End`, вооружённые кнопки «Идти», «Рубить», «Захватить», два сообщения сразу и шесть щелчков экрана «От авторов» исправлены 27.12.2026.",
         "",
         "# Звуки окон и приказов: оригинал против порта (G159)",
         "",

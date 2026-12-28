@@ -31,7 +31,7 @@ public sealed partial class RemakeCommands
     {
         int share = Skirmish.GradeShare(level), tower = Skirmish.TowerShare(level); List<string> lines = a.Index02 switch
         {
-            9 => [$"Людей больше на {share} %, а с ними и дани"], 4 => [$"С каждой ноши дерева: {10 + share / 10}"], 6 => [$"С каждой ноши руды: {100 + share}"],
+            9 => [$"Людей больше на {share} %, а с ними и дани"], 4 => [$"С каждой ноши дерева: {10 + share / 10} (+{share} %)"], 6 => [$"С каждой ноши руды: {100 + share} (+{share} %)"],
             23 => [$"Наём, кузница, наука и улучшения", $"быстрее на {share} % (считается лучшая мельница)"], 24 => [$"Золота с налога больше на {share} %", "(считается лучшая церковь)"],
             3 or 15 or 22 => level == 1 ? ["Очередь: 8 заказов"] : [$"Очередь: {(level == 2 ? 10 : 15)} заказов", $"Готовит по {level} бойца сразу"],
             12 => [$"{(a.Smithy ? "Ковка" : "Исследования")} быстрее на {tower} % (вместе с мельницей)"],
@@ -40,6 +40,12 @@ public sealed partial class RemakeCommands
         };
         lines.Add($"Прочность +{share} %"); return lines;
     }
+    /// <summary>The same in a few words, for a panel that is taken by a queue.</summary>
+    public static string GradeWord(SkirmishActor a) => a.Index02 switch
+    {
+        3 or 15 or 22 => a.Grade switch { 1 => "очередь 8", 2 => "очередь 10, по 2 сразу", _ => "очередь 15, по 3 сразу" },
+        2 => $"стройка +{Skirmish.TowerShare(a.Grade)} %", 12 => $"работа +{Skirmish.TowerShare(a.Grade)} %", _ => "",
+    };
 }
 public enum GradeAct { None, Improve, Auto }
 
@@ -78,7 +84,16 @@ public partial class RemakePanel
         }
         if (command.Why != "") Write(command.Why, new(r.Position.X + 16, y), 17, priced ? new Color("ff8f6a") : Dim);
     }
-    private string HouseLine(SkirmishActor house) => house.GradeLeft > 0 ? $"до уровня {RemakeCommands.Roman(house.Grade + 1)}: {Math.Ceiling(game.Battle.GradeWork(house).Left):0} с" : house.Grade > 0 ? $"уровень {RemakeCommands.Roman(house.Grade)}" : "постройка";
+    private string HouseLine(SkirmishActor house) => house.GradeLeft > 0 ? $"до уровня {RemakeCommands.Roman(house.Grade + 1)}: {Math.Ceiling(game.Battle.GradeWork(house).Left):0} с" : house.Grade == 0 ? "постройка" : Occupied(house) && RemakeCommands.GradeWord(house) is { Length: > 0 } word ? $"{RemakeCommands.Roman(house.Grade)}: {word}" : $"уровень {RemakeCommands.Roman(house.Grade)}";
+    /// <summary>The panel shows the work of the building and has no room for the lines of its level.</summary>
+    private bool Occupied(SkirmishActor house) => house.Smithy ? game.Battle.ForgeWork(house).Queue.Length > 0 : Skirmish.IsPlayerLab(house) ? game.Battle.Researching(house) != null : RallyPoints.Produces(house) && Skirmish.QueueCount(house) > 0 || game.Hud.QueueSlots().Any(s => s != 0xff);
+    /// <summary>What the building has from its level (the wish of the user, 27.12.2026); nothing without a level.</summary>
+    public List<string> GradeLines(SkirmishActor house) => house is { Structure: true, Team: 0, Grade: > 0 } ? RemakeCommands.GradeText(game.Battle, house, house.Grade) : [];
+    private float DrawGradeLines(SkirmishActor house, Vector2 at, float room)
+    {
+        float down = 0; foreach (string line in GradeLines(house)) { if (at.Y + down + 20 > InfoRect.End.Y) break; Write(line, at + new Vector2(0, down), Fit(_font, line, 18, room), Ready); down += 23; }
+        return down;
+    }
     /// <summary>The health as the building bears it: with a level it is tougher.</summary>
     private string HealthText(SkirmishActor a) { int tough = game.Battle.Toughness(a); return $"{Math.Max(0, a.Health) * tough / 100} / {a.MaxHealth * tough / 100}"; }
 

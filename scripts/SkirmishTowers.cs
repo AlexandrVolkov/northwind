@@ -7,7 +7,7 @@ namespace Northwind;
 public sealed partial class Skirmish
 {
     /// <summary>FS:9D = CA7C (<see cref="OriginalTowerFire.Step"/>) from the state 0 handler of the tower's script (ARMY__01 6D4 → k 4, ARMY__02 CB9 → k 14).</summary>
-    internal void TowerFire(SkirmishActor tower) { if (StepTowerKind(tower)) return; LookWhenLoaded(tower, tower.Parameters[0x75]); OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower, tower.Parameters), tower.Record, tower.Parameters); }
+    internal void TowerFire(SkirmishActor tower) { if (LateRepair && tower.Repairing && tower.TowerKind != TowerKind.Scout || StepTowerKind(tower)) return; LookWhenLoaded(tower, tower.Parameters[0x75]); OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower, tower.Parameters), tower.Record, tower.Parameters); }
 
     private sealed class SkirmishTowerWorld(Skirmish battle, SkirmishActor tower, byte[] template) : ITowerWorld
     {

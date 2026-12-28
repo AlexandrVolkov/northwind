@@ -80,8 +80,10 @@ public sealed class AttackMove(SkirmishMain game)
         foreach (var (foe, ids) in strikes) b.Attack(ids, foe);
         _read = b.Journal.Count;
     }
-    /// <summary>An enemy the player sees: at war with him, or a beast that hunts his people.</summary>
-    public bool IsFoe(Skirmish b, SkirmishActor f) => f.Team != 0 && f.Standing && !Skirmish.IsHidden(f) && b.Attackable(f) && game.Explored(f.Cell) && !b.HiddenFrom(f, b.Rules.PlayerSlot)
+    /// <summary>An enemy the player sees and may strike without a word: at war with him, or a beast that hunts his people. A people at peace is none (class 2), whatever its man has in mind: the second order to strike it would declare a war.</summary>
+    public bool IsFoe(Skirmish b, SkirmishActor f) => Threatens(b, f) && !Skirmish.HiddenDragon(f) && (b.Diplomacy.AtWar(b.Rules.PlayerSlot, f.Record[3]) || (b.PlayerObjectClass(f) & 3) != 2);
+    /// <summary>Somebody the player sees who is at war with him or goes for one of his men, at peace too: the wounded leader keeps away from him.</summary>
+    public bool Threatens(Skirmish b, SkirmishActor f) => f.Team != 0 && f.Standing && !Skirmish.IsHidden(f) && b.Attackable(f) && game.Explored(f.Cell) && !b.HiddenFrom(f, b.Rules.PlayerSlot)
         && (b.Diplomacy.AtWar(b.Rules.PlayerSlot, f.Record[3]) || f.Target != 0 && b.Find(f.Target) is { Team: 0 });
     /// <summary>Who strikes back comes first, then the workers, then the buildings.</summary>
     private static int Weight(SkirmishActor f) => f.Rules.Damage > 0 ? 0 : f.Structure ? 2 : 1;

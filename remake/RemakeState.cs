@@ -16,6 +16,20 @@ public sealed class RemakeState
     public sealed record Worker(uint Id, uint Mine, int X, int Y);
     public sealed record Stock(uint Id, byte Kind, int Count);
 
+    /// <summary>A place of the camera (Ctrl+F5…F8).</summary>
+    public sealed record View(int Number, float X, float Y);
+    /// <summary>A gate the alarm has shut, and how it stood before.</summary>
+    public sealed record Gate(uint Id, int Mode);
+    /// <summary>A worker who clears the ground for the plan of this number, and the work he was taken from.</summary>
+    public sealed record Hand(uint Id, int Plan, uint Mine, int X, int Y);
+    /// <summary>The last work of every worker, and those who were told to stand.</summary>
+    public sealed record Work(List<Worker> Jobs, List<uint> Told);
+
+    public List<View> Views { get; set; } = [];
+    public List<Gate> Gates { get; set; } = [];
+    public List<Hand> Crew { get; set; } = [];
+    /// <summary>Null in the older saves: then the journal tells it.</summary>
+    public Work? Jobs { get; set; }
     public Trek? Way { get; set; }
     public List<Worker> Alarm { get; set; } = [];
     public List<Stock> Stocks { get; set; } = [];

@@ -5,7 +5,7 @@ namespace Northwind;
 /// (docs/interface.md «Экраны до миссии»): scrolling history, main menu, save chest with hero name entry, campaign map, loading.</summary>
 public partial class OriginalMenus : Node2D
 {
-    public enum Screen { History, Main, Slots, Campaign, Loading, Defeat, Victory }
+    public enum Screen { History, Main, Slots, Campaign, Loading, Defeat, Victory, Credits }
     public static readonly Vector2 Size = new(640, 480);
     public const int Slots = 8;
     // Measured on DOSBox screenshots (docs/reference): sign hit areas, chest rows, the ball «Выход», campaign buttons.
@@ -111,7 +111,7 @@ public partial class OriginalMenus : Node2D
         var size = GetViewportRect().Size;
         Scale = Math.Max(.25f, Math.Min(size.X / Size.X, size.Y / Size.Y)); Origin = ((size - Size * Scale) / 2).Floor();
         double step = Math.Max(0, delta) * _data.IntroText.TimerHz;
-        _ticks += step; _screenTicks += step; StepVictoryFade();
+        _ticks += step; _screenTicks += step; StepLeaving(step); StepCredits(); StepVictoryFade();
         _mouse = (GetViewport().GetMousePosition() - Origin) / Scale;
         if (Current == Screen.History && HistoryFinished()) Show(Screen.Main);
         if (Current == Screen.Loading && _screenTicks >= LoadingSeconds * _data.IntroText.TimerHz) StartMission();
@@ -124,7 +124,7 @@ public partial class OriginalMenus : Node2D
     public bool HistoryFinished() => _data.IntroText.Lines[^1].Y - HistoryOffset() + 0x1e < 0;
 
     /// <summary>Advance the timer by original ticks (tests).</summary>
-    public void AdvanceTicks(double ticks) { _ticks += ticks; _screenTicks += ticks; StepVictoryFade(); if (Current == Screen.History && HistoryFinished()) Show(Screen.Main); }
+    public void AdvanceTicks(double ticks) { _ticks += ticks; _screenTicks += ticks; StepLeaving(ticks); StepCredits(); StepVictoryFade(); if (Current == Screen.History && HistoryFinished()) Show(Screen.Main); }
 
     public override void _Draw()
     {
@@ -150,6 +150,9 @@ public partial class OriginalMenus : Node2D
             case Screen.Victory:
                 DrawVictory();
                 break;
+            case Screen.Credits:
+                DrawCredits();
+                break;
             case Screen.Main:
                 DrawTexture(InterfaceData.Screen("main_menu"), Vector2.Zero);
                 DrawGroup("menu_bush", PingPong(_ticks / 3, Group("menu_bush").Frames));
@@ -159,6 +162,7 @@ public partial class OriginalMenus : Node2D
                 else if (SignAuthors.HasPoint(_mouse)) DrawGroup("menu_sign_authors", 1);
                 DrawTexture(Tex("button_blank.png"), ScreenButton.Position);
                 _hudFont.Draw(this, new Vector2(ScreenButton.GetCenter().X - _hudFont.Width("Экран") / 2f, ScreenButton.Position.Y + 7), "Экран");
+                if (Message != "") _hudFont.Draw(this, new Vector2(12, 458), Message);
                 break;
             case Screen.Slots:
                 DrawTexture(InterfaceData.Screen("save_slots"), Vector2.Zero);
@@ -206,7 +210,7 @@ public partial class OriginalMenus : Node2D
         }
         var cursor = Group("menu_cursor");
         if (Current != Screen.History && !DisplaySettings.WindowOpen && DisplayServer.GetName() != "headless")
-            DrawTextureRectRegion(Tex(cursor.Atlas), new Rect2(_mouse, 32, 32), cursor.Region(0));
+            if (Current == Screen.Credits) DrawCreditsCursor(); else DrawTextureRectRegion(Tex(cursor.Atlas), new Rect2(_mouse, 32, 32), cursor.Region(0));
     }
 
     /// <summary>The title of a save in two lines of the slot: the name (cut when it is too long), then the map and the time.</summary>
@@ -296,8 +300,8 @@ public partial class OriginalMenus : Node2D
     /// [B8BA] = 3Fh, 3Eh, … 0; 3C39 sets the palette itself; only then 1CF40 starts MENU.FX 4 and the scroll begins. The port subtracts [B8BA]/63 over the screen (subtractive blending).</summary>
     private void StepVictoryFade()
     {
-        if (Current != Screen.Victory) { if (_fadeLayer != null) { _fadeLayer.QueueFree(); _fadeLayer = null; _fadeRect = null; } return; }
-        int level = VictoryFadeLevel;
+        int level = Current == Screen.Victory ? VictoryFadeLevel : LeavingLevel;
+        if (Current != Screen.Victory && _leaving == null) { if (_fadeLayer != null) { _fadeLayer.QueueFree(); _fadeLayer = null; _fadeRect = null; } return; }
         if (level < 0)
         {
             if (_fadeLayer != null) { _fadeLayer.QueueFree(); _fadeLayer = null; _fadeRect = null; }
@@ -333,6 +337,8 @@ public partial class OriginalMenus : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (_leaving != null) return;
+        if (Current == Screen.Credits) { CreditsInput(e); return; }
         if (Current == Screen.Victory) { if (e is InputEventKey { Pressed: true }) LeaveVictory(); return; }
         if (Current == Screen.Defeat && e is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true }) { LeaveDefeat(); return; }
         if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } b) Click((b.Position - Origin) / Scale);
@@ -342,6 +348,7 @@ public partial class OriginalMenus : Node2D
     /// <summary>Click in 640×480 coordinates.</summary>
     public void Click(Vector2 p)
     {
+        if (_leaving != null) return;
         switch (Current)
         {
             case Screen.History: Show(Screen.Main); break;
@@ -349,8 +356,8 @@ public partial class OriginalMenus : Node2D
             case Screen.Main:
                 if (SignGame.HasPoint(p)) { PlayClick(); Show(Screen.Slots); }
                 else if (SignExit.HasPoint(p)) GetTree().Quit();
-                else if (SignAuthors.HasPoint(p)) PlayClick();
-                else if (ScreenButton.HasPoint(p)) DisplaySettings.Open();   // «От авторов» (SCREENS.SCR #9, FROM.SMK) is not ported yet
+                else if (SignAuthors.HasPoint(p)) { PlayClick(); Message = ""; FadeTo(Screen.Credits); }   // 193EB: the click, then 1C4B5
+                else if (ScreenButton.HasPoint(p)) DisplaySettings.Open();
                 break;
             case Screen.Slots:
                 if (Ball.HasPoint(p)) { Show(Screen.Main); break; }

@@ -54,7 +54,7 @@ public partial class RemakePanel
         var tree = game.Battle.ResearchTree(lab); var now = tree.FirstOrDefault(t => t.Step == Skirmish.ResearchStep.Running);
         if (now.Cost == 0)
         {
-            Write("Лаборатория", at, 26, Ink, true); string idle = tree.Count > 0 && tree.All(t => t.Step == Skirmish.ResearchStep.Done) ? "Всё изучено" : "Изучать пока нечего"; Write(idle, at + new Vector2(0, 34), 19, Dim); return;
+            Write("Лаборатория", at, 26, Ink, true); string idle = tree.Count > 0 && tree.All(t => t.Step == Skirmish.ResearchStep.Done) ? "Всё изучено" : "Изучать пока нечего"; Write(idle, at + new Vector2(0, 34), 19, Dim); DrawGradeLines(lab, at + new Vector2(0, 62), room); return;
         }
         uint left = game.Battle.Researching(lab)!.Value.Remaining; float share = Math.Clamp(1 - (float)left / now.Cost, 0, 1); string head = game.Battle.Researching(lab)!.Value.Text;
         Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
@@ -63,12 +63,14 @@ public partial class RemakePanel
         if (more != "") Write(more, at + new Vector2(0, 102), Fit(_font, more, 17, room), Dim);
     }
 
-    /// <summary>The lines beside the pointer for the unit under it; none over the panel, over the own people or while a building is placed.</summary>
+    /// <summary>The lines beside the pointer for the unit under it; none over the panel, over the own people (but what an improved building has from its level) or while a building is placed.</summary>
     public List<(string Text, bool Main)> TipLines()
     {
         var lines = new List<(string, bool)>(); if (!RemakeSettings.On("tips") || !overlay.MapActive || overlay.WindowOpen || game.PlacingBuilding) return lines;
         var point = GetViewport().GetMousePosition(); if (TipAt is null && (Covers(point) || !game.MapScreenRect.HasPoint(point))) return lines;
-        if (game.Pick(TipAt ?? game.GetGlobalMousePosition()) is not { Team: not 0, Alive: true } found || found.Parameters.Length < 0x76 || Skirmish.IsHidden(found) || found.Scenery && !Skirmish.IsMageUnit(found)) return lines;
+        var under = game.Pick(TipAt ?? game.GetGlobalMousePosition());
+        if (under is { Alive: true } && GradeLines(under) is { Count: > 0 } level) { lines.Add(($"{under.Title}, уровень {RemakeCommands.Roman(under.Grade)}", true)); lines.AddRange(level.Select(l => (l, false))); return lines; }
+        if (under is not { Team: not 0, Alive: true } found || found.Parameters.Length < 0x76 || Skirmish.IsHidden(found) || found.Scenery && !Skirmish.IsMageUnit(found)) return lines;
         lines.Add((game.Hud.Leader(found)?.Name ?? found.Title, true)); lines.Add(($"Здоровье {found.Health * game.Battle.Toughness(found) / 100} из {found.MaxHealth * game.Battle.Toughness(found) / 100}{(found.Grade > 0 ? $", уровень {RemakeCommands.Roman(found.Grade)}" : "")}", false)); lines.Add((Fighter.Line(found), false));
         var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList(); if (own.Count == 0) return lines;
         int? blows = Fighter.Blows(own, found, game.Battle); string about = blows != null && Fighter.Roughly(own, found, game.Battle) ? "примерно " : "";

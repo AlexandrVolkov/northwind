@@ -43,6 +43,8 @@ public static class OriginalOrderCursor
     /// <summary>Seen on DOSBox screenshots of the castle build list: sickle over a list item, silver frame while placing (hot spot 15,15).</summary>
     public static readonly (ushort First, ushort Last) Select = (0x9c, 0xa5), Place = (0x37, 0x40);
     public static readonly (ushort First, ushort Last) Move = (0x8a, 0x93), Target = (0x64, 0x6d), TargetObject = (0x78, 0x81), TargetEnemy = (0x6e, 0x77);
+    /// <summary>50F4: the tool «Рубить лес» (mode 4) has 9B0094h, the chips that fly from under the axe (<see cref="OriginalPointerCommands.MovementOrder(byte[])"/>).</summary>
+    public static readonly (ushort First, ushort Last) Timber = (0x94, 0x9b);
     public const int HotSpot = 15;
     /// <summary>[0D] for an object of <paramref name="owner"/> seen by <paramref name="player"/>: base (DAT[40] &amp; 18004h, with the 10000h
     /// bit folded down) + 1, +1 for another owner unless DAT[40] has 20020h or the owner is [1971], +1 if at war (bit test of the war mask).</summary>
@@ -59,6 +61,7 @@ public static class OriginalOrderCursor
     public static (ushort First, ushort Last) For(int mode, byte? objectClass) => mode switch
     {
         1 => Move,
+        4 => Timber,
         2 when objectClass is null => Target,
         2 when (objectClass & 3) == 3 => TargetEnemy,
         2 => TargetObject,

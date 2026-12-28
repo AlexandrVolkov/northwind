@@ -20,11 +20,60 @@ public partial class TestRunner
         try
         {
             string only = System.Environment.GetEnvironmentVariable("COMFORT") ?? "";   // one part of the checks
-            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
+            foreach (var (name, part) in new (string, Func<System.Threading.Tasks.Task>)[] { ("work", WorkChecks), ("back", BackChecks), ("aim", AimChecks), ("keys", KeyChecks), ("squad", SquadChecks), ("unrest", UnrestChecks), ("wounded", WoundedChecks), ("absence", AbsenceChecks), ("settlement", SettlementChecks), ("ground", GroundChecks), ("march", MarchChecks), ("lab", LabChecks), ("quicklab", QuickLabChecks), ("battle", BattleChecks), ("handy", HandyChecks), ("tribute", TributeChecks), ("trade", TradeChecks), ("veterans", VeteranChecks), ("strip", StripChecks), ("advice", AdviceChecks), ("things", ThingChecks), ("shades", ShadeChecks), ("ruins", RuinChecks), ("land", LandChecks), ("marks", MarkChecks), ("trek", TrekChecks), ("dragon", DragonShots) })   // the march last: it ends on another map
                  if (only == "" || only == name) await part();
         }
         finally { foreach (var (id, _, usual) in RemakeSettings.Helps) RemakeSettings.Turn(id, usual); RemakeSettings.Leave(AbsenceOrder.AsOriginal); RemakeSettings.Keep = kept; MapAssets.Current = map; System.IO.File.Delete(campaign); game.QueueFree(); director.QueueFree(); await Frames(2); }
 
+        // The settings of a map the leader leaves wait there for him (docs/remake-state.md).
+        async System.Threading.Tasks.Task BackChecks()
+        {
+            await Fresh(); int start = MapAssets.Current; string file = SkirmishMain.SlotFile("remakeback"); var home = b.PlayerCastle.Cell; var men = Enumerable.Range(0, 3).Select(k => b.SpawnForTest(0, home + new Vector2I(k, 6), 0)).ToList(); var hand = b.SpawnForTest(10, home + new Vector2I(4, 6), 0); Run(.2);
+            game.SelectOne(men[0].Id); overlay.Groups.Assign(game, 4); overlay.Rally.Set(b.PlayerCastle, home + new Vector2I(6, 6)); Check(overlay.Chain.Patrol([men[2].Id], men[2].Cell + new Vector2I(6, 5)), "A patrol"); game.FocusWorld(b.PlayerCastle.Position); overlay.UsePlace(1, true); b.Stop([hand.Id]);
+            var smithy = b.SpawnForTest(12, home + new Vector2I(12, 8), 0); smithy.Smithy = true; var barracks = b.SpawnForTest(3, home + new Vector2I(-12, 8), 0); b.SetResources(new(9000, 9000, 9000, 60)); Run(.1); 
+            bool foot = b.Forge(smithy, UpgradeKind.FootAttack), walls = b.Forge(smithy, UpgradeKind.Walls), learns = b.Learn(barracks, SkillKind.Shields); Check(foot && walls && learns, $"The smith and the teacher have work ({foot} {walls} {learns}, {smithy.Standing} {smithy.ConstructionRemaining} {barracks.Standing} {barracks.ConstructionRemaining})"); var goal = overlay.Rally.Of(b.PlayerCastle.Id); Check(goal != null, "A rally point");
+            var gone = b; Check(game.TravelTo(2) && game.Battle != gone, "The leader leaves"); overlay._Process(.01); Check(overlay.Groups.Members(game.Battle, 4).Count == 0 && !overlay.UsePlace(1, false), "Nothing of it on the other map"); game.Battle.FrameBudgetMs = 0;
+            int me = game.Battle.Rules.PlayerSlot; game.Battle.SetUpgradeForTest(me, UpgradeKind.FootAttack, 1); game.Battle.TeachForTest(me, SkillKind.Shields);
+            try
+            {
+                Check(game.SaveGame(file, "Место"), "A save there");
+                foreach (bool loaded in new[] { false, true })
+                {
+                    if (loaded) { Check(game.LoadGame(file) && MapAssets.Current == 2, "The save is loaded"); overlay._Process(.01); overlay.ShowSummary(false); }
+                    Check(game.TravelTo(start), "He is back"); b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; string way = loaded ? " after a load" : "";
+                    Check(overlay.Groups.Members(b, 4).Select(a => a.Id).SequenceEqual([men[0].Id]) && overlay.Rally.Of(b.PlayerCastle.Id) == goal && overlay.Chain.Patrols(men[2].Id), $"The group, the rally point and the patrol are there{way}"); Check(overlay.UsePlace(1, false), $"the place of the camera too{way}"); overlay._Process(.01);
+                    var forge = b.Find(smithy.Id)!; var left = forge.Forge!.Where(k => k != 0xff).ToArray(); Check(b.UpgradeLevel(me, UpgradeKind.FootAttack) == 1 && left.SequenceEqual([(byte)UpgradeKind.Walls]) && Skirmish.LessonOf(b.Find(barracks.Id)!) == null && b.HasLearned(me, SkillKind.Shields), $"What he has learned elsewhere is not made twice{way} ({string.Join(" ", left)})");
+                    Check(b.Journal.Any(e => e.Op == "Outrun"), $"and its price is back{way}");
+                }
+            }
+            finally { System.IO.File.Delete(file); }
+            // The passage is the last thing here: the next part begins anew.
+            MapAssets.Current = start;
+        }
+        // Whom the units strike by themselves (docs/target-choice.md).
+        async System.Threading.Tasks.Task AimChecks()
+        {
+            await Fresh(); int me = b.Rules.PlayerSlot; Run(.1); Check(b.CarefulAim, "The careful aim is on"); var at = b.PlayerCastle.Cell + new Vector2I(4, 6); var own = b.SpawnForTest(0, at, 0); var other = b.SpawnForTest(0, at + new Vector2I(3, 0), 1); Run(.1); byte them = other.Record[3];
+            var hostile = b.Diplomacy.Hostile.ToArray(); void War(bool on) { if (on) { b.Diplomacy.Hostile[me] |= 1u << them; b.Diplomacy.Hostile[them] |= 1u << me; } else { b.Diplomacy.Hostile[me] &= ~(1u << them); b.Diplomacy.Hostile[them] &= ~(1u << me); } }
+            War(true); Check(overlay.Marches.IsFoe(b, other), "An enemy is a foe of the march"); War(false); other.Target = own.Id; Check(!b.Diplomacy.AtWar(me, them) && !overlay.Marches.IsFoe(b, other), "A neighbour at peace is none, whatever he had in mind before"); other.Target = 0;
+            // A volley ends with the war.
+            War(true); b.TeachForTest(me, SkillKind.Volley); var bow = b.SpawnForTest(1, at + new Vector2I(0, 3), 0); bow.Record[0x16] = 127; other.Record[0x19] = 120; other.Record[0x1a] = 120; b.Attack([bow.Id], other.Id); Run(10, () => bow.VolleyLeft > 0); int left = bow.VolleyLeft; War(false); b.Stop([bow.Id]); Run(.6); Check(left > 0 && bow.VolleyLeft == 0, $"A volley ends with the war ({left}, {bow.VolleyLeft}, {b.Diplomacy.AtWar(me, them)})"); hostile.CopyTo(b.Diplomacy.Hostile, 0);
+            // The journal knows a fence from a bridge.
+            b.LineIndex = 5; b.BuildBridge(at, at + new Vector2I(4, 0)); var line = b.Journal[^1]; b.LineIndex = 7; b.Replay([line]); Check(line.Op == "BuildBridge" && b.LineIndex == 5, "A fence is repeated as a fence"); b.LineIndex = 7;
+        }
+        // A window keeps the keys and the clicks from the map (docs/remake-keys.md).
+        async System.Threading.Tasks.Task KeyChecks()
+        {
+            await Fresh(); var men = new[] { b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(3, 6), 0), b.SpawnForTest(10, b.PlayerCastle.Cell + new Vector2I(4, 6), 0) }; Run(.1); void Press(Key key, bool ctrl = false) => overlay._UnhandledInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true, CtrlPressed = ctrl });
+            game.SelectOne(men[0].Id); overlay.ToggleJournal(); Press(Key.F6); Press(KeySettings.Of("M")); Press(Key.Key1, true); Check(overlay.JournalPage != null && !overlay.Alarm.On && game.PendingOrder == 0 && overlay.Groups.Members(b, 1).Count == 0, "Behind the journal no key gives an order"); Press(KeySettings.Of("journal")); Check(overlay.JournalPage == null, "its own key closes it"); Press(KeySettings.Of("M")); Check(game.PendingOrder == 2, "and the keys are back"); game.CancelOrder();
+            bool fog = game.ShowFog; Press(Key.F4, true); Check(game.ShowFog == fog, "Ctrl+F4 opens nothing"); string? why = KeySettings.Bind("graphics", Key.Y) ?? KeySettings.Bind("graphics", Key.F12); Check(why == null && KeySettings.Of("graphics") == Key.F12 && KeySettings.ByNames, $"F12 can be given back ({why})");
+            foreach (bool grid in new[] { false, true })
+            {
+                KeySettings.Use(grid); ControlGroups.SelectUnits(game, [.. men.Select(a => a.Id)]); var card = overlay.Panel.Commands.Card(); var letters = card.Where(c => c.Key != "").Select(c => c.Key).ToList();
+                Check(letters.Distinct().Count() == letters.Count && card.Select(c => c.Cell).Distinct().Count() == card.Count, $"Soldiers and workers together: every order has its letter and its place ({string.Join(" ", card.Select(c => $"{c.Cell}{c.Key}"))})");
+            }
+            KeySettings.Use(false); await Frames(1);
+        }
         // 38, 39: the workers and the mine.
         async System.Threading.Tasks.Task WorkChecks()
         {
@@ -225,6 +274,21 @@ public partial class TestRunner
             b.Inventory[0] = 0; Send(key); Pass(0, aside); Check(overlay.Panel.ItemHelp() is { Name: "Вещей у предводителя нет" }, "Nothing to show is said"); await Shot("remake-things-none"); Send(key); Pass(0, aside); Check(overlay.MapActive, "and closed"); game.InventoryScreen = null; if (!drawn) GetTree().Root.Size = size;
         }
         // 60: who stands behind a house or in the forest.
+        async System.Threading.Tasks.Task RuinChecks()
+        {   // The ruins lie under the men: a man in front of, in and behind the ruins of every kind is seen whole.
+            await Fresh(); Check(game.RuinsUnder, "The ruins lie on the ground"); var home = b.PlayerCastle.Cell; var houses = new List<SkirmishActor>();
+            foreach (int kind in new[] { 13, 3, 4, 6, 12, 9 })
+            {
+                var spots = (from y in Enumerable.Range(-18, 37) from x in Enumerable.Range(-18, 37) let c = home + new Vector2I(x, y) where b.ProbeIndex(kind, c).Status == ConstructionPlacementStatus.Clear && c.DistanceTo(home) > 6 orderby c.DistanceSquaredTo(home) select c).ToList();
+                if (spots.Count == 0) continue; var house = b.BuildIndex(kind, spots[0]); if (house == null) continue; b.SetResources(new(9000, 9000, 9000, 60)); Run(200, () => house.ConstructionRemaining <= 0); houses.Add(house);
+            }
+            Check(houses.Count >= 4, $"Buildings of many kinds ({houses.Count})"); foreach (var house in houses) b.Demolish(house); Run(8); Check(b.PoolRuins.Count >= houses.Count && b.Ruins.Count == 0, $"Their ruins lie there ({b.PoolRuins.Count} of {houses.Count})");
+            int n = 0; foreach (var house in houses)
+            {
+                foreach (int dy in new[] { -1, 0, 1 }) b.SpawnForTest(0, house.Cell + new Vector2I(dy, dy), 0);
+                game.FocusWorld(house.Position); await Frames(2); await Shot($"remake-ruins-{n++}");
+            }
+        }
         async System.Threading.Tasks.Task ShadeChecks()
         {
             await Fresh(); var castle = b.PlayerCastle; var hiding = new List<string>(); SkirmishActor open = b.SpawnForTest(0, castle.Cell + new Vector2I(3, 6), 0); SkirmishActor? man = null; Run(.2);
@@ -241,15 +305,20 @@ public partial class TestRunner
             GD.Print($"SCOUT {scout.Cell} {tree} {b.Scouted(foe.Cell, b.Rules.PlayerSlot)}"); if (b.Scouted(foe.Cell, b.Rules.PlayerSlot) && b.Scouted(inside.Cell, b.Rules.PlayerSlot)) { hidden = overlay.Shades.Hidden(); Check(!b.HiddenFrom(foe, b.Rules.PlayerSlot) && b.UnderTrees(foe) && b.UnderTrees(inside) && hidden.Contains(foe) && hidden.Contains(inside), "Shown by the scout they are outlines, not whole figures over the trees"); } else Check(false, "The scout tower has the wood in its sight");
             game.FocusWorld(inside.Position); await Frames(2); await Shot("remake-scouted-forest");
             Check(overlay.Pointer.Shown && !overlay.Pointer.Plain && game.Hud.PointerElsewhere, "The pointer over the battle");
-            async System.Threading.Tasks.Task Cursor((ushort First, ushort Last) family)
+            async System.Threading.Tasks.Task Cursor((ushort First, ushort Last) family, Vector2? over = null)
             {
-                await Frames(2); if (!drawn) return; Input.WarpMouse(game.GetCanvasTransform() * (open.Position + new Vector2(60, 60))); await Frames(2); game.ScrollMap(.001); game.Hud._Process(.1);
+                await Frames(2); if (!drawn) return; Input.WarpMouse(game.GetCanvasTransform() * (over ?? open.Position + new Vector2(60, 60))); await Frames(2); game.ScrollMap(.001); game.Hud._Process(.1);
                 Check(game.CursorFamily == family && game.Hud.CursorFrame >= family.First && game.Hud.CursorFrame <= family.Last, $"The pointer itself has the sign ({game.CursorFamily}, {game.Hud.CursorFrame}, wanted {family})");
             }
             // The right button: the cursor and the ring of the tools of the panel, the arrows for a walk and the skull over a foe.
             game.Selection.Clear(); game.Selection.Add(open.Id); game.FocusWorld(open.Position); await Frames(2); var field = open.Position + new Vector2(0, 40); overlay._Process(.9);
             Check(overlay.SignAt(field) == null, "The plain arrow over the ground"); game.IssueOrder(field); Check(overlay.SignAt(field) == OriginalOrderCursor.Move, "The right button on the ground: the arrows of a walk"); await Cursor(OriginalOrderCursor.Move); await Shot("remake-right-walk");
             overlay._Process(.9); Check(overlay.SignAt(field) == null, "and the arrow again");
+            // A worker sent into the forest: the chips of the tool «Рубить лес».
+            var axe = b.SpawnForTest(b.WorkerTemplate.TemplateIndex, open.Cell + new Vector2I(1, 0), 0); game.Selection.Clear(); game.Selection.Add(axe.Id);
+            var wood = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(c => b.Harvestable(c) && b.At((Vector2)c * 32 + Vector2.One * 16) == null).OrderBy(c => c.DistanceSquaredTo(axe.Cell)).First(); var trunk = (Vector2)wood * 32 + Vector2.One * 16; overlay._Process(.9);
+            game.FocusWorld(trunk); await Frames(2); game.IssueOrder(trunk); Check(overlay.SignAt(trunk) == OriginalOrderCursor.Timber, $"The worker is sent to fell: the chips ({axe.Title}, {overlay.SignAt(trunk)})"); await Cursor(OriginalOrderCursor.Timber, trunk); await Shot("remake-right-timber");
+            overlay._Process(.9); game.Selection.Clear(); game.Selection.Add(open.Id); game.IssueOrder(trunk); Check(overlay.SignAt(trunk) == OriginalOrderCursor.Move, "A soldier only goes there"); overlay._Process(.9); game.FocusWorld(open.Position); await Frames(2);
             var prey = (from y in Enumerable.Range(-4, 9) from x in Enumerable.Range(-4, 9) let c = open.Cell + new Vector2I(x, y) where !b.InForestCell(c) && b.CanStand(open, c) && c.DistanceTo(open.Cell) > 2 orderby c.DistanceSquaredTo(open.Cell) select b.SpawnForTest(0, c, 1)).First();
             Check(overlay.SignAt(prey.Position) == null, "A peaceful neighbour is no prey"); game.IssueOrder(prey.Position); game.IssueOrder(prey.Position); overlay._Process(.9); Check(b.AtWar(open, prey), "Two clicks begin the war");
             Check(b.Attackable(prey) && overlay.SignAt(prey.Position) is { } skull && skull == OriginalOrderCursor.For(2, b.PlayerObjectClass(prey)) && skull != OriginalOrderCursor.Target, $"The skull over a foe ({overlay.RightClick(prey)}, {overlay.SignAt(prey.Position)})");

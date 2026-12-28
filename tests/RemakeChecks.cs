@@ -385,7 +385,36 @@ public partial class TestRunner
         }
         finally { RemakeSettings.Set(smooth: true); RemakeSettings.Keep = kept; game.SetProcess(true); overlay.SetProcess(true); }
     }
-    /// <summary>The border of the reach is the rectangle in which the original's search finds an enemy.</summary>
+    /// <summary>Who shoots reaches a circle: the search and the blow agree with the border on the screen; without the rule it is the square of the original.</summary>
+    private void RoundShotChecks(Skirmish b, SkirmishActor archer, SkirmishActor tower)
+    {
+        Check(b.RoundShots, "The remake asks for the circle"); var foe = b.SpawnForTest(0, archer.Cell + new Vector2I(2, 2), 1); b.Diplomacy.Hostile[archer.Record[3]] |= 1u << foe.Record[3]; b.Diplomacy.Relations[archer.Record[3], foe.Record[3]] = 5;
+        foreach (var shooter in new[] { archer, tower })
+        {
+            byte[] target = [.. foe.Record], look = shooter.Record; var circle = Reach.Of(shooter)!.Value; int r = shooter.Parameters[0x72], round = 0, square = 0, wrong = 0;
+            for (int y = -r - 2; y <= r + 2; y++) for (int x = -r - 2; x <= r + 2; x++)
+            {
+                var at = shooter.Position + new Vector2(x, y) * 32 + new Vector2(16, 16) * (shooter.Structure ? 1 : 0); if (at.X < 0 || at.Y < 0) continue; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(target.AsSpan(4), (uint)at.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(target.AsSpan(8), (uint)at.Y);
+                bool hits = OriginalCombatRules.Reach(look, shooter.Parameters, target, foe.Parameters, 0, true) == 0, old = OriginalCombatRules.Reach(look, shooter.Parameters, target, foe.Parameters, 0) == 0;
+                if (hits) round++; if (old) square++; if (hits != at.DistanceTo(circle.Centre) <= circle.Radius || hits && !old) wrong++;
+            }
+            Check(wrong == 0 && round < square * .85f && round > square * .7f, $"{shooter.Source.TemplateName}: the shot goes as far as the circle shows ({round} cells, the square {square}, wrong {wrong})");
+        }
+        { var site = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(c => b.ProbeIndex(13, c).Status == ConstructionPlacementStatus.Clear).OrderBy(c => c.DistanceSquaredTo(b.PlayerCastle.Cell)).First(); b.SetResources(new(9000, 9000, 9000, 60)); var built = b.BuildIndex(13, site)!; Check(built.Position == (Vector2)site * 32 + Skirmish.TowerMiddle, $"The circle under the pointer has the middle of the tower ({built.Position - (Vector2)site * 32})"); }
+        // The search of the tower: a man at the corner of the square is left alone, one at the same distance to the side is shot at.
+        uint Seen(Vector2 at) { Teleport(b, foe, (uint)at.X, (uint)at.Y); return OriginalTargetRules.FindEnemy(tower.Id, tower.Record, tower.Parameters, true, b.SearchWorldForTest(tower.Record[3])).Target; }
+        int far = tower.Parameters[0x72]; var open = new[] { new Vector2I(1, 1), new(-1, 1), new(1, -1), new(-1, -1) }.Where(d => b.Inside(tower.Cell + d * far) && !b.InForestCell(tower.Cell + d * (far - 1))).ToList(); Check(open.Count > 0, "An open corner");
+        foreach (var d in open) { var corner = tower.Position + (Vector2)d * (32 * far - 16); Check(Seen(corner) != foe.Id, $"Nobody shoots into the corner {d}"); b.SetRoundShots(false); uint before = Seen(corner); b.SetRoundShots(true); Check(before == foe.Id, $"where the square of the original reached ({d}, {before})"); }
+        {   // An archer sent at a man in the corner of the square comes nearer and shoots him from the circle.
+            int r = archer.Parameters[0x72]; var stand = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(k => new Vector2I(k % b.Map.Width, k / b.Map.Width)).Where(c => Enumerable.Range(0, r + 1).All(k => b.CanStand(archer, c + new Vector2I(k, k)) && !b.InForestCell(c + new Vector2I(k, k)))).OrderBy(c => c.DistanceSquaredTo(b.PlayerCastle.Cell)).First();
+            var bow = b.SpawnForTest(1, stand, 0); var prey = b.SpawnForTest(0, stand + new Vector2I(r, r), 1); int whole = prey.Health; float shot = 0;
+            Check(b.Attack([bow.Id], prey.Id), "The order to strike the man in the corner"); for (int k = 0; k < 400 && prey.Alive && prey.Health == whole; k++) { b.Advance(1.001 / b.Rules.TicksPerSecond); shot = bow.Position.DistanceTo(prey.Position); }
+            Check(prey.Health < whole && bow.Cell != stand, $"He comes into the circle and hits ({stand} -> {bow.Cell}, {shot:0} px, health {prey.Health} of {whole})"); b.StrikeForTest(prey); b.StrikeForTest(bow);
+        }
+        foreach (bool image in new[] { true, false }) { var kept = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "round", image: image)); if (image) Check(kept.RoundShots, "The save keeps the circle"); kept.Dispose(); }
+        b.StrikeForTest(foe);
+    }
+    /// <summary>The border of the reach is the circle in which the search finds an enemy (<see cref="RoundReach"/>).</summary>
     private async System.Threading.Tasks.Task ReachChecks(SkirmishMain game, RemakeOverlay overlay)
     {
         var b = game.Battle; bool kept = RemakeSettings.Keep; RemakeSettings.Keep = false;
@@ -394,12 +423,12 @@ public partial class TestRunner
             var at = b.PlayerCastle.Cell + new Vector2I(-2, 7); var archer = b.SpawnForTest(1, at, 0); var other = b.SpawnForTest(1, at + new Vector2I(3, 0), 0); var man = b.SpawnForTest(0, at + new Vector2I(1, 1), 0);
             game.Selection.Clear(); game.Selection.Add(man.Id); Check(overlay.Reaches().Count == 0, "A swordsman has no reach to show");
             game.Selection.Clear(); game.Selection.Add(archer.Id); Check(overlay.Reaches().Count == 0, "The border is for the towers alone"); var area = Reach.Of(archer)!.Value; int r = archer.Parameters[0x72];
-            Check(r > 1 && area == new Rect2I(archer.Cell - Vector2I.One * r, Vector2I.One * (2 * r + 1)), $"An archer reaches {r} cells to every side");
-            var clip = OriginalTargetRules.Clip((byte)archer.Cell.X, (byte)archer.Cell.Y, (byte)(archer.Parameters[3] + 2 * r), (byte)(archer.Parameters[4] + 2 * r), (byte)b.Map.Width, (byte)b.Map.Height);
-            Check(clip == ((byte)area.Position.X, (byte)area.Position.Y, (byte)(area.End.X - 1), (byte)(area.End.Y - 1)), "the same cells as in the search of the original");
-            Check(Reach.Border([area]).Count == 4 * area.Size.X, "One archer: a square"); Check(Reach.Border([area, Reach.Of(other)!.Value]).Count == 4 * area.Size.X + 6, "Two of them: one border around both");
+            Check(r > 1 && area == new Reach.Circle(archer.Position, 16 + 32 * r), $"An archer reaches {r} cells around him");
+            Check(Reach.Border([area]) is [var ring] && ring.All(p => Math.Abs(p.DistanceTo(archer.Position) - area.Radius) < .1f), "One archer: a circle");
+            var pair = Reach.Border([area, Reach.Of(other)!.Value]); Check(pair.Count == 2 && pair.SelectMany(l => l).All(p => p.DistanceTo(archer.Position) > area.Radius - .1f && p.DistanceTo(other.Position) > area.Radius - .1f), "Two of them: one border around both");
             var tower = b.SpawnForTest(13, at + new Vector2I(7, 3), 0); game.Selection.Add(other.Id); game.Selection.Add(tower.Id); Check(overlay.Reaches().SequenceEqual([Reach.Of(tower)!.Value]), "A chosen tower shows it"); game.FocusWorld(tower.Position); await RemakeShot("remake-reach");
             RemakeSettings.Set(reach: false); Check(overlay.Reaches().Count == 0, "The switch hides it"); game.Selection.Clear();
+            RoundShotChecks(b, archer, tower);
         }
         finally { RemakeSettings.Set(reach: true); RemakeSettings.Keep = kept; }
     }
@@ -533,9 +562,9 @@ public partial class TestRunner
         game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true, TowerKinds: true, Smithy: true, Grades: true, Skills: true, Bribes: true }, "The remake has its rules");
         void Run(Skirmish w, double seconds) { w.FrameBudgetMs = 0; for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
         // The repair by itself.
-        var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");
+        var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); Check(b.LateRepair, "The remake mends from the half down"); castle.Health = full / 2 + 1; Run(b, 20); Check(castle.Health == full / 2 + 1 && !castle.Repairing, $"Above the half nothing is mended ({castle.Health} of {full})"); castle.Health = full / 2; Run(b, 60); int mended = castle.Health; Check(mended > full / 2 + 1, $"From the half the castle mends itself, also past it ({full / 2} -> {mended} of {full})");
         game.SelectOne(castle.Id); var card = overlay.Panel.Commands.Card(); Check(card.Single(c => c.Mending) is { Armed: true, Key: "V" } && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The card shows the repair by itself on");
-        overlay.Panel.Commands.PressKey("V", false); Check(castle.NoAutoRepair && !castle.Repairing, "V switches it off here"); castle.Health = full - 20; Run(b, 20); Check(castle.Health <= full - 20, "The castle is not mended any more");
+        overlay.Panel.Commands.PressKey("V", false); Check(castle.NoAutoRepair && !castle.Repairing, "V switches it off here"); castle.Health = full / 2 - 5; Run(b, 20); Check(castle.Health <= full / 2 - 5, "The castle is not mended any more");
         await RemakeShot("remake-repair");
         overlay.Panel.Commands.PressKey("V", false); Check(!castle.NoAutoRepair, "V switches it on again");
         // The leader falls and comes back at the castle.
