@@ -103,6 +103,9 @@ public sealed partial class Skirmish
                     case "WideSites": TakeWideSites(); break;
                     case "HordeIncome": TakeHordeIncome(); break;
                     case "WildBeasts": TakeWildBeasts(); break;
+                    case "EvenTax": TakeEvenTax(); break;
+                    case "Crowds": TakeCrowds(); break;
+                    case "MillDetours": TakeMillDetours(); break;
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Outrun": DropOutrun(e.Ints.Select(v => (byte)v).ToArray()); break;

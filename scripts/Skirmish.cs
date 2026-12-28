@@ -222,6 +222,11 @@ public sealed class SkirmishActor
     /// <summary>Where the men before the door of this building stood at the last look, and how many looks they have stood there (<see cref="Skirmish.OpenDoors"/>).</summary>
     [field: ImageDefault] internal uint DoorQueue { get; set; }
     [field: ImageDefault] internal int DoorLooks { get; set; }
+    /// <summary>The man with a load before the door of a sawmill: the cell where he was at the last look and the looks he has stood there (<see cref="Skirmish.MillDetours"/>).</summary>
+    [field: ImageDefault] internal Vector2I QueueCell { get; set; }
+    [field: ImageDefault] internal int QueueLooks { get; set; }
+    /// <summary>The other sawmill he goes to with his load (0: none). The original has no order to bring wood to a chosen sawmill: he walks there and then brings it to the nearest.</summary>
+    [field: ImageDefault] internal uint DetourMill { get; set; }
     /// <summary>The enemy this soldier of an AI goes after, taken out of his squad (<see cref="Skirmish.WarySites"/>); 0: none.</summary>
     [field: ImageDefault] internal uint Hunting { get; set; }
     /// <summary>This laboratory is a smithy (<see cref="SkirmishRules.Smithy"/>).</summary>
@@ -1262,7 +1267,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); Prof("pass", () => WalkPool(dt));
+        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); WatchMills(); Prof("pass", () => WalkPool(dt));
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }

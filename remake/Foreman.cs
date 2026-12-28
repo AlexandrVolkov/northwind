@@ -2,7 +2,7 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>The workers find their work themselves: whoever has stood idle for ten seconds goes back to what he did before, and when that is gone, to the nearest mine or forest. Ordinary orders of the port, so the journal of the save has them.
-/// A worker told to stand («Стоять») stands.</summary>
+/// A worker told to stand («Стоять») stands, and so does one who has had no work yet: a new man waits for his first order.</summary>
 public sealed class Foreman(SkirmishMain game, OrderChain chain, AttackMove marches)
 {
     public const double Patience = 10;
@@ -36,6 +36,7 @@ public sealed class Foreman(SkirmishMain game, OrderChain chain, AttackMove marc
         foreach (var a in b.Actors.Where(a => a is { Team: 0, Worker: true }).ToList())
         {
             if (!Idle(a) && !Stranded(b, a) || _told.Contains(a.Id) || chain.Has(a.Id) || marches.Marches(a.Id)) { _idle.Remove(a.Id); continue; }
+            if (!_jobs.ContainsKey(a.Id) && b.CanFell(a)) { _idle.Remove(a.Id); continue; }   // a man who has never had work waits for an order (the user, 28.12)
             if (!_idle.TryGetValue(a.Id, out double since)) { _idle[a.Id] = b.Elapsed; continue; }
             if (b.Elapsed - since < Patience) continue;
             _idle[a.Id] = b.Elapsed; Employ(b, a);
