@@ -7,7 +7,13 @@ namespace Northwind;
 /// fences, and the size of its waves; on the first maps it comes late and in small troops.</summary>
 public sealed partial class Skirmish
 {
-    private int Level => Math.Clamp(Rules.AiLevel, 0, 10);
+    /// <summary>The level the settlements play at: that of the map, or 10 once <see cref="TopAi"/> is taken on a map with the strong AI.</summary>
+    private int Level => TopAi && MapLevel > 0 ? 10 : MapLevel;
+    /// <summary>The level of the map itself (<see cref="SkirmishRules.AiLevel"/>): it keeps the terms of the peace.</summary>
+    private int MapLevel => Math.Clamp(Rules.AiLevel, 0, 10);
+    /// <summary>NOT the original (docs/remake.md, asked for by the user, 28.12): every settlement of the strong AI plays at the highest level, 10, as on the last maps. An order of the journal, so it works in the maps begun before it.</summary>
+    [field: ImageDefault] public bool TopAi { get; private set; }
+    public void TakeTopAi() { if (TopAi || MapLevel == 0) return; LogOrder("TopAi", null); TopAi = true; }
     private double WavePause => Level == 0 ? 90 : 330 - 24 * Level;
     /// <summary>Nobody marches before this moment of the map.</summary>
     private double FirstWave => Level == 0 ? 0 : 1020 - 90 * Level;
