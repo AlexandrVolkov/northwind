@@ -24,7 +24,7 @@ public sealed class Rebuild(SkirmishMain game)
         foreach (var a in b.Actors)
         {
             if (a is not { Team: 0, Structure: true, Alive: true } || !Kinds.Contains(a.Source.TemplateIndex) || a.Source.TemplateFile != "ARMY__02.DAT") continue;
-            now.Add(a.Id); if (_standing.ContainsKey(a.Id)) continue;
+            now.Add(a.Id); if (_standing.TryGetValue(a.Id, out var known) && known.Cell == a.Cell) continue;
             _standing[a.Id] = new(a.Source.TemplateIndex, (int)a.TowerKind, a.Smithy, a.Cell.X, a.Cell.Y, a.Title); var room = b.Bounds(a); Places.RemoveAll(p => room.Intersects(Bounds(p)));
         }
         foreach (uint id in _standing.Keys.Where(id => !now.Contains(id)).ToList())

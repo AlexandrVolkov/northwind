@@ -150,10 +150,10 @@ public sealed partial class Skirmish
     /// <summary>The building stands only within the reach of the castle (<c>Rules.Economy.BuildRadius</c>).</summary>
     public bool NearCastleOnly(TemplateEntry template) => template.Name is not ("Лесопилка" or "Шахта");
     /// <summary>One cell of the check of the ground of <see cref="OriginalConstructionRules.ProbePlacement"/>: nothing stands on it and its terrain suits the building.</summary>
-    public bool BuildCellFree(TemplateEntry template, Vector2I cell)
+    public bool BuildCellFree(TemplateEntry template, Vector2I cell, uint itself = 0)
     {
         if (!Inside(cell)) return false;
-        int count = Map.Width * Map.Height, at = cell.Y * Map.Width + cell.X; for (int plane = 0; plane < 3; plane++) if (Occupancy.Cells[plane * count + at] != 0) return false;
+        int count = Map.Width * Map.Height, at = cell.Y * Map.Width + cell.X; for (int plane = 0; plane < 3; plane++) if (Occupancy.Cells[plane * count + at] is not 0 and var who && who != itself) return false;
         return template.Construction.TerrainMask[_properties[(int)(Map.Cells[at] & 0xffff) * 8] & 7] != 0;
     }
     private ConstructionPlacement ProbeEconomyBuilding(Vector2I cell, TemplateEntry template)
