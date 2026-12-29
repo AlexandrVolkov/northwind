@@ -493,6 +493,7 @@ public partial class TestRunner
             await Frames(2); async System.Threading.Tasks.Task Point(Vector2I c) { Input.WarpMouse(game.GetViewportRect().Size.Min(GetViewport().GetCanvasTransform() * ((Vector2)c * 32 + Vector2.One * 16))); await Frames(3); }
             await Point(spot); await RemakeShot("remake-site"); await Point(home + new Vector2I(2, 1)); await RemakeShot("remake-site-bad");
         }
+        b.SetResources(b.Resources with { First = 1000, Second = 1000, Third = 1000 });   // the rich start (RichStart) would outlast forty farms
         for (int k = 0; k < 40 && b.CanAfford(template) && cells.Where(game.PlacementClear).Select(c => (Vector2I?)c).FirstOrDefault(c => c != spot) is { } next; k++) b.BuildFarm(next); spot = cells.First(c => Free(c) && c != spot); Check(!b.CanAfford(template) && !game.PlacementClear(spot) && overlay.WhyNot(spot, template, true) is { Length: > 0 } missing && !missing.StartsWith("Слишком"), $"Without money it says what is missing ({overlay.WhyNot(spot, template, true)})"); game.CancelOrder(); await Key_(Key.Escape);
     }
     /// <summary>The speed, the places of the camera, Tab in a squad.</summary>

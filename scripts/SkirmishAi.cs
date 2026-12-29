@@ -642,7 +642,7 @@ public sealed partial class Skirmish
         /// <summary>WRK AH=4 of the mine (template 6): ore of type 1 or 2 must lie under the site (FS:59, as the deposit at its completion);
         /// the pit (template 19) asks DE0C for 4 × 4 flat and empty cells (<see cref="PitGround"/>); the other templates answer «allowed» (the entry returns at once, ZF=0).</summary>
         public BuilderProbe CreationProbe(byte template, byte army, byte plane, uint x, uint y) =>
-            battle is not { OpenDoors: false, LostSites.Count: 0 } && !battle.GoodGround(battle.SiteTemplate(army, template), slot, new Vector2I((int)(x >> 5), (int)(y >> 5))) ? BuilderProbe.Rejected :
+            battle is not { OpenDoors: false, WideSites: false, LostSites.Count: 0 } && !battle.GoodGround(battle.SiteTemplate(army, template), slot, new Vector2I((int)(x >> 5), (int)(y >> 5))) ? BuilderProbe.Rejected :
             OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min(plane, (byte)2),
                 battle.SiteTemplate(army, template), x, y,
                 reference => (battle.Actors.First(a => a.Id == reference).Record, battle.Actors.First(a => a.Id == reference).Parameters)).Status;
@@ -676,7 +676,7 @@ public sealed partial class Skirmish
                 blocker = battle.Actors.FirstOrDefault(a => a.Alive && a.Id == result.BlockingObjectOffset)?.Record;
                 return blocker == null ? BuilderProbe.Rejected : BuilderProbe.Blocked;
             }
-            return battle is { OpenDoors: false, LostSites.Count: 0 } || battle.GoodGround(battle.ArmyTemplate(army, template), slot, cell) ? BuilderProbe.Clear : BuilderProbe.Rejected;
+            return battle is { OpenDoors: false, WideSites: false, LostSites.Count: 0 } || battle.GoodGround(battle.ArmyTemplate(army, template), slot, cell) ? BuilderProbe.Clear : BuilderProbe.Rejected;
         }
         public byte[]? Create(byte army, byte owner, byte template, byte variant, uint x, uint y) =>
             battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), slot).Record;
@@ -752,6 +752,7 @@ public sealed partial class Skirmish
         public void Taxed(byte participant, uint goods, uint gold, uint wages)
         { if (participant == battle.Rules.PlayerSlot && battle.TributeWait > 0) battle.TributeWait--; if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
         public uint Tithe(byte participant, uint gold) => battle.Tithe(participant, gold);
+        public uint Goods(byte participant, uint goods, uint gold) => battle.TaxGoods(participant, goods, gold);
         public uint Unpaid(uint mood) => battle.WageMood ? mood + WageMoodStep : 0x2711;
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant, true) : battle.AiChain(participant, true);   // the turncoats of the player take no orders of their people
@@ -843,6 +844,7 @@ public sealed partial class Skirmish
         }
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public bool Restrained(byte me, byte target) => battle.Restrained(me, target);
+        public bool Provoked(byte me, byte target) => battle.Provoked(me, target);
         public int Count => battle._participantCount;
         public Span<byte> Block(int participant) => battle._aiBlocks[participant];
         public Span<byte> Participant(int participant) => battle._participants[participant];

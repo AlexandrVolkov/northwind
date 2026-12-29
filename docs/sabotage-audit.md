@@ -12,6 +12,8 @@
 
 После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.
 
+Для C144/C145/C147 выполнить `python tools/world_fixture_mutations.py /путь/к/godot --project /путь/к/собранному/проекту`. Четыре эталона сначала обязаны пройти. Затем меняется одно ожидаемое поле и требуется отказ именно соответствующего сравнения. Это проверка чувствительности потребителя C#, а не поломка машинного кода оригинала.
+
 Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.
 
 Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: [make_player_group_oracle](../tools/make_player_group_oracle.py), [PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), [три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).

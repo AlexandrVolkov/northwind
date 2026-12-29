@@ -9,7 +9,13 @@ public sealed partial class Skirmish
     public void GrantPeople(uint count) { LogOrder("GrantPeople", null, (int)count); FreePeople += count; }
     public PopulationTotals Population { get; private set; }
     public TemplateEntry FarmTemplate => _templates.Armies["ARMY__02.DAT"].Templates[9];
-    public double? PopulationGrowthSeconds => unchecked(FreePeople + Population.Used) < Population.Limit
+    /// <summary>NOT the original (docs/remake.md, asked for by the user, 28.12): the people of the player grow up to 10000 whatever his farms and his land, at the pace of his farms (a person in 1024 steps without any). An order of the journal.</summary>
+    [field: ImageDefault] public bool Crowds { get; private set; }
+    public const uint CrowdLimit = 10000;
+    public void TakeCrowds() { if (Crowds) return; LogOrder("Crowds", null); Crowds = true; }
+    /// <summary>How many people the player may have, the load and the free ones together.</summary>
+    public uint PeopleLimit => Crowds ? CrowdLimit : Population.Limit;
+    public double? PopulationGrowthSeconds => unchecked(FreePeople + Population.Used) < PeopleLimit
         ? (uint.MaxValue - WorldTime + 1) % OriginalPopulationRules.GrowthPeriod(Population.FarmSupport) / (2.0 * Rules.TicksPerSecond) : null;
     private void InitializePopulation(ScenarioData scenario)
     {
@@ -41,7 +47,7 @@ public sealed partial class Skirmish
         {
             bool recount = (Tick19E9(_populationStep) & 31) == 0;
             if (recount) { RecountPopulation(); StoreCensus(); }
-            FreePeople = OriginalPopulationRules.Grow(WorldTime, FreePeople, Population.Used, Population.FarmSupport, Population.Limit);
+            FreePeople = OriginalPopulationRules.Grow(WorldTime, FreePeople, Population.Used, Population.FarmSupport, PeopleLimit);
             TickEnemyPopulation();   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
             ExpireMessages(step);   // D401: EEBB
             Discontent();   // D406: 1188F

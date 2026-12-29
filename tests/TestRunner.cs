@@ -51,6 +51,7 @@ public partial class TestRunner : Node
                 case "remake-campaign": await RemakeCampaignChecks(); break;
                 case "remake-ai": RemakeAiChecks(); break;
                 case "remake-peace": RemakePeaceChecks(); break;
+                case "remake-wilds": RemakeWildsChecks(); break;
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;
@@ -283,6 +284,7 @@ public partial class TestRunner : Node
                 case "skirmish-ai": GuidanceWayChecks(); AiFellerChecks(); AiCarrierCycleChecks(); AiMinerChecks(); DeadTargetSwingChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HordeWorkerChecks(); LeaderDeathChecks(); ScenarioRivalChecks(); HordeSettlementChecks(); ScenarioWorkerChecks(); SiegeChecks(); SiegeCrewChecks(); SiegeBoardingChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); IdleWorkerChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); AiScriptProductionChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); CaptureChecks(); SmokeChecks(); FrameTailChecks(); DamageExplosionChecks(); GateChecks(); ContainerChecks(); PhantomJugChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
                 default: throw new ArgumentException($"Unknown test mode: {mode}");
             }
+            if (_failed > 0) throw new InvalidOperationException($"C# {mode}: FAIL ({_failed}/{_checks} checks)");
             GD.Print($"C# {mode}: PASS ({_checks} checks)");
             await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // freed scenes and the audio server drop their stopped playbacks (the looped channels of the menus and the mission)
             GC.Collect(); GC.WaitForPendingFinalizers(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);   // no finalizer of a Godot object is left for the closing of the engine
