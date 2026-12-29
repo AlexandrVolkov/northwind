@@ -102,6 +102,7 @@ public partial class RemakePanel
                 case MapMarks.Kind.Chest: DrawRect(new Rect2(c - new Vector2(5, 4) * u, new Vector2(10, 8) * u), dark); DrawRect(new Rect2(c - new Vector2(4, 3) * u, new Vector2(8, 6) * u), Gold); DrawRect(new Rect2(c - new Vector2(4, .5f) * u, new Vector2(8, 1.2f) * u), dark); break;
                 case MapMarks.Kind.Thing: Diamond(c, 6 * u, dark); Diamond(c, 4.4f * u, new Color("7fe0ff")); break;
                 case MapMarks.Kind.Hermit: DrawCircle(c, 5.5f * u, dark, true, -1, true); DrawCircle(c, 4.2f * u, new Color("d9a2ff"), true, -1, true); DrawCircle(c, 1.6f * u, dark, true, -1, true); break;
+                case MapMarks.Kind.March: Diamond(c, 7.5f * u, dark); Diamond(c, 5.6f * u, mark.Direction > 0 ? RemakeSettings.Bad : RemakeSettings.Warn); DrawCircle(c, 2 * u, dark, true, -1, true); break;   // G190
                 default:
                     Vector2 way = mark.Direction switch { 0 => Vector2.Up, 4 => Vector2.Down, 2 => Vector2.Right, _ => Vector2.Left }, side = way.Orthogonal(); c = c.Clamp(map.Position, map.End) - way * 9 * u;
                     foreach (var (grow, tone) in new[] { (2f, dark), (0f, Colors.White) }) DrawColoredPolygon([c + way * (8 + grow * 1.4f) * u, c + (side * (6.5f + grow) - way * (3 + grow)) * u, c - (side * (6.5f + grow) + way * (3 + grow)) * u], tone);

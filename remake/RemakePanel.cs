@@ -117,7 +117,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public bool Covers(Vector2 screen)
     {
         var p = ToLayout(screen); if (overlay.SummaryOpen) return true;
-        if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || (HeroRect.HasPoint(p) || CarefulRect.HasPoint(p)) && HasHero || AlarmRect.HasPoint(p) && HasWorkers || CoversHouses(p) || GatesRect.HasPoint(p) && HasGates || TurncoatRect.HasPoint(p) && HasTurncoats || overlay.WindowOpen && ReturnBox.HasPoint(p)) return true;
+        if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || (HeroRect.HasPoint(p) || CarefulRect.HasPoint(p)) && HasHero || AlarmRect.HasPoint(p) && HasWorkers || CoversHouses(p) || CoversNeighbours(p) || GatesRect.HasPoint(p) && HasGates || TurncoatRect.HasPoint(p) && HasTurncoats || overlay.WindowOpen && ReturnBox.HasPoint(p)) return true;   // G190
         if (p.Y >= 772 && (p.X < 340 || p.X > Wide - 496) || p.Y >= 872) return true;
         if (Unrest() is not null && UnrestRect.HasPoint(p) || HasTribute && TributeRect.HasPoint(p) || TradeAt(p) || WorkAt(p) >= 0 || AdviceRect.HasPoint(p) && Advised() != null) return true;
         return Tabs().Where((_, k) => TabRect(k).HasPoint(p)).Any();
@@ -151,7 +151,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         game.ClickMinimap(world, button == MouseButton.Right);
     }
     /// <summary>The wheel over the picture of a unit in the card: how many of them the building keeps.</summary>
-    public void Turn(Vector2 p, int change) { if (HousesShown && HousesRect.HasPoint(p)) { _houseLine = Math.Max(0, _houseLine - change); return; } if (overlay.MapActive && !overlay.WindowOpen && Commands.Card().Find(c => CellRect(c.Cell).HasPoint(p)) is { } command && Commands.Keeps(command)) overlay.Producers.Want(command.Item!.TemplateIndex, change); }
+    public void Turn(Vector2 p, int change) { if (HousesShown && HousesRect.HasPoint(p)) { _houseLine = Math.Max(0, _houseLine - change); return; } if (NeighboursShown && NeighboursRect.HasPoint(p)) { _neighbourLine = Math.Max(0, _neighbourLine - change); return; } if (overlay.MapActive && !overlay.WindowOpen && Commands.Card().Find(c => CellRect(c.Cell).HasPoint(p)) is { } command && Commands.Keeps(command)) overlay.Producers.Want(command.Item!.TemplateIndex, change); }   // G190
     /// <summary>A press at a point of the layout.</summary>
     public void Press(Vector2 p, MouseButton button, bool shift = false, bool ctrl = false)
     {
@@ -163,7 +163,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (overlay.TrekOpen && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressTrek(p); return; }
         if (overlay.SettingsPage is { } page && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressSettings(p, page); return; }
         if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button != MouseButton.Left) return; int row = Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1); if (row >= 0 && returns[row].Own && SaveRect(row).HasPoint(p)) overlay.SaveInto(row); else overlay.Return(row); return; }
-        if (PressHouses(p, button)) return;
+        if (PressHouses(p, button) || PressNeighbours(p, button)) return;   // G190
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
         if (PressSkills(p, button)) return;
         if (GatesRect.HasPoint(p) && HasGates) { overlay.TurnGates(button == MouseButton.Right); return; }
@@ -254,7 +254,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawHouses(); DrawTribute(); DrawTrade(); DrawAdvice(); DrawWorks(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawBribe(); DrawSummary(); DrawItemWords(); DrawTip(); DrawKeys();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawHouses(); DrawNeighbours(); DrawTribute(); DrawTrade(); DrawAdvice(); DrawWorks(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawBribe(); DrawSummary(); DrawItemWords(); DrawTip(); DrawKeys();   // G190
     }
     private void DrawWood()
     {

@@ -12,7 +12,7 @@ public sealed class Alerts(SkirmishMain game)
     private readonly Dictionary<uint, uint> _ore = []; private readonly Dictionary<uint, byte> _grades = []; private int _unrest;
     private readonly List<Alert> _alerts = [];
     private readonly Dictionary<uint, (int Health, bool Building)> _last = [];
-    private Skirmish? _battle; private long _seen = -1; private int _jams; private int _jump; private ulong _jumped; private bool _heroLow, _heroFallen;
+    private Skirmish? _battle; private long _seen = -1; private int _jams, _marches; private int _jump; private ulong _jumped; private bool _heroLow, _heroFallen;   // G190
     /// <summary>The leader is near his death.</summary>
     public bool HeroInDanger => game.Battle is { HasPlayer: true, Hero: { Alive: true } hero } && (float)hero.Health / hero.MaxHealth <= HeroDanger;
     /// <summary>The fresh ones, the newest last.</summary>
@@ -54,6 +54,7 @@ public sealed class Alerts(SkirmishMain game)
         var (unrest, _) = b.PlayerDiscontent; if (unrest >= 5000 && _unrest < 5000) Add(unrest > 10000 ? "Люди готовы к мятежу!" : "Люди недовольны", b.PlayerCastle.Position, true); _unrest = unrest;
         bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
         if (b.MillJams != _jams) { if (!first && b.MillJams > _jams) Add(b.MillJamDetoured ? "Очередь у лесопилки: часть рабочих несёт дерево в другую" : "Очередь у лесопилки: рабочие ждут, другой лесопилки нет", b.MillJamAt, true); _jams = b.MillJams; }
+        if (b.MarchWarnCount != _marches) { if (!first && b.MarchWarnCount > _marches) foreach (var m in b.MarchNoticesSince(_marches)) Add(b.MarchAlertText(m), m.At, true); _marches = b.MarchWarnCount; }   // G190
     }
     /// <summary>WORK.FX 10, 7 and 9, which the original never plays: a work of the smithy or a lesson is done, the leader withdraws, a turncoat shows himself.</summary>
     public const int DoneSound = 10, WithdrawSound = 7, UnmaskSound = 9;
