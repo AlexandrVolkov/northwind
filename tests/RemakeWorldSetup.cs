@@ -4,6 +4,9 @@ public partial class TestRunner
 {
     // Match RemakeOverlay._Process without loading UI or personal settings. These are the defaults of a new game.
     private static void ApplyRemakeWorldPolicy(Skirmish b)
+        => ApplyRemakeWorldPolicyForHostility(b, true);
+
+    private static void ApplyRemakeWorldPolicyForHostility(Skirmish b, bool hostile)
     {
         b.SetCheats(0);
         b.SetSlowMood(true);
@@ -16,7 +19,7 @@ public partial class TestRunner
         b.TakeGiftsInOrder();
         b.TakeRichMines();
         if (b.Rules.ChooseResearch) b.TakeQuickLab();
-        b.TakeHostile();
+        if (hostile) b.TakeHostile();
         b.TakeHordeIncome();
         b.TakeWildBeasts();
         b.TakeEvenTax();

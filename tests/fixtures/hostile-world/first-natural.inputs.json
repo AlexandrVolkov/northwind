@@ -1,0 +1,15 @@
+{
+  "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "binary_sha256": "026c053019af341b4b031fca12963bf572d2b8139493667ee0ab588160e2d435",
+  "data_sha256": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+  "game_revision": "ecf72d66",
+  "scope": "one completed idle-player map1 seed1 natural-contact Hostile leg; control still running",
+  "logs": {
+    "map1-seed1-profile0-natural-hostile1.log.gz": "15ac5764bbfc5c4641dbb885135a12facf00119bbe363084931194d5d52d9287"
+  },
+  "trace_sources": {
+    "tests/RemakeHostileWorldChecks.cs": "d256bd53c49020b50bbe630689338d276e5429285e97bdc7b754e8a400381a70",
+    "tests/RemakeWorldSetup.cs": "1998e5c0163c2ac8fbb772bbe65c6e6c35cac8baa75b65ebe4232ddb69155b19",
+    "tests/TestRunner.cs": "28aee4fcdd12227fb940e3a8201f02f75b123e9ff15cd5428516c632c1151daf"
+  }
+}

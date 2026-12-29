@@ -1,0 +1,163 @@
+using Godot;
+using Northwind;
+using Northwind.Remake;
+using System.Buffers.Binary;
+using System.Globalization;
+using System.Reflection;
+using System.Text.Json;
+
+public partial class TestRunner
+{
+    private void RemakeHostileWorldChecks()
+    {
+        static int Opt(string name, int fallback) => int.Parse(System.Environment.GetEnvironmentVariable(name) ?? fallback.ToString(), CultureInfo.InvariantCulture);
+        int map = Opt("C160_MAP", 1), seed = Opt("C160_SEED", 1), profile = Opt("C160_PROFILE", 0);
+        int seconds = Opt("C160_SECONDS", 5400), meet = Opt("C160_MEET", 120), only = Opt("C160_HOSTILE", -1);
+        if (map is not (1 or 7 or 9)) throw new NotSupportedException("C160 intermediate maps need real campaign arrival; not a direct empty-player scenario");
+        if (seed < 1 || profile is < 0 or > 2 || seconds is < 1 or > 5400 || meet < -1 || meet > seconds || only is < -1 or > 1) throw new ArgumentOutOfRangeException();
+        int previous = MapAssets.Current;
+        try
+        {
+            MapAssets.Current = map;
+            foreach (bool hostile in new[] { false, true })
+            {
+                if (only >= 0 && hostile != (only == 1)) continue;
+                var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+                int owner = map == 7 ? 1 : map == 9 ? 2 : 0;
+                var rules = SkirmishMain.CampaignRules(scenario, owner); RemakeDirector.Rules(rules);
+                rules.AiLevel = 1; rules.TestMode = false;
+                using var b = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
+                    GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules)
+                    { ImprovedAi = true, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
+                SkirmishMain.StartTweaks(b); ApplyRemakeWorldPolicyForHostility(b, hostile);
+                b.SeedForTest(unchecked((byte)(seed * 17)), unchecked((byte)(seed * 43)));
+                Check(b.Hostile == hostile && b.LongPeace && b.TopAi, "C160 policy control");
+                Check(b.HasPlayer && b.Hero.Standing && b.PlayerCastle.Standing, "C160 real starting settlement");
+                var slots = b.AiSlots.Where(s => s != owner && s < b.ParticipantCount).ToArray();
+                var trace = new HostileTrace(b, slots, (kind, data) => GD.Print("C160 " + JsonSerializer.Serialize(new {
+                    kind, map, seed, profile, hostile, meet, seconds, tick = b.UpdatesRun, time = b.Elapsed, data
+                })));
+                var diplomacy = (OriginalDiplomacyRules)typeof(Skirmish).GetField("_diplomacyRules", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(b)!;
+                var actualFilter = diplomacy.Refuses;
+                diplomacy.Refuses = (me, other) => {
+                    trace.Plans(me, "war-filter");
+                    bool held = actualFilter?.Invoke(me, other) ?? false;
+                    int enemy = me == owner ? other : me;
+                    if ((me == owner || other == owner) && slots.Contains(enemy)) trace.Emit("attempt", new { sender = me, other, held, at_war = b.Diplomacy.AtWar(me, other),
+                        since = b.PeaceSinceForTest(enemy) });
+                    return held;
+                };
+                trace.Emit("start", new { rate = rules.TicksPerSecond, map_level = rules.AiLevel, top_ai = b.TopAi, long_peace = b.LongPeace, peace = b.PeaceTime, slots,
+                    observation = "post-update and diplomacy-filter boundaries; transient creation+cancel inside one native turn can be missed" });
+                int total = (int)Math.Ceiling(seconds * rules.TicksPerSecond), n = 0, actions = 0;
+                bool introduced = false;
+                for (; n < total && b.Outcome == ""; n++)
+                {
+                    if (meet >= 0 && !introduced && b.Elapsed >= meet)
+                    {
+                        foreach (int slot in slots) b.SendMessage(3, (byte)slot, (byte)owner);
+                        introduced = true; trace.Emit("scripted-contact", new { slots });
+                    }
+                    if (profile != 0 && n % 50 == 0) actions += OpponentOrders(b, true, n + seed * 50, profile == 2);
+                    long before = b.UpdatesRun; b.Advance(1 / rules.TicksPerSecond);
+                    Check(b.UpdatesRun > before || b.Outcome != "", "C160 world clock");
+                    trace.Observe(n == 0 || (n + 1) % 1092 == 0);
+                }
+                trace.Emit("end", new { total, ticks = n, actions, outcome = b.Outcome });
+                Check(n == total || b.Outcome != "", "C160 incomplete world");
+            }
+        }
+        finally { MapAssets.Current = previous; }
+    }
+
+    private sealed class HostileTrace(Skirmish battle, int[] slots, Action<string, object> emit)
+    {
+        private readonly Dictionary<(int Slot, int Index), ulong> _plans = [];
+        private readonly Dictionary<(int Slot, int Id), (ulong A, ulong B)> _squads = [];
+        private readonly Dictionary<int, (byte Relation, double Since)> _relations = [];
+        private readonly IAiSquadWorld _native = (IAiSquadWorld)typeof(Skirmish).GetField("_aiSquadWorld", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
+        private readonly Dictionary<int, (uint Goal, double Until, List<Vector2I> Path)> _paths =
+            (Dictionary<int, (uint Goal, double Until, List<Vector2I> Path)>)typeof(Skirmish).GetField("_wavePath", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
+        private readonly Dictionary<int, int> _sizes = (Dictionary<int, int>)typeof(Skirmish).GetField("_waveSize", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
+        private readonly HashSet<uint> _detached = [];
+        private int _launches;
+        private readonly SkirmishActor _castle = battle.PlayerCastle;
+        private int _castleHealth = battle.PlayerCastle.Health;
+        public void Emit(string kind, object data) => emit(kind, data);
+        private static uint Read(ReadOnlySpan<byte> bytes, int at) => BinaryPrimitives.ReadUInt32LittleEndian(bytes[at..]);
+        public void Plans(int slot, string where)
+        {
+            if (!slots.Contains(slot)) return;
+            var ai = battle.AiBlock(slot);
+            foreach (int list in new[] { OriginalAiPlans.Plans, OriginalAiPlans.Military })
+            for (int k = 0; k < OriginalAiPlans.Count; k++)
+            {
+                int at = list + k * OriginalAiPlans.Size;
+                byte mode = ai[at], phase = ai[at + 2], target = ai[at + 4]; uint parameter = Read(ai, at + 8);
+                ulong key = mode is 0 or 255 ? 0 : mode | (ulong)phase << 8 | (ulong)target << 16 | (ulong)parameter << 24;
+                var index = (slot, at);
+                if (_plans.TryGetValue(index, out ulong old) && old == key || !_plans.ContainsKey(index) && key == 0) continue;
+                _plans[index] = key;
+                Emit("plan", new { slot, where, list, index = k, mode, phase, target, parameter, counter = Read(ai, at + 0x10) });
+            }
+        }
+        public void Observe(bool sample)
+        {
+            int owner = battle.Rules.PlayerSlot;
+            foreach (int slot in slots)
+            {
+                byte relation = battle.Diplomacy.Relations[slot, owner]; double since = battle.PeaceSinceForTest(slot);
+                if (!_relations.TryGetValue(slot, out var old) || old != (relation, since))
+                {
+                    Emit("relation", new { slot, relation, since, deadline = since == 0 ? 0 : since + battle.PeaceTime });
+                    _relations[slot] = (relation, since);
+                }
+                Plans(slot, "post-update");
+                var ai = battle.AiBlock(slot);
+                if (ai[OriginalAiSquads.List] > OriginalAiSquads.Capacity) throw new InvalidDataException("C160 invalid squad count");
+                IReadOnlyList<(byte[] Record, byte[] Template)>? chain = null;
+                for (int k = 0; k < ai[OriginalAiSquads.List]; k++)
+                {
+                    int at = OriginalAiSquads.Record(k); byte id = ai[at + 1], state = ai[at + 2], step = ai[at + 0x4a], pending = ai[at + 0x4b];
+                    uint target = Read(ai, at + 0x0f), census = Read(ai, at + 0x22);
+                    ulong akey = state | (ulong)step << 8 | (ulong)pending << 16 | (ulong)ai[at + 0x0d] << 24 | (ulong)ai[at + 0x0e] << 32
+                        | (ulong)ai[at + 0x4d] << 40 | (ulong)ai[at + 0x4e] << 48;
+                    var key = (akey, target | (ulong)census << 32);
+                    if (!sample && _squads.TryGetValue((slot, id), out var before) && before == key) continue;
+                    _squads[(slot, id)] = key;
+                    chain ??= _native.Chain((byte)slot);
+                    var members = chain.Where(o => (sbyte)o.Record[0x19] > 0 && o.Record[0x1b] == id).Select(o => {
+                        var actor = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, o.Record));
+                        int x = (int)(Read(o.Record, 4) >> 5), y = (int)(Read(o.Record, 8) >> 5);
+                        return new { id = actor?.Id, x, y, target = o.Record.Length >= 0x20 ? Read(o.Record, 0x1c) : 0,
+                            worker = actor?.Worker, structure = (Read(o.Template, 0x40) & 8) != 0, strength = o.Template[0x76], native_only = actor == null };
+                    }).ToArray();
+                    Emit("squad", new { slot, id, state, step, pending, target, census,
+                        goal = new[] { (int)ai[at + 0x0d], ai[at + 0x0e] }, step_goal = new[] { (int)ai[at + 0x4d], ai[at + 0x4e] },
+                        members,
+                        castle_distance_squared = members.Length == 0 ? -1L : members.Min(a => (long)(a.x - _castle.Cell.X) * (a.x - _castle.Cell.X) + (long)(a.y - _castle.Cell.Y) * (a.y - _castle.Cell.Y)),
+                        targeting_castle = members.Count(a => a.target == _castle.Id) });
+                }
+                if (sample) Emit("sample", new { slot, relation, since, native_strength = Read(ai, 0x19f1), squads = ai[OriginalAiSquads.List], kind = battle.ParticipantRecord(slot)[0],
+                    men = battle.Actors.Count(a => a.Alive && !a.Worker && !a.Structure && a.Record[3] == slot) });
+            }
+            var detached = battle.Actors.Where(a => a.Detached && a.Alive && !a.Worker && !a.Structure).ToArray();
+            foreach (var wave in detached.GroupBy(a => (int)a.Record[3]))
+            {
+                var fresh = wave.Where(a => !_detached.Contains(a.Id)).ToArray();
+                if (!sample && fresh.Length == 0 && battle.WavesLaunched == _launches) continue;
+                bool found = _paths.TryGetValue(wave.Key, out var path);
+                var goal = found ? battle.Actors.FirstOrDefault(a => a.Id == path.Goal) : null;
+                Emit("wave", new { slot = wave.Key, launches = battle.WavesLaunched, fresh = fresh.Length, declared_size = _sizes.GetValueOrDefault(wave.Key),
+                    goal = found ? path.Goal : 0, goal_owner = goal == null ? -1 : (int)goal.Record[3],
+                    path = found ? path.Path.Select(c => new[] { c.X, c.Y }).ToArray() : [],
+                    members = wave.Select(a => new { id = a.Id, x = a.Cell.X, y = a.Cell.Y, target = a.Target }),
+                    castle_distance_squared = wave.Min(a => a.Cell.DistanceSquaredTo(_castle.Cell)), targeting_castle = wave.Count(a => a.Target == _castle.Id) });
+            }
+            if (battle.WavesLaunched != _launches) Emit("wave-counter", new { before = _launches, after = battle.WavesLaunched });
+            _launches = battle.WavesLaunched; _detached.Clear(); foreach (var actor in detached) _detached.Add(actor.Id);
+            if (_castle.Health < _castleHealth) Emit("castle-damage", new { before = _castleHealth, after = _castle.Health });
+            _castleHealth = _castle.Health;
+        }
+    }
+}
