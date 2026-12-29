@@ -13,7 +13,7 @@ public partial class RemakePanel
     {
         var b = game.Battle; if (!b.HasPlayer || b.PlayerCastle is not { Alive: true, Team: 0 } || b.Outcome != "") return null; var own = b.Actors.Where(a => a is { Team: 0, Alive: true }).ToList(); bool Stands(Func<SkirmishActor, bool> kind) => own.Any(a => a.Structure && a.ConstructionRemaining <= 0 && kind(a)); bool Begun(string name) => own.Any(a => a.Source.TemplateName == name);
         var people = b.Population; int workers = own.Count(a => a.Worker); var all = new List<Advice>();
-        if (b.FreePeople == 0 && people.Used >= people.Limit) all.Add(new("room", "Поселению тесно", $"Занято {people.Used} мест из {people.Limit}, новые люди не придут.", "Постройте ферму (+10 мест) или ставьте здания шире."));
+        if (b.FreePeople == 0 && people.Used >= b.PeopleLimit) all.Add(new("room", "Поселению тесно", $"Занято {people.Used} мест из {b.PeopleLimit}, новые люди не придут.", "Постройте ферму (+10 мест) или ставьте здания шире."));
         else if (b.FreePeople == 0) { uint more = 32 - people.FarmSupport % 32; all.Add(new("people", "Нет свободных людей", $"Новый приходит раз в {OriginalPopulationRules.GrowthPeriod(people.FarmSupport) / (2.0 * b.Rules.TicksPerSecond):0} с.", people.FarmSupport < 96 ? $"Чаще станет, когда ферм будет больше на {(more + 9) / 10}." : "Быстрее уже не бывает, подождите.")); }
         if (workers == 0) all.Add(new("workers", "Нет рабочих", "Некому добывать руду и рубить лес.", "Закажите рабочих в замке."));
         else

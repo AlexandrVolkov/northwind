@@ -16,17 +16,27 @@ public sealed partial class Skirmish
     [field: ImageDefault] public bool HordeIncome { get; private set; }
     /// <summary>What the horde gets every time: metal, wood, gold (a share of the stores of its participant in the scenario of the map).</summary>
     [ImageDefault] private uint[]? _hordePay;
-    /// <summary>The last pay and the last young, as <see cref="UpdatesRun"/> divided by their terms.</summary>
+    /// <summary>The last pay and the last young, as <see cref="_wildTicks"/> divided by their terms.</summary>
     [ImageDefault] private long _hordePaid, _bred;
+    /// <summary>The updates the rules of this file have counted: one in every object pass, so that a journal played again and a world that ran several updates in one frame (×2, ×4) see the same moments. <see cref="UpdatesRun"/> grows only
+    /// after the frame (Advance) and would not.</summary>
+    [ImageDefault] private long _wildTicks;
+    /// <summary>The stores of the horde in the scenario of this map, read when the map was built; null on a map without the horde, and in the image of a world made before 29.12.</summary>
+    [ImageDefault] private uint[]? _hordeStart;
+    private void KeepHordeStart(ScenarioData scenario)
+    {
+        if (!Horde || scenario.Slots.FirstOrDefault(s => s.SlotIndex == Rules.HordeSlot) is not { Objects.Length: > 0 } slot) return;
+        var start = OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex)); _hordeStart = [start.First, start.Second, start.Third];
+    }
     public IReadOnlyList<uint>? HordePay => _hordePay;
     public void TakeHordeIncome()
     {
         if (HordeIncome || !Horde) return;
-        LogOrder("HordeIncome", null); HordeIncome = true; _hordePaid = UpdatesRun / HordePayUpdates;
-        var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
-        if (scenario.Slots.FirstOrDefault(s => s.SlotIndex == Rules.HordeSlot) is not { } slot) return;
-        var start = OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
-        _hordePay = [start.First * HordePayPercent / 100, start.Second * HordePayPercent / 100, start.Third * HordePayPercent / 100];
+        LogOrder("HordeIncome", null); HordeIncome = true; _hordePaid = _wildTicks / HordePayUpdates;
+        if (_hordeStart == null && !LoadedFromImage) return;   // no horde on this map (the map 10)
+        if (_hordeStart == null) KeepHordeStart(GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")));   // a world of an older image: the map that is on the screen
+        if (_hordeStart is not { } start) return;
+        _hordePay = [start[0] * HordePayPercent / 100, start[1] * HordePayPercent / 100, start[2] * HordePayPercent / 100];
     }
 
     [field: ImageDefault] public bool WildBeasts { get; private set; }
@@ -38,7 +48,7 @@ public sealed partial class Skirmish
     public void TakeWildBeasts()
     {
         if (WildBeasts || !Rules.Fauna) return;
-        LogOrder("WildBeasts", null); WildBeasts = true; _beastCap = new int[32 * 8]; _bred = UpdatesRun / BreedUpdates;
+        LogOrder("WildBeasts", null); WildBeasts = true; _beastCap = new int[32 * 8]; _bred = _wildTicks / BreedUpdates;
         foreach (var a in _fauna) if (Breeds(a) && a.Record[3] < 32) _beastCap[a.Record[3] * 8 + a.Source.TemplateIndex] += 2;
         foreach (var parent in _fauna.Where(a => a.Alive && Breeds(a)).ToList())
             if (_fauna.Count(a => a.Alive && a.Record[3] == parent.Record[3] && a.Source.TemplateIndex == parent.Source.TemplateIndex) < BeastCap(parent.Record[3], parent.Source.TemplateIndex)) Breed(parent);
@@ -47,15 +57,17 @@ public sealed partial class Skirmish
     /// <summary>Every update: the pay of the horde and the young of the beasts.</summary>
     private void StepWilds()
     {
-        if (HordeIncome && _hordePay != null && UpdatesRun / HordePayUpdates > _hordePaid && Rules.HordeSlot < _participants.Length)
+        if (!HordeIncome && !WildBeasts && !MillDetours) return;
+        _wildTicks++;
+        if (HordeIncome && _hordePay != null && _wildTicks / HordePayUpdates > _hordePaid && Rules.HordeSlot < _participants.Length)
         {
-            _hordePaid = UpdatesRun / HordePayUpdates;
+            _hordePaid = _wildTicks / HordePayUpdates;
             var had = AiResources(Rules.HordeSlot);
             var now = had with { First = had.First + _hordePay[0], Second = had.Second + _hordePay[1], Third = had.Third + _hordePay[2] };
             SetAiResources(Rules.HordeSlot, now); Booked?.Invoke(new(LedgerKind.Tribute, Rules.HordeSlot, _hordePay[0], _hordePay[1], _hordePay[2]));
         }
-        if (!WildBeasts || _beastCap == null || UpdatesRun / BreedUpdates <= _bred) return;
-        _bred = UpdatesRun / BreedUpdates;
+        if (!WildBeasts || _beastCap == null || _wildTicks / BreedUpdates <= _bred) return;
+        _bred = _wildTicks / BreedUpdates;
         // One young of each kind in each forest people at a time; somebody must be left to have it.
         foreach (var kind in _fauna.Where(a => a.Alive && Breeds(a)).GroupBy(a => (Slot: a.Record[3], Template: a.Source.TemplateIndex)).OrderBy(g => g.Key).ToList())
         {
@@ -80,6 +92,7 @@ public sealed partial class Skirmish
         if (place is not { } cell) return null;
         int template = parent.Source.TemplateIndex; byte owner = parent.Record[3];
         var child = NewEconomyActor(template, cell, true, false, parent.Team, FaunaFile, owner);
+        if (child.PoolRecord < 0) return null;   // A7FC: the chain of the owner is full
         var r = child.Record;
         if (_fauna.FirstOrDefault(a => a.Source.TemplateIndex == template && !string.IsNullOrEmpty(a.Source.RawRecordHex)) is { } born)
         {
@@ -87,8 +100,9 @@ public sealed partial class Skirmish
             for (int i = 0x14; i < Math.Min(seed.Length, r.Length); i++) r[i] = seed[i];   // the state the script of the map begins with; the head (army, owner, place, template, size) is the new one
             r[0x0f] = seed.Length > 0x0f ? seed[0x0f] : r[0x0f];
         }
-        r[0x0d] = parent.Record[0x0d];
-        child.Route.Attach(_routes, r); Actors.Add(child); _fauna.Add(child);
+        r[0x0d] = parent.Record[0x0d]; r[0x19] = r[0x1a] = child.Template.InitialCondition;   // the health of the kind (DAT[45]), not of the beast whose record was taken: the first bear of the map 1 has 30
+        ObjectPool.Store(child.PoolRecord, r, r[0], (byte)template);
+        child.Route.Attach(_routes, r); Actors.Add(child); _fauna.Add(child); _chainChanged = true;
         Occupancy.WriteFootprint(child.Parameters[3], child.Parameters[4], r[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)), child.Id);
         return child;
     }
