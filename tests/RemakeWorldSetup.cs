@@ -26,6 +26,8 @@ public partial class TestRunner
         b.TakeEvenTax();
         b.TakeCrowds();
         b.TakeMillDetours();
+        // C160: current overlay defaults from main #1148; frozen #1141 collectors use their own immutable copy.
+        b.TakeFeasts(); b.TakeTreaties(); b.TakeUnevenWaves(); b.TakePacks(); b.SetNoPeeking(true);
         if (b.Rules.AiLevel > 0) { b.TakeOpenDoors(); b.TakeWarySites(); b.TakeTopAi(); b.TakeWideSites(); }
         b.SetAbsence(AbsenceOrder.AsOriginal);
         if (b.Rules.Grades) b.SetAutoGrades(true);
