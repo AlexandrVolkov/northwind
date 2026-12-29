@@ -9,6 +9,18 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_terminal_interruption_is_not_archived_as_a_pass(self):
+        case = ROOT / "archive/incomplete/1123-map3-20000.sav"
+        result = json.loads(case.with_suffix(".result.json").read_text())
+        self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), result["input_sha256"])
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["loaded_from_image"])
+        self.assertEqual(result["initial_difference"], "")
+        self.assertEqual(result["second_policy_difference"], "")
+        self.assertEqual(result["second_policy_extra_orders"], 0)
+        self.assertIn("Outcome after 2525/6000 updates", result["error"])
+        self.assertNotIn("continued_updates", result)
+
     def test_archived_native_results_match_their_saves(self):
         revisions = {
             "1101": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
