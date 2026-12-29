@@ -6,7 +6,7 @@ namespace Northwind;
 public sealed partial class Skirmish
 {
     [field: ImageDefault] public bool MillDetours { get; private set; }
-    public void TakeMillDetours() { if (MillDetours) return; LogOrder("MillDetours", null); MillDetours = true; }
+    public void TakeMillDetours() { if (MillDetours) return; LogOrder("MillDetours", null); MillDetours = true; _millLook = _wildTicks / MillLookUpdates; }
     /// <summary>A look every 128 updates (7 seconds); after five looks in the same cell (35 seconds) the man goes elsewhere.</summary>
     public const int MillLookUpdates = 128, MillPatience = 5;
     [ImageDefault] private long _millLook;
@@ -26,8 +26,8 @@ public sealed partial class Skirmish
     }
     private void WatchMills()
     {
-        if (!MillDetours || UpdatesRun / MillLookUpdates <= _millLook) return;
-        _millLook = UpdatesRun / MillLookUpdates; int me = Rules.PlayerSlot;
+        if (!MillDetours || _wildTicks / MillLookUpdates <= _millLook) return;
+        _millLook = _wildTicks / MillLookUpdates; int me = Rules.PlayerSlot;
         foreach (var w in Actors.Where(a => a.DetourMill != 0).OrderBy(a => a.Id).ToList())
         {   // on the way to the other sawmill: there he brings his load
             if (!w.Alive || w.Record[0x31] == 0 || Find(w.DetourMill) is not { Alive: true } aim) { w.DetourMill = 0; continue; }
