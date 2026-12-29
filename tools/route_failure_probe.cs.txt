@@ -1,0 +1,100 @@
+using Godot;
+using Northwind;
+using Northwind.Remake;
+using System.Reflection;
+using System.Text.Json;
+using Environment = System.Environment;
+
+// A separate assembly references the frozen game DLL. The game's sources and guard stay unchanged.
+public partial class RouteProbe : Node
+{
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    public override void _Ready()
+    {
+        try
+        {
+            if (Environment.GetEnvironmentVariable("PROBE_REPLAY") is { Length: > 0 } input) Replay(input);
+            else Run();
+        }
+        catch (Exception e) { GD.PushError("ROUTE PROBE: " + e); GetTree().Quit(1); }
+    }
+    private void Replay(string input)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(input)); var root = document.RootElement;
+        int w = root.GetProperty("width").GetInt32(), h = root.GetProperty("height").GetInt32();
+        var size = root.GetProperty("footprint"); var start = root.GetProperty("start"); var goal = root.GetProperty("target");
+        byte[] grid = Convert.FromBase64String(root.GetProperty("admission").GetString()!);
+        if (grid.Length != w * h) throw new InvalidDataException("Admission map length");
+        try
+        {
+            var route = new OriginalRouteSearch().Find((byte)w, (byte)h, size[0].GetByte(), size[1].GetByte(),
+                new(start[0].GetByte(), start[1].GetByte()), new(goal[0].GetByte(), goal[1].GetByte()),
+                (x, y, _) => x < w && y < h && grid[y * w + x] != 0, root.GetProperty("windowed").GetBoolean());
+            GD.Print($"ROUTE REPLAY returned found={route.Found} length={route.Directions.Length}");
+        }
+        catch (InvalidDataException e) when (e.Message == "Native contour search exceeded its operation guard")
+        { GD.Print("ROUTE REPLAY guard reached"); }
+        GetTree().Quit();
+    }
+    private void Run()
+    {
+        int seed = int.Parse(Environment.GetEnvironmentVariable("PROBE_SEED") ?? "10");
+        bool calm = Environment.GetEnvironmentVariable("PROBE_CALM") == "1";
+        int seconds = int.Parse(Environment.GetEnvironmentVariable("PROBE_SECONDS") ?? "900");
+        MapAssets.Current = 1;
+        var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+        var rules = (SkirmishRules)typeof(SkirmishMain).GetMethod("CampaignRules", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [scenario, 0])!;
+        RemakeDirector.Rules(rules); rules.AiLevel = 1; rules.TestMode = false;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules)
+            { ImprovedAi = true, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
+        typeof(SkirmishMain).GetMethod("StartTweaks", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [battle]);
+        typeof(TestRunner).GetMethod("ApplyRemakeWorldPolicy", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [battle]);
+        typeof(Skirmish).GetMethod("SeedForTest", Private)!.Invoke(battle, [unchecked((byte)(seed * 17)), unchecked((byte)(seed * 43))]);
+        battle.SetLongPeace(calm);
+        var slots = battle.AiSlots.Where(s => s != 0 && s < battle.ParticipantCount).ToArray();
+        bool met = false;
+        int ticks = (int)Math.Ceiling(seconds * battle.Rules.TicksPerSecond);
+        for (int n = 0; n < ticks && battle.Outcome == ""; n++)
+        {
+            if (!met && battle.Elapsed >= 1) { foreach (int s in slots) battle.SendMessage(3, (byte)s, 0); met = true; }
+            try { battle.Advance(1 / battle.Rules.TicksPerSecond); }
+            catch (InvalidDataException e) when (e.Message == "Native contour search exceeded its operation guard")
+            {
+                Capture(battle, seed, calm);
+                GD.Print($"ROUTE PROBE CAPTURED seed={seed} calm={calm} tick={battle.UpdatesRun} time={battle.Elapsed:R}");
+                GetTree().Quit(); return;
+            }
+            if ((n + 1) % 1000 == 0) GD.Print($"ROUTE PROBE step {battle.UpdatesRun} time={battle.Elapsed:R}");
+        }
+        GD.Print($"ROUTE PROBE not reproduced: ticks={battle.UpdatesRun} outcome={battle.Outcome}");
+        GetTree().Quit(2);
+    }
+    private static object Field(object value, string name) => value.GetType().GetField(name, Private)!.GetValue(value)!;
+    private static int Number(object value, string name) => Convert.ToInt32(Field(value, name));
+    private static void Capture(Skirmish battle, int seed, bool calm)
+    {
+        var search = (OriginalRouteSearch)Field(battle, "_search");
+        var motion = (SkirmishMotionWorld)Field(battle, "_motionWorld");
+        var actor = battle.Actors.Single(a => ReferenceEquals(a.Record, motion.Record));
+        int width = Number(search, "_width"), height = Number(search, "_height");
+        int fw = Number(search, "_footprintWidth"), fh = Number(search, "_footprintHeight");
+        var admit = (Func<byte, byte, byte, bool>)Field(search, "_admit");
+        // SearchPath's callback caches by top-left cell, ignoring its direction argument.
+        var grid = new byte[width * height];
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) grid[y * width + x] = admit((byte)x, (byte)y, 0) ? (byte)1 : (byte)0;
+        string output = Environment.GetEnvironmentVariable("PROBE_OUTPUT") ?? throw new InvalidOperationException("PROBE_OUTPUT required");
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
+        var result = new {
+            schema = 1, seed, calm, map = 1, tick = battle.UpdatesRun, elapsed = battle.Elapsed,
+            width, height, footprint = new[] { fw, fh }, start = new[] { actor.Cell.X - fw / 2, actor.Cell.Y - fh / 2 },
+            target = new[] { Number(search, "_targetX"), Number(search, "_targetY") }, windowed = true,
+            operations = Number(search, "_operations"), contour_position = new[] { Number(search, "_x"), Number(search, "_y") },
+            actor = new { actor.Id, owner = actor.Record[3], actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Source.TemplateName,
+                cell = new[] { actor.Cell.X, actor.Cell.Y }, record = Convert.ToHexStringLower(actor.Record) },
+            admission = Convert.ToBase64String(grid), admission_sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(grid)),
+            note = "Capture of the failed SearchPath callback; no changed admission, guard, actor record or position"
+        };
+        File.WriteAllText(output, JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
+    }
+}
