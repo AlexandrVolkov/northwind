@@ -1,6 +1,7 @@
 """Integrity of the first real historical C157 save and its native evidence."""
 
 import hashlib
+import base64
 import json
 from pathlib import Path
 import unittest
@@ -9,6 +10,54 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_phase_saves_contain_active_work_and_strict_native_results(self):
+        cases = sorted((ROOT / "phases").glob("*.sav"))
+        self.assertGreater(len(cases), 0)
+        for case in cases:
+            with self.subTest(case=case.name):
+                metadata = json.loads(Path(str(case) + ".json").read_text())
+                result = json.loads(case.with_suffix(".result.json").read_text())
+                state = metadata["state"]
+                evidence = metadata["phase_evidence"]
+                actor = next(a for a in state["actors"] if a["id"] == evidence["actor_id"])
+                self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), result["input_sha256"])
+                self.assertEqual(metadata["saved_tick"], state["tick"])
+                self.assertEqual(state["tick"], result["saved_tick"])
+                self.assertLess(metadata["saved_tick"], metadata["requested_ticks"])
+                self.assertEqual(actor["file"], evidence["file"])
+                self.assertEqual(actor["template"], evidence["template"])
+                self.assertTrue(actor["alive"] and not actor["removed"])
+                self.assertEqual((actor["team"], actor["owner"]), (0, evidence["owner"]))
+                if metadata["phase"] == "construction":
+                    self.assertTrue(evidence["structure"])
+                    self.assertGreater(evidence["construction_before"], actor["construction"])
+                    self.assertGreater(actor["construction"], 0)
+                elif metadata["phase"] == "lesson":
+                    self.assertEqual(actor["lesson"], 1)
+                    self.assertGreater(actor["lesson_work"], 0)
+                    self.assertEqual(evidence["lesson_owner"], actor["owner"])
+                    self.assertEqual(base64.b64decode(state["skills"])[0], 0)
+                elif metadata["phase"] == "forge":
+                    self.assertTrue(evidence["smithy"])
+                    self.assertEqual((actor["file"], actor["template"]), ("ARMY__02.DAT", 12))
+                    self.assertEqual(base64.b64decode(actor["forge_queue"])[0], 1)
+                    self.assertGreater(actor["forge_work"], 0)
+                    self.assertEqual(base64.b64decode(state["grades"])[1], 0)
+                else:
+                    self.fail("Unknown phase fixture")
+                self.assertTrue(result["passed"] and result["loaded_from_image"])
+                self.assertTrue(result["roundtrip_loaded_from_image"] and result["campaign_files_equal"])
+                self.assertEqual(result["continued_updates"], 6000)
+                self.assertEqual(result["second_policy_extra_orders"], 0)
+                for key in (
+                    "image_refused",
+                    "initial_difference",
+                    "second_policy_difference",
+                    "roundtrip_difference",
+                    "roundtrip_after_100_difference",
+                ):
+                    self.assertEqual(result[key], "")
+
     def test_terminal_interruption_is_not_archived_as_a_pass(self):
         case = ROOT / "archive/incomplete/1123-map3-20000.sav"
         result = json.loads(case.with_suffix(".result.json").read_text())

@@ -46,6 +46,8 @@ public partial class SaveCompatDriver : Node
         string revision = Environment.GetEnvironmentVariable("C157_REVISION") ?? throw new InvalidOperationException("C157_REVISION is required");
         int mapNumber = int.Parse(Env("C157_MAP", "1"), CultureInfo.InvariantCulture);
         int ticks = int.Parse(Env("C157_TICKS", "500"), CultureInfo.InvariantCulture);
+        string phase = Env("C157_PHASE", "");
+        if (phase is not ("" or "construction" or "forge" or "lesson")) throw new ArgumentOutOfRangeException("C157_PHASE");
         string output = Environment.GetEnvironmentVariable("C157_OUTPUT") ?? throw new InvalidOperationException("C157_OUTPUT is required");
         if (mapNumber is not (1 or 3 or 6) || ticks is not (500 or 6000 or 20000)) throw new ArgumentOutOfRangeException("C157_MAP/C157_TICKS");
         if (string.IsNullOrWhiteSpace(output)) throw new InvalidOperationException("C157_OUTPUT is empty");
@@ -59,14 +61,19 @@ public partial class SaveCompatDriver : Node
 
             ApplyLiveOverlayPolicy(battle);
             TryNormalOrders(battle);
+            object? phaseEvidence = null;
             for (int n = checked((int)battle.UpdatesRun); n < ticks; n++)
             {
                 ApplyLiveOverlayPolicy(battle);
                 if (n % 50 == 0) TryNormalOrders(battle);
                 if (battle.Outcome != "") throw new InvalidOperationException($"Outcome before requested tick {n}: {battle.Outcome}");
+                var before = phase == "construction" ? battle.Actors.Where(a => a.Team == 0 && a.Structure && a.Alive && !a.Removed && a.ConstructionRemaining > 0)
+                    .ToDictionary(a => a.Id, a => a.ConstructionRemaining) : null;
                 battle.Advance(1 / battle.Rules.TicksPerSecond);
+                if (phase != "" && ActivePhase(battle, phase, before) is { } evidence) { phaseEvidence = evidence; break; }
             }
-            if (battle.UpdatesRun != ticks) throw new InvalidOperationException($"clock {battle.UpdatesRun}, wanted {ticks}");
+            if (phase == "" && battle.UpdatesRun != ticks) throw new InvalidOperationException($"clock {battle.UpdatesRun}, wanted {ticks}");
+            if (phase != "" && phaseEvidence == null) throw new InvalidOperationException($"phase {phase} not reached by {ticks}");
             if (_orders.Count == 0) throw new InvalidOperationException("no successful normal order was issued");
 
             var save = SkirmishSave.Capture(battle, $"C157 {revision} map {mapNumber} tick {ticks}", mapNumber, image: true)
@@ -82,6 +89,9 @@ public partial class SaveCompatDriver : Node
                 mode = "write",
                 map = mapNumber,
                 requested_ticks = ticks,
+                saved_tick = battle.UpdatesRun,
+                phase,
+                phase_evidence = phaseEvidence,
                 route = _route.ToArray(),
                 transition_kind = "core Depart/FirstArrival transactions; not on-foot border walking",
                 ai_level = rules.AiLevel,
@@ -95,9 +105,34 @@ public partial class SaveCompatDriver : Node
                 packed_bytes = packed.Length
             };
             File.WriteAllText(output + ".json", JsonSerializer.Serialize(sidecar, JsonOptions));
-            GD.Print($"C157 wrote {output} tick={ticks} image={save.Image.Length} orders={_orders.Count}");
+            GD.Print($"C157 wrote {output} tick={battle.UpdatesRun} image={save.Image.Length} orders={_orders.Count} phase={phase}");
         }
         finally { MapAssets.Current = previousMap; if (_campaignPath != null) File.Delete(_campaignPath); }
+    }
+
+    private static object? ActivePhase(Skirmish battle, string phase, Dictionary<uint, double>? before)
+    {
+        foreach (var a in battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Removed))
+        {
+            bool active = phase switch
+            {
+                "construction" => a.Structure && a.ConstructionRemaining > 0 && before != null
+                    && before.TryGetValue(a.Id, out double was) && a.ConstructionRemaining < was,
+                "forge" => a.Standing && a.ConstructionRemaining <= 0 && a.Smithy && a.Index02 == 12
+                    && ReadByteArray(a, "Forge") is { Length: > 0 } queue && queue[0] == (byte)UpgradeKind.FootAttack
+                    && ReadNumber(a, "ForgeDone") > 0 && battle.SmithyState()[(int)UpgradeKind.FootAttack] == 0,
+                "lesson" => a.Standing && a.ConstructionRemaining <= 0 && ReadNumber(a, "Lesson") == (int)SkillKind.Shields + 1
+                    && ReadNumber(a, "LessonDone") > 0 && ReadNumber(a, "LessonOwner") == a.Record[3]
+                    && battle.SkillState()[(int)SkillKind.Shields] == 0,
+                _ => false
+            };
+            if (active) return new { kind = phase, actor_id = a.Id, file = a.Source.TemplateFile, template = a.Source.TemplateIndex,
+                structure = a.Structure, smithy = a.Smithy, owner = a.Record[3], construction = a.ConstructionRemaining,
+                construction_before = before != null && before.TryGetValue(a.Id, out double remaining) ? remaining : 0,
+                forge_queue = ReadByteArray(a, "Forge"), forge_work = ReadNumber(a, "ForgeDone"),
+                lesson = ReadNumber(a, "Lesson"), lesson_owner = ReadNumber(a, "LessonOwner"), lesson_work = ReadNumber(a, "LessonDone") };
+        }
+        return null;
     }
 
     private Skirmish FreshCampaignWorld(int map)
