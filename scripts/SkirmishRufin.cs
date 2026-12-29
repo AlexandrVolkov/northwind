@@ -66,7 +66,7 @@ public sealed partial class Skirmish
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit(attack, kind, planes, cellX, cellY, width, height, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => battle.StruckRecord(r, struck));
+                r => battle.StruckRecord(r, struck), battle.ExtendedReceiver); // C167
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
         public byte Towards { get; private set; } = 4;

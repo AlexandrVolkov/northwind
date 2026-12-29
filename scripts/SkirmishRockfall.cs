@@ -150,7 +150,7 @@ public sealed partial class Skirmish
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
             if (battle.FindStanding(found.Reference) is { } victim && !victim.Scenery && !IsBird(victim))
             {
-                OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8));
+                OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8), battle.ExtendedReceiver); // C167
                 if (!victim.Alive) battle.Kill(victim);
             }
             return found;
@@ -200,7 +200,7 @@ public sealed partial class Skirmish
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit((byte)eax, (byte)(eax >> 8), bl, (byte)cx, (byte)(cx >> 8), (byte)edx, (byte)(edx >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => battle.StruckRecord(r, struck));
+                r => battle.StruckRecord(r, struck), battle.ExtendedReceiver); // C167
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
         /// <summary>FS:1D = 81D9: the fog opens (<see cref="RevealRecord"/>) and the cells of the footprint in the plane +0D get the reference. The port has them there from the start in the object's own plane; the stone wall writes them in the next one as well (ARMY__03.WRK 429..442), where

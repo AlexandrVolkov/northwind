@@ -4,6 +4,7 @@ namespace Northwind;
 /// <summary>The services of the gates (recorded stubs in tools/verify_gate_motion.py).</summary>
 public interface IGateMotionWorld
 {
+    bool Damage(byte[] record, int amount) => false; // C167: no byte saturation for an extended blocker.
     /// <summary>AC63: the plane check of the place (bl = 2 for raising, 1 for lowering): Free (ZF), else Limit (CF clear: the unit may not go on) with the object in the way.</summary>
     (bool Free, bool Blocked, byte[] Blocker) Place(byte template, byte army, byte mode, uint x, uint y);
     void Occupancy(uint reference);      // 43B0: 0 releases the footprint, the unit's reference registers it
@@ -36,7 +37,7 @@ public static class OriginalGateMotion
             else if (!blocked) return 0x40;
             else
             {
-                r[0x15] = 0x1e; blocker[0x19] = blocker[0x19] >= 0x0a ? (byte)(blocker[0x19] - 0x0a) : (byte)0; return 0;
+                r[0x15] = 0x1e; if (!w.Damage(blocker, 10)) blocker[0x19] = blocker[0x19] >= 0x0a ? (byte)(blocker[0x19] - 0x0a) : (byte)0; return 0; // C167
             }
         }
         if (direction > 0 ? r[0x22] >= limit : r[0x22] == 0) return 0x40;
