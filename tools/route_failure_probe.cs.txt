@@ -9,6 +9,8 @@ using Environment = System.Environment;
 public partial class RouteProbe : Node
 {
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    private readonly List<object> _watched = [];
+    private string _lastWatch = "";
     public override void _Ready()
     {
         try
@@ -57,6 +59,7 @@ public partial class RouteProbe : Node
         int ticks = (int)Math.Ceiling(seconds * battle.Rules.TicksPerSecond);
         for (int n = 0; n < ticks && battle.Outcome == ""; n++)
         {
+            WatchActor(battle);
             if (!met && battle.Elapsed >= 1) { foreach (int s in slots) battle.SendMessage(3, (byte)s, 0); met = true; }
             try { battle.Advance(1 / battle.Rules.TicksPerSecond); }
             catch (InvalidDataException e) when (e.Message == "Native contour search exceeded its operation guard")
@@ -72,7 +75,7 @@ public partial class RouteProbe : Node
     }
     private static object Field(object value, string name) => value.GetType().GetField(name, Private)!.GetValue(value)!;
     private static int Number(object value, string name) => Convert.ToInt32(Field(value, name));
-    private static void Capture(Skirmish battle, int seed, bool calm)
+    private void Capture(Skirmish battle, int seed, bool calm)
     {
         var search = (OriginalRouteSearch)Field(battle, "_search");
         var motion = (SkirmishMotionWorld)Field(battle, "_motionWorld");
@@ -91,10 +94,69 @@ public partial class RouteProbe : Node
             target = new[] { Number(search, "_targetX"), Number(search, "_targetY") }, windowed = true,
             operations = Number(search, "_operations"), contour_position = new[] { Number(search, "_x"), Number(search, "_y") },
             actor = new { actor.Id, owner = actor.Record[3], actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Source.TemplateName,
-                cell = new[] { actor.Cell.X, actor.Cell.Y }, record = Convert.ToHexStringLower(actor.Record) },
+                cell = new[] { actor.Cell.X, actor.Cell.Y }, record = Convert.ToHexStringLower(actor.Record),
+                born_position = new[] { actor.Source.RawX, actor.Source.RawY } },
+            watched_actor = _watched,
+            admission_details = AdmissionDetails(battle, actor, search),
             admission = Convert.ToBase64String(grid), admission_sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(grid)),
             note = "Capture of the failed SearchPath callback; no changed admission, guard, actor record or position"
         };
         File.WriteAllText(output, JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
+    }
+    private void WatchActor(Skirmish battle)
+    {
+        uint id = uint.Parse(Environment.GetEnvironmentVariable("PROBE_WATCH") ?? "1048873");
+        var actor = battle.Actors.FirstOrDefault(a => a.Id == id);
+        if (actor == null || !battle.Inside(actor.Cell)) return;
+        uint map = battle.Map.Cells[actor.Cell.Y * battle.Map.Width + actor.Cell.X];
+        string state = $"{actor.Position}:{map}:{actor.Record[0x17]}:{actor.Record[0x2d]}";
+        if (state == _lastWatch) return;
+        _lastWatch = state;
+        _watched.Add(new { tick = battle.UpdatesRun, elapsed = battle.Elapsed,
+            cell = new[] { actor.Cell.X, actor.Cell.Y }, position = new[] { actor.Position.X, actor.Position.Y },
+            born_position = new[] { actor.Source.RawX, actor.Source.RawY }, map,
+            forest = battle.InForestCell(actor.Cell), admission = battle.StepAdmission(actor, actor.Cell),
+            record = Convert.ToHexStringLower(actor.Record) });
+    }
+    private static object AdmissionDetails(Skirmish battle, SkirmishActor actor, OriginalRouteSearch search)
+    {
+        byte[] properties = (byte[])Field(battle, "_properties");
+        var resolve = (Func<uint, MovementObject>)Field(battle, "_resolveMovement");
+        var fireStops = typeof(Skirmish).GetMethod("FireStops", Private)!;
+        var stepMask = typeof(Skirmish).GetMethod("StepMask", Private)!;
+        var cells = new HashSet<Vector2I>();
+        foreach (var centre in new[] { actor.Cell,
+            new Vector2I(Number(search, "_x"), Number(search, "_y")),
+            new Vector2I(Number(search, "_targetX"), Number(search, "_targetY")) })
+            for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++)
+                if (battle.Inside(centre + new Vector2I(x, y))) cells.Add(centre + new Vector2I(x, y));
+        var references = new HashSet<uint>();
+        int area = battle.Map.Width * battle.Map.Height;
+        var details = cells.OrderBy(c => c.Y).ThenBy(c => c.X).Select(cell => {
+            int index = cell.Y * battle.Map.Width + cell.X;
+            uint map = battle.Map.Cells[index];
+            uint[] occupied = Enumerable.Range(0, 3).Select(layer => battle.Occupancy.Cells[layer * area + index]).ToArray();
+            foreach (uint reference in occupied) if (reference != 0) references.Add(reference);
+            byte left = (byte)(cell.X - actor.Parameters[3] / 2), top = (byte)(cell.Y - actor.Parameters[4] / 2);
+            uint mask = (uint)stepMask.Invoke(battle, [actor, battle.Diplomacy.Hostile[actor.Record[3]], (int)left, (int)top])!;
+            var here = new Vector2I((int)(BitConverter.ToUInt32(actor.Record, 4) >> 5), (int)(BitConverter.ToUInt32(actor.Record, 8) >> 5));
+            var directions = new[] { new Vector2I(0,-1), new Vector2I(1,-1), new Vector2I(1,0), new Vector2I(1,1),
+                new Vector2I(0,1), new Vector2I(-1,1), new Vector2I(-1,0), new Vector2I(-1,-1) };
+            int step = Array.IndexOf(directions, (cell - here).Sign());
+            var probe = OriginalMovementAdmission.ProbeArea(battle.Occupancy.Width, battle.Occupancy.Height,
+                battle.Map.Cells, properties, battle.Occupancy.Cells, actor.Parameters, actor.Record[0x0d],
+                left, top, (byte)Math.Max(0, step), mask, resolve, actor.Id);
+            return new { cell = new[] { cell.X, cell.Y }, map, property = Convert.ToHexStringLower(properties.AsSpan((int)(map & 65535) * 8, 8)),
+                occupied, mask, direction = Math.Max(0, step), burns = battle.Burns(cell),
+                fire_stops = (bool)fireStops.Invoke(battle, [actor, cell])!,
+                admission = battle.StepAdmission(actor, cell), probe_code = probe.Code, hard_object = probe.HardObject };
+        }).ToArray();
+        var objects = references.OrderBy(r => r).Select(reference => {
+            var obj = resolve(reference);
+            return new { reference, record = Convert.ToHexStringLower(obj.Record), template = Convert.ToHexStringLower(obj.Template) };
+        }).ToArray();
+        return new { original_brain = battle.OriginalBrain, parameters = Convert.ToHexStringLower(actor.Parameters),
+            position = new[] { actor.Position.X, actor.Position.Y }, cells = details, objects,
+            note = "Read-only local terrain, occupancy, actual admission and direct ProbeArea; no occupancy footprint is removed" };
     }
 }

@@ -1,0 +1,1904 @@
+{
+  "schema": 1,
+  "captured": {
+    "schema": 1,
+    "seed": 10,
+    "calm": false,
+    "map": 1,
+    "tick": 14367,
+    "elapsed": 789.1687034852139,
+    "width": 128,
+    "height": 128,
+    "footprint": [
+      1,
+      1
+    ],
+    "start": [
+      121,
+      66
+    ],
+    "target": [
+      120,
+      69
+    ],
+    "windowed": true,
+    "operations": 1000001,
+    "contour_position": [
+      121,
+      67
+    ],
+    "actor": {
+      "Id": 1048873,
+      "owner": 7,
+      "TemplateFile": "ARMY__05.DAT",
+      "TemplateIndex": 3,
+      "TemplateName": "Медведь",
+      "cell": [
+        121,
+        66
+      ],
+      "record": "041d0107300f00005008000000010307310000000211001800000f00f5001000ff007845012d0000ffffffff0022050400",
+      "born_position": [
+        3920,
+        2096
+      ]
+    },
+    "watched_actor": [
+      {
+        "tick": 14337,
+        "elapsed": 787.466014884988,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3920,
+          2096
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04e60007500f000030080000000103073100000000000000001e1e0000000000ff00000000000000ffffffff0000e70100"
+      },
+      {
+        "tick": 14341,
+        "elapsed": 787.6857166398559,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3920,
+          2096
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04e60007500f00003008000000010307310000000211001f00191e00f6001000ff00784100000000ffffffff0020eb0300"
+      },
+      {
+        "tick": 14342,
+        "elapsed": 787.7406420785728,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3920,
+          2096
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04330107500f00003008000000010307310000000000001f00191900f6001000ff003d43032f000081c201002022ec0300"
+      },
+      {
+        "tick": 14343,
+        "elapsed": 787.7955675172898,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3920,
+          2096
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04280107500f00003008000000010307310000000000001f00191900f6001000ff004838032e0000ffffffff2002ed0300"
+      },
+      {
+        "tick": 14344,
+        "elapsed": 787.8504929560067,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3920,
+          2096
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "041d0107500f00003008000000010307310000000000001800191900f6001000ff006916032d0000ffffffff2002ee0300"
+      },
+      {
+        "tick": 14345,
+        "elapsed": 787.9054183947237,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3919,
+          2097
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "041e01074f0f00003108000000010307310000000000001800191900f6001000ff006916042d8601ffffffff1f02ef0300"
+      },
+      {
+        "tick": 14346,
+        "elapsed": 787.9603438334407,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3917,
+          2099
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "041f01074d0f00003308000000010307310000005000001800191900f6001000ff006916042d0602ffffffff1d02f00300"
+      },
+      {
+        "tick": 14347,
+        "elapsed": 788.0152692721576,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3916,
+          2100
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "042001074c0f00003408000000010307310000000200001800191900f6001000ff006916042d8603ffffffff1c02f10300"
+      },
+      {
+        "tick": 14348,
+        "elapsed": 788.0701947108746,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3914,
+          2102
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "042101074a0f00003608000000010307310000000211001800191900f6001000ff006916042d0604ffffffff1a02f20300"
+      },
+      {
+        "tick": 14349,
+        "elapsed": 788.1251201495916,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3913,
+          2103
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04220107490f00003708000000010307310000000211001f00141900f6001000ff006916042d8605ffffffff1902f30300"
+      },
+      {
+        "tick": 14350,
+        "elapsed": 788.1800455883085,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3911,
+          2105
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04230107470f00003908000000010307310000000000001f00141400f6001000ff005463042d0606ffffffff1722f40300"
+      },
+      {
+        "tick": 14351,
+        "elapsed": 788.2349710270255,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3910,
+          2106
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04240107460f00003a08000000010307310000000000001f00141400f6001000ff005b2e042d8607ffffffff1602f50300"
+      },
+      {
+        "tick": 14352,
+        "elapsed": 788.2898964657425,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3908,
+          2108
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04250107440f00003c08000000010307310000000000001800141400f6001000ff002a01042d0608ffffffff1402f60300"
+      },
+      {
+        "tick": 14353,
+        "elapsed": 788.3448219044594,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3907,
+          2109
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04260107430f00003d08000000010307310000000000001800141400f6001000ff002a01042d8609ffffffff1302f70300"
+      },
+      {
+        "tick": 14354,
+        "elapsed": 788.3997473431764,
+        "cell": [
+          122,
+          65
+        ],
+        "position": [
+          3905,
+          2111
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 185,
+        "forest": true,
+        "admission": 0,
+        "record": "04270107410f00003f08000000010307310000005000001f000f1400f6001000ff002a01042d060affffffff1102f80300"
+      },
+      {
+        "tick": 14355,
+        "elapsed": 788.4546727818934,
+        "cell": [
+          122,
+          66
+        ],
+        "position": [
+          3904,
+          2112
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 192,
+        "forest": true,
+        "admission": 255,
+        "record": "041e0107400f00004008000000010307310000000200001f000f0f00f6001000ff00472d042d8601ffffffff1002f90300"
+      },
+      {
+        "tick": 14356,
+        "elapsed": 788.5095982206103,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3902,
+          2114
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "041f01073e0f00004208000000010307310000000211001f000f0f00f6001000ff003850042d0602ffffffff0e22fa0300"
+      },
+      {
+        "tick": 14357,
+        "elapsed": 788.5645236593273,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3901,
+          2115
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "042001073d0f00004308000000010307310000000000001f000f0f00f6001000ff001952042d8603ffffffff0d22fb0400"
+      },
+      {
+        "tick": 14358,
+        "elapsed": 788.6194490980442,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3899,
+          2117
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "042101073b0f00004508000000010307310000000000001f000f0f00f6001000ff007c36042d0604ffffffff0b02fc0400"
+      },
+      {
+        "tick": 14359,
+        "elapsed": 788.6743745367612,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3898,
+          2118
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "042201073a0f00004608000000010307310000000000001f000f0f0000000000ff004c2a042d8605ffffffff0a02fd0400"
+      },
+      {
+        "tick": 14360,
+        "elapsed": 788.7292999754782,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3896,
+          2120
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "04230107380f000048080000000103073100000000000018000f0f0000000000ff001762042d0606ffffffff0802fe0400"
+      },
+      {
+        "tick": 14361,
+        "elapsed": 788.7842254141951,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3895,
+          2121
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "04240107370f000049080000000103073100000000000018000f0f0000000000ff001762042d8607ffffffff0702ff0400"
+      },
+      {
+        "tick": 14362,
+        "elapsed": 788.8391508529121,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3893,
+          2123
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "04250107350f00004b080000000103073100000050000018000f0f00f5001000ff001762042d0608ffffffff0502000400"
+      },
+      {
+        "tick": 14363,
+        "elapsed": 788.8940762916291,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3892,
+          2124
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "04260107340f00004c080000000103073100000002000018000f0f00f5001000ff001762042d8609ffffffff0402010400"
+      },
+      {
+        "tick": 14364,
+        "elapsed": 788.949001730346,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3890,
+          2126
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 191,
+        "forest": true,
+        "admission": 0,
+        "record": "04270107320f00004e080000000103073100000002110018000f0f00f5001000ff001762042d060affffffff0202020400"
+      },
+      {
+        "tick": 14365,
+        "elapsed": 789.003927169063,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3889,
+          2127
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 286,
+        "forest": false,
+        "admission": 255,
+        "record": "041e0107310f00004f080000000103073100000002110018000f0f00f5001000ff001762042d8601ffffffff0102030400"
+      },
+      {
+        "tick": 14366,
+        "elapsed": 789.05885260778,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3888,
+          2128
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 286,
+        "forest": false,
+        "admission": 255,
+        "record": "041f0107300f000050080000000103073100000002110018000f0f00f5001000ff001762012d0602ffffffff0002040400"
+      },
+      {
+        "tick": 14367,
+        "elapsed": 789.1137780464969,
+        "cell": [
+          121,
+          66
+        ],
+        "position": [
+          3888,
+          2128
+        ],
+        "born_position": [
+          3920,
+          2096
+        ],
+        "map": 286,
+        "forest": false,
+        "admission": 255,
+        "record": "041d0107300f000050080000000103073100000002110018000f0f00f5001000ff007845002d0600ffffffff0020050400"
+      }
+    ],
+    "admission_details": {
+      "original_brain": true,
+      "parameters": "312820010100006f01000001009a010000000102008701000001020300730100000203000000000000000000000000000000000000000000000000a80100000d0400480002140003e6000b0701010600000000ffffffff03000600000000000000e719e7190019190019e719e700e7e7a205010002052801000000000000000000000000000000000000000000000000000000000000000000000000000000000000ff0400000005000000",
+      "position": [
+        3888,
+        2128
+      ],
+      "cells": [
+        {
+          "cell": [
+            119,
+            64
+          ],
+          "map": 297,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 7,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            64
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 7,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            121,
+            64
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 0,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            64
+          ],
+          "map": 191,
+          "property": "0100464400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 1,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 0,
+          "probe_code": 0,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            123,
+            64
+          ],
+          "map": 193,
+          "property": "0100644400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 1,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 0,
+          "probe_code": 0,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            119,
+            65
+          ],
+          "map": 230,
+          "property": "1108666600000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 7,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 0,
+          "probe_code": 0,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            65
+          ],
+          "map": 292,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 7,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            121,
+            65
+          ],
+          "map": 289,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 0,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            65
+          ],
+          "map": 201,
+          "property": "1001444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 1,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            123,
+            65
+          ],
+          "map": 186,
+          "property": "0100444600000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 1,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 0,
+          "probe_code": 0,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            119,
+            66
+          ],
+          "map": 288,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 6,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            66
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 6,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            121,
+            66
+          ],
+          "map": 286,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            1048873,
+            0
+          ],
+          "mask": 0,
+          "direction": 0,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            66
+          ],
+          "map": 286,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 2,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            123,
+            66
+          ],
+          "map": 189,
+          "property": "0100464600000000",
+          "occupied": [
+            0,
+            1048591,
+            0
+          ],
+          "mask": 0,
+          "direction": 2,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": true
+        },
+        {
+          "cell": [
+            118,
+            67
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            119,
+            67
+          ],
+          "map": 292,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            67
+          ],
+          "map": 291,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            121,
+            67
+          ],
+          "map": 230,
+          "property": "1108666600000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 4,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 0,
+          "probe_code": 0,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            67
+          ],
+          "map": 289,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            123,
+            67
+          ],
+          "map": 191,
+          "property": "0100464400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 0,
+          "probe_code": 0,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            118,
+            68
+          ],
+          "map": 291,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            119,
+            68
+          ],
+          "map": 289,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            68
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            121,
+            68
+          ],
+          "map": 289,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 4,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            68
+          ],
+          "map": 286,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            123,
+            68
+          ],
+          "map": 287,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            118,
+            69
+          ],
+          "map": 298,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            119,
+            69
+          ],
+          "map": 287,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            69
+          ],
+          "map": 292,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            1048821,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": true
+        },
+        {
+          "cell": [
+            121,
+            69
+          ],
+          "map": 291,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 4,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            69
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            123,
+            69
+          ],
+          "map": 201,
+          "property": "1001444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            118,
+            70
+          ],
+          "map": 136,
+          "property": "0008444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            119,
+            70
+          ],
+          "map": 297,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            70
+          ],
+          "map": 289,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            121,
+            70
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 4,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            70
+          ],
+          "map": 297,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            118,
+            71
+          ],
+          "map": 50,
+          "property": "0009444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            119,
+            71
+          ],
+          "map": 289,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            120,
+            71
+          ],
+          "map": 290,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 5,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            121,
+            71
+          ],
+          "map": 292,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 4,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        },
+        {
+          "cell": [
+            122,
+            71
+          ],
+          "map": 286,
+          "property": "00f0444400000000",
+          "occupied": [
+            0,
+            0,
+            0
+          ],
+          "mask": 0,
+          "direction": 3,
+          "burns": false,
+          "fire_stops": false,
+          "admission": 255,
+          "probe_code": 255,
+          "hard_object": false
+        }
+      ],
+      "objects": [
+        {
+          "reference": 1048591,
+          "record": "04040107680f00005008000000010307310000000000201800141400f5001000ff00711504128708ffffffff0802060500",
+          "template": "312820010100006f01000001009a010000000102008701000001020300730100000203000000000000000000000000000000000000000000000000a80100000d0400480002140003e6000b0701010600000000ffffffff03000600000000000000e719e7190019190019e719e700e7e7a205010002052801000000000000000000000000000000000000000000000000000000000000000000000000000000000000ff0400000005000000"
+        },
+        {
+          "reference": 1048821,
+          "record": "01530004120f0000b20800000001000f3100000002001600000a0afe29011000ff007940043f08010100010002026a0400",
+          "template": "313e3e01010000920f00000100341000000001020021100000010203003210000002030400e3100000060600000000000000000000000000000000000000000900180000000a000305000b0701010607070a0a01010101020804000707000a0a00e719e719fd19190014e719e7fde7e7800501000204140100000000000000000000000028000000010000000000000000000000010000000000000003000a000000900100000002000000"
+        },
+        {
+          "reference": 1048873,
+          "record": "041d0107300f00005008000000010307310000000211001800000f00f5001000ff007845012d0000ffffffff0022050400",
+          "template": "312820010100006f01000001009a010000000102008701000001020300730100000203000000000000000000000000000000000000000000000000a80100000d0400480002140003e6000b0701010600000000ffffffff03000600000000000000e719e7190019190019e719e700e7e7a205010002052801000000000000000000000000000000000000000000000000000000000000000000000000000000000000ff0400000005000000"
+        }
+      ],
+      "note": "Read-only local terrain, occupancy, actual admission and direct ProbeArea; no occupancy footprint is removed"
+    },
+    "admission": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAEBAQEBAQEAAAAAAAAAAAEBAQEBAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAEBAQEBAQAAAAAAAAAAAQEBAQEAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAQEBAQEBAQEBAQEBAQEBAQABAQAAAAEBAQEBAQEAAAEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAQEBAAAAAAAAAAAAAQEBAAEAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAEBAQEBAQEBAQEBAQEAAAABAQEAAQABAQEBAAAAAQEBAQEBAQEAAQEBAQEBAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAABAQEBAQEBAQEBAQEAAQEAAAAAAAAAAAABAQEBAQEBAQEBAQABAQEBAQABAQEBAQABAQAAAAEBAQEBAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAQEBAQEAAQEBAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAQEBAQEBAAEBAQEAAAEBAAAAAAAAAQABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAQEAAAAAAAEBAQAAAQEBAQEBAQEBAQEAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAABAQEBAQAAAQEBAQEBAAAAAAAAAAAAAQEBAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAQEAAAEBAAAAAQEBAQEBAQEBAQAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAEBAQEAAAABAQEBAQEAAAAAAAAAAAABAQEBAQAAAQAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAABAQAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAQEBAQEAAAEBAQEBAAAAAAAAAAAAAAABAQEAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAEBAQEBAQEBAAAAAAAAAAAAAQEBAQEAAQEAAAABAQEAAQEBAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQAAAQEBAQEAAQEBAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAEBAQEAAQEBAQEBAQEBAAAAAAABAQEBAQEBAQEBAQEAAAEBAQABAQEAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAQEBAQEBAQEBAQABAQEAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQABAQEBAQEBAQEAAAAAAQEBAQEBAQEBAQEBAQEAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAQEBAQEBAQEBAQEBAAEBAQABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAAEBAQAAAAAAAQEBAQEBAQEBAQEBAQABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEAAQEAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAQEBAQEAAQEBAAABAQEAAQEBAQEBAQEBAQEAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQABAQAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEAAAABAAAAAAEBAQABAQEBAQEBAQEBAQABAQEAAQEAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEAAAEBAAAAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAAAAAEBAAAAAAEBAQEBAQEAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAQEAAQEBAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQABAQAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEBAQABAAAAAAAAAAAAAAAAAAAAAQEBAQABAQEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAQAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAQEBAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEAAQEBAQEBAQEBAAABAQEBAQEAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAEBAAAAAAAAAAEBAQEBAQEBAQEBAQEAAQEAAQEBAQEBAQEAAAEBAQEBAQABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAQEBAAAAAAAAAQEBAQEBAQEBAAEBAQABAQEBAQEBAQEBAQAAAQEBAQEBAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAQEAAAABAQAAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAEBAQEBAQEBAAABAQABAQAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQEBAQEAAAAAAAABAQAAAAEBAAAAAAAAAAEBAQEBAQEBAQEAAAAAAQEAAQEBAQEBAQEBAAEBAQEAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQABAQABAQAAAQEBAQEBAQEAAQEBAQAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAAEBAAAAAAAAAQEAAQEBAQABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEAAQEBAQAAAAABAQAAAQEBAAEBAQEAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAAAAAAAAAAABAQEAAQABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEBAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAEBAQEBAQEAAAEBAQAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAQABAQAAAAAAAAAAAAABAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAABAQEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAABAAEBAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAQEAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQABAQAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQABAQEBAQEBAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAEBAQEBAQEBAQEBAAEAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAEBAQEBAQEBAQAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAQEBAQABAQEBAQAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQABAQEBAQAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAQEBAQEBAQEBAQABAQEBAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAABAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAEBAQEAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAAABAQEAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAQEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAABAAABAQEAAQEBAAAAAAAAAAAAAAAAAAAAAAABAQAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAABAQEAAAAAAQEBAQEBAAEBAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAABAQEBAQEBAAEBAQAAAAAAAAAAAAAAAAEBAQEBAQEBAQEAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQABAQEBAQAAAQEAAQEBAQAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAEBAQEBAQEBAQAAAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAEAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAABAQEBAAAAAAEBAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAABAQAAAAAAAQEAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQAAAQAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEBAQEAAQAAAAAAAAABAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAABAAAAAAABAQAAAAAAAAAAAQEAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAQEBAAEBAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAEBAQEBAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAEBAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAABAQAAAQEAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAEBAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAEBAQAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAABAQEAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAABAQEBAQEBAAAAAAABAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAEBAQEBAQEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAEAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAQEBAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAABAQEAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAQEBAQAAAAAAAAEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAEBAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAQEBAQEBAQAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAABAQEBAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAQAAAAEBAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAAAAQEBAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAABAQEAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAQEAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAEBAAEBAQEBAQEAAAAAAAAAAAAAAQEAAQEAAQEBAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAABAQEBAQABAQEBAAEBAQAAAAAAAAABAQAAAAAAAAAAAAAAAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAQEBAAEBAQEAAQEAAAAAAAAAAAABAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAAEBAQAAAAAAAAAAAQEBAQAAAQEBAQAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAQEBAQEBAQEBAQAAAAAAAAAAAAEBAQEBAAABAQEBAQAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEAAAABAQEBAQEBAQEAAAEBAQEBAAABAQEAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEAAQEBAQEBAQEBAAAAAQEBAQAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAABAQEBAQAAAAAAAQEBAAAAAQEBAQEBAQEBAQEBAAEBAQEAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQABAQAAAAAAAAAAAQEBAQEBAQEBAAAAAAEBAQABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAEBAQEBAQEBAQAAAAAAAQEAAAEBAQEBAQEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAEBAAEBAQEBAQEAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAQEBAQEBAQABAQAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAEBAQEBAQEAAAAAAAABAQEBAQEBAAAAAAAAAAEAAAABAQEBAQEBAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAEBAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAABAQEAAQEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAQEBAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAQEBAQEBAQEBAQEBAQEBAQABAQEBAQEBAQEAAAEBAQEAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAEBAAABAQABAQEBAQEBAQEBAQEBAQEBAQABAQEBAQEBAAAAAQEBAQEBAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAABAQAAAAAAAAEBAQEAAAEBAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQABAQEBAQEBAQEBAQAAAQAAAAAAAAAAAAAAAAAAAAAAAQEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAEBAAAAAAAAAAABAQAAAAAAAQEBAQEAAQEBAQEBAQEBAQEBAQEBAAEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAQAAAAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAAAAAAAAAAAEBAAAAAAAAAAEBAAEBAQEBAQEBAQEBAQEBAQEAAQEBAQEBAQEBAQABAQEAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAQEBAAEBAAAAAAAAAAAAAAAAAAEBAAAAAQEBAQEBAQEBAQEBAQEBAQABAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAQEAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAQEAAAAAAQEBAAEBAQEAAQEBAQEAAAEBAQEBAQEAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAAABAQEAAAEBAQAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQAAAQEBAQABAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAQEAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAABAQABAQEBAQEBAAABAQEBAQEBAQEAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAQEBAQEBAQEBAQEBAQEAAQEAAQEAAAAAAAEBAAEBAQEBAQEBAQEAAAEAAAEBAQEBAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAAEBAAEBAQABAQEBAQABAQEBAQAAAAAAAQEBAQEBAQEBAQEBAQAAAAAAAAEBAQEAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQABAQAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAEBAQEAAAAAAAAAAAEBAQAAAAABAQEBAAAAAAABAQEAAAAAAQEAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+    "admission_sha256": "b740a14c619c6fff980542cd658ef30442c70d56e2a3b7a8a62a8eb84c50051b",
+    "note": "Capture of the failed SearchPath callback; no changed admission, guard, actor record or position"
+  },
+  "x86": {
+    "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "cells": [
+      {
+        "cell": [
+          119,
+          64
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          120,
+          64
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          64
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          122,
+          64
+        ],
+        "code": 0,
+        "hard_object": false,
+        "allowed": true
+      },
+      {
+        "cell": [
+          123,
+          64
+        ],
+        "code": 0,
+        "hard_object": false,
+        "allowed": true
+      },
+      {
+        "cell": [
+          119,
+          65
+        ],
+        "code": 0,
+        "hard_object": false,
+        "allowed": true
+      },
+      {
+        "cell": [
+          120,
+          65
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          65
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          122,
+          65
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          123,
+          65
+        ],
+        "code": 0,
+        "hard_object": false,
+        "allowed": true
+      },
+      {
+        "cell": [
+          119,
+          66
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          120,
+          66
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          66
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          122,
+          66
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          123,
+          66
+        ],
+        "code": 255,
+        "hard_object": true,
+        "allowed": false
+      },
+      {
+        "cell": [
+          118,
+          67
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          119,
+          67
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          120,
+          67
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          67
+        ],
+        "code": 0,
+        "hard_object": false,
+        "allowed": true
+      },
+      {
+        "cell": [
+          122,
+          67
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          123,
+          67
+        ],
+        "code": 0,
+        "hard_object": false,
+        "allowed": true
+      },
+      {
+        "cell": [
+          118,
+          68
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          119,
+          68
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          120,
+          68
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          68
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          122,
+          68
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          123,
+          68
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          118,
+          69
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          119,
+          69
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          120,
+          69
+        ],
+        "code": 255,
+        "hard_object": true,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          69
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          122,
+          69
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          123,
+          69
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          118,
+          70
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          119,
+          70
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          120,
+          70
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          70
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          122,
+          70
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          118,
+          71
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          119,
+          71
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          120,
+          71
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          121,
+          71
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      },
+      {
+        "cell": [
+          122,
+          71
+        ],
+        "code": 255,
+        "hard_object": false,
+        "allowed": false
+      }
+    ],
+    "scope": "original 7D4C on captured local terrain/occupants; relocated references; self ignored; fire gate is outside this kernel"
+  },
+  "game_binary_sha256": "2e7d29df86f52385f21d3a4a5a6be02e24ed652dddbf0284c0839a5ce1ae3982",
+  "driver_sha256": "f411d4bdc91d09188b048add3b7a392d9e9392f23eab7389f428ee4f5314cf13",
+  "data_sha256": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+  "initial_start": {
+    "cell": [
+      121,
+      66
+    ],
+    "map": 191,
+    "property": "0100464400000000"
+  }
+}
