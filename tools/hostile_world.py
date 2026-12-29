@@ -48,7 +48,7 @@ def main():
         [int(n) for n in value.split(",")] for value in (args.maps, args.profiles, args.policies)
     )
     if (
-        not set(maps) <= {1, 7, 9}
+        not set(maps) <= set(range(1, 11))
         or not set(profiles) <= {0, 1, 2}
         or not set(policies) <= {0, 1}
         or any(len(values) != len(set(values)) for values in (maps, profiles, policies))
@@ -59,7 +59,7 @@ def main():
         or args.timeout < 1
         or args.max_legs < 0
     ):
-        parser.error("invalid scenario or budget; intermediate maps await a real arrival")
+        parser.error("invalid scenario or budget")
     engine = subprocess.check_output([args.godot, "--version"], text=True, timeout=30).strip()
     if not engine.startswith("4.7.2.") or "mono" not in engine:
         parser.error("Godot 4.7.2 .NET editor required")
@@ -74,8 +74,23 @@ def main():
         engine=engine,
         binary_sha256=binary,
         data_sha256=data,
-        commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        launch_checkout_revision=subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip(),
+        trace_sources={
+            str(path.relative_to(args.project)): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (
+                args.project / "tests/RemakeHostileWorldChecks.cs",
+                args.project / "tests/RemakeHostileCampaignSetup.cs",
+                args.project / "tests/RemakeWorldSetup.cs",
+                args.project / "tests/TestRunner.cs",
+            )
+            if path.exists()
+        },
     )
+    provenance = args.project / "input-provenance.json"
+    if provenance.exists():
+        manifest["frozen_project"] = json.loads(provenance.read_text())
     manifest["project"] = str(args.project)
     batch_id = time.time_ns()
     (folder / f"batch-{batch_id}.json").write_text(json.dumps(manifest, indent=2) + "\n")

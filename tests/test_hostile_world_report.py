@@ -32,6 +32,34 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_real_arrivals_cover_ten_maps_without_resetting_their_clocks(self):
+        folder = Path(__file__).resolve().parent / "fixtures/hostile-world/arrivals1141"
+        proof = json.loads((folder / "inputs.json").read_text())
+        rows = []
+        for name, digest in proof["logs"].items():
+            log = read_log(folder / name)
+            self.assertEqual(hashlib.sha256(log.encode()).hexdigest(), digest)
+            rows.extend(summarize(log, require_pairs=False))
+        self.assertEqual(
+            {(r["map"], r["profile"]) for r in rows}, {(m, p) for m in range(1, 11) for p in range(3)}
+        )
+        self.assertEqual(len(rows), 30)
+        for row in rows:
+            self.assertEqual(row["route"][-1], row["map"])
+            if row["map"] not in (1, 7, 9):
+                self.assertEqual(row["start_tick"], 3)
+                self.assertEqual(row["arrival_steps"], 5)
+                self.assertAlmostEqual(row["start_time"], 3 / row["rate"])
+            if row["map"] == 10:
+                self.assertFalse(row["complete"])
+                self.assertIn("предводитель погиб", row["outcome"])
+            else:
+                self.assertTrue(row["complete"])
+        self.assertEqual(
+            {(r["map"], r["profile"]) for r in rows if r["findings"]},
+            {(m, p) for m in (5, 8) for p in (1, 2)},
+        )
+
     def test_real_natural_contact_leg_did_not_start_the_peace_clock(self):
         folder = Path(__file__).resolve().parent / "fixtures/hostile-world"
         proof = json.loads((folder / "first-natural.inputs.json").read_text())
@@ -74,6 +102,56 @@ class HostileReportTests(unittest.TestCase):
         self.assertEqual(rows[1]["findings"], [{"kind": "war-not-observed-by-end", "slot": 3}])
         self.assertIsNone(rows[1]["countries"][0]["first_war"])
 
+    def test_arrival_clock_uses_a_full_budget_after_the_recorded_start(self):
+        lines = leg(True).splitlines()
+        for i, line in enumerate(lines):
+            if not line.startswith("C160 "):
+                continue
+            event = json.loads(line[5:])
+            event["tick"] += 5
+            event["time"] += 5 / 18.2065
+            if event["kind"] == "relation":
+                event["data"]["since"] += 5 / 18.2065
+                event["data"]["deadline"] += 5 / 18.2065
+            lines[i] = "C160 " + json.dumps(event)
+        row = summarize("\n".join(lines) + "\n", require_pairs=False)[0]
+        self.assertEqual(row["start_tick"], 5)
+        self.assertAlmostEqual(row["duration"], math.ceil(10 * 18.2065) / 18.2065)
+        self.assertEqual(row["ticks"], math.ceil(10 * 18.2065))
+
+    def test_intermediate_map_requires_a_real_arrival_route(self):
+        lines = leg(True).splitlines()
+        for i, line in enumerate(lines):
+            if not line.startswith("C160 "):
+                continue
+            event = json.loads(line[5:])
+            event["map"] = 2
+            if event["kind"] == "start":
+                event["data"].update(
+                    map_level=2,
+                    peace=1680,
+                    route=[1, 2],
+                    arrival_steps=5,
+                    arrival_clock=dict(Time=0, Wind=0, Running=0, Objects=0),
+                )
+            if event["kind"] == "relation":
+                event["data"]["deadline"] -= 120
+            lines[i] = "C160 " + json.dumps(event)
+        log = "\n".join(lines) + "\n"
+        row = summarize(log, require_pairs=False)[0]
+        self.assertEqual(row["route"], [1, 2])
+        self.assertEqual(row["castle_status"], "none-idle-arrival")
+        for bad in (
+            log.replace('"route": [1, 2]', '"route": [1, 3]'),
+            log.replace('"route": [1, 2]', '"route": null'),
+            log.replace('"arrival_steps": 5', '"arrival_steps": 0'),
+            log.replace(
+                '"arrival_clock": {"Time": 0, "Wind": 0, "Running": 0, "Objects": 0}', '"arrival_clock": null'
+            ),
+        ):
+            with self.subTest(bad=bad[:90]), self.assertRaises(ValueError):
+                summarize(bad, require_pairs=False)
+
     def test_early_allowed_war_is_retained_as_a_finding(self):
         row = summarize(leg(True, premature=True), require_pairs=False)[0]
         self.assertEqual(row["findings"][0]["kind"], "premature-allowed-attempt")
@@ -99,7 +177,12 @@ class HostileReportTests(unittest.TestCase):
         self.assertEqual(row["findings"][0]["kind"], "war-before-observed-deadline")
 
     def test_unpaired_duplicate_and_failed_process_are_rejected(self):
-        for log in (leg(True), leg(True) + leg(True), leg(False) + leg(True).replace("exit=0", "exit=1")):
+        for log in (
+            leg(True),
+            leg(True) + leg(True),
+            leg(False) + leg(True).replace("exit=0", "exit=1"),
+            leg(False).replace("exit=0", "exit=1") + leg(True),
+        ):
             with self.subTest(log=log[-50:]), self.assertRaises(ValueError):
                 summarize(log)
 

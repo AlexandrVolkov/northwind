@@ -14,6 +14,8 @@ FIELDS = ("map", "seed", "profile", "hostile", "meet", "seconds")
 def summarize(log, require_pairs=True):
     if not log.endswith("exit=0\n") or "C# remake-hostile-world: PASS (" not in log:
         raise ValueError("native collection did not finish cleanly")
+    if any(line.startswith("exit=") and line != "exit=0" for line in log.splitlines()):
+        raise ValueError("failed process inside combined collection")
     if any(line.startswith("ERROR:") for line in log.splitlines()):
         raise ValueError("engine error in collection")
     cases = {}
@@ -33,7 +35,9 @@ def summarize(log, require_pairs=True):
         ends = [e for e in events if e["kind"] == "end"]
         if len(starts) != 1 or len(ends) != 1 or events[0] != starts[0] or events[-1] != ends[0]:
             raise ValueError("missing or duplicate collection boundaries")
-        start, end = starts[0]["data"], ends[0]
+        initial, end = starts[0], ends[0]
+        start = initial["data"]
+        began_tick, began_time = initial["tick"], initial["time"]
         rate = start["rate"]
         if rate not in DOCUMENTED_RATES:
             raise ValueError("undocumented world rate")
@@ -41,23 +45,58 @@ def summarize(log, require_pairs=True):
             raise ValueError("missing full policy")
         if start["peace"] != 60 * (32 - 2 * max(1, start["map_level"])):
             raise ValueError("wrong peace period")
+        route = start.get("route")
+        if route is not None:
+            if (
+                not isinstance(route, list)
+                or not route
+                or route[0] != (key[0] if key[0] in (7, 9) else 1)
+                or route[-1] != key[0]
+                or any(type(m) is not int or not 1 <= m <= 10 for m in route)
+                or start["map_level"] != min(10, len(route))
+                or start.get("arrival_steps") != (5 if len(route) > 1 else 0)
+                or (len(route) > 1 and not isinstance(start.get("arrival_clock"), dict))
+            ):
+                raise ValueError("invalid campaign arrival provenance")
+        elif key[0] not in (1, 7, 9):
+            raise ValueError("intermediate map without campaign arrival provenance")
         total, tick = end["data"]["total"], end["data"]["ticks"]
         if total != math.ceil(key[-1] * rate) or not 0 < tick <= total:
             raise ValueError("wrong update budget")
         if tick < total and not end["data"]["outcome"]:
             raise ValueError("short collection without outcome")
-        if end["tick"] != tick or abs(end["time"] - tick / rate) > 0.1:
+        if (
+            end["tick"] != began_tick + tick
+            or abs(end["time"] - began_time - tick / rate) > 0.1
+            or began_tick < 0
+            or began_time < 0
+            or not math.isfinite(began_time)
+        ):
             raise ValueError("wrong final clock")
         previous = (-1, -1.0)
         for event in events:
             at = (event["tick"], event["time"])
             if not math.isfinite(at[1]) or at[0] < previous[0] or at[1] < previous[1]:
                 raise ValueError("nonmonotonic event")
-            if not 0 <= at[0] <= tick or abs(at[1] - at[0] / rate) > 1 / rate + 0.000001:
+            if (
+                not began_tick <= at[0] <= end["tick"]
+                or abs(at[1] - began_time - (at[0] - began_tick) / rate) > 1 / rate + 0.000001
+            ):
                 raise ValueError("wrong event clock")
             previous = at
         owner = {7: 1, 9: 2}.get(key[0], 0)
         findings = []
+        castles = [e for e in events if e["kind"] == "castle"]
+        ready_castles = [e for e in events if e["kind"] == "castle-ready"]
+        if (
+            key[2] != 0
+            and route
+            and len(route) > 1
+            and tick == total
+            and end["time"] - began_time >= 60
+            and not ready_castles
+        ):
+            findings.append({"kind": "developing-player-without-ready-castle"})
         for event in events:
             data = event["data"]
             if event["kind"] == "attempt" and data["sender"] != owner and data["other"] == owner:
@@ -118,7 +157,7 @@ def summarize(log, require_pairs=True):
             if (
                 key[3]
                 and tick == total
-                and end["time"] >= start["peace"]
+                and end["time"] - began_time >= start["peace"]
                 and relation
                 and all(e["data"]["relation"] == 0 and e["data"]["since"] == 0 for e in relation)
             ):
@@ -158,6 +197,30 @@ def summarize(log, require_pairs=True):
                 rate=rate,
                 ticks=tick,
                 elapsed=end["time"],
+                duration=end["time"] - began_time,
+                start_tick=began_tick,
+                start_time=began_time,
+                route=route,
+                arrival_clock=start.get("arrival_clock"),
+                arrival_steps=start.get("arrival_steps"),
+                campaign_world_time=start.get("campaign_world_time"),
+                castle_present_at_start=start.get("castle_present"),
+                first_observed_castle=castles[0]["time"] if castles else None,
+                first_ready_castle=ready_castles[0]["time"] if ready_castles else None,
+                castle_ids=[e["data"]["id"] for e in castles],
+                castle_status=(
+                    "ready-observed"
+                    if ready_castles
+                    else (
+                        "construction-observed"
+                        if castles
+                        else (
+                            "none-idle-arrival"
+                            if route and len(route) > 1 and key[2] == 0
+                            else "not-recorded"
+                        )
+                    )
+                ),
                 complete=tick == total,
                 outcome=end["data"]["outcome"],
                 castle_first_observed_hp_loss=next(

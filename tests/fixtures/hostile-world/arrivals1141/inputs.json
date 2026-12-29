@@ -1,0 +1,62 @@
+{
+  "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "binary_sha256": "907a5af0f38e796b396aa06e2e0a7dbc6cd21f1981f89e2713dbc5a6393ae53b",
+  "data_sha256": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+  "launch_checkout_revision": "58aa01a014658c0e43aafba8ac1900273bf55af7",
+  "trace_sources": {
+    "tests/RemakeHostileWorldChecks.cs": "56eea7d8a4f49b2dfa19b225d01b96e634f1941d6b2d6559fbc8a008f8aeecc2",
+    "tests/RemakeHostileCampaignSetup.cs": "300d4f8e332a8a32309396c21f1a83d50c22919260dfa1bd3fb378fac08ad41c",
+    "tests/RemakeWorldSetup.cs": "1998e5c0163c2ac8fbb772bbe65c6e6c35cac8baa75b65ebe4232ddb69155b19",
+    "tests/TestRunner.cs": "28aee4fcdd12227fb940e3a8201f02f75b123e9ff15cd5428516c632c1151daf"
+  },
+  "frozen_project": {
+    "snapshot_revision": "58aa01a014658c0e43aafba8ac1900273bf55af7",
+    "game_code_paths_verified": 1502,
+    "game_code_hash_verification": "sha256 of each archived game source/project file matched git HEAD content",
+    "data_fingerprint": "38f8bd17b4d180f45fb1c0ac31d2aa39ece2335cb9956c264427783eb9a1166e",
+    "data_fingerprint_scope": "Git tree paths and blob IDs under assets/ and data/",
+    "source_hashes": {
+      "tests/RemakeHostileWorldChecks.cs": "56eea7d8a4f49b2dfa19b225d01b96e634f1941d6b2d6559fbc8a008f8aeecc2",
+      "tests/RemakeWorldSetup.cs": "1998e5c0163c2ac8fbb772bbe65c6e6c35cac8baa75b65ebe4232ddb69155b19",
+      "tests/TestRunner.cs": "28aee4fcdd12227fb940e3a8201f02f75b123e9ff15cd5428516c632c1151daf",
+      "tests/RemakeHostileCampaignSetup.cs": "300d4f8e332a8a32309396c21f1a83d50c22919260dfa1bd3fb378fac08ad41c"
+    },
+    "large_test_fixtures": "symlinked read-only from /workspace/northwind/tests/fixtures to avoid duplicating 216 MB; build inputs are frozen",
+    "snapshot_scope_note": "Game code and project baseline are archived from snapshot_revision. Two uncommitted C# harness sources (RemakeHostileWorldChecks.cs, RemakeHostileCampaignSetup.cs) were overlaid from /workspace/northwind after the initial build; their exact hashes are listed in source_hashes."
+  },
+  "game_revision": "bde9f9b8 (#1141)",
+  "scope": "One-minute unpaired Hostile-on arrival smoke, all10 maps x3profiles, seed1; not the long war matrix",
+  "logs": {
+    "1-1-0-1-60-meet-1.log.gz": "40825019ed5530d6c3e418cb27009b7ff2890fad1f28400450874af9e83557e7",
+    "1-1-1-1-60-meet-1.log.gz": "29533ec745e22e36fb6ac138dcaa31b6518553007a8982c9788b5ad253c33ed9",
+    "1-1-2-1-60-meet-1.log.gz": "b1212ba4184ae91fda9651a3c5dceae4a9a59001d535436dc78a20392e68b4af",
+    "2-1-0-1-60-meet-1.log.gz": "afb3bbf7f0cccb84efb8845a7176cfca353836b8fb7a4d426a20665f774bfa29",
+    "2-1-1-1-60-meet-1.log.gz": "0dc1f36c4061e0f5e9e377805b6419dabbef32d479fab180c2f4b3a8e1aab470",
+    "2-1-2-1-60-meet-1.log.gz": "2032f827c201254dd61ebe37a942d37dfa0e9761b1315b7ef5ef41f15d4784d7",
+    "3-1-0-1-60-meet-1.log.gz": "9e2c5efc0d29006b23676ba762677681549bdc78b31e003fb03ceaebc480f0c2",
+    "3-1-1-1-60-meet-1.log.gz": "6b2ed218ef9366252df7b8b4772032e0517a7a02a57a8621602586cb2029b820",
+    "3-1-2-1-60-meet-1.log.gz": "0150c61e4d33bde49d5550cfcfa98bdb6a874f3d9d68f4b8d468fada295568db",
+    "4-1-0-1-60-meet-1.log.gz": "d60fa37bc10c86bfd71a42b38a1debee2f0e734cfa2581d5810bdb0ddbf76cee",
+    "4-1-1-1-60-meet-1.log.gz": "88bcfa60a697003b8ef90fcf50446d8e0d64e080f76d8bcbb63e36e5dd29f68c",
+    "4-1-2-1-60-meet-1.log.gz": "5b40f75f5d2e116c6671db0297dc9fbdf3b2081ebd636d8cb7adf6fbe88e4056",
+    "5-1-0-1-60-meet-1.log.gz": "1f97e9e23e0c534d71f332613d532fe2a4c714c81898d08fb4b4ee835d57623e",
+    "5-1-1-1-60-meet-1.log.gz": "b6c03958ca8aeeb8016fe0351486d3c7af74749a0f324fbec0d771f09e16757a",
+    "5-1-2-1-60-meet-1.log.gz": "8a621f257bb0c48b72463b4a2dc5318d3ebbd9f8ea8619da25e8bc9b34da9cdf",
+    "6-1-0-1-60-meet-1.log.gz": "869843d61abe4f4cb191589fbf77b2fa575038b230f67b9139aca58241ffe455",
+    "6-1-1-1-60-meet-1.log.gz": "d1ca2b8dc9078ca45eae13a8a4d3365cfb463ad9cf6cad85129e026fdeeee7ba",
+    "6-1-2-1-60-meet-1.log.gz": "3ed95bcc175565abac302f6d2f5e92dfe330d69e25b9c24529b2a4310fc98264",
+    "7-1-0-1-60-meet-1.log.gz": "8c075e7de414c426d9254b712ea291296115e5366bbb03363bf18d9759eb5592",
+    "7-1-1-1-60-meet-1.log.gz": "3c1ca6980da0cd7633c09b33afd0eb569f9384ad74dcad501077c6cb092002a8",
+    "7-1-2-1-60-meet-1.log.gz": "c974444badb8238614d8b35d11313bd60eb1b23e2cf54f9874b159151d647659",
+    "8-1-0-1-60-meet-1.log.gz": "501899cca61895e598b27f35a2cf6472eff1565c15cb24a9c50e3ef33649a8bc",
+    "8-1-1-1-60-meet-1.log.gz": "eb63574aea678c518c592e72c78d8c8d3decd3aa18a72c4fa78873ade678a6e5",
+    "8-1-2-1-60-meet-1.log.gz": "1113f8b3b2eb1ecc0273aacbe20e5bcc211e36b83d928c3faedd2cba4b7b4aaf",
+    "9-1-0-1-60-meet-1.log.gz": "fe05723f4987097b57d69d77da66d3c0b85bebab4ac68162c5f2c245330f4597",
+    "9-1-1-1-60-meet-1.log.gz": "415242ce86ecebad91bebd6211f70845d7e27931f80d31726a9772855ace7b92",
+    "9-1-2-1-60-meet-1.log.gz": "3107e04624eb59501d71aeb476cd7b62eeaf044a9abb398f4778272b95ac3a02",
+    "10-1-0-1-60-meet-1.log.gz": "b0b684faf7faceeba8f39a6711823b002abdb570829e7a60d8084155c3bad9c0",
+    "10-1-1-1-60-meet-1.log.gz": "13a241c69cada0743dfe83e3d4f8ead691ccbc5c64cec5bf9bc62ff448125813",
+    "10-1-2-1-60-meet-1.log.gz": "0d34cb6a7fb6cb876144bd53a51ba0bdf621a346661f56121dc3d0ebdc7e741a"
+  },
+  "initial_environment_failures": "Five early attempts rejected for missing imported textures; cache linked, all five rerun cleanly. Failure logs retained in build, not substituted as game findings."
+}
