@@ -9,6 +9,45 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_archived_native_results_match_their_saves(self):
+        revisions = {
+            "1101": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+            "1112": "92886de2c8398a48479241fb03527c739ae2a749",
+            "1119": "e60356d781ae65da69937c1903c0b79553537468",
+            "1123": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+        }
+        for case in sorted((ROOT / "archive").glob("*.sav")):
+            with self.subTest(case=case.name):
+                metadata = json.loads(Path(str(case) + ".json").read_text())
+                result = json.loads(case.with_suffix(".result.json").read_text())
+                state = metadata["state"]
+                self.assertEqual(metadata["source_revision"], revisions[case.name.split("-")[0]])
+                self.assertEqual(metadata["source_revision"], result["source_revision"])
+                self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), result["input_sha256"])
+                self.assertEqual(len(case.read_bytes()), metadata["packed_bytes"])
+                self.assertEqual(metadata["requested_ticks"], state["tick"])
+                self.assertEqual(state["tick"], result["saved_tick"])
+                self.assertEqual(metadata["map"], state["map"])
+                self.assertEqual(state["map"], result["map"])
+                self.assertEqual(metadata["route"][-1], state["map"])
+                self.assertEqual(state["actor_count"], len(state["actors"]))
+                self.assertGreater(state["actor_count"], 0)
+                self.assertTrue(metadata["orders"])
+                self.assertTrue(result["passed"])
+                self.assertTrue(result["loaded_from_image"])
+                self.assertTrue(result["roundtrip_loaded_from_image"])
+                self.assertTrue(result["campaign_files_equal"])
+                self.assertEqual(result["continued_updates"], 6000)
+                self.assertEqual(result["second_policy_extra_orders"], 0)
+                for key in (
+                    "image_refused",
+                    "initial_difference",
+                    "second_policy_difference",
+                    "roundtrip_difference",
+                    "roundtrip_after_100_difference",
+                ):
+                    self.assertEqual(result[key], "")
+
     def test_arrival_save_keeps_native_transfer_evidence(self):
         for map_number, route in ((3, [1, 2, 3]), (6, [1, 2, 3, 6])):
             case = ROOT / f"archive/1101-arrival-map{map_number}-500.sav"
