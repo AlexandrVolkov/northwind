@@ -26,11 +26,11 @@ public static class OriginalBuildingEffectServices
     // D740 -> 982B. Return the terrain even on an empty cell or a miss.
     public static byte Strike(byte[] r, ushort ax, byte width, ReadOnlySpan<uint> cells,
         ReadOnlySpan<byte> properties, Func<int, int, uint> occupant,
-        Func<uint, (byte[] Record, byte[] Template)?> resolve)
+        Func<uint, (byte[] Record, byte[] Template)?> resolve, DamageReceiver? damageReceiver = null) // C167
     {
         var hit = OriginalCombatRules.FindStruck(X(r), Y(r), r[5], width, cells, properties, occupant, resolve);
         if (hit.Reference != 0 && resolve(hit.Reference) is { } target)
-            OriginalCatapultRules.Blow(target.Record, target.Template, (byte)ax, (byte)(ax >> 8));
+            OriginalCatapultRules.Blow(target.Record, target.Template, (byte)ax, (byte)(ax >> 8), damageReceiver); // C167
         return hit.TerrainClass;
     }
 

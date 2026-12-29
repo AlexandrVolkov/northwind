@@ -30,6 +30,7 @@ public sealed partial class Skirmish
     /// <summary>The services of the gate motion of the original (OriginalGateMotion: D5B1, D61D, D689): AC63 for the place, 43B0 for the footprint, D895 for the enemy near.</summary>
     private sealed class GateWorld(Skirmish battle, SkirmishActor gate) : IGateMotionWorld
     {
+        public bool Damage(byte[] target, int amount) => battle.ExtendedReceiver?.Invoke(target, amount) == true; // C167
         public (bool Free, bool Blocked, byte[] Blocker) Place(byte template, byte army, byte mode, uint x, uint y)
         {
             var probe = OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min(mode, (byte)2),

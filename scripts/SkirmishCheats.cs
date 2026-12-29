@@ -45,6 +45,6 @@ public sealed partial class Skirmish
     {
         Wounded(victim, _striker);
         if (!Cheat(SkirmishCheats.OneBlow) || victim is not { Alive: true } || owner != Rules.PlayerSlot || victim.Record[3] == owner) return;
-        if (victim.Health < health || Diplomacy.AtWar(owner, victim.Record[3])) victim.Record[0x19] = 0;
+        if (victim.Health < health || Diplomacy.AtWar(owner, victim.Record[3])) victim.Health = 0; // C167: includes the optional full counter.
     }
 }

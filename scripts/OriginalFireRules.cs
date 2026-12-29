@@ -37,7 +37,7 @@ public static class OriginalFireRules
     /// <summary>WRK BED (AH=1). <paramref name="trail"/> is 9727 for the smoke (type 12h at the shot, layer 1);
     /// <paramref name="lookup"/> is 982B at the shot's current point (the object or null, and the terrain class).</summary>
     public static (FireOutcome Outcome, int? Sound) Step(Span<byte> effect, Action<uint, uint> trail,
-        Func<uint, uint, ((byte[] Record, byte[] Template)? Struck, byte Terrain)> lookup, uint widthPixels, uint heightPixels, Func<byte> random)
+        Func<uint, uint, ((byte[] Record, byte[] Template)? Struck, byte Terrain)> lookup, uint widthPixels, uint heightPixels, Func<byte> random, DamageReceiver? damageReceiver = null) // C167
     {
         trail(U32(effect, 7), U32(effect, 0x0c));
         var (struck, _) = lookup(U32(effect, 7), U32(effect, 0x0c));
@@ -58,7 +58,8 @@ public static class OriginalFireRules
             {
                 flags |= 2;
                 int left = (sbyte)record[0x19] - (Attack - template[0x44]);
-                record[0x19] = left < 0 ? (byte)0 : (byte)left;
+                if (damageReceiver?.Invoke(record, Attack - template[0x44]) != true) // C167
+                    record[0x19] = left < 0 ? (byte)0 : (byte)left;
             }
             W16(record, 0x17, (ushort)(U16(record, 0x17) & 0xffe0 | flags));
         }

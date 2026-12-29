@@ -252,6 +252,7 @@ public sealed partial class Skirmish
 
     private sealed class SkirmishActionWorld(Skirmish battle, SkirmishActor actor, byte[] record) : IUnitActionWorld
     {
+        public bool Damage(byte[] target, int amount) => battle.ExtendedReceiver?.Invoke(target, amount) == true; // C167
         private static T No<T>(string what) => throw new ActionNotDriven(what);
         /// <summary>9727 (an effect at ECX, EDX: BL the type, AL the army, BH the layer) for the callers that make one; without it the call is not driven.</summary>
         public Action<ActionRegs>? Effect9727 { get; init; }

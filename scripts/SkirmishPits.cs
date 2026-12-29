@@ -75,6 +75,7 @@ public sealed partial class Skirmish
     /// <summary>The memory the pit's area step reads: the occupancy planes ([18CE + 4k]), the references (actor ids) and the data segment windows.</summary>
     private sealed class PitActionWorld(Skirmish battle) : IUnitActionWorld
     {
+        public bool Damage(byte[] target, int amount) => battle.ExtendedReceiver?.Invoke(target, amount) == true; // C167
         public List<SkirmishActor> Touched { get; } = [];
         public byte[] Ds { get; } = new byte[0x10000];
         private const uint Base = 0x1000;

@@ -22,7 +22,7 @@ public static class OriginalCombatRules
     public static byte StrikeAttack(byte experience) => (byte)(((byte)(experience + 1) >> 6) + 5);
 
     /// <summary>BFC9 (FS 119). Returns native ZF=0: a point of damage or more was taken.</summary>
-    public static bool Hit(Span<byte> target, ReadOnlySpan<byte> targetTemplate, byte attack, byte kind, Func<byte> random)
+    public static bool Hit(Span<byte> target, ReadOnlySpan<byte> targetTemplate, byte attack, byte kind, Func<byte> random, DamageReceiver? damageReceiver = null) // C167: default preserves the byte kernel.
     {
         if ((sbyte)target[0x19] <= 0) return false;
         target[0x17] = (byte)((target[0x17] & 0xe0) | (byte)((kind << 3) | 1));
@@ -35,7 +35,8 @@ public static class OriginalCombatRules
             if (((random() * odds) >> 8) != 0) return false;
             damage = 1;
         }
-        target[0x19] = target[0x19] < damage ? (byte)0 : (byte)(target[0x19] - damage);
+        if (damageReceiver?.Invoke(target, damage) != true) // C167: deliver the full loss before saturation.
+            target[0x19] = target[0x19] < damage ? (byte)0 : (byte)(target[0x19] - damage);
         target[0x17] |= 2;
         return true;
     }
@@ -68,7 +69,7 @@ public static class OriginalCombatRules
     /// (5..7), the kind is the attacker's command &amp; 7; a living object (kind other than 3) loses attack − DAT[44] (byte arithmetic) and
     /// is marked as wounded; an empty cell or a miss on terrain class 1 ends in a hard spark. Returns the sound (A47E argument) or null.</summary>
     public static int? CellHitEffect(Span<byte> effect, ReadOnlySpan<byte> attacker, Span<byte> target, ReadOnlySpan<byte> targetTemplate,
-        StruckObject found, Func<byte> random)
+        StruckObject found, Func<byte> random, DamageReceiver? damageReceiver = null) // C167
     {
         byte attack = StrikeAttack(attacker[0x16]), kind = (byte)(attacker[0x14] & 7);
         int sound; bool hard;
@@ -79,7 +80,8 @@ public static class OriginalCombatRules
             {
                 bits |= 2;
                 byte left = unchecked((byte)(health - (byte)(attack - targetTemplate[0x44])));
-                target[0x19] = (left & 0x80) != 0 ? (byte)0 : left;
+                if (damageReceiver?.Invoke(target, attack - targetTemplate[0x44]) != true) // C167
+                    target[0x19] = (left & 0x80) != 0 ? (byte)0 : left;
             }
             target[0x17] = (byte)((target[0x17] & 0xe0) | bits);
             sound = 0xc; hard = (U32(targetTemplate, 0x40) & 0x10) != 0;
@@ -93,10 +95,10 @@ public static class OriginalCombatRules
 
     /// <summary>ARMY__00.WRK 4F3 effect type 0, AH=0. Returns the sound (A47E argument) or null when freed silently.</summary>
     public static int? StrikeEffect(Span<byte> effect, ReadOnlySpan<byte> attacker, Span<byte> target, ReadOnlySpan<byte> targetTemplate,
-        bool targetFound, Func<byte> random)
+        bool targetFound, Func<byte> random, DamageReceiver? damageReceiver = null) // C167
     {
         byte attack = StrikeAttack(attacker[0x16]);
-        if (!targetFound || !Hit(target, targetTemplate, attack, 0, random)) { effect[0] = 0xff; return null; }
+        if (!targetFound || !Hit(target, targetTemplate, attack, 0, random, damageReceiver)) { effect[0] = 0xff; return null; }
         bool hard = (U32(targetTemplate, 0x40) & 0x10) != 0;
         BinaryPrimitives.WriteUInt16LittleEndian(effect[3..], hard ? (ushort)0x7d : (ushort)((random() & 8) + 0x62));
         effect[0] = (byte)(hard ? 5 : 4); effect[0x16] = 2; effect[0x17] = 8;

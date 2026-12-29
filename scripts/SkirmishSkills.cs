@@ -311,7 +311,7 @@ public sealed partial class Skirmish
     private List<(SkirmishActor Victim, int Before)> Blast(byte kind, Vector2I cell, int size)
     {
         int plane = Occupancy.Width * Occupancy.Height; var struck = new List<SkirmishActor>(); var whole = new List<int>();
-        OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, kind, 3, (byte)cell.X, (byte)cell.Y, (byte)size, (byte)size, (byte)Map.Width, (byte)Map.Height, (p, c) => p * plane + c < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + c] : 0, r => StruckRecord(r, struck, whole));
+        OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, kind, 3, (byte)cell.X, (byte)cell.Y, (byte)size, (byte)size, (byte)Map.Width, (byte)Map.Height, (p, c) => p * plane + c < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + c] : 0, r => StruckRecord(r, struck, whole), ExtendedReceiver); // C167
         return [.. struck.Zip(whole)];
     }
     private void EndBlow(byte owner, SkirmishActor victim, int before) { ForgedBlow(owner, UpgradeBranch.Siege, victim, before); OneBlow(owner, victim, victim.Health); if (!victim.Alive) Kill(victim); }

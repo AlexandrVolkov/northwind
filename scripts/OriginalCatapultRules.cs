@@ -69,11 +69,16 @@ public static class OriginalCatapultRules
     }
 
     /// <summary>D740: a blow of the strength BL and the kind BH on one object: a living one (signed +19 above 0) loses BL − DAT[44] when BL is greater (not below 0); +17 gets (kind &lt;&lt; 3) | 1, with bit 1 for a wound.</summary>
-    public static void Blow(byte[] target, ReadOnlySpan<byte> template, byte strength, byte kind)
+    public static void Blow(byte[] target, ReadOnlySpan<byte> template, byte strength, byte kind, DamageReceiver? damageReceiver = null) // C167
     {
         if ((sbyte)target[0x19] <= 0) return;
         byte flags = (byte)(1 | (kind << 3));
-        if (strength > template[0x44]) { flags |= 2; int health = (sbyte)(byte)(target[0x19] - (byte)(strength - template[0x44])); target[0x19] = health < 0 ? (byte)0 : (byte)health; }
+        if (strength > template[0x44])
+        {
+            flags |= 2; int health = (sbyte)(byte)(target[0x19] - (byte)(strength - template[0x44]));
+            if (damageReceiver?.Invoke(target, strength - template[0x44]) != true) // C167
+                target[0x19] = health < 0 ? (byte)0 : (byte)health;
+        }
         W16(target, 0x17, (ushort)((U16(target, 0x17) & 0xffe0) | flags));
     }
 
@@ -82,7 +87,7 @@ public static class OriginalCatapultRules
     /// (not below 0); every one gets the hit flags in the low five bits of +17: (kind &lt;&lt; 3) | 1, with bit 1 for a
     /// wound.</summary>
     public static void Hit(byte attack, byte kind, byte planes, byte x, byte y, byte width, byte height, byte mapWidth, byte mapHeight,
-        Func<int, int, uint> occupant, Func<uint, (byte[] Record, byte[] Template)> resolve)
+        Func<int, int, uint> occupant, Func<uint, (byte[] Record, byte[] Template)> resolve, DamageReceiver? damageReceiver = null) // C167
     {
         var (x0, y0, x1, y1) = OriginalTargetRules.Clip(x, y, width, height, mapWidth, mapHeight);
         byte flags = (byte)(kind << 3 | 1);
@@ -106,7 +111,8 @@ public static class OriginalCatapultRules
                     {
                         byte damage = (byte)(attack - t[0x44]);
                         mark |= 2;
-                        o[0x19] = o[0x19] >= damage ? (byte)(o[0x19] - damage) : (byte)0;
+                        if (damageReceiver?.Invoke(o, damage) != true) // C167
+                            o[0x19] = o[0x19] >= damage ? (byte)(o[0x19] - damage) : (byte)0;
                     }
                     o[0x17] = (byte)(o[0x17] & 0xe0 | mark);
                 }
