@@ -20,6 +20,20 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
         self.assertEqual(result["second_policy_extra_orders"], 0)
         self.assertIn("Outcome after 2525/6000 updates", result["error"])
         self.assertNotIn("continued_updates", result)
+        terminal = json.loads(case.with_suffix(".terminal.result.json").read_text())
+        self.assertEqual(terminal["input_sha256"], result["input_sha256"])
+        self.assertFalse(terminal["passed"])
+        self.assertTrue(terminal["diagnostic_passed"])
+        self.assertEqual(terminal["terminal_updates"], 2525)
+        self.assertIn("предводитель погиб", terminal["terminal_outcome"])
+        self.assertEqual(terminal["terminal_pair_difference"], "")
+        self.assertTrue(terminal["terminal_roundtrip_loaded_from_image"])
+        self.assertEqual(terminal["terminal_roundtrip_difference"], "")
+        self.assertTrue(terminal["campaign_files_equal"])
+        self.assertEqual(
+            hashlib.sha256(case.with_suffix(".terminal.sav").read_bytes()).hexdigest(),
+            terminal["terminal_image_sha256"],
+        )
 
     def test_archived_native_results_match_their_saves(self):
         revisions = {

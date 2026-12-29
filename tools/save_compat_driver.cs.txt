@@ -30,7 +30,8 @@ public partial class SaveCompatDriver : Node
             string mode = Env("C157_MODE", "write");
             if (mode == "write") WriteSave();
             else if (mode == "load") LoadSave();
-            else throw new NotSupportedException("C157_MODE must be write or load");
+            else if (mode == "terminal") LoadSave(terminalDiagnostic: true);
+            else throw new NotSupportedException("C157_MODE must be write, load or terminal");
             GetTree().Quit();
         }
         catch (Exception e)
@@ -187,7 +188,7 @@ public partial class SaveCompatDriver : Node
         catch { battle.Dispose(); throw; }
     }
 
-    private void LoadSave()
+    private void LoadSave(bool terminalDiagnostic = false)
     {
         string input = Environment.GetEnvironmentVariable("C157_INPUT") ?? throw new InvalidOperationException("C157_INPUT is required");
         string output = Environment.GetEnvironmentVariable("C157_OUTPUT") ?? throw new InvalidOperationException("C157_OUTPUT is required");
@@ -235,6 +236,49 @@ public partial class SaveCompatDriver : Node
             report["second_policy_extra_orders"] = loaded.Journal.Count - journalCount;
             if (difference != "" || loaded.Journal.Count != journalCount) throw new InvalidOperationException("Live policy was not idempotent: " + difference);
             report["overlay_policy_calls"] = _policyCalls.ToArray();
+            if (terminalDiagnostic)
+            {
+                // Separate evidence for an interrupted case. The strict 6000-update load mode stays unchanged.
+                report["mode"] = "terminal-diagnostic";
+                if (liveFile != null)
+                {
+                    twinFile = Skirmish.TempFile(); File.Copy(liveFile, twinFile); once.CampaignFile = twinFile;
+                }
+                long startTick = loaded.UpdatesRun;
+                for (int n = 0; n < 6000 && loaded.Outcome == ""; n++)
+                {
+                    ApplyLiveOverlayPolicy(loaded); ApplyLiveOverlayPolicy(once);
+                    loaded.Advance(1 / loaded.Rules.TicksPerSecond);
+                    once.Advance(1 / once.Rules.TicksPerSecond);
+                    if ((n + 1) % 100 == 0 || loaded.Outcome != "" || once.Outcome != "")
+                    {
+                        difference = WorldImage.Differ(loaded, once, "<CampaignFile>k__BackingField");
+                        if (difference != "") throw new InvalidOperationException("Terminal paired worlds differ: " + difference);
+                    }
+                }
+                difference = WorldImage.Differ(loaded, once, "<CampaignFile>k__BackingField");
+                if (loaded.Outcome == "" || loaded.Outcome != once.Outcome || difference != "")
+                    throw new InvalidOperationException("Terminal outcome not reproduced equally: " + difference);
+                report["terminal_updates"] = loaded.UpdatesRun - startTick;
+                report["terminal_outcome"] = loaded.Outcome;
+                report["terminal_pair_difference"] = difference;
+                var terminalSave = SkirmishSave.Capture(loaded, "C157 terminal diagnostic", mapNumber, image: true)
+                    with { Campaign = liveFile == null ? null : File.ReadAllBytes(liveFile), Hero = data.Hero,
+                        HeroRecord = data.HeroRecord, Left = data.Left, Extra = data.Extra };
+                File.WriteAllBytes(output + ".sav", SkirmishSave.Pack(terminalSave));
+                using var terminalTwin = SkirmishSave.Restore(SkirmishSave.Unpack(File.ReadAllBytes(output + ".sav")), Map(), scenario, Tables(), SkirmishMain.StartTweaks);
+                difference = WorldImage.Differ(loaded, terminalTwin, "<CampaignFile>k__BackingField");
+                report["terminal_roundtrip_loaded_from_image"] = terminalTwin.LoadedFromImage;
+                report["terminal_roundtrip_difference"] = difference;
+                if (!terminalTwin.LoadedFromImage || difference != "")
+                    throw new InvalidOperationException("Terminal roundtrip differs: " + difference);
+                bool sameFiles = liveFile == null || File.ReadAllBytes(liveFile).SequenceEqual(File.ReadAllBytes(twinFile!));
+                report["campaign_files_equal"] = sameFiles;
+                if (!sameFiles) throw new InvalidOperationException("Terminal campaign files differ");
+                report["diagnostic_passed"] = true;
+                GD.Print($"C157 terminal diagnostic: +{loaded.UpdatesRun - startTick}, pair=equal image=equal, outcome={loaded.Outcome}");
+                return;  // passed remains false: this is not a successful strict 6000-update case.
+            }
             long before = loaded.UpdatesRun;
             for (int n = 0; n < 6000; n++)
             {
