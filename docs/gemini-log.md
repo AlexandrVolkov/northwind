@@ -1646,3 +1646,30 @@
 Проверки: `python3 -W default -m unittest tests/test_remake_guide.py -v` (4/4 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок).
 - `E02` (Высокая): в `remake/RemakePanel.cs:69, 297-301` подпись `Люди 10000` (шрифт `24`, без `Fit`) рисуется от `Wide - 110` и выходит за правый край экрана (~124 ед.); прогноз `"+240000"` (при 10000 людях и церкви III) сжимает число запаса золота (`1 200 000`) до `~8,2` ед. (~5,5 px на 1280×720).
 - `E04`–`E05`: 25 % старта дают `125` на 8 картах (в 4–8 раз меньше штатных `500/500/1000` от `OriginalCamp`) против `2500` на карте 3; описание церкви в `GradeCommands.cs:43` не упоминает, что при `EvenTax` церковь на те же 50/100/200 % увеличивает металл и дерево с налога.
+
+
+## G190: Предупреждение о походе и видимое отношение соседей — 2026-12-29
+Коммиты: (текущий коммит)
+Сделано:
+- Добавлен [`scripts/SkirmishMarchWarn.cs`](../scripts/SkirmishMarchWarn.cs) (`partial class Skirmish`, приказ журнала `MarchAlerts`, все поля с `[ImageDefault]`/`[ImageDefault(Empty = true)]`): отслеживает планы 1–3 в `OriginalAiPlans`, военные заявки 5 и 7 и активные волны ИИ против игрока у знакомых поселений и орд, выдаёт строго одно предупреждение на поход (с именем предводителя и стороной света «с востока»/«с юго-востока» и т. д.), формирует активные метки миникарты (`ActiveMarchMarks`) и видимую сводку знакомых соседей (`KnownNeighbours`: отношение, остаток `PeaceTime`, флаг `Hostile`, стадия похода). Незнакомые соседи никогда не показываются и не дают предупреждений. В чистом порте всё выключено.
+- Добавлено окно [`remake/NeighboursPage.cs`](../remake/NeighboursPage.cs) (`partial class RemakePanel`, «Соседи», клавиша `Home` по умолчанию, кнопка со щитом у левого края `(78, 476, 66, 48)`, взаимоисключающее с «Уровнями зданий», бой не останавливает): портреты, имена, отношения, таймер `PeaceTime` / статус `Hostile`, статус подготовки/похода, переход камеры к войску или к переговорам.
+- Минимальные правки в существующих файлах (по 1–2 строки с пометкой `// G190`):
+  - [`scripts/Skirmish.cs`](../scripts/Skirmish.cs): вызов `WatchMarches();` в `ObjectPass`.
+  - [`scripts/SkirmishReplay.cs`](../scripts/SkirmishReplay.cs): ветка `case "MarchAlerts": TakeMarchAlerts(); break;`.
+  - [`remake/RemakeOverlay.cs`](../remake/RemakeOverlay.cs): `game.Battle.TakeMarchAlerts();` в `_Process`, действие `"neighbours"` в `Do`, закрытие по `Escape` и взаимоисключение с `HousesOpen`.
+  - [`remake/Alerts.cs`](../remake/Alerts.cs): поле `_marches` и выдача оповещений из `MarchNoticesSince` в `Tick`.
+  - [`remake/MapMarks.cs`](../remake/MapMarks.cs) и [`remake/InfoPages.cs`](../remake/InfoPages.cs): новый вид метки `MapMarks.Kind.March` (скрывается настройкой `"marches"`) и отрисовка ромба угрозы на миникарте.
+  - [`remake/RemakePanel.cs`](../remake/RemakePanel.cs) и [`remake/HousesPage.cs`](../remake/HousesPage.cs): подключение `CoversNeighbours`, `Turn`, `PressNeighbours`, `DrawNeighbours` и взаимоисключение с `HousesOpen`.
+  - [`remake/RemakeSettings.cs`](../remake/RemakeSettings.cs): пункт `"marches"` («Походы на миникарте») в `Helps` и клавиша `new("neighbours", "Соседи", Key.Home)` в `KeySettings.All`.
+  - [`tests/TestRunner.cs`](../tests/TestRunner.cs) и [`tests/test_remake_guide.py`](../tests/test_remake_guide.py): режим `remake-march` и распознавание клавиши `Home` в проверке памятки.
+- Выбранные константы (`scripts/SkirmishMarchWarn.cs`, все — **выбрано Gemini, ждёт решения пользователя**):
+  - `MarchLookUpdates = 16` (~0,9 с) — частота проверки планов и волн ИИ;
+  - `MarchMarkSeconds = 45` — срок показа метки похода на миникарте после последнего активного наблюдения;
+  - `MarchRepeatSeconds = 90` — пауза после завершения похода/волны перед новым предупреждением от того же соседа;
+  - `MarchQueueCap = 16` — размер очереди последних предупреждений.
+- Обновлены [`docs/remake.md`](remake.md) и [`docs/remake-guide.md`](remake-guide.md), сгенерированы и добавлены `.uid`-файлы для трёх новых `.cs` (`godot --headless --editor --path . --quit-after 60`).
+Проверки:
+- `dotnet build` — 0 ошибок;
+- `remake-march` — PASS (27 проверок: чистый порт, незнакомый сосед, ровно одно предупреждение до прихода войска на карте 1 с `Hostile`, имя + сторона света, метка миникарты, сохранение/загрузка со снимком и журналом, окно «Соседи» и клавиша `Home`);
+- `simulation` — PASS (37 146 проверок), `remake` — PASS (238 проверок), `remake-ai` — PASS (25 проверок), `remake-comforts` — PASS (369 проверок), `remake-wilds` — PASS (34 проверки);
+- `python3 -W default -m unittest tests/test_order_journal.py tests/test_remake_guide.py -v` — 11/11 OK; `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
