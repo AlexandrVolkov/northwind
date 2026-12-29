@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 TICKS_PER_SECOND = 1193182 / 65536
+DOCUMENTED_RATES = (TICKS_PER_SECOND, 18.2065)  # exact PIT default and data/skirmish.json
 
 TAG = r"map=(\d+) seed=(\d+) profile=(\d+) calm=(True|False) level=(\d+)"
 
@@ -32,9 +33,12 @@ def summarize(log, require_pairs=True):
         {},
     )
     native_samples = {}
+    native_ticks, rates = {}, {}
     for line in log.splitlines():
         if match := re.fullmatch(
-            r"C155 start " + TAG + r" seconds=(\d+) peace=([\d.,]+)(?: meet=(-?\d+))?(?: visit=(-?\d+))?",
+            r"C155 start "
+            + TAG
+            + r" seconds=(\d+) peace=([\d.,]+)(?: meet=(-?\d+))?(?: visit=(-?\d+))?(?: rate=([\d.,]+))?",
             line,
         ):
             key = match.groups()[:5]
@@ -44,6 +48,7 @@ def summarize(log, require_pairs=True):
             periods[key] = float(match[7].replace(",", "."))
             meetings[key] = int(match[8]) if match[8] is not None else -1
             visits[key] = int(match[9]) if match[9] is not None else -1
+            rates[key] = float(match[10].replace(",", ".")) if match[10] is not None else None
         elif match := re.fullmatch(
             r"C155 end "
             + TAG
@@ -61,6 +66,7 @@ def summarize(log, require_pairs=True):
         ):
             samples.setdefault(match.groups()[:5], set()).add(int(match[7]))
             if match[11] is not None:
+                native_ticks.setdefault(match.groups()[:5], []).append(int(match[6]))
                 native_samples.setdefault(match.groups()[:5], []).append(
                     dict(
                         slot=int(match[7]),
@@ -125,19 +131,19 @@ def summarize(log, require_pairs=True):
             raise ValueError("missing matching pair")
         tick, total, elapsed, outcome, contacts, arrivals, actions, entered = ends[key]
         tick, total, elapsed = int(tick), int(total), float(elapsed.replace(",", "."))
-        if (
-            total != math.ceil(seconds * TICKS_PER_SECOND)
-            or not 0 < tick <= total
-            or tick < total
-            and not outcome
-        ):
+        # Old logs did not print the rule. Select only between the two documented
+        # rates using their final clock; callback timestamps may be one update ahead.
+        rate = rates[key] or min(DOCUMENTED_RATES, key=lambda r: abs(elapsed - tick / r))
+        if rate not in DOCUMENTED_RATES:
+            raise ValueError("undocumented update rate")
+        if total != math.ceil(seconds * rate) or not 0 < tick <= total or tick < total and not outcome:
             raise ValueError("incomplete game without outcome")
-        if abs(elapsed - tick / TICKS_PER_SECOND) > 0.1:
+        if abs(elapsed - tick / rate) > 0.1:
             raise ValueError("wrong elapsed time")
         for event in attempts.get(key, []):
             if (
                 not 0 <= event["since"] <= event["time"] <= elapsed + 0.001
-                or abs(event["time"] - event["update"] / TICKS_PER_SECOND) > 1 / TICKS_PER_SECOND + 0.001
+                or abs(event["time"] - event["update"] / rate) > 1 / rate + 0.000001
             ):
                 raise ValueError("invalid attempt timeline")
         entry_times = entries.get(key, [])
@@ -171,6 +177,7 @@ def summarize(log, require_pairs=True):
                 calm=key[3] == "True",
                 level=int(key[4]),
                 seconds=seconds,
+                ticks_per_second=rate,
                 meet=meetings[key],
                 visit=visits[key],
                 entered=entered == "True" if entered is not None else None,
@@ -182,6 +189,10 @@ def summarize(log, require_pairs=True):
                 arrivals=int(arrivals),
                 countries=sorted(samples[key]),
                 native_samples=native_samples.get(key, []),
+                native_samples_actual=[
+                    dict(sample, time=at / rate)
+                    for sample, at in zip(native_samples.get(key, []), native_ticks.get(key, []))
+                ],
                 wars=wars.get(key, []),
                 attempts=attempts.get(key, []),
                 premature_allowed_attempts=[

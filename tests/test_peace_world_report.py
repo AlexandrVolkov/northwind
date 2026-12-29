@@ -7,6 +7,24 @@ from peace_world_report import summarize
 
 
 class PeaceWorldReportTests(unittest.TestCase):
+    def test_configured_rate_and_callback_one_step_ahead(self):
+        rate = 18.2065
+        tag = "map=1 seed=8 profile=0 calm=True level=1"
+        log = (
+            f"C155 start {tag} seconds=5400 peace=1800 meet=1 visit=-1 rate={rate}\n"
+            f"C155 sample {tag} tick=1 slot=3 relation=1 them=200 player=100\n"
+            f"C155 attempt {tag} update=32797 time={32798/rate} sender=0 other=4 held=False war=False since={20/rate} them=91 player=100\n"
+            f"C155 end {tag} ticks=57856/98316 elapsed={57856/rate} outcome=Defeat contacts=2 arrivals=1 actions=0 entered=False\n"
+            "C# remake-peace-world: PASS (57860 checks)\nexit=0\n"
+        )
+        for version in (log, log.replace(f" rate={rate}", "")):
+            row = summarize(version, require_pairs=False)[0]
+            self.assertEqual(row["ticks_per_second"], rate)
+        with self.assertRaisesRegex(ValueError, "timeline"):
+            summarize(log.replace(str(32798 / rate), str(32799 / rate)), require_pairs=False)
+        with self.assertRaisesRegex(ValueError, "rate"):
+            summarize(log.replace(f"rate={rate}", "rate=18"), require_pairs=False)
+
     def test_pair_and_completeness(self):
         def leg(calm):
             tag = f"map=1 seed=1 profile=0 calm={calm} level=1"

@@ -64,7 +64,7 @@ public partial class TestRunner
                     }
                     return held;
                 };
-                GD.Print($"C155 start {tag} seconds={seconds} peace={b.PeaceTime} meet={meet} visit={visit}");
+                GD.Print($"C155 start {tag} seconds={seconds} peace={b.PeaceTime} meet={meet} visit={visit} rate={b.Rules.TicksPerSecond:R}");
                 int ticks = (int)Math.Ceiling(seconds * b.Rules.TicksPerSecond), n = 0, actions = 0;
                 bool introduced = false, visitSent = false, entered = false;
                 uint visitor = 0; byte visitOwner = 0;
