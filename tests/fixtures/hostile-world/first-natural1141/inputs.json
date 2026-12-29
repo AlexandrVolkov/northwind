@@ -25,9 +25,10 @@
     "snapshot_scope_note": "Game code and project baseline are archived from snapshot_revision. Two uncommitted C# harness sources (RemakeHostileWorldChecks.cs, RemakeHostileCampaignSetup.cs) were overlaid from /workspace/northwind after the initial build; their exact hashes are listed in source_hashes.",
     "harness_revision_note": "v2: ordinary exploration, wave/Hunting split, player samples; journal only player war plans/military5/7; unchanged game #1141"
   },
-  "scope": "First #1141 natural-contact Hostile-on long leg, map1 seed1 profile0; control still running, not a completed pair",
+  "scope": "First completed #1141 natural-contact map1 seed1 profile0 pair: Hostile defeat, control full90minutes; not ten pairs",
   "game_revision": "bde9f9b8 (#1141)",
   "logs": {
-    "1-1-0-1-5400-meet-1.log.gz": "5e740e0664d57bbb5a18da4f44746b4305385edc93e54c95a338c3765ffb6f8a"
+    "1-1-0-1-5400-meet-1.log.gz": "5e740e0664d57bbb5a18da4f44746b4305385edc93e54c95a338c3765ffb6f8a",
+    "1-1-0-0-5400-meet-1.log.gz": "e388ec668044580a4303e6fca0bdf0373c89ee0ddc8a1b3b85e429e2d0561147"
   }
 }

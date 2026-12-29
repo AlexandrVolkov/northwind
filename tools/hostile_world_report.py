@@ -210,6 +210,8 @@ def summarize(log, require_pairs=True):
             dict(zip(FIELDS, key))
             | dict(
                 rate=rate,
+                map_level=start["map_level"],
+                peace_period=start["peace"],
                 ticks=tick,
                 elapsed=end["time"],
                 duration=end["time"] - began_time,

@@ -1,0 +1,683 @@
+{
+  "identity": {
+    "cohort_id": "db030aff5ac48315b4fe161d",
+    "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+    "binary_sha256": "e9dd2c7b32f93d47f2b4dfdb03111dfb6cb187aef7697a1fee1991b57612a264",
+    "data_sha256": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5"
+  },
+  "requested": {
+    "maps": [
+      1
+    ],
+    "profiles": [
+      0,
+      1,
+      2
+    ],
+    "seed": 1,
+    "count": 10,
+    "seconds": 5400,
+    "meets": [
+      -1,
+      120
+    ]
+  },
+  "counts": {
+    "expected_cases": 120,
+    "valid_closed": 5,
+    "complete_budget": 2,
+    "early_outcome": 3,
+    "findings": 0,
+    "paired_units": 2,
+    "active": 2,
+    "pending": 113,
+    "native_invalid": 0,
+    "failed_attempts": 0
+  },
+  "invalid": [],
+  "cases": [
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": false,
+      "meet": -1,
+      "seconds": 5400,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 98316,
+      "elapsed": 5400.049432896906,
+      "duration": 5400.049432896906,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": true,
+      "outcome": "",
+      "castle_first_observed_hp_loss": null,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 1950.6220305941342,
+          "first_deadline": 3750.6220305941342,
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 20,
+          "wave_observations": 8,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 5400.049432896906,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": null,
+          "first_deadline": null,
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 493,
+          "wave_observations": 33,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 5400.049432896906,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": [],
+      "raw_log_sha256": "e388ec668044580a4303e6fca0bdf0373c89ee0ddc8a1b3b85e429e2d0561147",
+      "canonical_path": "1-1-0-0-5400-meet-1.log",
+      "status": "complete-budget"
+    },
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": false,
+      "meet": 120,
+      "seconds": 5400,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 80896,
+      "elapsed": 4443.248290447394,
+      "duration": 4443.248290447394,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": false,
+      "outcome": "Поражение — предводитель погиб",
+      "castle_first_observed_hp_loss": 4425.891851812833,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": 4357.01535166176,
+          "first_war": 4353.994452532327,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": 4438.414851840301,
+          "nearest_castle_distance_squared": 2,
+          "wave_observations": 9,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [
+            {
+              "time": 4397.824952628464,
+              "launch_counter": 22,
+              "fresh": 56,
+              "declared_size": 56,
+              "observed_members": 56,
+              "goal": 99
+            }
+          ],
+          "first_player_wave": 4397.824952628464,
+          "first_player_wave_size": 56,
+          "last_sample_time": 4443.248290447394,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": 2138.9064345158868,
+          "first_war": 2100.184000220427,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 493,
+          "wave_observations": 34,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 4443.248290447394,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": [],
+      "raw_log_sha256": "5ff2e34782ffa650fe98cdb5d415a52cdc0fcf558f2b03bd102ed2049574cb1c",
+      "canonical_path": "1-1-0-0-5400-meet120.log",
+      "status": "early-outcome"
+    },
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": true,
+      "meet": -1,
+      "seconds": 5400,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 70144,
+      "elapsed": 3852.689973362597,
+      "duration": 3852.689973362597,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": false,
+      "outcome": "Поражение — предводитель погиб",
+      "castle_first_observed_hp_loss": 3830.7747233145283,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 1950.6220305941342,
+          "first_deadline": 3750.6220305941342,
+          "first_observed_war_plan": 3752.3961222654207,
+          "first_observed_military7": 3752.3961222654207,
+          "first_war": 3752.3961222654207,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": 3838.629061051054,
+          "nearest_castle_distance_squared": 4,
+          "wave_observations": 11,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [
+            {
+              "time": 3753.604481917194,
+              "launch_counter": 23,
+              "fresh": 56,
+              "declared_size": 56,
+              "observed_members": 56,
+              "goal": 99
+            }
+          ],
+          "first_player_wave": 3753.604481917194,
+          "first_player_wave_size": 56,
+          "last_sample_time": 3852.689973362597,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": null,
+          "first_deadline": null,
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 493,
+          "wave_observations": 33,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 3852.689973362597,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": [],
+      "raw_log_sha256": "5e740e0664d57bbb5a18da4f44746b4305385edc93e54c95a338c3765ffb6f8a",
+      "canonical_path": "1-1-0-1-5400-meet-1.log",
+      "status": "early-outcome"
+    },
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": true,
+      "meet": 120,
+      "seconds": 5400,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 40704,
+      "elapsed": 2235.6850575351773,
+      "duration": 2235.6850575351773,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": false,
+      "outcome": "Поражение — предводитель погиб",
+      "castle_first_observed_hp_loss": 2139.2359871481885,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": 1920.9622936869737,
+          "first_observed_military7": 1920.9622936869737,
+          "first_war": 1920.9622936869737,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": 2219.207425920088,
+          "nearest_castle_distance_squared": 4,
+          "wave_observations": 12,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [
+            {
+              "time": 1957.103232362736,
+              "launch_counter": 10,
+              "fresh": 56,
+              "declared_size": 56,
+              "observed_members": 56,
+              "goal": 99
+            }
+          ],
+          "first_player_wave": 1957.103232362736,
+          "first_player_wave_size": 56,
+          "last_sample_time": 2235.6850575351773,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": 1924.4775217648594,
+          "first_war": 1920.9622936869737,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 493,
+          "wave_observations": 17,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 2235.6850575351773,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": [],
+      "raw_log_sha256": "b63aec2537288beaf038939f99d9dcbdeb35f686be49dfaf8674c938e268681e",
+      "canonical_path": "1-1-0-1-5400-meet120.log",
+      "status": "early-outcome"
+    },
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 1,
+      "hostile": true,
+      "meet": 120,
+      "seconds": 5400,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 98316,
+      "elapsed": 5400.049432896906,
+      "duration": 5400.049432896906,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": true,
+      "outcome": "",
+      "castle_first_observed_hp_loss": 3462.6644330334357,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": 1920.9622936869737,
+          "first_observed_military7": 1920.9622936869737,
+          "first_war": 1920.9622936869737,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 17,
+          "wave_observations": 52,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [
+            {
+              "time": 1922.5551314097656,
+              "launch_counter": 5,
+              "fresh": 28,
+              "declared_size": 28,
+              "observed_members": 28,
+              "goal": 1048752
+            },
+            {
+              "time": 2178.6175267082517,
+              "launch_counter": 6,
+              "fresh": 16,
+              "declared_size": 16,
+              "observed_members": 16,
+              "goal": 1048765
+            },
+            {
+              "time": 2550.517672260815,
+              "launch_counter": 7,
+              "fresh": 28,
+              "declared_size": 28,
+              "observed_members": 28,
+              "goal": 1049122
+            },
+            {
+              "time": 2847.2248922098543,
+              "launch_counter": 8,
+              "fresh": 43,
+              "declared_size": 43,
+              "observed_members": 43,
+              "goal": 1049196
+            },
+            {
+              "time": 3227.254002692528,
+              "launch_counter": 9,
+              "fresh": 51,
+              "declared_size": 51,
+              "observed_members": 51,
+              "goal": 1049289
+            },
+            {
+              "time": 3623.541043035423,
+              "launch_counter": 10,
+              "fresh": 50,
+              "declared_size": 50,
+              "observed_members": 50,
+              "goal": 1049371
+            },
+            {
+              "time": 3989.3444648904033,
+              "launch_counter": 11,
+              "fresh": 53,
+              "declared_size": 53,
+              "observed_members": 53,
+              "goal": 1049465
+            },
+            {
+              "time": 4351.083404280328,
+              "launch_counter": 12,
+              "fresh": 56,
+              "declared_size": 56,
+              "observed_members": 56,
+              "goal": 1049566
+            },
+            {
+              "time": 4737.209238460585,
+              "launch_counter": 13,
+              "fresh": 56,
+              "declared_size": 56,
+              "observed_members": 56,
+              "goal": 1049666
+            },
+            {
+              "time": 5056.271111967429,
+              "launch_counter": 14,
+              "fresh": 32,
+              "declared_size": 32,
+              "observed_members": 32,
+              "goal": 1049642
+            }
+          ],
+          "first_player_wave": 1922.5551314097656,
+          "first_player_wave_size": 28,
+          "last_sample_time": 5400.049432896906,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": 1920.9622936869737,
+          "first_war": 1920.9622936869737,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 905,
+          "wave_observations": 16,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 5400.049432896906,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": [],
+      "raw_log_sha256": "83ba28cc96ffc0aece448627aefefefbb304568110ff7396d190de37d1b1f992",
+      "canonical_path": "1-1-1-1-5400-meet120.log",
+      "status": "complete-budget"
+    }
+  ],
+  "comparisons": [
+    {
+      "map": 1,
+      "profile": 0,
+      "meet": -1,
+      "paired_seed_count": 1,
+      "paired_policy": {
+        "0": {
+          "paired_seed_count": 1,
+          "full_budget_without_outcome": 1,
+          "outcome_count": 0,
+          "outcomes": {}
+        },
+        "1": {
+          "paired_seed_count": 1,
+          "full_budget_without_outcome": 0,
+          "outcome_count": 1,
+          "outcomes": {
+            "Поражение — предводитель погиб": 1
+          }
+        }
+      },
+      "first_war": [
+        {
+          "slot": 3,
+          "hostile": false,
+          "n_war_observed": 0,
+          "min_first_war": null,
+          "max_first_war": null,
+          "n_no_war_by_end": 1
+        },
+        {
+          "slot": 3,
+          "hostile": true,
+          "n_war_observed": 1,
+          "min_first_war": 3752.3961222654207,
+          "max_first_war": 3752.3961222654207,
+          "n_no_war_by_end": 0
+        },
+        {
+          "slot": 4,
+          "hostile": false,
+          "n_war_observed": 0,
+          "min_first_war": null,
+          "max_first_war": null,
+          "n_no_war_by_end": 1
+        },
+        {
+          "slot": 4,
+          "hostile": true,
+          "n_war_observed": 0,
+          "min_first_war": null,
+          "max_first_war": null,
+          "n_no_war_by_end": 1
+        }
+      ],
+      "available_closed_count": 2,
+      "unpaired_valid_count": 0
+    },
+    {
+      "map": 1,
+      "profile": 0,
+      "meet": 120,
+      "paired_seed_count": 1,
+      "paired_policy": {
+        "0": {
+          "paired_seed_count": 1,
+          "full_budget_without_outcome": 0,
+          "outcome_count": 1,
+          "outcomes": {
+            "Поражение — предводитель погиб": 1
+          }
+        },
+        "1": {
+          "paired_seed_count": 1,
+          "full_budget_without_outcome": 0,
+          "outcome_count": 1,
+          "outcomes": {
+            "Поражение — предводитель погиб": 1
+          }
+        }
+      },
+      "first_war": [
+        {
+          "slot": 3,
+          "hostile": false,
+          "n_war_observed": 1,
+          "min_first_war": 4353.994452532327,
+          "max_first_war": 4353.994452532327,
+          "n_no_war_by_end": 0
+        },
+        {
+          "slot": 3,
+          "hostile": true,
+          "n_war_observed": 1,
+          "min_first_war": 1920.9622936869737,
+          "max_first_war": 1920.9622936869737,
+          "n_no_war_by_end": 0
+        },
+        {
+          "slot": 4,
+          "hostile": false,
+          "n_war_observed": 1,
+          "min_first_war": 2100.184000220427,
+          "max_first_war": 2100.184000220427,
+          "n_no_war_by_end": 0
+        },
+        {
+          "slot": 4,
+          "hostile": true,
+          "n_war_observed": 1,
+          "min_first_war": 1920.9622936869737,
+          "max_first_war": 1920.9622936869737,
+          "n_no_war_by_end": 0
+        }
+      ],
+      "available_closed_count": 2,
+      "unpaired_valid_count": 0
+    },
+    {
+      "map": 1,
+      "profile": 1,
+      "meet": 120,
+      "paired_seed_count": 0,
+      "paired_policy": {
+        "0": {
+          "paired_seed_count": 0,
+          "full_budget_without_outcome": 0,
+          "outcome_count": 0,
+          "outcomes": {}
+        },
+        "1": {
+          "paired_seed_count": 0,
+          "full_budget_without_outcome": 0,
+          "outcome_count": 0,
+          "outcomes": {}
+        }
+      },
+      "first_war": [],
+      "available_closed_count": 1,
+      "unpaired_valid_count": 1
+    }
+  ],
+  "scope": "Progress cut before C166, #1141 frozen cohort; not a final matrix",
+  "native_game_revision": "bde9f9b8 (#1141)"
+}
