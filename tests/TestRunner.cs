@@ -63,6 +63,7 @@ public partial class TestRunner : Node
                 case "remake-frame": await RemakeFrameChecks(); break;   // G195
                 case "remake-tick": RemakeTickChecks(); break;   // G196
                 case "remake-horde": await RemakeHordeChecks(); break; // C166
+                case "remake-legend-sites": RemakeLegendSiteChecks(); break; // C167: preparatory admission checks.
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;
