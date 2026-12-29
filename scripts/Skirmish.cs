@@ -1267,7 +1267,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); WatchMills(); Prof("pass", () => WalkPool(dt));
+        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); WatchMills(); StepPacks(); Prof("pass", () => WalkPool(dt));
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }

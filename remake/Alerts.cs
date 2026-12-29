@@ -23,6 +23,8 @@ public sealed class Alerts(SkirmishMain game)
     private ulong _struck;
     /// <summary>Every new one, for the journal.</summary>
     public Action<string, Vector2>? Heard { get; set; }
+    /// <summary>A line of the other helpers of the remake (the demands, the waves).</summary>
+    public void Say(string text, Vector2 at, bool bad) => Add(text, at, bad);
     private void Add(string text, Vector2 at, bool bad) { Heard?.Invoke(text, at); _alerts.Add(new(text, at, Time.GetTicksMsec(), bad)); if (_alerts.Count > 40) _alerts.RemoveAt(0); _jump = 0; }
     public void Tick()
     {

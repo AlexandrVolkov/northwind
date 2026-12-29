@@ -57,7 +57,7 @@ public sealed partial class Skirmish
     /// <summary>Every update: the pay of the horde and the young of the beasts.</summary>
     private void StepWilds()
     {
-        if (!HordeIncome && !WildBeasts && !MillDetours) return;
+        if (!HordeIncome && !WildBeasts && !MillDetours && !Packs) return;
         _wildTicks++;
         if (HordeIncome && _hordePay != null && _wildTicks / HordePayUpdates > _hordePaid && Rules.HordeSlot < _participants.Length)
         {

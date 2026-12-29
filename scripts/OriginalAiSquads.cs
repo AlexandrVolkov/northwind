@@ -1037,6 +1037,8 @@ public interface IAiMilitaryWorld : IAiSquadWorld
     /// are urgent when people run out.</summary>
     bool Improved => false;
     byte[] Template(byte participant, byte template);
+    /// <summary>NOT the original (the remake's NoPeeking): the land a march holds against the enemy; the census of the enemy in the original.</summary>
+    (byte X0, byte Y0, byte X1, byte Y1) EnemyArea(byte me, byte enemy) { var e = Block(enemy); return (e[0x63], e[0x64], e[0x65], e[0x66]); }
     /// <summary>Pool reference (offset from [6AA]) of an object record.</summary>
     uint Reference(byte[] record);
 }
@@ -1346,8 +1348,8 @@ public sealed class OriginalAiMilitary(IAiMilitaryWorld world, byte[] gatherClas
         int s = OriginalAiSquads.Find(ai, ai[army + 0x14]);
         if (s < 0) return AddArmy(ai, r);
         r[2] = 0;
-        var enemy = world.Block(r[4]);
-        ai[s + 4] = 0xa0; ai[s + 0x13] = enemy[0x63]; ai[s + 0x14] = enemy[0x64]; ai[s + 0x15] = enemy[0x65]; ai[s + 0x16] = enemy[0x66];
+        var (x0, y0, x1, y1) = world.EnemyArea(ai[0], r[4]);
+        ai[s + 4] = 0xa0; ai[s + 0x13] = x0; ai[s + 0x14] = y0; ai[s + 0x15] = x1; ai[s + 0x16] = y1;
         ai[s + 2] = 2; ai[s + 5] = 0; // 1F306
         return true;
     }
