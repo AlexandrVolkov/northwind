@@ -361,7 +361,7 @@ public sealed partial class Skirmish
     /// <summary>1E7EA for one participant (before the version 23: for one AI settlement).</summary>
     private void TurnOf(byte me)
     {
-        SyncParticipants(); WatchPeace(me); WatchWaves(me);
+        SyncParticipants(); WatchPeace(me); WatchWaves(me); Answer(me);
         var ai = _aiBlocks[me];
         BinaryPrimitives.WriteUInt32LittleEndian(ai.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(1)) + 1);
         var chain = Rules.OldTurnOrder ? AiChain(me) : PoolChain(me);
