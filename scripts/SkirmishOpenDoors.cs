@@ -68,7 +68,7 @@ public sealed partial class Skirmish
     {
         Vector2I At(int offset) => new(BinaryPrimitives.ReadUInt16LittleEndian(builder.Record.AsSpan(offset)) >> 5, BinaryPrimitives.ReadUInt16LittleEndian(builder.Record.AsSpan(offset + 2)) >> 5);
         int slot = builder.Record[3]; bool line = (BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40)) & 0x80) != 0;
-        return line ? LostSites.Count > 0 && (LostGroundAt(slot, At(0x29)) || LostGroundAt(slot, At(0x2d))) : MindsDoors(slot) && !LeavesDoors(parameters, slot, At(0x29)) || LostSites.Count > 0 && LostGroundAt(slot, At(0x29));
+        return line ? LostSites.Count > 0 && (LostGroundAt(slot, At(0x29)) || LostGroundAt(slot, At(0x2d))) : MindsDoors(slot) && !LeavesDoors(parameters, slot, At(0x29)) || !Roomy(parameters, slot, At(0x29)) || LostSites.Count > 0 && LostGroundAt(slot, At(0x29));   // G185 S01: Roomy too, or the price goes and nothing is built
     }
 
     /// <summary>Looks of 128 updates (7 seconds) during which nobody before a crowded door has moved.</summary>

@@ -30,8 +30,8 @@ public partial class TestRunner
             var tower = b.SpawnForTest(13, b.PlayerCastle.Cell + new Vector2I(12, 0), 0); tower.ConstructionRemaining = 0; for (int k = 0; k < 30; k++) b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(-6 - k % 6, -3 + k / 6), 0);
             var (own, foe) = b.Compare((byte)he); b.TakeHostile(); b.AgePeaceForTest(he, 5000); int me = b.Rules.PlayerSlot;
             bool Planned() { var ai = b.AiBlock(he).ToArray(); return Enumerable.Range(0, 20).Any(k => ai[0x697 + k * 0x15] == 1 && ai[0x697 + k * 0x15 + 1] == me); }
-            Steps(b, Long, () => Planned() || War(b, he));
-            Check(own < foe * Skirmish.SureVictory && !b.Restrained((byte)he, (byte)me) && (Planned() || War(b, he)), $"He does not count the armies and prepares the war ({own} against {foe})");
+            Steps(b, 3 * Long, () => War(b, he));
+            Check(own < foe * Skirmish.SureVictory && War(b, he), $"He does not count the armies and declares the war (G184 H01: the request 5 waited for twice the player's army; {own} against {foe}, planned {Planned()})");
         }
         // The hermits and the beasts are left alone.
         using (var b = StrongBattle(1, 1)) { b.TakeHostile(); Check(!b.Provoked(6, (byte)b.Rules.PlayerSlot) && !b.Provoked(7, (byte)b.Rules.PlayerSlot), "Hermits and beasts are not provoked"); }
@@ -61,6 +61,8 @@ public partial class TestRunner
         Check(wolves > 0 && bears > 0 && b.BeastCap(7, 2) == 2 * wolves && b.BeastCap(7, 3) == 2 * bears, $"Twice as many may live ({wolves} wolves, {bears} bears)");
         Check(Count(2) == 2 * wolves && Count(3) == 2 * bears, $"Twice as many at once ({Count(2)} wolves, {Count(3)} bears)");
         Check(b.Animals.Where(a => a.Alive).All(a => b.InForestCell(a.Cell)), "All of them in the forest");
+        Check(b.Animals.Where(a => a.Alive && a.Source.RawRecordHex is null or "").All(a => a.Record[0x19] == a.Template.InitialCondition && a.Record[0x1a] == a.Template.InitialCondition && a.PoolRecord >= 0),
+            $"The young have the health of their kind and a place in the pool (G186 B01, B02: {string.Join(" ", b.Animals.Where(a => a.Alive && a.Source.RawRecordHex is null or "").Select(a => a.Record[0x19]).Distinct())})");
         Steps(b, 200); Check(Count(2) >= 2 * wolves - 2, $"The young live ({Count(2)} wolves after 200 updates)");
         // All the bears die and one wolf is left.
         foreach (var a in b.Animals.Where(a => a.Alive && a.Source.TemplateIndex is 2 or 3).Skip(1).ToList()) b.StrikeForTest(a);
@@ -98,6 +100,16 @@ public partial class TestRunner
 
     private void WildsSaveChecks()
     {
+        // Several updates in one frame (×4) meet the same moments as one update a frame, which is how a journal is played again (G183 W01).
+        string Run(int perFrame)
+        {
+            using var w = StrongBattle(1, 1); w.TakeHordeIncome(); w.TakeWildBeasts(); w.TakeMillDetours(); int horde = w.Rules.HordeSlot;
+            foreach (var a in w.Animals.Where(a => a.Alive && a.Source.TemplateIndex == 2).Skip(3).ToList()) w.StrikeForTest(a);
+            for (int k = 0; k < 5200 / perFrame; k++) w.Advance(perFrame / 18.2);
+            return $"{w.UpdatesRun} updates, {w.Animals.Count(a => a.Alive)} beasts, horde {w.AiResources(horde).Third}";
+        }
+        string one = Run(1), four = Run(4); Check(one == four, $"Four updates a frame meet the same moments as one ({one}; {four})");
+        using (var none = StrongBattle(10, 1)) { none.TakeHordeIncome(); Check(none.HordePay == null, "No pay on a map without the horde (G183 W05)"); }
         foreach (bool image in new[] { true, false })
             using (var b = StrongBattle(1, 1))
             {
@@ -154,5 +166,9 @@ public partial class TestRunner
         Steps(b, 3000, () => { nearest = Math.Min(nearest, Math.Max(Math.Abs(carrier.Cell.X - mills[1].Cell.X), Math.Abs(carrier.Cell.Y - mills[1].Cell.Y))); return carrier.Record[0x31] == 0; });
         Check(carrier.Record[0x31] == 0 && nearest <= 4 && carrier.DetourMill == 0, $"He takes it to the other sawmill (came within {nearest} cells, wood {wood} -> {b.Wood}, load {carrier.Record[0x31]}, {carrier.JobText}, +14 {carrier.Record[0x14]:x2}, at {carrier.Cell}, mill {mills[1].Cell}, alive {carrier.Alive}, detour {carrier.DetourMill})");
         Steps(b, 9000); GD.Print($"WILDS mills: {men.Count} men at one sawmill, {b.MillJams} jams in 9000 updates, the last {(b.MillJamDetoured ? "sent elsewhere" : "waited")}");
+        // A sawmill burnt below its working health takes no wood: nobody is sent to it (G188 Q02).
+        mills[1].Record[0x19] = (byte)mills[1].Parameters[0x46]; int jams = b.MillJams; bool sent = false;
+        Steps(b, 9000, () => { sent |= b.Actors.Any(a => a.DetourMill == mills[1].Id); return false; });
+        Check(!sent, $"Nobody goes to a burnt sawmill ({b.MillJams - jams} jams meanwhile)");
     }
 }

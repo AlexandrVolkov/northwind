@@ -397,6 +397,7 @@ public static class OriginalAiPlans
             }
             if (plan[2] != 1) goto AtWar;
             if (Relation() == 2) goto March;
+            if (world.Provoked(me, target)) goto March;   // NOT the original (the remake's Hostile): the request 5 would wait until its army is twice the player's (1F... War), and he never comes
             if ((U32(plan, 0x10) & 0x1f) == 0)
             {
                 Survey();

@@ -721,7 +721,7 @@ public sealed partial class Skirmish : IDisposable
         InitializeDiplomacy(scenario);
         InitializeProduction();
         if (rules.RivalSlot >= 0 && !ScenarioRival) CreateRival(scenario, templates);   // the observation adapter of the first map; a settlement of the scenario is loaded above
-        InitializeAi(scenario, templates);
+        InitializeAi(scenario, templates); KeepHordeStart(scenario);
         InitializeHorde(scenario);
         InitializeFauna(scenario, templates);
         InitializeBirds(scenario, templates);

@@ -6,7 +6,7 @@ namespace Northwind;
 public sealed partial class Skirmish
 {
     [field: ImageDefault] public bool MillDetours { get; private set; }
-    public void TakeMillDetours() { if (MillDetours) return; LogOrder("MillDetours", null); MillDetours = true; }
+    public void TakeMillDetours() { if (MillDetours) return; LogOrder("MillDetours", null); MillDetours = true; _millLook = _wildTicks / MillLookUpdates; }
     /// <summary>A look every 128 updates (7 seconds); after five looks in the same cell (35 seconds) the man goes elsewhere.</summary>
     public const int MillLookUpdates = 128, MillPatience = 5;
     [ImageDefault] private long _millLook;
@@ -24,27 +24,32 @@ public sealed partial class Skirmish
         if (spot is not { } cell || !OrderMove(w, cell, 1)) return false;
         w.DetourMill = mill.Id; return true;
     }
+    /// <summary>A sawmill that takes wood now (G188 Q02): not burnt below its working health (the handler at 286 refuses then) and not mending by the order of the player (its script stands in another state).</summary>
+    private static bool Takes(SkirmishActor mill) => (sbyte)mill.Record[0x19] > (sbyte)mill.Parameters[0x46] && (mill.Record[0x14] & 7) == 0;
     private void WatchMills()
     {
-        if (!MillDetours || UpdatesRun / MillLookUpdates <= _millLook) return;
-        _millLook = UpdatesRun / MillLookUpdates; int me = Rules.PlayerSlot;
+        if (!MillDetours || _wildTicks / MillLookUpdates <= _millLook) return;
+        _millLook = _wildTicks / MillLookUpdates; int me = Rules.PlayerSlot;
         foreach (var w in Actors.Where(a => a.DetourMill != 0).OrderBy(a => a.Id).ToList())
         {   // on the way to the other sawmill: there he brings his load
-            if (!w.Alive || w.Record[0x31] == 0 || Find(w.DetourMill) is not { Alive: true } aim) { w.DetourMill = 0; continue; }
-            if (Apart(w.Cell, aim.Cell) > 4 && (w.Stepping || w.Goal != null)) continue;
-            w.DetourMill = 0; WriteOrder(w, 0x60);
+            if (!w.Alive || w.Record[0x31] != 3 || Find(w.DetourMill) is not { Alive: true } aim) { w.DetourMill = 0; continue; }
+            if (w.Stepping || w.Goal != null) continue;
+            // He stopped far from it (another order of the player, or no way): the detour is over and he is left as he is (G188 Q04, Q05).
+            bool there = DoorGround(aim.Parameters, aim.Cell) is { } door && Apart(w.Cell, door.GetCenter()) <= 4;
+            w.DetourMill = 0; if (there) WriteOrder(w, 0x60);
         }
-        var mills = Actors.Where(a => a is { Alive: true, Structure: true, Demolished: false, OldRecord: false } && a.Record[3] == me && a.ConstructionRemaining <= 0 && a.Index02 == SawmillIndex && DoorGround(a.Parameters, a.Cell) != null).ToList();
+        var mills = Actors.Where(a => a is { Alive: true, Structure: true, Demolished: false, OldRecord: false } && a.Record[3] == me && a.ConstructionRemaining <= 0 && a.Index02 == SawmillIndex && Takes(a) && DoorGround(a.Parameters, a.Cell) != null).ToList();
         if (mills.Count == 0) return;
         bool jam = false; SkirmishActor? jammed = null; bool detoured = false;
         foreach (var w in Actors.Where(a => a is { Alive: true, Worker: true } && a.Record[3] == me).OrderBy(a => a.Id).ToList())
         {
-            var mill = w.Record[0x31] == 0 ? null : mills.FirstOrDefault(m => DoorGround(m.Parameters, m.Cell)!.Value.Grow(2).HasPoint(w.Cell));
+            var mill = w.Record[0x31] != 3 ? null : mills.FirstOrDefault(m => DoorGround(m.Parameters, m.Cell)!.Value.Grow(2).HasPoint(w.Cell));
             if (mill == null || w.DetourMill != 0 || w.Stepping || w.Cell != w.QueueCell) { w.QueueCell = w.Cell; w.QueueLooks = 0; continue; }
             if (++w.QueueLooks < MillPatience) continue;
             w.QueueLooks = 0; jam = true; jammed ??= mill;
-            if (mills.Where(m => m != mill).OrderBy(m => Apart(m.Cell, w.Cell)).ThenBy(m => m.Id).FirstOrDefault() is not { } other) continue;
-            detoured |= Detour(w, other);
+            // The nearest other sawmill he can reach (G188 Q04: one behind the water does not end the search).
+            foreach (var other in mills.Where(m => m != mill).OrderBy(m => Apart(m.Cell, w.Cell)).ThenBy(m => m.Id))
+                if (Detour(w, other)) { detoured = true; break; }
         }
         if (!jam) return;
         MillJams++; MillJamAt = jammed!.Position; MillJamDetoured = detoured;
