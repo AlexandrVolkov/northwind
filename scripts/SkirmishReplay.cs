@@ -102,6 +102,7 @@ public sealed partial class Skirmish
                     case "TopAi": TakeTopAi(); break;
                     case "WideSites": TakeWideSites(); break;
                     case "HordeIncome": TakeHordeIncome(); break;
+                    case "HordeForge": TakeHordeForge(); break; // C166
                     case "WildBeasts": TakeWildBeasts(); break;
                     case "EvenTax": TakeEvenTax(); break;
                     case "Crowds": TakeCrowds(); break;
