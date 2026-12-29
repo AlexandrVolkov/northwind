@@ -27,6 +27,7 @@ public static class RemakeSettings
         ("work", "Рабочие сами возвращаются к делу", true), ("ranks", "Знаки опыта на портретах", true), ("kills", "Число убитых на портретах", true), ("rebuild", "Контуры погибших зданий", true), ("tips", "Подсказка у указателя: удар и защита", true), ("gates", "Тревога закрывает все ворота", false), ("careful", "Осторожный герой: отходит сам при трети здоровья", false),
         ("strip", "Полоса зданий: что готовится и кто без дела", true), ("shades", "Контуры бойцов за домами и в лесу", true), ("land", "Земля отшельников и предупреждение", true), ("adviser", "Советник: почему поселение не растёт", true), ("summary", "Сводка после загрузки", true), ("items", "Что делает вещь, в окне вещей", true),
         ("chests", "Сундуки на миникарте", true), ("things", "Вещи на миникарте", true), ("hermits", "Отшельники на миникарте", true), ("exits", "Выходы с карты на миникарте", true),
+        ("border", "Граница своего поселения", true), ("crews", "Число рабочих у шахт и лесопилок", true), ("traces", "Следы боя на земле", true), ("peeking", "ИИ видит только то, что видели его люди", true),
     ];
     private static readonly Dictionary<string, bool> Chosen = Helps.ToDictionary(h => h.Id, h => h.Usual);
     public static bool On(string id) => Chosen[id];

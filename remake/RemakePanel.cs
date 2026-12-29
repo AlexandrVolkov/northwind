@@ -119,7 +119,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         var p = ToLayout(screen); if (overlay.SummaryOpen) return true;
         if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || (HeroRect.HasPoint(p) || CarefulRect.HasPoint(p)) && HasHero || AlarmRect.HasPoint(p) && HasWorkers || CoversHouses(p) || GatesRect.HasPoint(p) && HasGates || TurncoatRect.HasPoint(p) && HasTurncoats || overlay.WindowOpen && ReturnBox.HasPoint(p)) return true;
         if (p.Y >= 772 && (p.X < 340 || p.X > Wide - 496) || p.Y >= 872) return true;
-        if (Unrest() is not null && UnrestRect.HasPoint(p) || HasTribute && TributeRect.HasPoint(p) || TradeAt(p) || WorkAt(p) >= 0 || AdviceRect.HasPoint(p) && Advised() != null) return true;
+        if (CoversDemand(p) || Unrest() is not null && UnrestRect.HasPoint(p) || HasTribute && TributeRect.HasPoint(p) || TradeAt(p) || WorkAt(p) >= 0 || AdviceRect.HasPoint(p) && Advised() != null) return true;
         return Tabs().Where((_, k) => TabRect(k).HasPoint(p)).Any();
     }
     public override bool _HasPoint(Vector2 point) => overlay.MapActive && Covers(point) || BribeOffered && BribeButton.HasPoint(ToLayout(point));
@@ -175,6 +175,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             switch (TopItems().LastOrDefault(i => p.X >= i.From - 4).Text) { case "Дипломатия": overlay.OpenDiplomacy(); break; case "Сохранения": overlay.ToggleReturns(); break; case "Журнал": overlay.ToggleJournal(); break; case "Карта": game.ToggleCampaignMap(); break; case "Настройки": overlay.ToggleSettings(); break; default: game.Hud.MenuOpen = true; break; }
             return;
         }
+        if (PressDemand(p)) return; if (Unrest() is not null && UnrestRect.HasPoint(p)) { overlay.Feast(); return; }
         if (HasTribute && TributeRect.HasPoint(p)) { TakeTribute(); return; } if (PressTrade(p, shift)) return;
         if (PressWork(p) || PressAdvice(p)) return;
         if (HeroRect.HasPoint(p) && HasHero) { overlay.SelectHero(); return; }
@@ -254,7 +255,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawHouses(); DrawTribute(); DrawTrade(); DrawAdvice(); DrawWorks(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawBribe(); DrawSummary(); DrawItemWords(); DrawTip(); DrawKeys();
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawHouses(); DrawDemand(); DrawTribute(); DrawTrade(); DrawAdvice(); DrawWorks(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawBribe(); DrawSummary(); DrawItemWords(); DrawTip(); DrawKeys();
     }
     private void DrawWood()
     {
