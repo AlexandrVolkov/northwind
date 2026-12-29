@@ -1,0 +1,33 @@
+{
+  "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "binary_sha256": "e9dd2c7b32f93d47f2b4dfdb03111dfb6cb187aef7697a1fee1991b57612a264",
+  "data_sha256": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+  "launch_checkout_revision": "2d8c5caa32c4c7c2a64873fad5424c6263789c1e",
+  "trace_sources": {
+    "tests/RemakeHostileWorldChecks.cs": "77c980956d1bed6b13fa205ebcca99de792b85363b660ab4819a97fdf4aa8163",
+    "tests/RemakeHostileCampaignSetup.cs": "300d4f8e332a8a32309396c21f1a83d50c22919260dfa1bd3fb378fac08ad41c",
+    "tests/RemakeWorldSetup.cs": "1998e5c0163c2ac8fbb772bbe65c6e6c35cac8baa75b65ebe4232ddb69155b19",
+    "tests/TestRunner.cs": "28aee4fcdd12227fb940e3a8201f02f75b123e9ff15cd5428516c632c1151daf"
+  },
+  "frozen_project": {
+    "snapshot_revision": "58aa01a014658c0e43aafba8ac1900273bf55af7",
+    "game_code_paths_verified": 1502,
+    "game_code_hash_verification": "sha256 of each archived game source/project file matched git HEAD content",
+    "data_fingerprint": "38f8bd17b4d180f45fb1c0ac31d2aa39ece2335cb9956c264427783eb9a1166e",
+    "data_fingerprint_scope": "Git tree paths and blob IDs under assets/ and data/",
+    "source_hashes": {
+      "tests/RemakeHostileWorldChecks.cs": "77c980956d1bed6b13fa205ebcca99de792b85363b660ab4819a97fdf4aa8163",
+      "tests/RemakeWorldSetup.cs": "1998e5c0163c2ac8fbb772bbe65c6e6c35cac8baa75b65ebe4232ddb69155b19",
+      "tests/TestRunner.cs": "28aee4fcdd12227fb940e3a8201f02f75b123e9ff15cd5428516c632c1151daf",
+      "tests/RemakeHostileCampaignSetup.cs": "300d4f8e332a8a32309396c21f1a83d50c22919260dfa1bd3fb378fac08ad41c"
+    },
+    "large_test_fixtures": "symlinked read-only from /workspace/northwind/tests/fixtures to avoid duplicating 216 MB; build inputs are frozen",
+    "snapshot_scope_note": "Game code and project baseline are archived from snapshot_revision. Two uncommitted C# harness sources (RemakeHostileWorldChecks.cs, RemakeHostileCampaignSetup.cs) were overlaid from /workspace/northwind after the initial build; their exact hashes are listed in source_hashes.",
+    "harness_revision_note": "v2: ordinary exploration, wave/Hunting split, player samples; journal only player war plans/military5/7; unchanged game #1141"
+  },
+  "scope": "First #1141 controlled Hostile-on map1 seed1 profile0 long leg, ended by defeat; paired control still running",
+  "game_revision": "bde9f9b8 (#1141)",
+  "logs": {
+    "1-1-0-1-5400-meet120.log.gz": "b63aec2537288beaf038939f99d9dcbdeb35f686be49dfaf8674c938e268681e"
+  }
+}

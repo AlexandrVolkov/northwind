@@ -1,0 +1,48 @@
+using Godot;
+using Northwind;
+using System.Reflection;
+using System.Text.Json;
+
+public partial class FounderDiag : Node
+{
+    public override void _Ready()
+    {
+        try
+        {
+            var runner = typeof(TestRunner);
+            var worldType = runner.GetNestedType("HostileCampaignWorld", BindingFlags.NonPublic)!;
+            var world = Activator.CreateInstance(worldType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new object[] { int.Parse(System.Environment.GetEnvironmentVariable("DIAG_MAP")??"5"), true }, null)!;
+            try
+            {
+                var battle = (Skirmish)worldType.GetProperty("Battle")!.GetValue(world)!;
+                runner.GetMethod("ApplyRemakeWorldPolicyForHostility", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { battle, true });
+                typeof(Skirmish).GetMethod("SeedForTest", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(battle, new object[] { (byte)17, (byte)43 });
+                int globalClear=0; Vector2I? globalFirst=null; for(int gy=0;gy<battle.Map.Height;gy++) for(int gx=0;gx<battle.Map.Width;gx++){var c=new Vector2I(gx,gy); if(battle.ProbeLeaderBuild(battle.Hero,c).Status==ConstructionPlacementStatus.Clear){globalClear++;globalFirst??=c;}} GD.Print($"WHOLEMAP map={battle.Map.Width}x{battle.Map.Height} clear={globalClear} first={globalFirst}");
+                var traceType = runner.GetNestedType("HostileTrace", BindingFlags.NonPublic)!;
+                var slots = battle.AiSlots.Where(s => s != battle.Rules.PlayerSlot).Distinct().ToArray();
+                Action<string,object> emit = (k,d) => GD.Print("EVENT " + k + " " + JsonSerializer.Serialize(d));
+                var trace = Activator.CreateInstance(traceType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new object[] { battle, slots, emit }, null)!;
+                var found = runner.GetMethod("HostileFoundingOrder", BindingFlags.Static | BindingFlags.NonPublic)!;
+                var opp = runner.GetMethod("OpponentOrders", BindingFlags.Static | BindingFlags.NonPublic)!;
+                var rate = battle.Rules.TicksPerSecond;
+                GD.Print($"START map={System.Environment.GetEnvironmentVariable("DIAG_MAP")??"5"} profile={System.Environment.GetEnvironmentVariable("DIAG_PROFILE")} seed=1 hero={battle.Hero.Cell} ticks={rate} participant={battle.Rules.PlayerSlot} army={battle.Hero.Record[0]} buildTemplatePresent={battle.LeaderBuildEntry(battle.Hero)!=null} resources={JsonSerializer.Serialize(battle.Resources)}");
+                for (int n=0;n<rate*60 && battle.Outcome=="";n++)
+                {
+                    if(n%50==0)
+                    {
+                        var hero0=battle.Hero; string guard=!hero0.Standing?"not-standing":hero0.Goal!=null?"goal-active":(hero0.Record[0x14]&0xf8)!=0?"record14-block":"pass"; int clear=0, physical=0, range=0, hook=0, explored=0; string first="none"; var wi=typeof(Skirmish).GetNestedType("SkirmishBuildCheckWorld",BindingFlags.NonPublic)!; var w=(IBuildCheckWorld)Activator.CreateInstance(wi,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,new object[]{battle, battle.Rules.PlayerSlot},null)!; var te=battle.LeaderBuildEntry(hero0)!; var raw=Convert.FromHexString(te.RawRecordHex); for(int rr=1;rr<=12;rr++) for(int xx=-rr;xx<=rr;xx++) for(int yy=-rr;yy<=rr;yy++) if(Math.Max(Math.Abs(xx),Math.Abs(yy))==rr){var cc=hero0.Cell+new Vector2I(xx,yy);var st=battle.ProbeLeaderBuild(hero0,cc).Status.ToString(); uint px=(uint)(cc.X<<5)+(uint)((raw[3]<<4)&0x10),py=(uint)(cc.Y<<5)+(uint)((raw[4]<<4)&0x10); var bp=w.Probe(Skirmish.LeaderBuildTemplate,hero0.Record[0],px,py,out _); bool ph=bp==BuilderProbe.Clear; bool ir=OriginalBuildCheck.InRange(w,raw,hero0.Record[3],px,py); bool hk=w.Hook(Skirmish.LeaderBuildTemplate,hero0.Record[0],px,py); bool ex=w.Explored(hero0.Record[3],px,py); if(ph)physical++; if(ph&&ir)range++; if(ph&&ir&&hk)hook++; if(ph&&ir&&hk&&ex)explored++; if(st=="Clear"){clear++; if(first=="none") first=cc.ToString();}} var count=(int)found.Invoke(null,new[]{battle,trace})!;
+                        var profile=int.Parse(System.Environment.GetEnvironmentVariable("DIAG_PROFILE")??"1");
+                        int actions=(int)opp.Invoke(null,new object[]{battle,true,n+50,profile==2})!;
+                        var hero=battle.Hero;
+                        GD.Print("SNAP "+JsonSerializer.Serialize(new {tick=n,time=battle.Elapsed,cell=hero.Cell.ToString(),record14=hero.Record[0x14],flags0f=hero.Record[0x0f],goal=hero.Goal?.ToString(),health=hero.Health,resources=battle.Resources,founding=count,guard,clear,physical,range,hook,explored,first,standing=hero.Standing,opp=actions,castle=battle.PlayerCastle.Alive,castleCell=battle.PlayerCastle.Cell.ToString()}));
+                    }
+                    battle.Advance(1.0/rate);
+                }
+                GD.Print("END "+JsonSerializer.Serialize(new {battle.UpdatesRun,battle.Elapsed,battle.Outcome,castle=battle.PlayerCastle.Alive}));
+            }
+            finally { ((IDisposable)world).Dispose(); }
+        }
+        catch(Exception e) { GD.PrintErr(e.ToString()); }
+        GetTree().Quit();
+    }
+}

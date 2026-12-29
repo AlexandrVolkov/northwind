@@ -1,0 +1,68 @@
+using Godot;
+using Northwind;
+using System.Reflection;
+using System.Text.Json;
+
+public partial class PartitionDiag : Node
+{
+    public override void _Ready()
+    {
+        object? world = null;
+        try
+        {
+            var runner = typeof(TestRunner);
+            var worldType = runner.GetNestedType("HostileCampaignWorld", BindingFlags.NonPublic)
+                ?? throw new InvalidOperationException("HostileCampaignWorld not found");
+            world = Activator.CreateInstance(worldType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                null, new object[] { 1, true }, null) ?? throw new InvalidOperationException("world construction failed");
+            var battle = (Skirmish)(worldType.GetProperty("Battle")!.GetValue(world)
+                ?? throw new InvalidOperationException("battle unavailable"));
+            runner.GetMethod("ApplyRemakeWorldPolicyForHostility", BindingFlags.Static | BindingFlags.NonPublic)!
+                .Invoke(null, new object[] { battle, true });
+
+            int slot = battle.Rules.EnemySlot;
+            var pair = battle.Actors.Where(a => a.Alive && !a.Worker && !a.Structure && a.Record[3] == slot)
+                .Take(2).ToArray();
+            if (pair.Length != 2) throw new InvalidOperationException($"expected two live enemy combatants, found {pair.Length}");
+            var actorA = pair[0]; var actorB = pair[1];
+            actorA.Detached = true;
+            actorB.Detached = true;
+            typeof(SkirmishActor).GetProperty("Hunting", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!
+                .SetValue(actorA, (uint)0);
+            typeof(SkirmishActor).GetProperty("Hunting", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!
+                .SetValue(actorB, battle.Hero.Id);
+
+            var captured = new List<(string Kind, string Json)>();
+            Action<string, object> emit = (kind, data) => captured.Add((kind, JsonSerializer.Serialize(data)));
+            var traceType = runner.GetNestedType("HostileTrace", BindingFlags.NonPublic)
+                ?? throw new InvalidOperationException("HostileTrace not found");
+            int[] slots = battle.AiSlots.Where(s => s != battle.Rules.PlayerSlot).Distinct().ToArray();
+            var trace = Activator.CreateInstance(traceType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                null, new object[] { battle, slots, emit }, null) ?? throw new InvalidOperationException("trace construction failed");
+            traceType.GetMethod("Observe", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!
+                .Invoke(trace, new object[] { true });
+
+            static uint[] Members(string json)
+            {
+                using var doc = JsonDocument.Parse(json);
+                return doc.RootElement.GetProperty("members").EnumerateArray()
+                    .Select(m => m.GetProperty("id").GetUInt32()).ToArray();
+            }
+            var waveEvent = captured.Single(e => e.Kind == "wave");
+            var huntEvent = captured.Single(e => e.Kind == "hunt");
+            uint[] waveIds = Members(waveEvent.Json), huntIds = Members(huntEvent.Json);
+            bool valid = waveIds.SequenceEqual(new[] { actorA.Id }) && huntIds.SequenceEqual(new[] { actorB.Id })
+                && !waveIds.Intersect(huntIds).Any() && battle.WavesLaunched == 0;
+            GD.Print($"PARTITION expected_wave={actorA.Id} expected_hunt={actorB.Id} actual_wave={JsonSerializer.Serialize(waveIds)} actual_hunt={JsonSerializer.Serialize(huntIds)} waves_launched={battle.WavesLaunched} wave_event={waveEvent.Json} hunt_event={huntEvent.Json}");
+            if (!valid) throw new InvalidOperationException("observer partition assertion failed");
+            ((IDisposable)world).Dispose(); world = null;
+            GetTree().Quit(0);
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr(e.ToString());
+            if (world is IDisposable disposable) disposable.Dispose();
+            GetTree().Quit(1);
+        }
+    }
+}

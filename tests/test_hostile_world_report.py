@@ -32,6 +32,28 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_real_ordinary_exploration_establishes_castles_in_both_policies(self):
+        folder = Path(__file__).resolve().parent / "fixtures/hostile-world/founding-v2"
+        proof = json.loads((folder / "inputs.json").read_text())
+        logs = []
+        for name, digest in proof["logs"].items():
+            log = read_log(folder / name)
+            self.assertEqual(hashlib.sha256(log.encode()).hexdigest(), digest)
+            logs.append(log)
+        rows = summarize("\n".join(logs))
+        self.assertEqual(len(rows), 8)
+        for row in rows:
+            self.assertEqual(row["castle_status"], "ready-observed")
+            self.assertIsNotNone(row["first_ready_castle"])
+            self.assertEqual(row["findings"], [])
+            if row["map"] == 5:
+                self.assertAlmostEqual(row["first_ready_castle"], 41.85318430230992)
+                self.assertFalse(row["complete"])
+                self.assertIn("предводитель погиб", row["outcome"])
+            else:
+                self.assertAlmostEqual(row["first_ready_castle"], 66.56963172493379)
+                self.assertTrue(row["complete"])
+
     def test_real_arrivals_cover_ten_maps_without_resetting_their_clocks(self):
         folder = Path(__file__).resolve().parent / "fixtures/hostile-world/arrivals1141"
         proof = json.loads((folder / "inputs.json").read_text())
@@ -155,6 +177,27 @@ class HostileReportTests(unittest.TestCase):
     def test_early_allowed_war_is_retained_as_a_finding(self):
         row = summarize(leg(True, premature=True), require_pairs=False)[0]
         self.assertEqual(row["findings"][0]["kind"], "premature-allowed-attempt")
+
+    def test_hunting_party_is_not_reported_as_an_attack_wave(self):
+        lines = leg(True).splitlines()
+        event = json.loads(lines[1][5:])
+        event.update(kind="hunt", tick=2, time=2 / 18.2065)
+        event["data"] = dict(
+            slot=3,
+            goal=1,
+            goal_owner=0,
+            fresh=2,
+            members=[dict(id=5), dict(id=6)],
+            targeting_castle=2,
+            castle_distance_squared=4,
+        )
+        lines.insert(2, "C160 " + json.dumps(event))
+        country = summarize("\n".join(lines) + "\n", require_pairs=False)[0]["countries"][0]
+        self.assertEqual(country["hunt_observations"], 1)
+        self.assertEqual(country["wave_observations"], 0)
+        self.assertEqual(country["player_wave_observations"], [])
+        self.assertIsNone(country["first_player_wave"])
+        self.assertEqual(country["first_castle_target"], 2 / 18.2065)
 
     def test_unknown_neighbour_keeps_the_missing_clock_visible(self):
         for seconds in (10, 5400):

@@ -1,0 +1,13 @@
+{
+  "game_binary_sha256": "907a5af0f38e796b396aa06e2e0a7dbc6cd21f1981f89e2713dbc5a6393ae53b",
+  "driver_sha256": "c747d60c863c080e15f005c154345fdaa691887b692a18c752601d25cb9940fd",
+  "driver_binary_sha256": "fe29f084e5a77e382bf15632d0b0340f67bc68f3272f4fe6939a74d2aad07cef",
+  "reference_harness_revision": "2d8c5caa",
+  "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "scope": "Native C# stage probes on frozen #1141, map5 seed1 profiles1/2; diagnostic only, no x86-equivalence claim",
+  "limitations": "Diagnostic queries extra probe cells; not a new natural-run cohort. Catch handler is not an audit: END records and no ERROR were checked separately. Whole-map t0 probe precedes first reveal, not evidence of permanently impossible placement.",
+  "logs": {
+    "map5stages.log.gz": "8ca888fe9acb621d045a99ad89c55f94386424e621c2bdfee41c0b7b0bd2c39b",
+    "map5profile2stages.log.gz": "e95e8107a59b5edf9b467c78d4328030711842115f2d2d8396930962172b1e27"
+  }
+}

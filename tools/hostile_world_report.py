@@ -145,7 +145,9 @@ def summarize(log, require_pairs=True):
                     None,
                 )
 
-            groups = [e for e in events if e["kind"] in ("squad", "wave") and e["data"]["slot"] == slot]
+            groups = [
+                e for e in events if e["kind"] in ("squad", "wave", "hunt") and e["data"]["slot"] == slot
+            ]
             samples = [e for e in events if e["kind"] == "sample" and e["data"]["slot"] == slot]
             player_waves = [
                 e
@@ -185,6 +187,19 @@ def summarize(log, require_pairs=True):
                         default=None,
                     ),
                     wave_observations=sum(e["kind"] == "wave" for e in groups),
+                    detached_partition=start.get("detached_partition", "legacy: Hunting not separated"),
+                    hunt_observations=sum(e["kind"] == "hunt" for e in groups),
+                    player_wave_observations=[
+                        dict(
+                            time=e["time"],
+                            launch_counter=e["data"]["launches"],
+                            fresh=e["data"]["fresh"],
+                            declared_size=e["data"]["declared_size"],
+                            observed_members=len(e["data"]["members"]),
+                            goal=e["data"]["goal"],
+                        )
+                        for e in player_waves
+                    ],
                     first_player_wave=player_waves[0]["time"] if player_waves else None,
                     first_player_wave_size=player_waves[0]["data"]["declared_size"] if player_waves else None,
                     last_sample_time=samples[-1]["time"] if samples else None,

@@ -45,10 +45,13 @@ public partial class TestRunner
                 trace.Emit("start", new { rate = rules.TicksPerSecond, map_level = rules.AiLevel, top_ai = b.TopAi, long_peace = b.LongPeace, peace = b.PeaceTime, slots,
                     owner, route = world.Route, arrival_clock = b.ArrivalClock, arrival_steps = world.Route.Count > 1 ? 5 : 0,
                     campaign_world_time = b.Clock.Time, castle_present = b.PlayerCastle.Alive,
+                    detached_partition = "wave: Hunting==0; hunt: Hunting!=0",
+                    plan_scope = "player-directed plans1..3 and military5/7; changes and removals",
                     observation = "post-update and diplomacy-filter boundaries; transient creation+cancel inside one native turn can be missed" });
                 trace.Observe(true);
                 double began = b.Elapsed;
                 int total = (int)Math.Ceiling(seconds * rules.TicksPerSecond), n = 0, actions = 0;
+                var exploredGoals = new HashSet<Vector2I>();
                 bool introduced = false;
                 for (; n < total && b.Outcome == ""; n++)
                 {
@@ -59,7 +62,7 @@ public partial class TestRunner
                     }
                     if (profile != 0 && n % 50 == 0)
                     {
-                        if (!b.PlayerCastle.Alive) actions += HostileFoundingOrder(b, trace);
+                        if (!b.PlayerCastle.Alive) actions += HostileFoundingOrder(b, trace, exploredGoals);
                         actions += OpponentOrders(b, true, n + seed * 50, profile == 2);
                     }
                     long before = b.UpdatesRun; b.Advance(1 / rules.TicksPerSecond);
@@ -74,7 +77,7 @@ public partial class TestRunner
         finally { MapAssets.Current = previous; }
     }
 
-    private static int HostileFoundingOrder(Skirmish b, HostileTrace trace)
+    private static int HostileFoundingOrder(Skirmish b, HostileTrace trace, HashSet<Vector2I> exploredGoals)
     {
         var hero = b.Hero;
         // Keep an accepted request or a walk in progress. Reissuing every 50 updates can cancel the build.
@@ -90,7 +93,38 @@ public partial class TestRunner
             trace.Emit("founding-order", new { cell = new[] { cell.X, cell.Y }, accepted });
             return accepted ? 1 : 0;
         }
-        return 0;
+        // No legal plot was discovered near the arrival point. Explore through ordinary Move
+        // commands instead of revealing fog or planting a castle by changing the world.
+        exploredGoals.Add(hero.Cell);
+        bool Known(Vector2I p) => (b.FogMap[p.Y * b.Map.Width + p.X] & (1 << b.Rules.PlayerSlot)) == 0;
+        bool Inside(Vector2I p) => p.X > 0 && p.Y > 0 && p.X < b.Map.Width - 1 && p.Y < b.Map.Height - 1;
+        Vector2I[] directions = [Vector2I.Left, Vector2I.Up, Vector2I.Right, Vector2I.Down];
+        var previous = new Dictionary<Vector2I, Vector2I> { [hero.Cell] = hero.Cell };
+        var queue = new Queue<Vector2I>(); queue.Enqueue(hero.Cell);
+        Vector2I? goal = null; int best = -1;
+        while (queue.TryDequeue(out var cell))
+        {
+            if (cell != hero.Cell && !exploredGoals.Contains(cell))
+            {
+                int frontier = directions.Count(d => Inside(cell + d) && !Known(cell + d));
+                int score = frontier * 10000 + Math.Abs(cell.X - hero.Cell.X) + Math.Abs(cell.Y - hero.Cell.Y);
+                if (score > best) { best = score; goal = cell; }
+            }
+            foreach (var d in directions)
+            {
+                var next = cell + d;
+                if (!Inside(next) || previous.ContainsKey(next) || !Known(next) || !b.CanStand(hero, next)) continue;
+                previous[next] = cell; queue.Enqueue(next);
+            }
+        }
+        if (goal is not { } destination) { trace.Emit("founding-blocked", new { reason = "no-known-reachable-site-or-frontier" }); return 0; }
+        var path = new List<Vector2I> { destination };
+        while (path[^1] != hero.Cell) path.Add(previous[path[^1]]);
+        path.Reverse(); var stage = path[Math.Min(8, path.Count - 1)];
+        int moved = b.Move([hero.Id], stage);
+        if (moved > 0) exploredGoals.Add(stage);
+        trace.Emit("founding-explore", new { cell = new[] { stage.X, stage.Y }, moved });
+        return moved;
     }
 
     private sealed class HostileTrace(Skirmish battle, int[] slots, Action<string, object> emit)
@@ -103,6 +137,7 @@ public partial class TestRunner
             (Dictionary<int, (uint Goal, double Until, List<Vector2I> Path)>)typeof(Skirmish).GetField("_wavePath", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
         private readonly Dictionary<int, int> _sizes = (Dictionary<int, int>)typeof(Skirmish).GetField("_waveSize", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
         private readonly HashSet<uint> _detached = [];
+        private readonly Dictionary<uint, uint> _hunters = [];
         private int _launches;
         private SkirmishActor? _castle;
         private int _castleHealth;
@@ -118,15 +153,23 @@ public partial class TestRunner
             {
                 int at = list + k * OriginalAiPlans.Size;
                 byte mode = ai[at], phase = ai[at + 2], target = ai[at + 4]; uint parameter = Read(ai, at + 8);
-                ulong key = mode is 0 or 255 ? 0 : mode | (ulong)phase << 8 | (ulong)target << 16 | (ulong)parameter << 24;
+                bool tracked = target == battle.Rules.PlayerSlot && (list == OriginalAiPlans.Plans ? mode is 1 or 2 or 3 : mode is 5 or 7);
+                ulong key = !tracked ? 0 : mode | (ulong)phase << 8 | (ulong)target << 16 | (ulong)parameter << 24;
                 var index = (slot, at);
                 if (_plans.TryGetValue(index, out ulong old) && old == key || !_plans.ContainsKey(index) && key == 0) continue;
                 _plans[index] = key;
-                Emit("plan", new { slot, where, list, index = k, mode, phase, target, parameter, counter = Read(ai, at + 0x10) });
+                Emit("plan", new { slot, where, list, index = k, mode, phase, target, parameter, tracked, counter = Read(ai, at + 0x10) });
             }
         }
         public void Observe(bool sample)
         {
+            if (sample)
+            {
+                var hero = battle.Hero;
+                Emit("player", new { id = hero.Id, x = hero.Cell.X, y = hero.Cell.Y, health = hero.Health,
+                    state = hero.Record.Length > 0x14 ? hero.Record[0x14] : 0, flags = hero.Record.Length > 0x0f ? hero.Record[0x0f] : 0,
+                    goal = hero.Goal is { } g ? new[] { g.X, g.Y } : null, resources = battle.Resources });
+            }
             if (_castle != null)
             {
                 if (_castle.Health < _castleHealth) Emit("castle-damage", new { id = _castle.Id, before = _castleHealth, after = _castle.Health });
@@ -148,6 +191,7 @@ public partial class TestRunner
                     standing = _castle.Standing, construction = _castle.ConstructionRemaining });
             }
             int owner = battle.Rules.PlayerSlot;
+            Dictionary<byte[], SkirmishActor>? actorsByRecord = null;
             foreach (int slot in slots)
             {
                 byte relation = battle.Diplomacy.Relations[slot, owner]; double since = battle.PeaceSinceForTest(slot);
@@ -170,8 +214,13 @@ public partial class TestRunner
                     if (!sample && _squads.TryGetValue((slot, id), out var before) && before == key) continue;
                     _squads[(slot, id)] = key;
                     chain ??= _native.Chain((byte)slot);
+                    if (actorsByRecord == null)
+                    {
+                        actorsByRecord = [];
+                        foreach (var actor in battle.Actors) actorsByRecord.TryAdd(actor.Record, actor);
+                    }
                     var members = chain.Where(o => (sbyte)o.Record[0x19] > 0 && o.Record[0x1b] == id).Select(o => {
-                        var actor = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, o.Record));
+                        actorsByRecord.TryGetValue(o.Record, out var actor);
                         int x = (int)(Read(o.Record, 4) >> 5), y = (int)(Read(o.Record, 8) >> 5);
                         return new { id = actor?.Id, x, y, target = o.Record.Length >= 0x20 ? Read(o.Record, 0x1c) : 0,
                             worker = actor?.Worker, structure = (Read(o.Template, 0x40) & 8) != 0, strength = o.Template[0x76], native_only = actor == null };
@@ -185,7 +234,7 @@ public partial class TestRunner
                 if (sample) Emit("sample", new { slot, relation, since, native_strength = Read(ai, 0x19f1), squads = ai[OriginalAiSquads.List], kind = battle.ParticipantRecord(slot)[0],
                     men = battle.Actors.Count(a => a.Alive && !a.Worker && !a.Structure && a.Record[3] == slot) });
             }
-            var detached = battle.Actors.Where(a => a.Detached && a.Alive && !a.Worker && !a.Structure).ToArray();
+            var detached = battle.Actors.Where(a => a.Detached && a.Hunting == 0 && a.Alive && !a.Worker && !a.Structure).ToArray();
             foreach (var wave in detached.GroupBy(a => (int)a.Record[3]))
             {
                 var fresh = wave.Where(a => !_detached.Contains(a.Id)).ToArray();
@@ -201,6 +250,18 @@ public partial class TestRunner
             }
             if (battle.WavesLaunched != _launches) Emit("wave-counter", new { before = _launches, after = battle.WavesLaunched });
             _launches = battle.WavesLaunched; _detached.Clear(); foreach (var actor in detached) _detached.Add(actor.Id);
+            var hunters = battle.Actors.Where(a => a.Detached && a.Hunting != 0 && a.Alive && !a.Worker && !a.Structure).ToArray();
+            foreach (var hunt in hunters.GroupBy(a => (Slot: (int)a.Record[3], Goal: a.Hunting)))
+            {
+                int fresh = hunt.Count(a => !_hunters.TryGetValue(a.Id, out uint previous) || previous != a.Hunting);
+                if (!sample && fresh == 0) continue;
+                var goal = battle.Find(hunt.Key.Goal);
+                Emit("hunt", new { slot = hunt.Key.Slot, goal = hunt.Key.Goal, goal_owner = goal == null ? -1 : (int)goal.Record[3], fresh,
+                    members = hunt.Select(a => new { id = a.Id, x = a.Cell.X, y = a.Cell.Y, target = a.Target, hunting = a.Hunting }),
+                    castle_distance_squared = _castle == null ? -1L : hunt.Min(a => (long)(a.Cell.X - _castle.Cell.X) * (a.Cell.X - _castle.Cell.X) + (long)(a.Cell.Y - _castle.Cell.Y) * (a.Cell.Y - _castle.Cell.Y)),
+                    targeting_castle = _castle == null ? 0 : hunt.Count(a => a.Target == _castle.Id) });
+            }
+            _hunters.Clear(); foreach (var hunter in hunters) _hunters[hunter.Id] = hunter.Hunting;
         }
     }
 }

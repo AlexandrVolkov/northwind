@@ -164,6 +164,9 @@ def main():
                     # Valid collection can expose a gameplay failure; retain it for the comparison.
                     publish(attempt, path, "PASS" if status in VALID else "REVIEW")
                     stored = compress_log(path) if status in VALID else path
+                    # The child has exited; archive its duplicate engine log too. Never touch .running output.
+                    for engine_log in runtime.glob("data/godot/app_userdata/*/logs/*.log"):
+                        compress_log(engine_log)
                     statuses[status] += 1
                     if row is not None:
                         rows.append(row)

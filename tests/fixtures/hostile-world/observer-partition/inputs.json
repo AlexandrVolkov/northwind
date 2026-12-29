@@ -1,0 +1,14 @@
+{
+  "scope": "Synthetic read-only observer test; two Detached flags and Hunting are isolated inputs, no Advance or AI execution, not a real wave trial",
+  "game_binary_sha256": "e9dd2c7b32f93d47f2b4dfdb03111dfb6cb187aef7697a1fee1991b57612a264",
+  "driver_sha256": "2bb4dc05c2c2df2db9d1689c41b4eae9928c6f03580ce94b5b1d6068eaf9b304",
+  "raw_log_sha256": "bc57878f0f3079b657551300c4804bae576c2494761c18a1f3902ae2faecd08d",
+  "process_exit": 0,
+  "expected_wave": [
+    196746
+  ],
+  "expected_hunt": [
+    196795
+  ],
+  "waves_launched": 0
+}

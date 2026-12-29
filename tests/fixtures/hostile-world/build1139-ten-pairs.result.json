@@ -1521,5 +1521,6 @@
       ],
       "findings": []
     }
-  ]
+  ],
+  "observer_limitations": "Legacy Detached snapshots do not record Hunting. Do not infer every Detached party was an attack wave; first nine observed Ilya groups matched fresh/member/_waveSize counts with same-tick WavesLaunched increases, but seed3 had no such observation."
 }
