@@ -212,6 +212,7 @@ public sealed class SkirmishActor
     [field: ImageDefault] internal byte Balks { get; set; }
     /// <summary>The worker was sent to a bush and goes on with the bushes around it (<see cref="SkirmishRules.ClearBushes"/>).</summary>
     [field: ImageDefault] public bool Clearing { get; internal set; }
+    [field: ImageDefault] public bool Arrived { get; internal set; }   // G191 Q07
     /// <summary>What a laboratory still has to pay for the researches the player put aside, by their numbers (<see cref="SkirmishRules.ChooseResearch"/>).</summary>
     [field: ImageDefault] internal uint[]? ResearchLeft { get; set; }
     /// <summary>What stands on this tower and where its machine looks (<see cref="SkirmishRules.TowerKinds"/>).</summary>

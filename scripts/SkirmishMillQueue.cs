@@ -43,7 +43,7 @@ public sealed partial class Skirmish
         bool jam = false; SkirmishActor? jammed = null; bool detoured = false;
         foreach (var w in Actors.Where(a => a is { Alive: true, Worker: true } && a.Record[3] == me).OrderBy(a => a.Id).ToList())
         {
-            var mill = w.Record[0x31] != 3 ? null : mills.FirstOrDefault(m => DoorGround(m.Parameters, m.Cell)!.Value.Grow(2).HasPoint(w.Cell));
+            var mill = w.Record[0x31] != 3 || (w.Record[0x14] & 7) != 4 || w.Record[0x1b] != 0 || w.Holding ? null : mills.FirstOrDefault(m => DoorGround(m.Parameters, m.Cell)!.Value.Grow(2).HasPoint(w.Cell));   // G191 Q03
             if (mill == null || w.DetourMill != 0 || w.Stepping || w.Cell != w.QueueCell) { w.QueueCell = w.Cell; w.QueueLooks = 0; continue; }
             if (++w.QueueLooks < MillPatience) continue;
             w.QueueLooks = 0; jam = true; jammed ??= mill;

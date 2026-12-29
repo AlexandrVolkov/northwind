@@ -117,7 +117,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public bool Covers(Vector2 screen)
     {
         var p = ToLayout(screen); if (overlay.SummaryOpen) return true;
-        if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || (HeroRect.HasPoint(p) || CarefulRect.HasPoint(p)) && HasHero || AlarmRect.HasPoint(p) && HasWorkers || CoversHouses(p) || CoversNeighbours(p) || GatesRect.HasPoint(p) && HasGates || TurncoatRect.HasPoint(p) && HasTurncoats || overlay.WindowOpen && ReturnBox.HasPoint(p)) return true;   // G190
+        if (MenuRect.HasPoint(p) || GoodsRect.HasPoint(p) || IdleRect.HasPoint(p) && overlay.IdleWorkers().Count > 0 || (HeroRect.HasPoint(p) || CarefulRect.HasPoint(p)) && HasHero || AlarmRect.HasPoint(p) && HasWorkers || CoversHouses(p) || CoversNeighbours(p) || CoversWorkers(p) || GatesRect.HasPoint(p) && HasGates || TurncoatRect.HasPoint(p) && HasTurncoats || overlay.WindowOpen && ReturnBox.HasPoint(p)) return true;   // G190, G191
         if (p.Y >= 772 && (p.X < 340 || p.X > Wide - 496) || p.Y >= 872) return true;
         if (Unrest() is not null && UnrestRect.HasPoint(p) || HasTribute && TributeRect.HasPoint(p) || TradeAt(p) || WorkAt(p) >= 0 || AdviceRect.HasPoint(p) && Advised() != null) return true;
         return Tabs().Where((_, k) => TabRect(k).HasPoint(p)).Any();
@@ -163,7 +163,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (overlay.TrekOpen && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressTrek(p); return; }
         if (overlay.SettingsPage is { } page && ReturnBox.HasPoint(p)) { if (button == MouseButton.Left) PressSettings(p, page); return; }
         if (overlay.ReturnList is { } returns && ReturnBox.HasPoint(p)) { if (button != MouseButton.Left) return; int row = Enumerable.Range(0, returns.Count).FirstOrDefault(k => ReturnRect(k).HasPoint(p), -1); if (row >= 0 && returns[row].Own && SaveRect(row).HasPoint(p)) overlay.SaveInto(row); else overlay.Return(row); return; }
-        if (PressHouses(p, button) || PressNeighbours(p, button)) return;   // G190
+        if (PressHouses(p, button) || PressNeighbours(p, button) || PressWorkers(p, button)) return;   // G190, G191
         if (MiniRect.HasPoint(p)) { bool look = button == MouseButton.Left && game.PendingOrder is not (2 or 3); _mapDrag = false; ClickMap(p, button); _mapDrag = look; return; }
         if (PressSkills(p, button)) return;
         if (GatesRect.HasPoint(p) && HasGates) { overlay.TurnGates(button == MouseButton.Right); return; }
@@ -254,7 +254,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
-        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawHouses(); DrawNeighbours(); DrawTribute(); DrawTrade(); DrawAdvice(); DrawWorks(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawBribe(); DrawSummary(); DrawItemWords(); DrawTip(); DrawKeys();   // G190
+        DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawHouses(); DrawNeighbours(); DrawWorkers(); DrawTribute(); DrawTrade(); DrawAdvice(); DrawWorks(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawBribe(); DrawSummary(); DrawItemWords(); DrawTip(); DrawKeys();   // G190, G191
     }
     private void DrawWood()
     {
@@ -288,17 +288,17 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         }
         for (int k = 0; k < RemakeOverlay.Speeds.Length; k++)
         { var r = SpeedRect(k); bool on = Mathf.IsEqualApprox((float)game.Speed, RemakeOverlay.Speeds[k]); Box(r, on ? new Color("5a3416") : Well, on || r.HasPoint(Mouse) ? Gold : Edge, 1.5f); Write(RemakeOverlay.SpeedName(RemakeOverlay.Speeds[k]), new(r.GetCenter().X - TextWidth(_bold, RemakeOverlay.SpeedName(RemakeOverlay.Speeds[k]), 18) / 2, r.Position.Y + 1), 18, on ? Gold : Dim, true); }
-        Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 16;
+        Plank(GoodsRect); var b = game.Battle; x = GoodsRect.Position.X + 12;
         var (updates, _, gold) = b.NextTax; int left = (int)(updates / b.Rules.TicksPerSecond);
         if (updates > 0) Write($"Дань {left / 60}:{left % 60:00}", new(x, 12), 19, Dim);
-        x += 98; int goods = updates > 0 ? b.TributeNow.Goods : 0;
+        x += 88; int goods = updates > 0 ? b.TributeNow.Goods : 0;
         foreach (var (icon, value, change) in new[] { (1, b.Metal, goods), (2, b.Wood, goods), (0, b.Gold, gold) })
         {
-            DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(x, 13, 40, 22)), new Rect2(icon * 128, 0, 117, 64)); string has = value.ToString("N0", Numbers), comes = change < 0 ? $"−{-change}" : $"+{change}"; float room = 156 - 46; float size = Math.Min(24, 24 * (room - TextWidth(_bold, comes, 17) - 8) / TextWidth(_bold, has, 24));
+            DrawTextureRectRegion(Picture("campaign_resources"), S(new Rect2(x, 13, 40, 22)), new Rect2(icon * 128, 0, 117, 64)); string has = value.ToString("N0", Numbers), comes = change < 0 ? $"−{-change}" : $"+{change}"; float room = 134 - 46; float size = Math.Min(24, 24 * (room - TextWidth(_bold, comes, 17) - 8) / TextWidth(_bold, has, 24));
             Write(has, new(x + 45, 8 + (24 - size) / 2), size, Ink, true); if (updates > 0 && change != 0) Write(comes, new(x + 50 + TextWidth(_bold, has, size), 13), 17, change > 0 ? new Color("a9dc7a") : value + change < 0 ? new Color("ff6a4a") : new Color("ffc07a"), true);
-            x += 156;
+            x += 134;
         }
-        Write($"Люди {b.FreePeople}", new(x, 8), 24, b.FreePeople == 0 ? new Color("ff8f6a") : Ink, true);
+        string people = $"Люди {b.FreePeople}"; float peopleSize = Fit(_bold, people, 22, IdleTopRect.Position.X - x - 6); Write(people, new(x, 8 + (24 - peopleSize) / 2), peopleSize, b.FreePeople == 0 ? new Color("ff8f6a") : Ink, true); DrawIdleTop();   // G191
     }
     private static readonly System.Globalization.NumberFormatInfo Numbers = new() { NumberGroupSeparator = "\u00a0", NumberDecimalDigits = 0 };
     private void DrawMap()

@@ -53,6 +53,7 @@ public partial class TestRunner : Node
                 case "remake-peace": RemakePeaceChecks(); break;
                 case "remake-wilds": RemakeWildsChecks(); break;
                 case "remake-march": await RemakeMarchWarnChecks(); break;   // G190
+                case "remake-workers": await RemakeWorkersChecks(); break;   // G191
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;
