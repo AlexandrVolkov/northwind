@@ -33,7 +33,7 @@ public sealed partial class Skirmish
     {
         if (!LongPeace || me == Rules.PlayerSlot || me >= Diplomacy.Count) return;
         byte relation = _participants[me][0xb9 + Rules.PlayerSlot];
-        if (relation is 0 or 2) { if (_peaceSince != null) _peaceSince[me] = 0; return; }
+        if (relation is 0 or 2) { if (_peaceSince != null) _peaceSince[me] = 0; ForgetDemand(me); return; }
         _peaceSince ??= new double[32];
         if (_peaceSince[me] == 0) _peaceSince[me] = Math.Max(Elapsed, 0.001);
     }
@@ -56,8 +56,9 @@ public sealed partial class Skirmish
     internal bool Provoked(byte me, byte them)
     {
         if (!Hostile || them != Rules.PlayerSlot || me == them || me >= Diplomacy.Count || _participants[me][0] is not (1 or 2)) return false;
-        if (!LongPeace) return true;
-        double since = _peaceSince?[me] ?? 0; return since != 0 && Elapsed - since >= PeaceTime;
+        if (NoPeeking && !KnowsHome(me)) return false;   // NOT the original (NoPeeking): it does not know where to go
+        if (LongPeace) { double since = _peaceSince?[me] ?? 0; if (since == 0 || Elapsed - since < PeaceTime) return false; }
+        return !Treaties || Defies(me);   // NOT the original (Treaties): first the demand of gold
     }
 
     /// <summary>A war of others draws nobody against the player who would not start one himself (EF3F).</summary>

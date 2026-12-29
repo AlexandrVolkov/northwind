@@ -15,6 +15,12 @@ public partial class RemakePanel
         if (lonely) return ($"Недовольство растёт: {share} %", "Войско сильное, а соседей у вас нет.", "Познакомьтесь с соседом: разведайте карту.", share >= 50);
         return discontent >= 1000 ? ($"Недовольство: {share} %", "Больше оно не растёт, но само не проходит.", "Каждое исследование снижает его на 6 %.", share >= 50) : null;
     }
+    /// <summary>The third line of the hint: the feast (docs/remake.md, «Праздник»).</summary>
+    private string FeastLine()
+    {
+        var b = game.Battle; if (!b.Feasts) return "";
+        return b.FeastWait > 0 ? $"Следующий праздник через {Math.Ceiling(b.FeastWait / 60):0} мин" : $"Щелчок: праздник за {b.FeastPrice} золота, недовольство −{Skirmish.FeastRelief / 100} %";
+    }
     private void DrawUnrest()
     {
         if (!overlay.MapActive || Unrest() is not { } now) return; var r = UnrestRect; var color = now.Bad ? RemakeSettings.Bad : RemakeSettings.Warn; bool flash = now.Bad && Time.GetTicksMsec() / 450 % 2 == 0;
@@ -22,6 +28,8 @@ public partial class RemakePanel
         DrawColoredPolygon([c + new Vector2(0, -11) * u, c + new Vector2(12, 10) * u, c + new Vector2(-12, 10) * u], color); Write("!", r.Position + new Vector2(16, 5), 19, Dark, true);
         Write(now.Title, r.Position + new Vector2(40, 6), Fit(_bold, now.Title, 18, r.Size.X - 50), Ink, true);
         if (!r.HasPoint(Mouse)) return; float width = Math.Max(TextWidth(_font, now.Why, 18), TextWidth(_font, now.Advice, 18)) + 28; var hint = new Rect2(Wide - 12 - width, r.End.Y + 6, width, 60);
+        string feast = FeastLine(); if (feast != "") width = Math.Max(width, TextWidth(_font, feast, 18) + 28); hint = new Rect2(Wide - 12 - width, r.End.Y + 6, width, feast == "" ? 60 : 84);
         Box(hint, new Color("160a05f0"), Bronze, 2); Write(now.Why, hint.Position + new Vector2(14, 6), 18, Ink); Write(now.Advice, hint.Position + new Vector2(14, 30), 18, Gold);
+        if (feast != "") Write(feast, hint.Position + new Vector2(14, 54), 18, game.Battle.FeastWait > 0 || game.Battle.Gold < game.Battle.FeastPrice ? Dim : Ink);
     }
 }

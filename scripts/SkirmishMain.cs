@@ -1152,6 +1152,7 @@ public partial class SkirmishMain : Node2D
         }
         foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7 || Skirmish.IsWorkerPit(a))) DrawActor(actor);   // the bridges and the pits (plane 0) lie under everything that walks
         if (RuinsUnder) DrawRuins();
+        GroundDrawn?.Invoke();   // NOT the original: the marks of the remake on the ground (null in the port)
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
@@ -1354,6 +1355,8 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>The ruins have the mode 6: 1D53F draws them over the sorted list, whoever stands there. For a game that wants the men in front of them (docs/remake.md) they lie on the ground under everybody. Off in the port.</summary>
     public bool RuinsUnder { get; set; }
+    /// <summary>Drawn on the ground, after the ruins and under the walkers (the remake's marks of the fights); null in the port.</summary>
+    public Action? GroundDrawn { get; set; }
     private void DrawRuins()
     {
         foreach (var (template, finalFrame, at, owner, left) in Battle.Ruins)
