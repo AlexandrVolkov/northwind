@@ -166,5 +166,9 @@ public partial class TestRunner
         Steps(b, 3000, () => { nearest = Math.Min(nearest, Math.Max(Math.Abs(carrier.Cell.X - mills[1].Cell.X), Math.Abs(carrier.Cell.Y - mills[1].Cell.Y))); return carrier.Record[0x31] == 0; });
         Check(carrier.Record[0x31] == 0 && nearest <= 4 && carrier.DetourMill == 0, $"He takes it to the other sawmill (came within {nearest} cells, wood {wood} -> {b.Wood}, load {carrier.Record[0x31]}, {carrier.JobText}, +14 {carrier.Record[0x14]:x2}, at {carrier.Cell}, mill {mills[1].Cell}, alive {carrier.Alive}, detour {carrier.DetourMill})");
         Steps(b, 9000); GD.Print($"WILDS mills: {men.Count} men at one sawmill, {b.MillJams} jams in 9000 updates, the last {(b.MillJamDetoured ? "sent elsewhere" : "waited")}");
+        // A sawmill burnt below its working health takes no wood: nobody is sent to it (G188 Q02).
+        mills[1].Record[0x19] = (byte)mills[1].Parameters[0x46]; int jams = b.MillJams; bool sent = false;
+        Steps(b, 9000, () => { sent |= b.Actors.Any(a => a.DetourMill == mills[1].Id); return false; });
+        Check(!sent, $"Nobody goes to a burnt sawmill ({b.MillJams - jams} jams meanwhile)");
     }
 }
