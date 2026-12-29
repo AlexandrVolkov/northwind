@@ -1863,3 +1863,9 @@
 - `Q05` (Средняя): ручные приказы `Move`/`Stop`/`Hold`/`Retreat` не сбрасывают `DetourMill` — после остановки `WatchMills` (`SkirmishMillQueue.cs:34-35`) насильно отправляет рабочего `WriteOrder(w, 0x60)`.
 - `Q06`–`Q07`: `RallyPoints.Send` (`RallyPoints.cs:49`) не проверяет `ConstructionRemaining <= 0` у шахты; `RallyPoints.Tick` (`RallyPoints.cs:32-36`) принимает прибывшего с другой карты рабочего (`ReceiveFromMap`, новый `Id`) за новобранца рядом с производителем.
 - Подтверждено как верное: строящаяся и улучшающаяся лесопилка, авторемонт, гибель/потеря груза/сгоревшая цель при `DetourMill`, оповещение в `Alerts` при загрузке/смене карты, точка сбора в лесу и на готовой шахте, отсутствие пленных и подкупаемых рабочих, капитуляция `HandOver`.
+
+## G189: Памятка ремейка под новые правила — 2026-12-29
+Коммиты: (текущий коммит)
+Сделано: обновлён [`docs/remake-guide.md`](remake-guide.md) — добавлен раздел «Правила ремейка» с описанием войн с соседями, 10-го уровня ИИ и просторной стройки, дохода орды, размножения зверей, налога 30 % и запаса руды ×20, предела 10 000 людей, очереди у лесопилки и поведения новых рабочих.
+Доказательства: все числа и сроки взяты напрямую из кода (`scripts/SkirmishPeace.cs`, `scripts/SkirmishStrongAi.cs`, `scripts/SkirmishOpenDoors.cs`, `scripts/SkirmishWilds.cs`, `scripts/SkirmishTribute.cs`, `scripts/SkirmishGrades.cs`, `scripts/SkirmishPopulation.cs`, `scripts/SkirmishMining.cs`, `scripts/SkirmishMillQueue.cs`, `scripts/SkirmishSkills.cs`, `remake/Foreman.cs`, `remake/RallyPoints.cs`, `remake/Alerts.cs`), без имён файлов и hex-адресов в теле памятки.
+Проверки: `python3 -W default -m unittest tests/test_remake_guide.py -v` (4/4 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок).
