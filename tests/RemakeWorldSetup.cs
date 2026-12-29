@@ -21,6 +21,7 @@ public partial class TestRunner
         if (b.Rules.ChooseResearch) b.TakeQuickLab();
         if (hostile) b.TakeHostile();
         b.TakeHordeIncome();
+        b.TakeHordeForge(); // C166
         b.TakeWildBeasts();
         b.TakeEvenTax();
         b.TakeCrowds();

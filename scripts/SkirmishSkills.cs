@@ -134,6 +134,7 @@ public sealed partial class Skirmish
         for (int i = 0; i < Actors.Count; i++)
         {
             var house = Actors[i]; if (house.Lesson == 0) continue; int owner = house.LessonOwner; if (!house.Standing || house.Record[3] != owner) { house.Lesson = 0; continue; }
+            if (HordeWorkBlocked(owner)) continue; // C166: keep paid lessons until a home is available again.
             house.LessonDone += dt * MillSpeed(house.Record[3]); if (house.LessonDone < LessonSeconds && !(house.Team == 0 && Cheat(SkirmishCheats.FastUnits))) continue;
             var kind = (SkillKind)(house.Lesson - 1); house.Lesson = 0; Teach(owner, kind); if (house.Team == 0) Log($"Изучено умение «{SkillName(kind)}».");
         }
@@ -416,14 +417,14 @@ public sealed partial class Skirmish
     /// <summary>The strong AI learns what the most of its men can use, one skill on the first map, all of them from the tenth, and only with gold to spare. Its men use what they know by themselves.</summary>
     private void LearnAi(int slot)
     {
-        if (!Rules.Skills || ((_globalTick + slot * 16 + 32) & 127) != 0 || _aiBlocks[slot] is not { } ai || Enumerable.Range(0, SkillKinds).Count(k => HasLearned(slot, (SkillKind)k)) >= Level) return;
+        if (!Rules.Skills || HordeWorkBlocked(slot) || ((_globalTick + slot * 16 + 32) & 127) != 0 || _aiBlocks[slot] is not { } ai || Enumerable.Range(0, SkillKinds).Count(k => HasLearned(slot, (SkillKind)k)) >= Level) return; // C166
         var have = AiResources(slot); if (ai[0x1a02] == 0 && have.Third < 1500) return; SkillKind? best = null; int most = 3;   // the last gold is for the mine, as in ForgeAi
         for (var kind = SkillKind.Shields; kind <= SkillKind.Rage; kind++)
         {
             if (kind == SkillKind.FieldRepair || HasLearned(slot, kind) || Learning(slot, kind) || have.Third < SkillPrice(kind).Third + 400) continue; int men = Actors.Count(a => a.Alive && a.Record[3] == slot && HasSkill(a, kind));
-            if (men > most && Actors.Any(a => a.Record[3] == slot && a is { Standing: true, ConstructionRemaining: <= 0 } && a.Lesson == 0 && Teaches(a, kind))) { most = men; best = kind; }
+            if (men > most && Actors.Any(a => a.Record[3] == slot && a is { Standing: true, ConstructionRemaining: <= 0 } && a.Lesson == 0 && AiTeaches(a, kind))) { most = men; best = kind; } // C166
         }
         if (best is not { } chosen) return;
-        var rest = have with { Third = have.Third - SkillPrice(chosen).Third }; Book(LedgerKind.Research, slot, have, rest); SetAiResources(slot, rest); BeginLesson(Actors.First(a => a.Record[3] == slot && a is { Standing: true, ConstructionRemaining: <= 0, Lesson: 0 } && Teaches(a, chosen)), chosen);
+        var rest = have with { Third = have.Third - SkillPrice(chosen).Third }; Book(LedgerKind.Research, slot, have, rest); SetAiResources(slot, rest); BeginLesson(Actors.First(a => a.Record[3] == slot && a is { Standing: true, ConstructionRemaining: <= 0, Lesson: 0 } && AiTeaches(a, chosen)), chosen); // C166
     }
 }
