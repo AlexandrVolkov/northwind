@@ -21,23 +21,23 @@ public sealed partial class Skirmish
 
     /// <summary>Everything that stands by itself; the fences, the gates and the bridges have no levels.</summary>
     public static bool Gradable(SkirmishActor a) => a.Structure && a.Index02 is CastleIndex or 3 or SawmillIndex or MineIndex or FarmIndex or SmithyTemplate or TowerIndex or 15 or 22 or MillIndex or ChurchIndex;
-    private static bool HasQueue(SkirmishActor a) => a.Index02 is 3 or 15 or 22;
+    private bool HasQueue(SkirmishActor a) => GradeIndex(a) is 3 or 15 or 22; // C166: the matching horde producers.
     public ResourceQuad GradePrice(SkirmishActor a, int level)
     {
-        if (a.Index02 == CastleIndex) return new((uint)(150 * level), (uint)(200 * level), (uint)(250 * level), 0);
-        var price = PriceOf(a); bool whole = a.Index02 is SawmillIndex or MineIndex; uint Part(uint cost) => whole ? cost * (uint)level : (cost * (uint)level + 1) / 2;
+        if (GradeIndex(a) == CastleIndex) return new((uint)(150 * level), (uint)(200 * level), (uint)(250 * level), 0); // C166
+        var price = PriceOf(a); bool whole = GradeIndex(a) is SawmillIndex or MineIndex; uint Part(uint cost) => whole ? cost * (uint)level : (cost * (uint)level + 1) / 2;
         return new(Part(price.First), Part(price.Second), Part(price.Third), 0);
     }
     public static int GradeSeconds(int level) => level switch { 1 => 40, 2 => 60, _ => 90 };
     /// <summary>The best level of the finished buildings of this kind the owner has.</summary>
     private int BestGrade(int owner, int index)
     {
-        int best = 0; if (Rules.Grades) foreach (var a in Actors) if (a.Grade > best && a.Index02 == index && a.Record[3] == owner && a is { Standing: true, ConstructionRemaining: <= 0 }) best = a.Grade;
+        int best = 0; if (Rules.Grades) foreach (var a in Actors) if (a.Grade > best && GradeIndex(a) == index && a.Record[3] == owner && a is { Standing: true, ConstructionRemaining: <= 0 }) best = a.Grade; // C166
         return best;
     }
 
     // ---- the improving ----
-    public bool CanImprove(SkirmishActor a) => Rules.Grades && Gradable(a) && a is { Standing: true, ConstructionRemaining: <= 0, Grade: < MaxGrade, GradeLeft: <= 0 };
+    public bool CanImprove(SkirmishActor a) => Rules.Grades && GradableHere(a) && a is { Standing: true, ConstructionRemaining: <= 0, Grade: < MaxGrade, GradeLeft: <= 0 }; // C166
     /// <summary>The order of the player: the next level is paid for now.</summary>
     public bool Improve(SkirmishActor building)
     {
@@ -64,9 +64,9 @@ public sealed partial class Skirmish
     private void SetGrade(SkirmishActor a, int grade)
     {
         a.Grade = (byte)grade; a.GradeLeft = 0; var made = Convert.FromHexString(a.Template.RawRecordHex);
-        if (a.Index02 == FarmIndex) BinaryPrimitives.WriteUInt32LittleEndian(made.AsSpan(0x78), BinaryPrimitives.ReadUInt32LittleEndian(made.AsSpan(0x78)) * (uint)(100 + GradeShare(grade)) / 100);
-        if (a.Index02 == TowerIndex) { made[0x72] += (byte)grade; made[0x47] += (byte)grade; made[0x75] = (byte)TowerLoading(TowerKind.Plain, grade); }
-        a.Parameters = made; if (grade > 0) Reveal(a); if (a.Index02 == FarmIndex && a.Team == 0) RecountPopulation();
+        if (GradeIndex(a) == FarmIndex) BinaryPrimitives.WriteUInt32LittleEndian(made.AsSpan(0x78), BinaryPrimitives.ReadUInt32LittleEndian(made.AsSpan(0x78)) * (uint)(100 + GradeShare(grade)) / 100); // C166
+        if (GradeIndex(a) == TowerIndex) { made[0x72] += (byte)grade; made[0x47] += (byte)grade; made[0x75] = (byte)TowerLoading(TowerKind.Plain, grade); }
+        a.Parameters = made; if (grade > 0) Reveal(a); if (GradeIndex(a) == FarmIndex && a.Team == 0) RecountPopulation(); // C166: include a captured horde farm.
     }
     internal void SetGradeForTest(SkirmishActor a, int grade) => SetGrade(a, grade);
 
@@ -77,7 +77,7 @@ public sealed partial class Skirmish
         for (int k = 0; k < Actors.Count; k++)
         {
             var a = Actors[k]; if (!a.Structure || !a.Alive) continue;
-            if (a.GradeLeft > 0 && a.Standing)
+            if (a.GradeLeft > 0 && a.Standing && !HordeWorkBlocked(a.Record[3])) // C166: pause improving, but keep existing production lines working.
             {
                 a.GradeLeft -= dt * MillSpeed(a.Record[3]); if (a.Team == 0 && Cheat(SkirmishCheats.FastBuildings)) a.GradeLeft = 0;
                 if (a.GradeLeft <= 0) { SetGrade(a, a.Grade + 1); if (a.Team == 0) Log($"{a.Title}: уровень {a.Grade}."); }
@@ -152,7 +152,7 @@ public sealed partial class Skirmish
     /// <summary>The steps of the training that the mill adds to the one of this update.</summary>
     private int MillSteps(int owner) => BestGrade(owner, MillIndex) switch { 0 => 0, 1 => _globalTick & 1, 2 => 1, _ => 2 };
     /// <summary>How many times faster this laboratory or smithy works: the mill and its own level, added together.</summary>
-    public double WorkSpeed(SkirmishActor house) => MillSpeed(house.Record[3]) + (house.Index02 == LabIndex ? TowerShare(house.Grade) / 100.0 : 0);
+    public double WorkSpeed(SkirmishActor house) => MillSpeed(house.Record[3]) + (GradeIndex(house) == LabIndex ? TowerShare(house.Grade) / 100.0 : 0); // C166
     /// <summary>The counter for the laboratory CCCB, which takes its coins when it is zero, once in 256 updates: with a speed of s it is zero s times in 256 updates, evenly.</summary>
     private byte ResearchTick(SkirmishActor lab)
     {
@@ -170,7 +170,7 @@ public sealed partial class Skirmish
 
     // ---- the castle ----
     /// <summary>How far from this building the player may build.</summary>
-    public float ReachOf(SkirmishActor a) => (float)Rules.Economy.BuildRadius * (Rules.Grades && a.Index02 == CastleIndex ? 1 + TowerShare(a.Grade) / 100f : 1);
+    public float ReachOf(SkirmishActor a) => (float)Rules.Economy.BuildRadius * (Rules.Grades && GradeIndex(a) == CastleIndex ? 1 + TowerShare(a.Grade) / 100f : 1); // C166
     public double BuildSpeed(int owner) => 1 + TowerShare(BestGrade(owner, CastleIndex)) / 100.0;
     /* a building is visited every 16 updates */ private bool BuildsFaster(int owner) => BestGrade(owner, CastleIndex) switch { 0 => false, 1 => (_globalTick >> 4 & 3) == 0, 2 => (_globalTick >> 4 & 1) == 0, _ => true };
     /// <summary>The steps a fire on a building burns before the people of an improved castle beat it down by a size (36 in a second).</summary>
@@ -193,7 +193,7 @@ public sealed partial class Skirmish
         if (_shotGrade > 0) lost += (lost * TowerShare(_shotGrade) + Chance(100)) / 100;
         if (victim.Structure && victim.Grade > 0)
         {
-            int part = lost * 100; if (victim.Index02 == CastleIndex) part = part * (100 - CastleArmour * victim.Grade) / 100;
+            int part = lost * 100; if (GradeIndex(victim) == CastleIndex) part = part * (100 - CastleArmour * victim.Grade) / 100; // C166
             int whole = Toughness(victim); lost = (part + Chance(whole)) / whole;
         }
         victim.Health = before - lost;
@@ -282,11 +282,11 @@ public sealed partial class Skirmish
     /// <summary>The strong AI improves one building at a time (from the 6th map two) while its stores are far from empty: the lowest level first, what feeds the settlement before what guards it.</summary>
     private void GradeAi(int slot)
     {
-        if (!Rules.Grades || ((_globalTick + slot * 16 + 32) & 127) != 0 || _aiBlocks[slot] is not { } ai || ai[0x1a02] == 0 && AiResources(slot).Third < 1500) return;
-        var own = Actors.Where(a => a.Alive && a.Record[3] == slot && Gradable(a)).ToList(); if (own.Count(a => a.GradeLeft > 0) >= (Level >= 6 ? 2 : 1) || own.Count(a => a.Index02 == FarmIndex) < 3) return;
-        static int Rank(SkirmishActor a) => a.Index02 switch { MineIndex => 0, SawmillIndex => 1, FarmIndex => 2, MillIndex => 3, TowerIndex => 4, 3 => 5, ChurchIndex => 6, CastleIndex => 7, 22 or 15 => 8, _ => 20 };
+        if (!Rules.Grades || HordeWorkBlocked(slot) || ((_globalTick + slot * 16 + 32) & 127) != 0 || _aiBlocks[slot] is not { } ai || ai[0x1a02] == 0 && AiResources(slot).Third < 1500) return; // C166
+        var own = Actors.Where(a => a.Alive && a.Record[3] == slot && GradableHere(a)).ToList(); if (own.Count(a => a.GradeLeft > 0) >= (Level >= 6 ? 2 : 1) || own.Count(a => GradeIndex(a) == FarmIndex) < 3) return;
+        int Rank(SkirmishActor a) => GradeIndex(a) switch { MineIndex => 0, SawmillIndex => 1, FarmIndex => 2, MillIndex => 3, TowerIndex => 4, 3 => 5, ChurchIndex => 6, CastleIndex => 7, 22 or 15 => 8, _ => 20 };
         var have = AiResources(slot); ResourceQuad rest = new(150, 250, 500, 0);
-        foreach (var a in own.Where(a => a.Grade < AiGradeLimit && CanImprove(a) && Rank(a) < 20 && (a.Index02 != MineIndex || BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(0x24)) > 3000)).OrderBy(a => a.Grade * 6 + Rank(a)).ThenBy(a => a.Id))
+        foreach (var a in own.Where(a => a.Grade < AiGradeLimit && CanImprove(a) && Rank(a) < 20 && (GradeIndex(a) != MineIndex || BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(0x24)) > 3000)).OrderBy(a => a.Grade * 6 + Rank(a)).ThenBy(a => a.Id))
             if (Leaves(have, GradePrice(a, a.Grade + 1), rest)) { BeginGrade(a); return; }
     }
 

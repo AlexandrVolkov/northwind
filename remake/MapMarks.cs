@@ -4,9 +4,9 @@ namespace Northwind.Remake;
 /// <summary>What the player has seen and may want to find again, on the small map: chests, things on the ground, hermits, the ways to the neighbouring maps. Every kind can be hidden (the page «Помощь»).</summary>
 public sealed class MapMarks(SkirmishMain game)
 {
-    public enum Kind { Chest, Thing, Hermit, Exit }
+    public enum Kind { Chest, Thing, Hermit, Exit, March }   // G190
     public sealed record Mark(Kind Kind, Vector2I Cell, int Direction = -1);
-    public static string Help(Kind kind) => kind switch { Kind.Chest => "chests", Kind.Thing => "things", Kind.Hermit => "hermits", _ => "exits" };
+    public static string Help(Kind kind) => kind switch { Kind.Chest => "chests", Kind.Thing => "things", Kind.Hermit => "hermits", Kind.March => "marches", _ => "exits" };   // G190
     private Skirmish? _battle; private long _next; private List<Mark> _marks = [];
     public IReadOnlyList<Mark> Marks { get { Look(); return _marks; } }
 
@@ -15,7 +15,7 @@ public sealed class MapMarks(SkirmishMain game)
     private void Look()
     {
         var b = game.Battle; if (_battle == b && b.UpdatesRun < _next) return; _battle = b; _next = b.UpdatesRun + 9; int me = b.Rules.PlayerSlot;
-        _marks = [.. b.Actors.Where(a => a.Alive && !a.Removed && !Skirmish.IsHidden(a) && game.Explored(a.Cell) && !b.HiddenFrom(a, me)).Select(a => KindOf(a) is { } kind ? new Mark(kind, a.Cell) : null).OfType<Mark>(), .. Exits()];
+        _marks = [.. b.Actors.Where(a => a.Alive && !a.Removed && !Skirmish.IsHidden(a) && game.Explored(a.Cell) && !b.HiddenFrom(a, me)).Select(a => KindOf(a) is { } kind ? new Mark(kind, a.Cell) : null).OfType<Mark>(), .. Exits(), .. b.ActiveMarchMarks().Select(m => new Mark(Kind.March, m.Cell, m.Going ? 1 : 0))];   // G190
         _marks.RemoveAll(m => !RemakeSettings.On(Help(m.Kind)));
     }
     /// <summary>For every side with a neighbour: the middle of the longest open stretch of the edge the player has seen.</summary>

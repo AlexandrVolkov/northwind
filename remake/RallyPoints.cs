@@ -19,7 +19,7 @@ public sealed class RallyPoints(SkirmishMain game)
         return true;
     }
     public List<RemakeState.Point> Keep() { Forget(); return [.. _points.Select(p => new RemakeState.Point(p.Key, p.Value.X, p.Value.Y))]; }
-    public void Restore(List<RemakeState.Point> kept) { Forget(); foreach (var p in kept) _points[p.Id] = new(p.X, p.Y); }
+    public void Restore(List<RemakeState.Point> kept) { Forget(); foreach (var a in game.Battle.Actors) _known.Add(a.Id); foreach (var p in kept) _points[p.Id] = new(p.X, p.Y); }   // G191 Q07
     public void Clear(uint producer) => _points.Remove(producer);
     private void Forget()
     {
@@ -31,7 +31,7 @@ public sealed class RallyPoints(SkirmishMain game)
         Forget(); var b = game.Battle; if (b.Paused || b.Outcome != "" || b.UpdatesRun == _seen) return; _seen = b.UpdatesRun;
         foreach (var a in b.Actors.Where(a => _known.Add(a.Id)).ToList())
         {
-            if (a is not { Team: 0, Alive: true, Structure: false }) continue;
+            if (a is not { Team: 0, Alive: true, Structure: false, Arrived: false }) continue;   // G191 Q07
             var home = b.Actors.Where(p => _points.ContainsKey(p.Id) && Produces(p) && b.Bounds(p).Grow(96).HasPoint(a.Position)).OrderBy(p => p.Position.DistanceSquaredTo(a.Position)).FirstOrDefault();
             if (home != null) _waiting[a.Id] = (_points[home.Id], 0);
         }
@@ -46,7 +46,7 @@ public sealed class RallyPoints(SkirmishMain game)
         if (unit.Worker && b.CanFell(unit))
         {
             var centre = (Vector2)point * 32 + Vector2.One * 16;
-            if (b.Actors.FirstOrDefault(m => m is { Team: 0, Alive: true } && Skirmish.IsMine(m) && b.Bounds(m).HasPoint(centre)) is { } mine && b.WorkMine([unit.Id], mine.Id)) return true;
+            if (b.Actors.FirstOrDefault(m => m is { Team: 0, Alive: true, ConstructionRemaining: <= 0 } && Skirmish.IsMine(m) && b.Bounds(m).HasPoint(centre)) is { } mine && b.WorkMine([unit.Id], mine.Id)) return true;   // G191 Q06
             if (b.Fellable(point) && b.GatherTimber([unit.Id], point) > 0) return true;
         }
         return b.Move([unit.Id], point) > 0;

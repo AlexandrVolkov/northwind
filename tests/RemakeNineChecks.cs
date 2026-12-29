@@ -9,7 +9,7 @@ public partial class TestRunner
     private void RemakeNineChecks()
     {
         int before = MapAssets.Current;
-        try { FeastChecks(); TreatyChecks(); WaveChecks(); PeekChecks(); PackChecks(); NineSaveChecks(); }
+        try { FeastChecks(); TreatyChecks(); AskChecks(); WaveChecks(); PeekChecks(); PackChecks(); NineSaveChecks(); }
         finally { MapAssets.Current = before; }
     }
 
@@ -51,6 +51,29 @@ public partial class TestRunner
             Check(!b.Present(he, 100000), "Not more than he has");
         }
         using (var b = PeaceBattle(true, 0, 0, out int he)) { b.SetResources(new ResourceQuad(1000, 1000, 4000, 50)); Check(!b.Present(he, 500) && b.Gold == 4000, "No gifts without the order"); }
+    }
+
+    private void AskChecks()
+    {
+        const int Answer = 600; bool War(Skirmish b, int slot) => b.Diplomacy.AtWar(slot, b.Rules.PlayerSlot);
+        // A strong player: he pays.
+        using (var b = PeaceBattle(true, 0, 0, out int he))
+        {
+            b.TakeTreaties(); for (int k = 0; k < 30; k++) b.SpawnForTest(0, b.PlayerCastle.Cell + new Vector2I(-6 - k % 6, -3 + k / 6), 0);
+            var theirs = b.AiResources(he); b.SetAiResources(he, theirs with { Third = 10000 }); b.SetResources(new ResourceQuad(1000, 1000, 1000, 50)); uint gold = b.Gold;
+            Check(b.WouldPay(he, 1000) && b.Ultimatum(he, 1000) && b.Asked(he) is { Gold: 1000 } && !b.Ultimatum(he, 500), "The demand waits for the answer, one at a time");
+            Steps(b, Answer, () => b.Asked(he) == null);
+            Check(b.AskPaid(he) == 1 && b.Gold >= gold + 900 && b.AiResources(he).Third <= 9000 && !War(b, he), $"Far the weaker, he pays ({b.Gold - gold} gold, their gold {b.AiResources(he).Third})");
+            Check(!b.Ultimatum(he, 500) && b.AskWait(he) > 0, $"Not again at once ({b.AskWait(he):0} s)");
+        }
+        // A strong neighbour: he refuses, and it is war.
+        using (var b = PeaceBattle(true, 0, 24, out int he))
+        {
+            b.TakeTreaties(); Check(!b.WouldPay(he, 2000), "The stronger would not pay");
+            Check(b.Ultimatum(he, 2000), "The demand is made"); Steps(b, Answer, () => b.Asked(he) == null);
+            Check(b.AskRefused(he) == 1 && War(b, he), $"He refuses, and it is war ({b.Diplomacy.Relations[he, b.Rules.PlayerSlot]})");
+        }
+        using (var b = PeaceBattle(true, 0, 0, out int he)) Check(!b.Ultimatum(he, 500), "No demands without the order");
     }
 
     private void WaveChecks()

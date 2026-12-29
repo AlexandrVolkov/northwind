@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "kind": "C166 remake rule regression run, not an original-code oracle",
+  "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "runtime": ".NET 10.0.15",
+  "binary_sha256": "8a337221ca606c4e052521926100d72a5215577c8aa75c65a765767858d7e53d",
+  "test_source_sha256": "ca1fde05e40f7f07cbd67528e4050c993a5df130c86ebcbe0b19900cf16a1ebe",
+  "inputs_sha256": {
+    "assets/imported/map.json": "7ff0b4a058350b6e66bc9ee3f9b0d3dd3af6ad44754d148766f1487e14c7c1b4",
+    "assets/imported/scenario.json": "3cc90ac070f58add4e06022c0964654baa7fc8aacf8cb86f87398a8e0ec00e62",
+    "assets/imported/maps/07/map.json": "c7b0e44b183041fa667e777e038f8764bd6e7ea7df3fb0dc1afb7caa3e1dcd50",
+    "assets/imported/maps/07/scenario.json": "46ee533215238b879ce01106e18979df17bdccec239a1033bad7d5486eb29620",
+    "assets/imported/templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223"
+  },
+  "checks": {
+    "remake": 238,
+    "remake-ai": 25,
+    "remake-comforts": 369,
+    "remake-wilds": 34,
+    "remake-smithy": 35,
+    "remake-grades": 86,
+    "simulation": 37146,
+    "remake-horde": 25,
+    "remake-horde-graphical": 2,
+    "remake-skills": 97,
+    "scene": 127
+  },
+  "natural_isolated_30_minutes": [
+    "C166 map=1 ticks=32772 stores=ResourceQuad { First = 5540, Second = 4418, Third = 1636, Fourth = 50 } upgrades=2,2,2,2,2,2,2,2,3,1,0,0,0,1 researchCharges=6 peak=5540",
+    "C166 map=7 ticks=32772 stores=ResourceQuad { First = 6889, Second = 5253, Third = 809, Fourth = 30 } upgrades=2,2,2,2,2,2,2,2,3,0,0,0,0,0 researchCharges=1 peak=6889"
+  ],
+  "limitations": [
+    "StrongBattle TestMode rule checks; not a campaign playthrough or C160 trial",
+    "Existing ArmAi prehistory is separate from newly paid research",
+    "No new x86 port is claimed"
+  ]
+}
