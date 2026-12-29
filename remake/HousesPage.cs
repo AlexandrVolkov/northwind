@@ -28,7 +28,7 @@ public partial class RemakePanel
     private bool PressHouses(Vector2 p, MouseButton button)
     {
         if (!CoversHouses(p)) return false; if (button != MouseButton.Left) return true;
-        if (HousesButton.HasPoint(p)) { HousesOpen = !HousesOpen; if (HousesOpen) NeighboursOpen = false; return true; }   // G190
+        if (HousesButton.HasPoint(p)) { HousesOpen = !HousesOpen; if (HousesOpen) NeighboursOpen = WorkersOpen = false; return true; }   // G190, G191
         if (AutoButton.HasPoint(p) || HousesShown && AutoRect.HasPoint(p)) { RemakeSettings.ImproveAlone(!RemakeSettings.AutoGrade); overlay.Tell(RemakeSettings.AutoGrade ? "Здания улучшаются сами, когда запасов в 10 раз больше цены" : "Здания улучшаются только по вашему приказу"); return true; }
         for (int k = 0; k < 4; k++) if (LevelRect(k).HasPoint(p)) { HouseLevel = k - 1; _houseLine = 0; return true; }
         var houses = Houses();

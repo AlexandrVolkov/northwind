@@ -25,7 +25,7 @@ public partial class RemakePanel
         if (NeighboursButton.HasPoint(p))
         {
             NeighboursOpen = !NeighboursOpen;
-            if (NeighboursOpen) HousesOpen = false;
+            if (NeighboursOpen) HousesOpen = WorkersOpen = false;   // G191
             return true;
         }
         if (NeighbourParleyRect.HasPoint(p)) { NeighboursOpen = false; overlay.OpenDiplomacy(); return true; }

@@ -6,11 +6,11 @@ public partial class RemakePanel
 {
     private static readonly string[] Pages = ["Клавиши", "Вид", "Помощь", "Читы", "Звук"];
     public Rect2 LoudRect(int kind, int step) => new(ReturnBox.Position + new Vector2(24 + step * 100, 108 + kind * 112), new Vector2(92, 38));
-    private const int BindRows = 13;
+    private const int BindRows = 14;   // G191
     public Rect2 PageRect(int page) => new(ReturnBox.Position + new Vector2(24 + page * 132, 12), new Vector2(124, 36));
     /// <summary>The two ready sets of the keys.</summary>
     public Rect2 SetRect(int k) => new(ReturnBox.Position + new Vector2(24 + k * 250, 62), new Vector2(236, 34));
-    public Rect2 BindRect(int row) => new(ReturnBox.Position + new Vector2(24 + row / BindRows * 250, 112 + row % BindRows * 33), new Vector2(236, 30));
+    public Rect2 BindRect(int row) => new(ReturnBox.Position + new Vector2(24 + row / BindRows * 250, 110 + row % BindRows * 31), new Vector2(236, 28));   // G191
     public Rect2 SizeRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 92, 78), new Vector2(84, 38));
     public Rect2 ColorRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 142), new Vector2(218, 38));
     public Rect2 SmoothRect(int k) => new(ReturnBox.Position + new Vector2(240 + k * 226, 246), new Vector2(218, 38));

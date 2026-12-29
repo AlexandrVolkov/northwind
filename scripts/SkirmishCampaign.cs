@@ -367,6 +367,7 @@ public sealed partial class Skirmish
                 Template = template, Parameters = parameters, Record = raw, Rules = SpecOf(file, template, parameters), Team = TeamOfSlot(owner), PoolRecord = offset };
             ObjectPool.Store(offset, raw, army, index);
             if (!actor.Structure) actor.Route.Attach(_routes, actor.Record);
+            actor.Arrived = true;   // G191 Q07
             Actors.Add(actor);
             if (occupies) Occupancy.WriteFootprint(parameters[3], parameters[4], raw[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), actor.Id);
             result.Add(actor);

@@ -1673,3 +1673,30 @@
 - `remake-march` — PASS (27 проверок: чистый порт, незнакомый сосед, ровно одно предупреждение до прихода войска на карте 1 с `Hostile`, имя + сторона света, метка миникарты, сохранение/загрузка со снимком и журналом, окно «Соседи» и клавиша `Home`);
 - `simulation` — PASS (37 146 проверок), `remake` — PASS (238 проверок), `remake-ai` — PASS (25 проверок), `remake-comforts` — PASS (369 проверок), `remake-wilds` — PASS (34 проверки);
 - `python3 -W default -m unittest tests/test_order_journal.py tests/test_remake_guide.py -v` — 11/11 OK; `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+
+## G191: Распределение рабочих — 2026-12-29
+Коммиты: (текущий коммит)
+Сделано:
+- Добавлен [`scripts/SkirmishWorkers.cs`](../scripts/SkirmishWorkers.cs) (`partial class Skirmish`, приказ журнала `WorkerPanel`, поле `[field: ImageDefault] public bool WorkerPanel`): классификация рабочих игрока (`ClassifyWorker`: лес, золото, металл, стройка, ремонт, без дела), сводка `PlayerWorkerCounts`, выборки `PlayerWorkersIn`, поиск ближайших целей (`NearestPlayerMine`, `NearestExploredTree`, `NearestDamagedMachine`), подбор рабочего `PickWorkerFor` (сначала ближайший свободный, при отсутствии свободных — ближайший из самого многочисленного другого дела) и снятие с дела `UnassignWorkerRole`. В чистом порте всё выключено.
+- Добавлен [`remake/WorkersPage.cs`](../remake/WorkersPage.cs) (`partial class RemakePanel`, плавающее не останавливающее бой окно «Рабочие» у правого края экрана, клавиша `PageUp` по умолчанию, взаимоисключающее с «Уровнями зданий» и «Соседями»): счётчик простаивающих рабочих `IdleTopRect` на верхней планке внутри `GoodsRect` (щелчок открывает/закрывает окно), 6 строк по делам с кнопками «+» и «−» (выдают обычные журнальные приказы `GatherTimber`, `WorkMine`, `UseSkill`, `Stop`, `LeaveSquad`; новые рабочие остаются ждать приказа, снятый через «−» рабочий получает `Stop` и не перехватывается `Foreman`).
+- Исправлены находки `Q03`, `Q06`, `Q07` из [`docs/mill-queue.md`](mill-queue.md):
+  - `Q03` ([`scripts/SkirmishMillQueue.cs`](../scripts/SkirmishMillQueue.cs)): `WatchMills` проверяет `(w.Record[0x14] & 7) == 4`, `w.Record[0x1b] == 0` и `!w.Holding`, чтобы не срывать ручные приказы игрока, отряд и «Стоять».
+  - `Q06` ([`remake/RallyPoints.cs`](../remake/RallyPoints.cs)): точка сбора на шахте отправляет `WorkMine` только в достроенную шахту (`ConstructionRemaining <= 0`).
+  - `Q07` ([`scripts/Skirmish.cs`](../scripts/Skirmish.cs), [`scripts/SkirmishCampaign.cs`](../scripts/SkirmishCampaign.cs), [`remake/RallyPoints.cs`](../remake/RallyPoints.cs)): помечены `[field: ImageDefault] public bool Arrived` рабочие и бойцы из `ReceiveFromMap`, а `RallyPoints.Restore` заносит существующих актёров в `_known`, чтобы прибывшие с другой карты или загруженные из сохранения не срабатывали как новобранцы.
+- Минимальные правки в существующих файлах (по 1–2 строки с пометкой `// G191`):
+  - [`scripts/SkirmishReplay.cs`](../scripts/SkirmishReplay.cs): ветка `case "WorkerPanel": TakeWorkerPanel(); break;`.
+  - [`scripts/Skirmish.cs`](../scripts/Skirmish.cs) и [`scripts/SkirmishCampaign.cs`](../scripts/SkirmishCampaign.cs): `[field: ImageDefault] public bool Arrived` и установка `actor.Arrived = true;` в `ReceiveFromMap` (`Q07`).
+  - [`scripts/SkirmishMillQueue.cs`](../scripts/SkirmishMillQueue.cs): проверка доставки/отряда/«Стоять» в `WatchMills` (`Q03`).
+  - [`remake/RallyPoints.cs`](../remake/RallyPoints.cs): `ConstructionRemaining <= 0` (`Q06`), `Arrived: false` и заполнение `_known` в `Restore` (`Q07`).
+  - [`remake/RemakeOverlay.cs`](../remake/RemakeOverlay.cs): `game.Battle.TakeWorkerPanel();` в `_Process`, действие `"workers"` в `Do`, закрытие по `Escape` и взаимоисключение с `HousesOpen` / `NeighboursOpen`.
+  - [`remake/RemakePanel.cs`](../remake/RemakePanel.cs), [`remake/HousesPage.cs`](../remake/HousesPage.cs), [`remake/NeighboursPage.cs`](../remake/NeighboursPage.cs): подключение `CoversWorkers`, `PressWorkers`, `DrawWorkers`, `DrawIdleTop()` в верхней планке `GoodsRect` (ширина сохранена `692`, шаг ресурсов `134`), взаимоисключение окон.
+  - [`remake/RemakeSettings.cs`](../remake/RemakeSettings.cs) и [`remake/SettingsPages.cs`](../remake/SettingsPages.cs): клавиша `new("workers", "Рабочие", Key.Pageup)` и `BindRows = 14` (шаг `31`, высота `28`), чтобы все 40 привязок клавиш без наложения помещались в `ReturnBox`.
+  - [`tests/TestRunner.cs`](../tests/TestRunner.cs) и [`tests/test_remake_guide.py`](../tests/test_remake_guide.py): режим `remake-workers` и распознавание клавиши `PageUp` в проверке памятки.
+- Выбранные константы (`scripts/SkirmishWorkers.cs`, **выбрано Gemini, ждёт решения пользователя**):
+  - `WorkerTreeReach = 64` (клеток, расстояние Чебышёва) — максимальный радиус поиска разведанного дерева от замка/лесопилок или самого рабочего при нажатии «+» на строке «Лес».
+- Обновлены [`docs/remake.md`](remake.md) и [`docs/remake-guide.md`](remake-guide.md), сгенерированы и добавлены `.uid`-файлы для трёх новых `.cs` (`godot --headless --editor --path . --quit-after 60`).
+Проверки:
+- `dotnet build` — 0 ошибок;
+- `remake-workers` — PASS (26 проверок: чистый порт, сохранение/загрузка со снимком и журналом, счётчик на верхней планке, `PageUp`/`Escape`/взаимоисключение, из 10 рабочих «+» на золото дважды даёт 2 рудокопов на ближайшей золотой шахте и журнальный `WorkMine`, «−» снимает одного и он остаётся стоять при `Foreman`, при 0 свободных «+» на металл забирает рабочего из самого многочисленного дела «Лес», проверки `Q03`, `Q06`, `Q07`);
+- `simulation` — PASS (37 146 проверок), `remake` — PASS (238 проверок), `remake-ai` — PASS (25 проверок), `remake-comforts` — PASS (369 проверок), `remake-wilds` — PASS (34 проверки), `remake-march` — PASS (27 проверок);
+- `python3 -W default -m unittest tests/test_order_journal.py tests/test_remake_guide.py -v` — 11/11 OK; `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
