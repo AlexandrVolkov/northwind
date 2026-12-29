@@ -82,6 +82,11 @@ class SaveCompatProjectSafetyTests(unittest.TestCase):
             self.assertEqual(result["driver_sha256"], hashlib.sha256(driver).hexdigest())
             self.assertEqual(git("rev-parse", "HEAD"), current_revision)
             self.assertFalse((destination / ".git").exists())
+            with patch.object(MODULE, "REVISIONS", {revision}):
+                self.assertEqual(MODULE.verify_assets(repo, destination)["verified_assets"], 4)
+                (repo / "assets/same").write_bytes(b"a later main update")
+                with self.assertRaisesRegex(ValueError, "historical asset changed"):
+                    MODULE.verify_assets(repo, destination)
 
 
 if __name__ == "__main__":

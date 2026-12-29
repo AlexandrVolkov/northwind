@@ -172,14 +172,38 @@ def prepare(repo: Path, revision: str, destination: Path, with_driver: bool = Fa
     return provenance
 
 
+def verify_assets(repo: Path, project: Path) -> dict:
+    """Shared links must still resolve to the old blobs after a later main merge."""
+    provenance = json.loads((project / "save-compat-project.json").read_text())
+    revision = provenance["revision"]
+    if revision not in REVISIONS:
+        raise ValueError("historical revision is not allowlisted")
+    expected = tree_blobs(repo, revision, "assets")
+    for relative, (_, oid) in expected.items():
+        path = project / "assets" / relative
+        data = path.read_bytes()
+        actual = hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+        if actual != oid:
+            raise ValueError(f"historical asset changed: {relative}")
+    return {"revision": provenance["commit"], "verified_assets": len(expected)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--revision", required=True, choices=sorted(REVISIONS))
+    parser.add_argument("--revision", choices=sorted(REVISIONS))
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--driver", action="store_true", help="include the standalone native save driver")
+    parser.add_argument(
+        "--verify", action="store_true", help="check every prepared asset against its old blob"
+    )
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
-    result = prepare(repo, args.revision, args.project, with_driver=args.driver)
+    if args.verify:
+        result = verify_assets(repo, args.project)
+    else:
+        if args.revision is None:
+            parser.error("--revision is required for preparation")
+        result = prepare(repo, args.revision, args.project, with_driver=args.driver)
     print(json.dumps(result, indent=2))
     return 0
 

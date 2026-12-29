@@ -19,6 +19,9 @@ public partial class SaveCompatDriver : Node
     private string? _policyStatements;
     private Vector2I? _farmSite, _barracksSite, _smithySite;
     private bool _searchedFarm, _searchedBarracks, _searchedSmithy;
+    private string? _campaignPath;
+    private readonly List<SkirmishSave.LeftMap> _left = [];
+    private readonly List<int> _route = [];
 
     public override void _Ready()
     {
@@ -49,21 +52,13 @@ public partial class SaveCompatDriver : Node
         int previousMap = MapAssets.Current;
         try
         {
-            MapAssets.Current = mapNumber;
-            var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
-            var map = GameData.Read<MapData>(MapAssets.Path("map.json"));
-            var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
             DisplaySettings.UseStrongAi();
-            var rules = SkirmishMain.CampaignRules(scenario, 0);
-            RemakeDirector.Rules(rules);
-            using var battle = new Skirmish(map, scenario, templates, rules)
-                { ImprovedAi = !DisplaySettings.OriginalAi, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
-            SkirmishMain.StartTweaks(battle);
-            battle.Recording = true; // orders below must be kept by the fallback journal
+            using var battle = StartCampaignWorld(mapNumber);
+            var rules = battle.Rules;
 
             ApplyLiveOverlayPolicy(battle);
             TryNormalOrders(battle);
-            for (int n = 0; n < ticks; n++)
+            for (int n = checked((int)battle.UpdatesRun); n < ticks; n++)
             {
                 ApplyLiveOverlayPolicy(battle);
                 if (n % 50 == 0) TryNormalOrders(battle);
@@ -71,8 +66,10 @@ public partial class SaveCompatDriver : Node
                 battle.Advance(1 / battle.Rules.TicksPerSecond);
             }
             if (battle.UpdatesRun != ticks) throw new InvalidOperationException($"clock {battle.UpdatesRun}, wanted {ticks}");
+            if (_orders.Count == 0) throw new InvalidOperationException("no successful normal order was issued");
 
-            var save = SkirmishSave.Capture(battle, $"C157 {revision} map {mapNumber} tick {ticks}", mapNumber, image: true);
+            var save = SkirmishSave.Capture(battle, $"C157 {revision} map {mapNumber} tick {ticks}", mapNumber, image: true)
+                with { Campaign = File.ReadAllBytes(_campaignPath!), Hero = "Олег", HeroRecord = 0, Left = _left };
             if (save.Image is not { Length: > 0 }) throw new InvalidOperationException("WorldImage was not captured");
             byte[] packed = SkirmishSave.Pack(save);
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
@@ -84,6 +81,8 @@ public partial class SaveCompatDriver : Node
                 mode = "write",
                 map = mapNumber,
                 requested_ticks = ticks,
+                route = _route.ToArray(),
+                transition_kind = "core Depart/FirstArrival transactions; not on-foot border walking",
                 ai_level = rules.AiLevel,
                 rules = new { rules.ChooseResearch, Grades = ReadProperty(rules, "Grades") is true, rules.Skills, rules.Smithy },
                 state = State(battle, mapNumber),
@@ -96,9 +95,96 @@ public partial class SaveCompatDriver : Node
             };
             File.WriteAllText(output + ".json", JsonSerializer.Serialize(sidecar, JsonOptions));
             GD.Print($"C157 wrote {output} tick={ticks} image={save.Image.Length} orders={_orders.Count}");
-            if (_orders.Count == 0) throw new InvalidOperationException("no successful normal order was issued");
         }
-        finally { MapAssets.Current = previousMap; }
+        finally { MapAssets.Current = previousMap; if (_campaignPath != null) File.Delete(_campaignPath); }
+    }
+
+    private Skirmish FreshCampaignWorld(int map)
+    {
+        MapAssets.Current = map;
+        var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+        var rules = SkirmishMain.CampaignRules(scenario, 0);
+        RemakeDirector.Rules(rules);
+        // RemakeDirector reads MapsBehind from the scene's list; this standalone transaction owns that same list.
+        if (rules.AiLevel > 0) rules.AiLevel = Math.Min(10, 1 + _left.Count);
+        var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules)
+            { ImprovedAi = !DisplaySettings.OriginalAi, FrameBudgetMs = 0, SearchTimeLimitMs = 0 };
+        SkirmishMain.StartTweaks(battle);
+        battle.Recording = true;
+        return battle;
+    }
+
+    private Skirmish StartCampaignWorld(int targetMap)
+    {
+        var episode = CampaignEpisode.Load();
+        var start = episode.HeroPlace(0);
+        var target = episode.PlaceOf(targetMap) ?? throw new InvalidOperationException("Target has no campaign place");
+        var previous = new Dictionary<(int X, int Y), ((int X, int Y) From, int Direction)>();
+        var queue = new Queue<(int X, int Y)>(); queue.Enqueue(start);
+        previous[start] = (start, -1);
+        while (queue.Count > 0 && !previous.ContainsKey(target))
+        {
+            var at = queue.Dequeue();
+            for (int d = 0; d < 8; d += 2)
+            {
+                var step = OriginalCampaignExit.Steps[d]; var next = (X: at.X + step.Item1, Y: at.Y + step.Item2);
+                if (episode.MapAt(next.X, next.Y) == 0 || previous.ContainsKey(next)) continue;
+                previous[next] = (at, d); queue.Enqueue(next);
+            }
+        }
+        if (!previous.ContainsKey(target)) throw new InvalidOperationException("Target has no campaign route");
+        var path = new List<((int X, int Y) To, int Direction)>();
+        for (var at = target; at != start; at = previous[at].From) path.Add((at, previous[at].Direction));
+        path.Reverse();
+        _campaignPath = Skirmish.TempFile();
+        var campaign = new CampaignState { PlaceX = (byte)start.X, PlaceY = (byte)start.Y, Player = 0, State = 2 };
+        var battle = FreshCampaignWorld(episode.MapAt(start.X, start.Y));
+        var here = start;
+        battle.CampaignFile = _campaignPath; battle.CampaignPlace = ((byte)here.X, (byte)here.Y);
+        battle.TakeFreeRegions(campaign.Regions);
+        campaign.Participants = battle.ParticipantCount;
+        var saving = new FileSaveDos(_campaignPath); campaign.Write(saving); saving.Close();
+        _route.Add(MapAssets.Current);
+        try
+        {
+            foreach (var hop in path)
+            {
+                ApplyLiveOverlayPolicy(battle);
+                var arrival = OriginalCampaignExit.Arrival(hop.Direction, here.X, here.Y,
+                    (uint)battle.Hero.Position.X, (uint)battle.Hero.Position.Y);
+                if (arrival.PlaceX != hop.To.X || arrival.PlaceY != hop.To.Y) throw new InvalidOperationException("Exit chose another place");
+                var dos = new FileSaveDos(_campaignPath);
+                bool departed;
+                try { departed = battle.Depart((byte)hop.To.X, (byte)hop.To.Y, arrival.X, arrival.Y, dos); }
+                finally { dos.Close(); }
+                if (!departed) throw new InvalidOperationException("Real departure failed");
+                campaign.Snapshot(battle.CampaignParticipants(), battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, battle.CampaignObjects);
+                campaign.State = 1;
+                var items = battle.ItemState(); var forged = battle.SmithyState(); var taught = battle.SkillState();
+                int tribute = battle.TributeWait; var clock = battle.Clock;
+                _left.Add(new(here.X, here.Y, campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(battle, "", MapAssets.Current, image: true))));
+                battle.Dispose();
+                int nextMap = episode.MapAt(hop.To.X, hop.To.Y);
+                battle = FreshCampaignWorld(nextMap);
+                campaign.PlaceX = (byte)hop.To.X; campaign.PlaceY = (byte)hop.To.Y;
+                battle.CampaignPlace = (campaign.PlaceX, campaign.PlaceY); battle.CampaignFile = _campaignPath;
+                battle.TakeFreeRegions(campaign.Regions);
+                saving = new FileSaveDos(_campaignPath); campaign.Write(saving); saving.Close();
+                battle.ArrivalFile = File.ReadAllBytes(_campaignPath); battle.ArrivalPlace = (campaign.PlaceX, campaign.PlaceY);
+                dos = new FileSaveDos(_campaignPath);
+                List<SkirmishActor> arrived;
+                try { arrived = battle.FirstArrival(campaign.PlaceX, campaign.PlaceY, dos, clock); }
+                finally { dos.Close(); }
+                if (!arrived.Any(a => a.Hero && a.Alive) || !battle.HasPlayer) throw new InvalidOperationException("Real arrival has no player");
+                battle.TakeItemState(items); battle.TakeSmithyState(forged); battle.TakeSkillState(taught); battle.TakeTributeWait(tribute);
+                campaign.State = 2;
+                _orders.Add($"DepartArrival:{_route[^1]}->{nextMap}"); _route.Add(nextMap);
+                here = hop.To;
+            }
+            return battle;
+        }
+        catch { battle.Dispose(); throw; }
     }
 
     private void LoadSave()
@@ -108,6 +194,7 @@ public partial class SaveCompatDriver : Node
         var report = new Dictionary<string, object?> { ["schema"] = 1, ["input"] = Path.GetFileName(input), ["passed"] = false };
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
         int previousMap = MapAssets.Current;
+        string? liveFile = null, twinFile = null;
         try
         {
             using var expected = JsonDocument.Parse(File.ReadAllText(input + ".json"));
@@ -116,12 +203,18 @@ public partial class SaveCompatDriver : Node
             byte[] packed = File.ReadAllBytes(input);
             report["input_sha256"] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(packed));
             var data = SkirmishSave.Unpack(packed);
+            if (data.Campaign != null)
+            {
+                liveFile = Skirmish.TempFile();
+                File.WriteAllBytes(liveFile, data.Campaign);
+            }
             int mapNumber = data.MapNumber;
             MapAssets.Current = mapNumber;
             var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
             MapData Map() => GameData.Read<MapData>(MapAssets.Path("map.json"));
             TemplatesData Tables() => GameData.Read<TemplatesData>("res://assets/imported/templates.json");
             using var loaded = SkirmishSave.Restore(data, Map(), scenario, Tables(), SkirmishMain.StartTweaks);
+            loaded.CampaignFile = liveFile;
             report["loaded_from_image"] = loaded.LoadedFromImage;
             report["image_refused"] = loaded.LoadedFromImage ? "" : WorldImage.Refused;
             report["map"] = mapNumber;
@@ -151,10 +244,15 @@ public partial class SaveCompatDriver : Node
             }
             if (loaded.UpdatesRun != before + 6000) throw new InvalidOperationException("Continuation clock stalled");
             report["continued_updates"] = loaded.UpdatesRun - before;
-            var again = SkirmishSave.Capture(loaded, "C157 current roundtrip", mapNumber, image: true);
+            var again = SkirmishSave.Capture(loaded, "C157 current roundtrip", mapNumber, image: true)
+                with { Campaign = liveFile == null ? null : File.ReadAllBytes(liveFile), Hero = data.Hero, HeroRecord = data.HeroRecord, Left = data.Left, Extra = data.Extra };
             File.WriteAllBytes(output + ".sav", SkirmishSave.Pack(again));
             using var roundtrip = SkirmishSave.Restore(SkirmishSave.Unpack(File.ReadAllBytes(output + ".sav")), Map(), scenario, Tables(), SkirmishMain.StartTweaks);
-            difference = WorldImage.Differ(loaded, roundtrip);
+            if (liveFile != null)
+            {
+                twinFile = Skirmish.TempFile(); File.Copy(liveFile, twinFile); roundtrip.CampaignFile = twinFile;
+            }
+            difference = WorldImage.Differ(loaded, roundtrip, "<CampaignFile>k__BackingField");
             report["roundtrip_loaded_from_image"] = roundtrip.LoadedFromImage;
             report["roundtrip_difference"] = difference;
             if (!roundtrip.LoadedFromImage || difference != "") throw new InvalidOperationException("Current roundtrip failed: " + difference);
@@ -163,9 +261,12 @@ public partial class SaveCompatDriver : Node
                 loaded.Advance(1 / loaded.Rules.TicksPerSecond);
                 roundtrip.Advance(1 / roundtrip.Rules.TicksPerSecond);
             }
-            difference = WorldImage.Differ(loaded, roundtrip);
+            difference = WorldImage.Differ(loaded, roundtrip, "<CampaignFile>k__BackingField");
             report["roundtrip_after_100_difference"] = difference;
             if (difference != "") throw new InvalidOperationException("Roundtrip continuation differs: " + difference);
+            bool campaignEqual = liveFile == null || File.ReadAllBytes(liveFile).SequenceEqual(File.ReadAllBytes(twinFile!));
+            report["campaign_files_equal"] = campaignEqual;
+            if (!campaignEqual) throw new InvalidOperationException("Roundtrip campaign files differ");
             report["passed"] = true;
             GD.Print($"C157 loaded {input}: image={loaded.LoadedFromImage} initial=equal continued=6000 roundtrip=equal+100");
         }
@@ -174,6 +275,8 @@ public partial class SaveCompatDriver : Node
         {
             MapAssets.Current = previousMap;
             File.WriteAllText(output + ".json", JsonSerializer.Serialize(report, JsonOptions));
+            if (liveFile != null) File.Delete(liveFile);
+            if (twinFile != null) File.Delete(twinFile);
         }
     }
 
@@ -301,6 +404,7 @@ public partial class SaveCompatDriver : Node
 
     private void TryNormalOrders(Skirmish battle)
     {
+        if (!battle.PlayerCastle.Standing) { TryMoveOne(battle); return; }
         int owner = battle.Rules.PlayerSlot;
         if (!battle.Actors.Any(a => a.Team == 0 && a.Index02 == 9 && a.Alive))
         {
@@ -345,6 +449,11 @@ public partial class SaveCompatDriver : Node
             if (lab != null && row != null && battle.StartResearch(lab, row)) _orders.Add($"Research:{lab.Id}:{row.Id}");
         }
 
+        TryMoveOne(battle);
+    }
+
+    private void TryMoveOne(Skirmish battle)
+    {
         var mover = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker);
         if (mover != null && !_orders.Any(s => s.StartsWith("Move:", StringComparison.Ordinal)))
         {
