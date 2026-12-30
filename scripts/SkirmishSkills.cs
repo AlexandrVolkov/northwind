@@ -203,6 +203,7 @@ public sealed partial class Skirmish
         for (int i = 0; i < Actors.Count; i++)
         {
             var a = Actors[i]; if (!a.Alive || a.Structure || SkillsOf(a) is not { Length: > 0 } kinds) continue;
+            using var source = LegendDamageFrom(a.Id); // C167: volley and arson happen before the actor pass.
             if (a.SkillWait > 0) a.SkillWait = Math.Max(0, a.SkillWait - dt);
             if (a.Turncoat) { a.SkillLeft = 0; a.VolleyLeft = 0; continue; }   // a bribed man lies low
             int rank = SkillRank(a), owner = a.Record[3]; bool half = a.Health * 2 <= a.MaxHealth;
@@ -260,7 +261,7 @@ public sealed partial class Skirmish
         // A quarter as every fourth blow, not a part of each: 5 less a quarter would need three blows for a man of 10 in place of two.
         if (lost > 0 && actor.SkillLeft > 0 && Can(actor, SkillKind.Shields)) lost = Rules.Balance > 0 ? (_terrainCatalog.NextRandomByte() & 3) != 0 ? lost : 0 : (lost + (_terrainCatalog.NextRandomByte() & 1)) / 2;
         if (lost > 0 && Shielded(victim)) lost = 0;
-        victim.Health = before - lost; return heavy;
+        victim.Health = before - lost; if (lost > 0) NoteLegendHit(victim); return heavy; // C167
     }
     private bool Shielded(SkirmishActor victim) => victim.SkillLeft > 0 && Can(victim, SkillKind.Shields) && (_terrainCatalog.NextRandomByte() & 1) != 0;
     /// <summary>An arrow or a fire shot has landed.</summary>
@@ -397,7 +398,7 @@ public sealed partial class Skirmish
         if (_poolStep == 0) { flame[0x0b] = (byte)((flame[0x0b] + 1) % 25); FlameFrame(flame); }
         if (flame[0] == OriginalBurnRules.Medium && (int)Math.Ceiling(before / 3) != (int)Math.Ceiling(tag.Left / 3) && tag.Left > 0) SkillSound(8, (Vector2)tag.To * 32 + Vector2.One * 16);   // the middle flame crackles for the nine
         if ((int)Math.Ceiling(before) != (int)Math.Ceiling(tag.Left))
-            foreach (var a in Actors.Where(a => a is { Alive: true, Structure: false, Scenery: false } && a.Cell == tag.To).ToList()) { a.Record[0x17] |= 3; a.Health--; if (!a.Alive) Kill(a); }
+            foreach (var a in Actors.Where(a => a is { Alive: true, Structure: false, Scenery: false } && a.Cell == tag.To).ToList()) { a.Record[0x17] |= 3; a.Health--; NoteLegendHit(a); if (!a.Alive) Kill(a); }
         if (tag.Left > 0) return true;
         _skillShots!.Remove(flame); flame[0] = 0xff; if (_burning != null && !_skillShots.Values.Any(t => IsFlame(t) && t.To == tag.To)) _burning[at] = 0; if (!_skillShots.Values.Any(IsFlame)) _burning = null; return true;
     }

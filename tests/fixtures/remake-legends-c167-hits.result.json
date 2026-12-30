@@ -1,0 +1,108 @@
+{
+  "task": "C167",
+  "slice": "saved incoming hit identity and object-pass clock",
+  "date_utc": "2026-12-30",
+  "basis": "48156d1b / main #1149",
+  "godot": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "dotnet_runtime": "10.0.15",
+  "assembly_sha256": "e35e6c794c78a8ef5758d1f3722e9d74df636fa7d2ae2acf4b17b3c80aec8ef7",
+  "build": {
+    "errors": 0,
+    "warnings": 666,
+    "log_sha256": "eebf2715f1a5f4f57bf35eae754d75963cd8702d81c90d407e9e7dbda2a0ce5e"
+  },
+  "checks": {
+    "remake": {
+      "status": "PASS",
+      "checks": 238,
+      "log_sha256": "629031ae2ce5fe772b29d5c7cb507ba418c15cbc8583d53bc49aaa79dc6fc7cb"
+    },
+    "remake-legend-hits": {
+      "status": "PASS",
+      "checks": 19,
+      "log_sha256": "b4eaafc4cbcd07bd2ddf3784695be605e13f3f6e027298203ac61fbd517d179e"
+    },
+    "remake-legend-spawn": {
+      "status": "PASS",
+      "checks": 52,
+      "log_sha256": "1ac119ba4538780439502f39e12de794000eb4ba6e2816730bc8bddb0e87aeea"
+    },
+    "remake-legend-health": {
+      "status": "PASS",
+      "checks": 98323,
+      "log_sha256": "9342b44236e680693e45e05caee7271e7ded7ae6787d619d7fc24c9f97b2df67"
+    },
+    "remake-legend-sites": {
+      "status": "PASS",
+      "checks": 1322,
+      "log_sha256": "884f0f8adc29a48f615e84040d8d54f0b40823f5a7430c3179c8ed42dbbadbb3"
+    },
+    "simulation": {
+      "status": "PASS",
+      "checks": 37146,
+      "log_sha256": "8e140fe18fa0c8d4542cbd1c6e1cdbdadeab52b80132265c396076e5ca98340c"
+    },
+    "remake-ai": {
+      "status": "PASS",
+      "checks": 25,
+      "log_sha256": "777423b2fe96859e498b166c54a6183d7274724e9bfd3a0303cd9c00f676dbaa"
+    },
+    "remake-comforts": {
+      "status": "PASS",
+      "checks": 369,
+      "log_sha256": "83a6a132dfd12f4be59b9f3dfe323365eff30e64146f4312cecf1b5ccd70f1b7"
+    },
+    "remake-wilds": {
+      "status": "PASS",
+      "checks": 34,
+      "log_sha256": "a5c608ad9ec40987be504d7c90a5a4244004e017d8a41a756178707f5dd9956c"
+    },
+    "remake-nine": {
+      "status": "PASS",
+      "checks": 36,
+      "log_sha256": "a98c71dbb19ba868ef170392c76c224834cf81c01bb6da588fdf0a60bced0207"
+    },
+    "scene": {
+      "status": "PASS",
+      "checks": 127,
+      "log_sha256": "09817d45c040f6681879ffce5343df2083f948800e84c84b5a0c9fda75c62418"
+    },
+    "remake-march": {
+      "status": "PASS",
+      "checks": 27,
+      "log_sha256": "4ca51c9ee8c9b4c810fe10877d9af30efb98dbbb17b9d20b1db52a223f7e80a0"
+    },
+    "remake-workers": {
+      "status": "PASS",
+      "checks": 26,
+      "log_sha256": "4af9d1ee8eaa41729cd6330da5aefdb330a711b3ba4df5de9e94dd056704d25a"
+    }
+  },
+  "python": {
+    "tests": 855,
+    "skipped": 253,
+    "failures": 1,
+    "failure": "G77 source-line registry/report freshness; owned Gemini files unchanged",
+    "log_sha256": "1ec9bc6c90b1ab3b537594ce1ae703458ad27452bf53111b429ced4eaa1265a1"
+  },
+  "coverage": [
+    "No Booked listener required",
+    "Exact image aliases for a flying arrow, loaded landing keeps archer",
+    "Loaded attached fire and native child ember retain caster",
+    "Unknown source is 0 without owner-based inference",
+    "Record reuse clears old source; departed records pruned",
+    "Full world equals noop-listener world excluding only Booked",
+    "Clock counts object passes inside a multi-update frame",
+    "Actual original miss and healing do not refresh hit time"
+  ],
+  "test_input_corrections": [
+    "Attack0/defenceFF was a native hit due to byte odds overflow; guaranteed-miss input is defence3",
+    "Flight source test uses veteran experience127 to remove random trajectory misses; original flight/damage kernels unchanged"
+  ],
+  "limitations": [
+    "No territorial combat/return connected yet; HoldLegend remains",
+    "Existing untagged effects before activation have unknown identity",
+    "Overlay still does not activate Legends",
+    "UI neutral presentation, AI exclusions and combat-death revisit test pending"
+  ]
+}

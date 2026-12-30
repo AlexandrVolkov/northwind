@@ -10,6 +10,7 @@ public sealed class EffectRecords : IEnumerable<byte[]>
     public const int Slots = 0x7fde / 0x22 + 1;
     private readonly byte[]?[] _slot = new byte[]?[Slots];
     private int _count;
+    [ImageSkip] internal Action<byte[]>? Added; // C167: optional creation observer on the actual stored array.
 
     public int Count => _count;
 
@@ -20,7 +21,7 @@ public sealed class EffectRecords : IEnumerable<byte[]>
     public bool Add(byte[] record)
     {
         for (int i = 0; i < Slots; i++)
-            if (_slot[i] == null) { _slot[i] = record; _count++; return true; }
+            if (_slot[i] == null) { _slot[i] = record; _count++; Added?.Invoke(record); return true; }
         return false;
     }
 

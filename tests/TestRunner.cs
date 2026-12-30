@@ -65,6 +65,7 @@ public partial class TestRunner : Node
                 case "remake-legend-sites": RemakeLegendSiteChecks(); break; // C167: preparatory admission checks.
                 case "remake-legend-health": RemakeLegendHealthChecks(); break; // C167
                 case "remake-legend-spawn": RemakeLegendSpawnChecks(); break; // C167
+                case "remake-legend-hits": RemakeLegendHitChecks(); break; // C167
                 case "remake-nine": RemakeNineChecks(); break;
                 case "remake-march": await RemakeMarchWarnChecks(); break;   // G190
                 case "remake-workers": await RemakeWorkersChecks(); break;   // G191

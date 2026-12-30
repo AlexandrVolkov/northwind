@@ -19,6 +19,7 @@ public sealed partial class Skirmish
         public void Effect(byte type, byte layer, byte army, uint x, uint y, byte[] record, uint targetX, uint targetY)
         {
             if (x >= battle.Map.Width * 32 || y >= battle.Map.Height * 32) return;   // 9727 rejects points outside the map
+            using var source = battle.LegendDamageFrom(tower.Id); // C167
             battle._striker = tower.Id; Launch(type, layer, x, y, targetX, targetY); battle._striker = 0;
         }
         private void Launch(byte type, byte layer, uint x, uint y, uint targetX, uint targetY)

@@ -12,6 +12,9 @@ public sealed class LocalLegend
     public Rect2I Square;
     public Vector2I Home;
     public SkirmishActor? Actor;
+    [ImageDefault] public bool WasHit;
+    [ImageDefault] public long LastHitTick;
+    [ImageDefault] public uint LastAttacker;
 }
 
 public sealed partial class SkirmishActor
@@ -69,7 +72,7 @@ public sealed partial class Skirmish
             sites.Add(site);
         }
         if (sites.Count == 0) throw new InvalidDataException("C167: no legend sites");
-        LogOrder("Legends", null); _legendMaximum = maximum; _legendAttack = attack; _legends = sites; Legends = true;
+        LogOrder("Legends", null); _legendMaximum = maximum; _legendAttack = attack; _legends = sites; Legends = true; BindLegendSources();
         PlaceLegends();
     }
     // A758's failed allocation has no script call. Allocate first, then initialize a successful

@@ -355,10 +355,11 @@ public sealed partial class Skirmish : IDisposable
     {
         get
         {
-            if (_fx != null) return _fx;
+            if (_fx != null) { BindLegendSources(); return _fx; } // C167: rebind transient observers after an image.
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
-            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, FootWorldOf, CreateStone, StoneWorldOf,
+            _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, FootWorldOf, CreateStone, StoneWorldOf,
                 new SkirmishEffects.DeathServices { File = FileNumber, World = DeathWorldOf, Corpse = RunCorpse }) { Own = IsOwnEffect };
+            BindLegendSources(); return _fx; // C167
         }
     }
     // The calls the world keeps are named methods: the image of the world finds them again after a rebuild (WorldImage).
@@ -369,6 +370,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
     public void RequestEffect(byte army, byte type, uint x, uint y, byte[]? parent = null, uint parentRel = 0, byte layer = 1)
     {
+        using var source = LegendDamageFromParent(parent); // C167
         EffectRequests.Add((army, type, x, y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
         if (parent != null) Fx.Create(army, type, layer, x, y, parent, parentRel);
     }
@@ -1269,7 +1271,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        PlaceLegends(); // C167: retry occupied sites, never recreate an actor already born.
+        StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
         CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); WatchMills(); WatchMarches(); StepPacks(); Prof("pass", () => WalkPool(dt));   // G190
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
@@ -1349,6 +1351,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>430E..4384 of one object: its script with AH = 1, then the tail (the condition of this update into +1A, a removed or dead target out of +1C, the marks of the hits).</summary>
     private void VisitObject(SkirmishActor actor, double dt)
     {
+        using var source = LegendDamageFrom(actor.Id); // C167: actor identity also covers delayed native effect creation.
         int place = actor.PoolRecord; Visited?.Invoke(actor); VisitedRecord?.Invoke(actor.Record);
         if ((actor.Record[0x14] & 0x80) != 0 && !_rockfallTemplates.ContainsKey(actor.Record)) RevealRecord(actor.Record);
         _turn = actor; UpdateObject(actor, dt); _turn = null;
@@ -1738,7 +1741,7 @@ public sealed partial class Skirmish : IDisposable
         if (Find(reference) is { } standing) { struck.Add(standing); whole?.Add(standing.Health); return (standing.Record, standing.Parameters); }
         return !Rules.OldFallenBlows && ActorOf(reference) is { } fallen ? (fallen.Record, fallen.Parameters) : (new byte[0x40], new byte[171]);
     }
-    private void StepStone(byte[] stone) { _striker = ShotBy(stone); _shotGrade = stone.Length > 0x22 ? stone[0x22] : 0; FlyStone(stone); _striker = 0; _shotGrade = 0; }
+    private void StepStone(byte[] stone) { using var source = LegendDamageFrom(LegendSourceOf(stone)); _striker = ShotBy(stone); _shotGrade = stone.Length > 0x22 ? stone[0x22] : 0; FlyStone(stone); _striker = 0; _shotGrade = 0; }
     private void FlyStone(byte[] stone)
     {
         if (_skillShots != null && StepFlame(stone)) return;
@@ -1895,6 +1898,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The axe of a worker at a tree (effect type 6, WRK 762): the hit on the cell, a chopped-tree sound and chips (hard spark).</summary>
     private void ChopHit(SkirmishActor worker, WorkerImpact hit)
     {
+        using var source = LegendDamageFrom(worker.Id); // C167
         if (hit.X >= Map.Width * 32 || hit.Y >= Map.Height * 32) return;
         int plane = Occupancy.Width * Occupancy.Height;
         (uint X, uint Y) at = Rules.OldPlayerMaps ? (hit.X, hit.Y) : (hit.TargetX, hit.TargetY);   // 77B..781: FS:11 looks into the cell of the aim (+28/+2A of 93AD), the chips fly from the axe; before the version 31 the cell of the axe was asked
@@ -1912,7 +1916,7 @@ public sealed partial class Skirmish : IDisposable
         if (victim is { Alive: false }) Kill(victim);
     }
 
-    private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact) { _striker = actor.Id; LandImpact(actor, target, impact); _striker = 0; }
+    private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact) { using var source = LegendDamageFrom(actor.Id); _striker = actor.Id; LandImpact(actor, target, impact); _striker = 0; }
     private void LandImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return; // 9727 rejects points outside the map

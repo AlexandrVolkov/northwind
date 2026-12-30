@@ -44,7 +44,8 @@ public sealed partial class Skirmish
         foreach (var actor in _wideActors ?? [])
             if (actor.ExtendedHealth != null && record.Overlaps(actor.Record.AsSpan(), out int offset) && offset == 0)
             {
-                actor.Health = amount >= actor.Health ? 0 : actor.Health - amount;
+                int before = actor.Health; actor.Health = amount >= before ? 0 : before - amount;
+                if (actor.Health < before) NoteLegendHit(actor);
                 return true;
             }
         return false;

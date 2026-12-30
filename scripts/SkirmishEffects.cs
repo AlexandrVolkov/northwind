@@ -179,6 +179,9 @@ public sealed class SkirmishEffects
         return list;
     }
 
+    [ImageSkip] internal Func<byte[], uint>? EnterSource; // C167: optional, transient script context.
+    [ImageSkip] internal Action<uint>? LeaveSource;
+
     /// <summary>96CD: one update of every live effect of this dispatcher, slot by slot (a finished one frees its slot).</summary>
     public void Update()
     {
@@ -197,10 +200,11 @@ public sealed class SkirmishEffects
     private void Run(int ah, byte[] r, byte[] parent, uint parentRel, uint ebx = 0, uint ecx = 0, uint edx = 0)
     {
         int k = Kind(r[1], r[0]);
+        uint previousSource = EnterSource?.Invoke(r) ?? 0; // C167: saved effect provenance, not statistics.
         var cursor = _world as IEffectCursor; byte[]? outer = null;
         if (cursor != null) { outer = cursor.Current; cursor.Current = r; }
         try { RunScript(ah, r, k, parent, parentRel, ebx, ecx, edx); }
-        finally { if (cursor != null) { cursor.Settle(); if (ah == 0 && outer != null) cursor.Current = outer; } }   // a script that 9727 runs inside another one gives back the record of the outer one
+        finally { try { if (cursor != null) { cursor.Settle(); if (ah == 0 && outer != null) cursor.Current = outer; } } finally { LeaveSource?.Invoke(previousSource); } }   // a script that 9727 runs inside another one gives back the record of the outer one
     }
 
     private void RunScript(int ah, byte[] r, int k, byte[] parent, uint parentRel, uint ebx, uint ecx, uint edx)
