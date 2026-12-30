@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from hostile_world_report import summarize
+from hostile_world_report import summarize, sampled_gates
 from native_run import read_log
 
 
@@ -32,6 +32,30 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_sampled_gates_do_not_invent_transitions_or_legacy_observations(self):
+        self.assertIsNone(sampled_gates([], 3, 0))
+        events = []
+        def add(time, home, demand, slot=3):
+            events.append(dict(kind="decision-state", time=time, data=dict(
+                slot=slot, knows_home=home, demand=demand)))
+        add(0, False, None)
+        add(10, True, dict(gold=4850, left=117), slot=4)
+        add(20, True, dict(gold=4850, left=117))
+        add(80, True, dict(gold=4850, left=57))
+        add(140, True, dict(gold=4850, left=0))
+        add(200, False, None)
+        result = sampled_gates(events, 3, 20)
+        self.assertEqual(result["count"], 5)
+        self.assertEqual(result["after_first_deadline_count"], 4)
+        self.assertEqual(result["after_first_deadline_unknown_home"], 1)
+        self.assertEqual(result["first_known_home"]["time"], 20)
+        self.assertEqual(result["first_demand"]["time"], 20)
+        self.assertEqual(result["first_expired_demand"]["time"], 140)
+        self.assertEqual(result["last"]["time"], 200)
+        self.assertIsNone(sampled_gates(events, 4, None)["first_expired_demand"])
+        self.assertEqual(sampled_gates(events, 3, None)["after_first_deadline_count"], 0)
+        self.assertIsNone(summarize(leg(True), require_pairs=False)[0]["countries"][0]["sampled_gates"])
+
     def test_real_ordinary_exploration_establishes_castles_in_both_policies(self):
         folder = Path(__file__).resolve().parent / "fixtures/hostile-world/founding-v2"
         proof = json.loads((folder / "inputs.json").read_text())

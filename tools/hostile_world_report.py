@@ -11,6 +11,28 @@ from native_run import read_log
 FIELDS = ("map", "seed", "profile", "hostile", "meet", "seconds")
 
 
+def sampled_gates(events, slot, deadline):
+    """Describe observations, never infer a Decide cause or interpolate missing ticks."""
+    samples = [e for e in events if e["kind"] == "decision-state" and e["data"]["slot"] == slot]
+    if not samples:
+        return None  # Legacy traces did not observe these fields.
+    after = [e for e in samples if deadline is not None and e["time"] >= deadline]
+
+    def first(predicate):
+        return next((dict(time=e["time"], data=e["data"]) for e in samples if predicate(e["data"])), None)
+
+    return dict(
+        observation="post-update samples, not exact Decide branch or transition times",
+        count=len(samples),
+        after_first_deadline_count=len(after),
+        first_known_home=first(lambda d: d["knows_home"]),
+        first_demand=first(lambda d: d["demand"] is not None),
+        first_expired_demand=first(lambda d: d["demand"] is not None and d["demand"]["left"] <= 0),
+        after_first_deadline_unknown_home=sum(not e["data"]["knows_home"] for e in after),
+        last=dict(time=samples[-1]["time"], data=samples[-1]["data"]),
+    )
+
+
 def summarize(log, require_pairs=True):
     if not log.endswith("exit=0\n") or "C# remake-hostile-world: PASS (" not in log:
         raise ValueError("native collection did not finish cleanly")
@@ -170,6 +192,7 @@ def summarize(log, require_pairs=True):
                     slot=slot,
                     first_contact=next((e["time"] for e in relation if e["data"]["relation"] != 0), None),
                     first_deadline=deadlines[0] if deadlines else None,
+                    sampled_gates=sampled_gates(events, slot, deadlines[0] if deadlines else None),
                     first_observed_war_plan=first_plan(0x697, 1),
                     first_observed_military7=first_plan(0x1AB, 7),
                     first_war=wars[0]["time"] if wars else None,
