@@ -1,0 +1,153 @@
+{
+  "task": "C167",
+  "slice": "AI construction reservation, stale-command preflight and strategic eligibility",
+  "date_utc": "2026-12-30",
+  "basis": "4a3c2557 / main #1155",
+  "godot": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "dotnet_runtime": "10.0.15",
+  "assembly_sha256": "9eb50d924d51c91b030a8fa863a7ed38eadb9d75c19420bbaed0c8993ed66858",
+  "build": {
+    "errors": 0,
+    "warnings": 666,
+    "log_sha256": "cac73258e798788f6d4e02c7f720848ab2e983031ed1fcb223f2844b4812216a"
+  },
+  "source_sha256": {
+    "scripts/SkirmishLegendBuilding.cs": "52e9d59e37fc346ac8c3650ac9541cd37494f8e36744d04d72be9be8a3388373",
+    "scripts/SkirmishAi.cs": "04a41f9a0bd9d38b1beb3f34a977b5e07d02625aa3d35f0d34e48961ec034a36",
+    "tests/RemakeLegendBuildingChecks.cs": "db7d966d07fdb8ab81b2711ab97c294c99f08ec72099fafed3f19498f00860fb",
+    "data/remake_legends.json": "336ccccdcdde1224d496dd478c8820c10681284739efee484c96698fd331c6b1"
+  },
+  "checks": {
+    "remake": {
+      "status": "PASS",
+      "checks": 238,
+      "log_sha256": "629031ae2ce5fe772b29d5c7cb507ba418c15cbc8583d53bc49aaa79dc6fc7cb"
+    },
+    "simulation": {
+      "status": "PASS",
+      "checks": 37146,
+      "log_sha256": "8e140fe18fa0c8d4542cbd1c6e1cdbdadeab52b80132265c396076e5ca98340c"
+    },
+    "remake-ai": {
+      "status": "PASS",
+      "checks": 25,
+      "log_sha256": "777423b2fe96859e498b166c54a6183d7274724e9bfd3a0303cd9c00f676dbaa"
+    },
+    "remake-comforts": {
+      "status": "PASS",
+      "checks": 369,
+      "log_sha256": "83a6a132dfd12f4be59b9f3dfe323365eff30e64146f4312cecf1b5ccd70f1b7"
+    },
+    "remake-wilds": {
+      "status": "PASS",
+      "checks": 34,
+      "log_sha256": "a5c608ad9ec40987be504d7c90a5a4244004e017d8a41a756178707f5dd9956c"
+    },
+    "remake-legend-spawn": {
+      "status": "PASS",
+      "checks": 52,
+      "log_sha256": "098437d95e000708b8bac70f4a6416a963d49ddcbab7b7a7a47b692e837479ba"
+    },
+    "remake-legend-hits": {
+      "status": "PASS",
+      "checks": 19,
+      "log_sha256": "b4eaafc4cbcd07bd2ddf3784695be605e13f3f6e027298203ac61fbd517d179e"
+    },
+    "remake-legend-health": {
+      "status": "PASS",
+      "checks": 98323,
+      "log_sha256": "9342b44236e680693e45e05caee7271e7ded7ae6787d619d7fc24c9f97b2df67"
+    },
+    "remake-legend-sites": {
+      "status": "PASS",
+      "checks": 1322,
+      "log_sha256": "884f0f8adc29a48f615e84040d8d54f0b40823f5a7430c3179c8ed42dbbadbb3"
+    },
+    "original-combat": {
+      "status": "PASS",
+      "checks": 768,
+      "log_sha256": "b078c8fab52684dcb02875b52f11741d1789765c93e6a642512c2bbae0fb4eb0"
+    },
+    "remake-legend-territory": {
+      "status": "PASS",
+      "checks": 53,
+      "log_sha256": "b8aa64f03f6a84547c2cefc5046c38808a88c2acc96594f6efe37984fa0d801c"
+    },
+    "remake-legend-return": {
+      "status": "PASS",
+      "checks": 28,
+      "log_sha256": "665e4ec900447257b68afe34ab6fd107443960c3cc8cf3a74a3a1c98ab90d55e"
+    },
+    "remake-legend-building": {
+      "status": "PASS",
+      "checks": 50,
+      "log_sha256": "4c5bb0e3e2b315f9056d8e3fe06cbbae5a8a2890a9537afe8a8df1e4c0f3d371"
+    },
+    "remake-survival": {
+      "status": "PASS",
+      "checks": 24,
+      "log_sha256": "0dec6e332f60d32186895cbd3da47591b28eb7fc57e39aa94eee4a0017b8a1f0"
+    },
+    "scene": {
+      "status": "PASS",
+      "checks": 127,
+      "log_sha256": "09817d45c040f6681879ffce5343df2083f948800e84c84b5a0c9fda75c62418"
+    }
+  },
+  "controls": {
+    "terrain": "actual map tiles selected by native placement kernel, controlled flat region and explored fog; native baseline placement must pass before activation",
+    "sites": 3,
+    "gates": [
+      "actual IBuilderWorld.Probe",
+      "actual IBuildCheckWorld.CreationProbe",
+      "actual IAiOrdersWorld.PlacementAllowed"
+    ],
+    "horde": "ARMY01 tower index10 admitted before and rejected after activation",
+    "player": "ordinary placement remains allowed",
+    "edge": "partial footprint rejected; paired baseline clear touching-edge footprint stays allowed",
+    "resident": "dead or pending legends retain reservation",
+    "queued_commands": "non-line and crossing line predating activation cancel before debit, without object or footprint change",
+    "queued_image": "saved pending commands cancel to exactly the same whole world after symmetric reference lookup",
+    "rule_off_line": {
+      "segments_made": 14,
+      "wood_debited": 14,
+      "gold_debited": 14
+    },
+    "strategy": "actual native Decide, nationally unknown slot5 with artificially high military strength, no new plan for5; genuine national foe0 still gets a plan; masks unchanged after actual legend kill"
+  },
+  "production_changes": [
+    "new helper partial, no new state",
+    "two existing AI placement probes",
+    "EnemyBuild guard before native debit, whole line inspected with OriginalBuilder.Step"
+  ],
+  "original_kernels_changed": false,
+  "python": {
+    "tests": 855,
+    "skipped": 253,
+    "failures": 1,
+    "failure": "known owner-maintained G77 freshness",
+    "log_sha256": "79790b6526c762c4ef77abeff121dbad1845e8c3101aefdb9783355703b9c31a"
+  },
+  "development_failures": [
+    {
+      "log_sha256": "a33983510beb7c5010f7ed5f4d1e9b172c78a306aef5c57cd8d84beda91c09fa",
+      "reason": "flat controlled surface kept Leshy pending; test wrongly dereferenced non-born actor"
+    },
+    {
+      "log_sha256": "25478f7eeeaa979b998f3e763c680bf0ae0fbcf114f7a92e43862303d85d3e0f",
+      "reason": "arbitrary outside-edge cell was not a proven clear native input; replaced by paired baseline-clear candidate"
+    },
+    {
+      "log_sha256": "ef6c3a788c40437814610a4d1cd99a3699676d80b2549244cc8cd1d0168e6506",
+      "reason": "loaded-only Find populated lazy actor index; fixed symmetric API lookup before whole-world comparison"
+    }
+  ],
+  "overlay_automatically_enables_legends": false,
+  "remaining": [
+    "roads",
+    "neutral UI/picking/rendering and graceful occupied-owner handling",
+    "real kill and map round trip persistence",
+    "complete remake-legends mode, graphics and guide"
+  ],
+  "automation_10_min": "paused"
+}

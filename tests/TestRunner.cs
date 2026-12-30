@@ -69,6 +69,7 @@ public partial class TestRunner : Node
                 case "remake-legend-hits": RemakeLegendHitChecks(); break; // C167
                 case "remake-legend-territory": RemakeLegendTerritoryChecks(); break; // C167
                 case "remake-legend-return": RemakeLegendReturnChecks(); break; // C167
+                case "remake-legend-building": RemakeLegendBuildingChecks(); break; // C167
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;

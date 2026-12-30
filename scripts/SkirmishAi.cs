@@ -488,7 +488,9 @@ public sealed partial class Skirmish
         if (index >= templates.Count()) { builder.Record[0x22] = 0xff; return; }
         int slot = builder.Record[3];
         var template = templates[index];
-        if (GroundRefused(builder, Convert.FromHexString(template.RawRecordHex))) { builder.Record[0x22] = 0xff; builder.Record[0x14] &= 0xf8; return; }
+        // C167: cancel a reserved queued footprint before AFDB debits any segment.
+        if (LegendTracking && LegendQueuedBuildRefused(builder, Convert.FromHexString(template.RawRecordHex)) || GroundRefused(builder, Convert.FromHexString(template.RawRecordHex)))
+        { builder.Record[0x22] = 0xff; builder.Record[0x14] &= 0xf8; return; }
         // The builder engine AFDB (ported): pays per segment, probes, creates the segments and steps along a line (bridges, fences).
         var engine = new OriginalBuilder(_arctangent) { Toggle = _builderToggle };
         // The player's stock is the port's wallet (Resources), not the participant's +18..+24: it is handed over for the payment and taken back, as ProductionWorld does.
@@ -654,6 +656,7 @@ public sealed partial class Skirmish
         /// <summary>WRK AH=4 of the mine (template 6): ore of type 1 or 2 must lie under the site (FS:59, as the deposit at its completion);
         /// the pit (template 19) asks DE0C for 4 × 4 flat and empty cells (<see cref="PitGround"/>); the other templates answer «allowed» (the entry returns at once, ZF=0).</summary>
         public BuilderProbe CreationProbe(byte template, byte army, byte plane, uint x, uint y) =>
+            battle.LegendTracking && battle.LegendBuildRefused(slot, battle.SiteTemplate(army, template)[3], battle.SiteTemplate(army, template)[4], x, y) ? BuilderProbe.Rejected : // C167
             battle is not { OpenDoors: false, WideSites: false, LostSites.Count: 0 } && !battle.GoodGround(battle.SiteTemplate(army, template), slot, new Vector2I((int)(x >> 5), (int)(y >> 5))) ? BuilderProbe.Rejected :
             OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min(plane, (byte)2),
                 battle.SiteTemplate(army, template), x, y,
@@ -680,6 +683,7 @@ public sealed partial class Skirmish
             // the template +22 is an index into the DAT of the builder's army (22F82, B030)
             var parameters = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template].Construction;
             if (parameters.FootprintWidth == 0) return BuilderProbe.Rejected;
+            if (battle.LegendBuildRefused(slot, parameters.FootprintWidth, parameters.FootprintHeight, x, y)) return BuilderProbe.Rejected; // C167
             var result = OriginalConstructionRules.ProbePlacement(battle.Occupancy.Width, battle.Occupancy.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells,
                 parameters.FootprintWidth, parameters.FootprintHeight, parameters.TerrainMask.ToArray(), x, y);
             if (result.Status == ConstructionPlacementStatus.Rejected) return BuilderProbe.Rejected;
