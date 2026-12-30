@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Northwind;
 
 // C167: identities and once-only creation. This opt-in rule is NOT enabled by the overlay
-// until territorial combat/return have been checked; the provisional turn holds a legend still.
+// until the remaining AI/UI and travel checks are complete. Territorial turns use the native brain.
 public sealed class LocalLegend
 {
     public string Key = "", Name = "", Story = "", File = "";
@@ -15,6 +15,7 @@ public sealed class LocalLegend
     [ImageDefault] public bool WasHit;
     [ImageDefault] public long LastHitTick;
     [ImageDefault] public uint LastAttacker;
+    [ImageDefault] public bool Returning, HealOnReturn;
 }
 
 public sealed partial class SkirmishActor
@@ -118,7 +119,5 @@ public sealed partial class Skirmish
             }
         }
     }
-    // Explicitly preparatory: no ordinary brain may take this unit out of its square.
-    // Territorial aggression and the return state replace this hold in the next slice.
-    private bool HoldLegend(SkirmishActor actor) => actor.LegendName != null;
+
 }

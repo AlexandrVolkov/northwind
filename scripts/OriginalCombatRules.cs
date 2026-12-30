@@ -95,9 +95,9 @@ public static class OriginalCombatRules
 
     /// <summary>ARMY__00.WRK 4F3 effect type 0, AH=0. Returns the sound (A47E argument) or null when freed silently.</summary>
     public static int? StrikeEffect(Span<byte> effect, ReadOnlySpan<byte> attacker, Span<byte> target, ReadOnlySpan<byte> targetTemplate,
-        bool targetFound, Func<byte> random, DamageReceiver? damageReceiver = null) // C167
+        bool targetFound, Func<byte> random, DamageReceiver? damageReceiver = null, byte? attackOverride = null) // C167: a remake strike cannot encode strength150 as experience.
     {
-        byte attack = StrikeAttack(attacker[0x16]);
+        byte attack = attackOverride ?? StrikeAttack(attacker[0x16]);
         if (!targetFound || !Hit(target, targetTemplate, attack, 0, random, damageReceiver)) { effect[0] = 0xff; return null; }
         bool hard = (U32(targetTemplate, 0x40) & 0x10) != 0;
         BinaryPrimitives.WriteUInt16LittleEndian(effect[3..], hard ? (ushort)0x7d : (ushort)((random() & 8) + 0x62));

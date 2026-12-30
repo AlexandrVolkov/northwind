@@ -392,7 +392,7 @@ public sealed partial class Skirmish : IDisposable
             }
             if (slot == 0x119)   // BFC9 on the object 982B has found (EDI): AL the attack, AH the kind; EDX its template
             {
-                g.Zf = _under == null || !OriginalCombatRules.Hit(_under.Record, _under.Parameters, (byte)g.Eax, (byte)(g.Eax >> 8), Random, battle.ExtendedReceiver); // C167: route full damage to the optional world counter.
+                g.Zf = _under == null || !OriginalCombatRules.Hit(_under.Record, _under.Parameters, battle.LegendEffectStrength((byte)g.Eax), (byte)(g.Eax >> 8), Random, battle.ExtendedReceiver); // C167: route full damage to the optional world counter.
                 if (_under is { Alive: false }) battle._blowVictim = _under.Id;
                 return;
             }
@@ -841,7 +841,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 1 and 2 wait, 3 contact, FFh blocked). A walker stands in two cells of the plane from the start of its step (43B7 at 8114) to the middle of it (9B0D), so its next cell answers by its record like the one it is leaving.</summary>
     public byte StepAdmission(SkirmishActor actor, Vector2I cell)
     {
-        if (!Inside(cell) || FireStops(actor, cell)) return 0xff;
+        if (!Inside(cell) || FireStops(actor, cell) || !LegendMayEnter(actor, cell)) return 0xff; // C167
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
         byte left = unchecked((byte)(cell.X - fw / 2)), top = unchecked((byte)(cell.Y - fh / 2));
         // 7C63 reads the war mask of the owner (97A + F5 * owner + 12 = Diplomacy.Hostile) and the direction of the step.
@@ -1102,7 +1102,7 @@ public sealed partial class Skirmish : IDisposable
     private OriginalDiplomacyRules _diplomacyRules = null!;
     private IQuestWorld ItemWorldForQuest => ItemWorld;
     private uint _warWarning;
-    public bool AtWar(SkirmishActor a, SkirmishActor b) => Diplomacy.AtWar(a.Record[3], b.Record[3]);
+    public bool AtWar(SkirmishActor a, SkirmishActor b) => LegendTracking && (a.LegendName != null || b.LegendName != null) ? a != b : Diplomacy.AtWar(a.Record[3], b.Record[3]); // C167: local hostility creates no national war.
     private void InitializeDiplomacy(ScenarioData scenario)
     {
         // The number of participants n is the first byte of the SCN header (2DF8: [6C6] = n, [1971] = n − 1); map 5 has nine, the others eight.
@@ -1130,6 +1130,7 @@ public sealed partial class Skirmish : IDisposable
     /// object sends message 5 «Объявляю тебе войну» (F000 sets war both ways and lets third parties react).</summary>
     private bool DeclareWarByOrder(SkirmishActor foe)
     {
+        if (LegendTracking && foe.LegendName != null) return true; // C167: attacking a local legend is not a declaration to a people.
         byte me = (byte)Rules.PlayerSlot, them = foe.Record[3];
         if ((PlayerObjectClass(foe) & 3) != 2) return true;   // 4EF9..4F02: the question only for [0D] & 3 = 2 (another owner, no war); an object of [1971] is struck without it
         if (_warWarning != foe.Id)
@@ -1460,7 +1461,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateUnit(SkirmishActor actor, double dt)
     {
             if (!actor.Alive || actor.Scenery) return;   // decorations do nothing
-            if (HoldLegend(actor)) { FirstTurn(actor); return; } // C167: preparatory opt-in, until territorial combat is connected.
+            if (LegendTurn(actor)) return; // C167: site/chase/return decisions over the original brain.
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             _returnTable = null;
             if (!Rules.OldFirstTurn) FirstTurn(actor);
@@ -1930,7 +1931,7 @@ public sealed partial class Skirmish : IDisposable
             var victim = FindStanding(found.Reference);
             var strike = new byte[0x22]; strike[5] = impact.Layer; int whole = victim?.Health ?? 0;   // 9727: BH
             int? strikeSound = OriginalCombatRules.StrikeEffect(strike, actor.Record, victim != null ? victim.Record : new byte[54],
-                victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte, ExtendedReceiver); // C167
+                victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte, ExtendedReceiver, LegendStrike(actor)); // C167
             var point = new byte[0x22]; BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(0xc), impact.Y);
             EffectSound(point, strikeSound);
             if (strike[0] is 4 or 5) AddSpark(strike, impact.X, impact.Y);
@@ -2133,6 +2134,7 @@ public sealed partial class Skirmish : IDisposable
     internal IEnemySearchWorld SearchWorldForTest(byte owner) => new SearchWorld(this, owner);
     private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false, bool gate = false) : IEnemySearchWorld
     {
+        private SkirmishActor? Seeker => seeker ?? (battle._turn?.Record[3] == owner ? battle._turn : null); // C167
         public bool Round => battle.RoundShots && !gate;
         public byte MapWidth => (byte)battle.Map.Width;
         public byte MapHeight => (byte)battle.Map.Height;
@@ -2140,7 +2142,7 @@ public sealed partial class Skirmish : IDisposable
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
             // OBE[20] is the record's own visibility mask: creation (A855/8815) and every scenario object use FFh; hidden traps (DC91) differ.
-            if (battle.Find(reference) is { } actor) { if (all || !battle.Overlooked(owner, seeker, actor)) return (actor.Record, actor.Parameters); var nobody = new byte[54]; nobody[0x19] = 0x80; return (nobody, new byte[171]); }
+            if (battle.Find(reference) is { } actor) { if (!battle.LegendSearchIgnores(Seeker, actor) && (all || !battle.Overlooked(owner, seeker, actor))) return (actor.Record, actor.Parameters); var nobody = new byte[54]; nobody[0x19] = 0x80; return (nobody, new byte[171]); }
             if (!battle.Rules.OldSiege)
             {
                 // The reference is an address of the pool: a dead object reads there with the health it died with, and the old record of one that was handed over with 0 (ForgetInRequests), not as the scenario made it.
@@ -2150,8 +2152,8 @@ public sealed partial class Skirmish : IDisposable
             if (battle._sourceMovementObjects.TryGetValue(reference, out var source)) return (source.Record, source.Template);
             var none = new byte[54]; none[0x19] = 0x80; return (none, new byte[171]);
         }
-        public uint HostileMask => owner < battle.Diplomacy.Count ? battle.Diplomacy.Hostile[owner] : 0;
-        public bool Contact(byte their) => owner < battle.Diplomacy.Count && their < 16 && battle.Diplomacy.Relations[owner, their] != 0;
+        public uint HostileMask => battle.LegendTacticalMask(owner, Seeker, owner < battle.Diplomacy.Count ? battle.Diplomacy.Hostile[owner] : 0); // C167
+        public bool Contact(byte their) => battle.LegendTracking && (owner == LegendOwner || their == LegendOwner) || owner < battle.Diplomacy.Count && their < 16 && battle.Diplomacy.Relations[owner, their] != 0; // C167
         public byte TerrainClass(ReadOnlySpan<byte> record)
         {
             int index = (int)(BinaryPrimitives.ReadUInt32LittleEndian(record[8..]) >> 5) * battle.Map.Width + (int)(BinaryPrimitives.ReadUInt32LittleEndian(record[4..]) >> 5);
@@ -2160,6 +2162,7 @@ public sealed partial class Skirmish : IDisposable
         }
         public void Contacted(FirstContact contact)
         {
+            if (battle.LegendTracking && (contact.Owner == LegendOwner || contact.TheirOwner == LegendOwner)) return; // C167: no fictitious encounter with Vladimir.
             if (contact.Owner >= battle.Diplomacy.Count || contact.TheirOwner >= battle.Diplomacy.Count) return;
             battle.Diplomacy.Time = battle.WorldTime;
             // D98F..D997: message 3 to the searcher's own queue; F250 marks contact both ways.
