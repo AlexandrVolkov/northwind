@@ -117,6 +117,7 @@ public sealed partial class Skirmish
                     case "UnevenWaves": TakeUnevenWaves(); break;
                     case "NoPeeking": SetNoPeeking(e.Ints[0] != 0); break;
                     case "Packs": TakePacks(); break;
+                    case "Survival": TakeSurvival(); break;
                     case "MarchAlerts": TakeMarchAlerts(); break;   // G190
                     case "WorkerPanel": TakeWorkerPanel(); break;   // G191
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;

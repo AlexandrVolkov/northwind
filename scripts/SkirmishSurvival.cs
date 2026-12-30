@@ -1,0 +1,97 @@
+using System.Buffers.Binary;
+using Godot;
+namespace Northwind;
+
+/// <summary>NOT the original (docs/remake.md, «Выживание волнами», asked for by the user, 30.12; an order of the journal, off in the port). Waves of the horde (its army ARMY__01, the participant
+/// <see cref="SkirmishRules.HordeSlot"/>, at war with the player from the first wave on) come from a side of the map to the player's castle. Every wave is larger and stronger than the one before; the score is the waves
+/// lived through. The numbers are Claude's and wait for the user.</summary>
+public sealed partial class Skirmish
+{
+    /// <summary>Seconds to the first wave and between the waves; men in the first wave and more in each next one; the most in one wave.</summary>
+    public const double SurvivalFirstWave = 180, WaveGap = 120;
+    public const int WaveStart = 4, WaveGrowth = 2, WaveMost = 50;
+    /// <summary>Every fifth wave is half again as large.</summary>
+    public const int BigWaveEvery = 5;
+    /// <summary>The kinds of the horde (ARMY__01) and the wave from which each comes: the swordsman and the archer, then the horseman, the moor and the fire-raiser, then the chained and the bewitched warrior.</summary>
+    public static readonly (int Template, int From)[] WaveKinds = [(0, 1), (1, 1), (7, 3), (5, 5), (12, 5), (20, 8), (19, 8)];
+    private const int RaiderLookUpdates = 64;
+    [ImageDefault] private int _wave;
+    [ImageDefault] private double _nextWave;
+    [ImageDefault] private List<uint>? _raiders;
+    [ImageDefault] private int _raidersSent;
+    [ImageDefault] private long _raiderLook;
+    /// <summary>The survival is on (the order «Survival» of the journal, given once at the start of a new game).</summary>
+    [field: ImageDefault] public bool Survival { get; private set; }
+    public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; }
+    /// <summary>The number of the last wave (0 before the first).</summary>
+    public int Wave => _wave;
+    /// <summary>Seconds to the next wave.</summary>
+    public double NextWaveIn => !Survival ? 0 : Math.Max(0, (_nextWave == 0 ? SurvivalFirstWave : _nextWave) - Elapsed);
+    /// <summary>The waves lived through: every wave before the last, and the last too once none of its men is alive.</summary>
+    public int WavesHeld => _wave == 0 ? 0 : RaidersAlive == 0 ? _wave : _wave - 1;
+    public int RaidersAlive => _raiders?.Count(id => Find(id) is { Alive: true }) ?? 0;
+    public int RaidersSlain => _raidersSent - RaidersAlive;
+    public static int WaveSize(int wave) => Math.Min(WaveMost, (WaveStart + WaveGrowth * (wave - 1)) * (wave % BigWaveEvery == 0 ? 3 : 2) / 2);
+    private int RaiderSlot => Rules.HordeSlot >= 0 ? Rules.HordeSlot : Rules.EnemySlot;
+
+    private void StepSurvival()
+    {
+        if (!Survival || Outcome != "" || !HasPlayer || RaiderSlot < 0 || RaiderSlot >= Diplomacy.Count) return;
+        if (_nextWave == 0) _nextWave = SurvivalFirstWave;
+        if (_wave > 0 && !NoDefeat && !Rules.TestMode && !Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок")) { Outcome = $"Поражение — замок пал. Отбито волн: {WavesHeld}"; return; }
+        if (Elapsed >= _nextWave) { _wave++; _nextWave = Elapsed + WaveGap; SendWave(_wave); }
+        if (UpdatesRun / RaiderLookUpdates > _raiderLook) { _raiderLook = UpdatesRun / RaiderLookUpdates; LeadRaiders(); }
+    }
+    /// <summary>For the checks: the next wave comes now.</summary>
+    internal void CallWaveForTest() => _nextWave = Math.Max(Elapsed, 1e-6);
+    private static uint Mix(int a, int b) { uint h = unchecked((uint)a * 0x9E3779B9u ^ (uint)b * 0x85EBCA6Bu); h ^= h >> 15; h = unchecked(h * 0xC2B2AE35u); return h ^ h >> 13; }
+    /// <summary>Where the wave gathers: a free cell two cells inside a side of the map, the sides in turn, at least a third of the map away from the castle.</summary>
+    private Vector2I? WaveGate(int wave, SkirmishActor probe)
+    {
+        var home = PlayerCastle.Cell; int w = Map.Width, h = Map.Height, far = Math.Min(w, h) / 3;
+        for (int turn = 0; turn < 4; turn++)
+        {
+            int side = (wave + turn) % 4; int length = side % 2 == 0 ? w : h;
+            var cells = Enumerable.Range(3, Math.Max(0, length - 6)).Select(k => side switch { 0 => new Vector2I(k, 2), 1 => new Vector2I(w - 3, k), 2 => new Vector2I(k, h - 3), _ => new Vector2I(2, k) })
+                .Where(c => Apart(c, home) >= far && CanStand(probe, c)).OrderBy(c => Mix(wave, c.X * 256 + c.Y)).ToList();
+            if (cells.Count > 0) return cells[0];
+        }
+        return null;
+    }
+    private void SendWave(int wave)
+    {
+        byte slot = (byte)RaiderSlot, me = (byte)Rules.PlayerSlot;
+        if (!Diplomacy.AtWar(slot, me)) { Diplomacy.Time = WorldTime; _diplomacyRules.Send(Diplomacy, 5, slot, me, slot, 0); SyncParticipants(); }
+        var kinds = WaveKinds.Where(k => wave >= k.From).Select(k => k.Template).ToArray(); int size = WaveSize(wave); _raiders ??= [];
+        var probe = Hero.Alive ? Hero : Actors.FirstOrDefault(a => a.Alive && !a.Structure) ?? PlayerCastle;
+        if (WaveGate(wave, probe) is not { } gate) return;
+        var free = new List<Vector2I>();
+        for (int ring = 0; ring <= 8 && free.Count < size; ring++)
+            for (int dy = -ring; dy <= ring && free.Count < size; dy++)
+                for (int dx = -ring; dx <= ring && free.Count < size; dx++)
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == ring && gate + new Vector2I(dx, dy) is var c && Inside(c) && CanStand(probe, c) && Empty(c)) free.Add(c);
+        for (int k = 0; k < free.Count; k++)
+        {
+            int template = kinds[(int)(Mix(wave, k) % (uint)kinds.Length)];
+            var man = NewEconomyActor(template, free[k], false, true, TeamOfSlot(slot), HordeFile, slot); if (man.PoolRecord < 0) break;
+            Face(man, (byte)(Mix(k, wave) & 7)); man.Route.Attach(_routes, man.Record); Actors.Add(man); _chainChanged = true;
+            Occupancy.WriteFootprint(man.Parameters[3], man.Parameters[4], man.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(man.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(man.Record.AsSpan(8)), man.Id);
+            _raiders.Add(man.Id); _raidersSent++;
+        }
+        WaveCame?.Invoke(wave, gate); LeadRaiders();
+    }
+    /// <summary>For the alerts: a wave has come, where it gathers.</summary>
+    [ImageDefault] internal Action<int, Vector2I>? WaveCame;
+    /// <summary>The men of the waves who have no target go for the castle, or for the nearest building of the player when it has fallen.</summary>
+    private void LeadRaiders()
+    {
+        if (_raiders == null) return; _raiders.RemoveAll(id => Find(id) is not { Alive: true });
+        var homes = Actors.Where(a => a.Alive && a.Structure && !a.Removed && a.Team == 0 && a.ConstructionRemaining <= 0).ToList(); if (homes.Count == 0) return;
+        foreach (uint id in _raiders)
+        {
+            if (Find(id) is not { } man || Find(BinaryPrimitives.ReadUInt32LittleEndian(man.Record.AsSpan(0x1c))) is { Alive: true } && (man.Record[0x14] & 0xf8) != 0) continue;
+            var aim = PlayerCastle is { Alive: true } castle ? castle : homes.OrderBy(a => Apart(a.Cell, man.Cell)).ThenBy(a => a.Id).First();
+            BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(0x1c), aim.Id); man.Record[0x14] = (byte)((man.Record[0x14] & 7) | 0x50);
+        }
+    }
+}
