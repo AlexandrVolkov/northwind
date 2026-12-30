@@ -368,7 +368,7 @@ public sealed partial class Skirmish
                     }
                     var live = battle.Actors.Where(o => o.Record[3] == owner).Select(o => o.PoolRecord).ToHashSet();
                     foreach (int at in pool.Chain(owner)) if (!live.Contains(at)) pool.Bury(at);   // a record without an actor is a dead object
-                    _part = new byte[0x20]; BitConverter.GetBytes(ChainBase + (uint)owner * SkirmishObjectPool.Span + pool.Length(owner)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase + pool.Hint(owner)).CopyTo(_part, 0xe);
+                    _part = new byte[0x20]; BitConverter.GetBytes(ChainBase + pool.End(owner)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase + pool.Hint(owner)).CopyTo(_part, 0xe);   // G193
                     OriginalUnitActions.FC439(this, g, record);
                     int found = g.Edi >= ChainBase ? (int)(g.Edi - ChainBase) : -1;
                     g.Edi = found < 0 ? 0 : battle.Actors.FirstOrDefault(a => a.PoolRecord == found)?.Id ?? 0; g.Zf = g.Edi == 0; return;

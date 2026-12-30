@@ -120,6 +120,7 @@ public sealed partial class Skirmish
                     case "Survival": TakeSurvival(); break;
                     case "MarchAlerts": TakeMarchAlerts(); break;   // G190
                     case "WorkerPanel": TakeWorkerPanel(); break;   // G191
+                    case "BigPools": TakeBigPools(); break;   // G193
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Outrun": DropOutrun(e.Ints.Select(v => (byte)v).ToArray()); break;

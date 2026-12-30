@@ -1925,3 +1925,46 @@
 - `remake-workers` — PASS (26 проверок: чистый порт, сохранение/загрузка со снимком и журналом, счётчик на верхней планке, `PageUp`/`Escape`/взаимоисключение, из 10 рабочих «+» на золото дважды даёт 2 рудокопов на ближайшей золотой шахте и журнальный `WorkMine`, «−» снимает одного и он остаётся стоять при `Foreman`, при 0 свободных «+» на металл забирает рабочего из самого многочисленного дела «Лес», проверки `Q03`, `Q06`, `Q07`);
 - `simulation` — PASS (37 146 проверок), `remake` — PASS (238 проверок), `remake-ai` — PASS (25 проверок), `remake-comforts` — PASS (369 проверок), `remake-wilds` — PASS (34 проверки), `remake-march` — PASS (27 проверок);
 - `python3 -W default -m unittest tests/test_order_journal.py tests/test_remake_guide.py -v` — 11/11 OK; `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+
+## G193: Больше объектов и маршрутов на одного хозяина — 2026-12-30
+Коммиты: (текущий коммит)
+Сделано:
+- Добавлен [`scripts/SkirmishPools.cs`](../scripts/SkirmishPools.cs) (`partial class Skirmish`, приказ журнала `BigPools`, поле `[field: ImageDefault] public bool BigPools`): включает динамический рост пула объектов (`ObjectPool.Grow`) и пула маршрутов (`_routes.Grow`). Вызывается из `RemakeOverlay._Process` и `Skirmish.TakeSurvival()`. В чистом порте и старых сохранениях до приказа полностью выключено.
+- Расширен пул объектов в [`scripts/OriginalObjectAllocator.cs`](../scripts/OriginalObjectAllocator.cs) и [`scripts/SkirmishObjectPool.cs`](../scripts/SkirmishObjectPool.cs):
+  - При выключенном `Grow` (`BigPools == false`) исполняется прежний код `FindBlock` байт в байт.
+  - При включённом `Grow` (`FindBlockExtended`) хозяину, заполнившему исходный 64-килобайтный блок, выделяются непересекающиеся дополнительные блоки за пределами 9 исходных сегментов (`AllocMemory.AddExtraBlock`, новые `[ImageDefault]` поля `Grow`, `ExtraStarts`, `ExtraEnds`, `NextExtra`). Прямые ссылки `+10h` монотонно перешагивают границы блоков, поэтому `FC439`, `F11BE0`, `B319` (`TransferDistant`), `98DB` (`DetachRecord`), `Chain`, `ChainRecords` и `ChainTemplates` проходят всю цепочку без перемещения старых записей. Освободившиеся места после `DetachRecord` переиспользуются и в исходном блоке, и в дополнительных (поддерживается 5000+ объектов на хозяина).
+  - Добавлен метод `SkirmishObjectPool.End(int owner)`; `SkirmishObjectPool.Chain(int owner)` обходит активную цепочку от `_m.Hint[owner]` до `_m.End[owner]`.
+- Расширен пул маршрутов в [`scripts/OriginalRoutePool.cs`](../scripts/OriginalRoutePool.cs):
+  - При заполнении 128 блоков любого хозяина и включённом `_grow` маршруты выделяются из динамически растущей общей области за пределами 32 исходных слотов (`[ImageDefault]` поля `_grow`, `_extraStart`, `_extraHint`; `Release` сдвигает `_extraHint` назад, обеспечивая детерминированный first-fit и переиспользование освобождённых блоков без лишнего роста).
+  - Убрана временная заплатка `SpillOwner` / `SpillFrom` из [`scripts/OriginalRoutePool.cs`](../scripts/OriginalRoutePool.cs) и `LendRoutes` из [`scripts/SkirmishSurvival.cs`](../scripts/SkirmishSurvival.cs).
+- Обновлены адреса/границы цепочек и подключения (с пометкой `// G193`):
+  - [`scripts/SkirmishBirds.cs`](../scripts/SkirmishBirds.cs): `pool.End(owner)` в `ChainTemplates`.
+  - [`scripts/SkirmishBuildingScripts.cs`](../scripts/SkirmishBuildingScripts.cs): `pool.Hint(owner)` и `pool.End(owner)` в `HandOverDistant`.
+  - [`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs): `ChainBase + pool.End(owner)` в `0xc439`.
+  - [`scripts/SkirmishCampaign.cs`](../scripts/SkirmishCampaign.cs): `ObjectPool.End(owner)` в `ChainRecords` и `ChainWorld.PartOf`.
+  - [`scripts/SkirmishStepShadow.cs`](../scripts/SkirmishStepShadow.cs): `StepShadowWorld.Route` возвращает актуальный `battle._routes.Storage` при `Live == true`, чтобы динамическое расширение массива маршрутов внутри `7FA7`/`802C` не оставляло устаревшую ссылку.
+  - [`scripts/SkirmishReplay.cs`](../scripts/SkirmishReplay.cs), [`remake/RemakeOverlay.cs`](../remake/RemakeOverlay.cs), [`scripts/SkirmishSurvival.cs`](../scripts/SkirmishSurvival.cs): ветка `case "BigPools"`, вызов `TakeBigPools()` в `_Process` и в `TakeSurvival()`.
+  - [`tests/RemakePoolsChecks.cs`](../tests/RemakePoolsChecks.cs), [`tests/TestRunner.cs`](../tests/TestRunner.cs), [`tests/RemakeSurvivalChecks.cs`](../tests/RemakeSurvivalChecks.cs): новый режим `remake-pools` и проверка волны при 2000+ живых врагах в `remake-survival`.
+- Выбранные константы (**выбрано Gemini, ждёт решения пользователя**):
+  - `AllocMemory.ExtraBlockSpan = 0x40000` (`scripts/OriginalObjectAllocator.cs`) — 256 КБ на один дополнительный блок пула объектов (≈ 5349 воинов `ARMY__01`; при заполнении выделяется следующий блок);
+  - `OriginalRoutePool.RouteGrowBlocks = 512` (`scripts/OriginalRoutePool.cs`) — 512 блоков маршрутов (32 КБ) за одно расширение общей области маршрутов.
+- Скорость (карта 1, headless Godot 4.7.2 Mono / .NET 10, 182 обновления = 10 секунд игрового времени при 18,2 обн/с, `remake-pools`):
+  - **1000 живых воинов `ARMY__01`**: **2,72 с** реального времени за 10 с игры;
+  - **2000 живых воинов `ARMY__01`**: **3,87 с** реального времени за 10 с игры;
+  - **3000 живых воинов `ARMY__01`**: **6,11 с** реального времени за 10 с игры.
+- Другие пределы движка, которые упрутся следом (перечислены также в [`docs/remake.md`](remake.md#больше-объектов-и-маршрутов-bigpools)):
+  - Число участников — 9 (`scripts/SkirmishObjectPool.cs:12`, `scripts/OriginalSkirmishImage.cs:12`, `scripts/OriginalAiRules.cs:34`, `scripts/SkirmishActionWorld.cs:713-722`, 8 бит тумана в `FogMap` `scripts/Skirmish.cs:623-641`, 32 слота `SkillOwners` в `scripts/SkirmishSkills.cs:23`).
+  - Пул эффектов — 32 КБ / максимум 963 одновременных эффекта на карту (`scripts/OriginalEffectPool.cs:8,30,35`).
+  - Бюджет перестроения маршрутов — 5 поисков пути за обновление (`_rebuildBudget = 5` в `scripts/Skirmish.cs:1250`, байт `G1C61` в `scripts/SkirmishStepShadow.cs:77`).
+  - Списки ИИ в блоке `0x1a35` — до 50 отрядов (`OriginalAiSquads.Capacity = 50`, байтовый счётчик `+9DF` и номера 1..255 в `scripts/OriginalAiSquads.cs:10,16-22,41`) и по 20 заявок (`scripts/Skirmish.cs:575`).
+  - Окна адресации ссылок пула — 16 МБ (`0x1000000`, ≈ 340 000 записей `ARMY__01`) в `OldRecordIds` (`scripts/Skirmish.cs:772`) и `ChainBase` (`scripts/SkirmishActionWorld.cs:678,750`).
+  - Карта занятости `OriginalOccupancyMap` (`byte Width, byte Height`, до `255 × 255` клеток в `scripts/OriginalOccupancyMap.cs:8-9,16`) и байтовые координаты цели `+22/+23`.
+  - Зона сбора одной волны «Выживания» — `ring <= 30` в шахматном порядке (`scripts/SkirmishSurvival.cs:75-78`).
+  - Снимок оригинала `0x11` (`scripts/OriginalSkirmishImage.cs:22,34,42`) выгружает только исходные `9 × 64 КБ` объектов и `9 × 8 КБ` маршрутов (для чистого порта, где `BigPools` выключен).
+- Обновлён [`docs/remake.md`](remake.md), сгенерированы и добавлены `.uid`-файлы (`scripts/SkirmishPools.cs.uid`, `tests/RemakePoolsChecks.cs.uid`).
+Проверки:
+- `dotnet build` — 0 ошибок;
+- `remake-pools` — PASS (518 проверок: чистый порт 1333/128, 5000 объектов и 5000 одновременных маршрутов, 3000 живых воинов `ARMY__01` с `PoolRecord >= 0`, обход цепочек через границы блоков, 1000 одновременных маршрутов с движением за минуту, удаление 100 убитых и переиспользование мест в обоих блоках, сохранение/загрузка `WorldImage` и журнала, совместимость с реальным снимком `1101-map1-500.sav`);
+- `remake-survival` — PASS (25 проверок, включая добавление воинов новой волной при 2000+ живых врагов);
+- `simulation` — PASS (37 146 проверок), `remake` — PASS (238 проверок), `remake-ai` — PASS (25 проверок), `remake-comforts` — PASS (369 проверок), `remake-wilds` — PASS (34 проверки), `remake-peace` — PASS (17 проверок), `remake-nine` — PASS (36 проверок), `remake-march` — PASS (27 проверок), `remake-workers` — PASS (26 проверок), `remake-horde` — PASS (25 проверок);
+- `python3 -W default -m unittest tests/test_order_journal.py tests/test_remake_guide.py tests/test_adapter_registry.py tests/test_audit_annotations.py tests/test_docs_link_audit.py -v` — 21/21 OK (112 `LogOrder` ops, 115 `SkirmishReplay` cases, 0 violations); `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
