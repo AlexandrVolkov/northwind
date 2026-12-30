@@ -71,7 +71,7 @@ public sealed partial class Skirmish
     private sealed class StepShadowWorld(Skirmish battle, SkirmishActor actor, byte[] route) : IUnitActionWorld
     {
         public bool Live, Rebuilt, Ending; public uint UnsupportedCall; private List<Vector2I>? _path; private uint _g2730 = 0xffffffff; public bool Unsupported; public byte LastCode = 0xee; public Vector2I LastCell;
-        public byte[] Route => route;
+        public byte[] Route => Live ? battle._routes.Storage : route;   // G193
         public uint PoolBase => 0;
         public byte G525 => actor.Goal is { } g ? (byte)g.X : (byte)0xff; public byte G526 => actor.Goal is { } g ? (byte)g.Y : (byte)0xff;
         public byte G1C61 { get { if (Live) return (byte)battle._rebuildBudget; Unsupported = true; return 0; }   // only the rebuild reads it: the route ended short of the goal (a new order), not shadowed

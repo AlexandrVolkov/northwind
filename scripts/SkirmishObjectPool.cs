@@ -29,8 +29,12 @@ public sealed class SkirmishObjectPool
         for (uint o = 0; o < Owners; o++) { _m.First[o] = _m.PoolBase + o * Span + 1; _m.End[o] = o * Span + 1; _m.Hint[o] = o * Span + 1; }   // the loader puts the file one byte behind the start of the 64 KiB block (docs/original-occupancy.md)
     }
 
+    /// <summary>NOT the original (G193): allows chains to grow into extension blocks past the initial 64 KiB segments.</summary>
+    public bool Grow { get => _m.Grow; set => _m.Grow = value; }
     /// <summary>The offset of the first byte behind the chain of the owner (counted from the start of its chain).</summary>
     public uint Length(int owner) => _m.End[owner] - (uint)owner * Span;
+    /// <summary>The offset of the first byte behind the chain of the owner (counted from the base of the pool, participant +09h; works across extension blocks, G193).</summary>
+    public uint End(int owner) => _m.End[owner];
     /// <summary>The address of the record (an offset from the pool base) the skirmish gave to the actor.</summary>
     public uint Address(uint offset) => _m.PoolBase + offset;
     /// <summary>The hint of the owner (the participant record +0Eh): the offset at which the last A758 put a record, from where C439 starts its walk.</summary>
@@ -124,7 +128,7 @@ public sealed class SkirmishObjectPool
     /// <summary>The offsets of the records in the chain of the owner, in the order of the chain (the step is +10h of the record).</summary>
     public IEnumerable<int> Chain(int owner)
     {
-        int at = owner * Span + 1, end = owner * Span + (int)Length(owner);
+        int at = (int)_m.Hint[owner], end = (int)_m.End[owner];   // G193
         while (at < end) { yield return at; int step = (int)BitConverter.ToUInt32(_m.Pool, at + 0x10); if (step <= 0) yield break; at += step; }
     }
     public ReadOnlySpan<byte> Record(int offset, int size) => _m.Pool.AsSpan(offset, size);

@@ -21,9 +21,7 @@ public sealed partial class Skirmish
     [ImageDefault] private long _raiderLook;
     /// <summary>The survival is on (the order «Survival» of the journal, given once at the start of a new game).</summary>
     [field: ImageDefault] public bool Survival { get; private set; }
-    public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; LendRoutes(); }
-    /// <summary>One owner has 128 blocks of routes in the pool of the original: more of his men than that cannot walk at once. The men of the waves borrow the blocks of the owners past the participants.</summary>
-    private void LendRoutes() { _routes.SpillOwner = Survival ? RaiderSlot : -1; _routes.SpillFrom = SkirmishObjectPool.Owners; }
+    public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; TakeBigPools(); }   // G193
     /// <summary>The neighbours are off in the survival (the user, 30.12: «Выключить соседей»): no turn of their AI, no camps of the horde, so no war, no march and no demand of theirs.
     /// Their men and buildings stay where they are; the waves are led by <see cref="LeadRaiders"/>.</summary>
     private bool NeighbourAsleep(int slot) => Survival && slot != Rules.PlayerSlot && !IsFaunaSlot(slot);
@@ -40,7 +38,6 @@ public sealed partial class Skirmish
 
     private void StepSurvival()
     {
-        if (Survival && _routes.SpillOwner != RaiderSlot) LendRoutes();
         if (!Survival || Outcome != "" || !HasPlayer || RaiderSlot < 0 || RaiderSlot >= Diplomacy.Count) return;
         if (_nextWave == 0) _nextWave = SurvivalFirstWave;
         if (_wave > 0 && !NoDefeat && !Rules.TestMode && !Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок")) { Outcome = $"Поражение — замок пал. Отбито волн: {WavesHeld}"; return; }
