@@ -54,6 +54,7 @@ public partial class TestRunner
             }
             using (var f = StrongBattle(1, 1))
             {
+                foreach (var beast in f.Actors.Where(o => o.Alive && o.Record[3] == 7 && !o.Structure)) { beast.Health = 0; beast.Record[0x19] = 0; }   // the wolves at the edge would fight the wave
                 f.TakeSurvival(); int had = f.Actors.Count; f.CallWaveForTest(); Steps(f, 2); var men = f.Actors.Skip(had).ToList(); var home = f.PlayerCastle; int nearest = int.MaxValue; bool struck = false;
                 for (int k = 0; k < 60 && !struck; k++) { Steps(f, 100); foreach (var m in men.Where(m => m.Alive)) { nearest = Math.Min(nearest, Math.Max(Math.Abs(m.Cell.X - home.Cell.X), Math.Abs(m.Cell.Y - home.Cell.Y))); struck |= BitConverter.ToUInt32(m.Record, 0x1c) == home.Id && (m.Record[0x14] & 0xf8) == 0x50; } }
                 Check(struck || nearest <= 8, $"The wave comes up to the castle (nearest {nearest} cells, alive {men.Count(m => m.Alive)}, castle {home.Health}/{home.MaxHealth})");
@@ -65,6 +66,17 @@ public partial class TestRunner
                 Check(g.Wave == 11 && last == Skirmish.WaveMost, $"The eleventh wave has all its 200 men ({last}; {g.RaidersAlive} of the waves alive, 10 s of play in {seconds:0.0} s)");
             }
             Check(Skirmish.WaveKinds.All(k => k.Template is not (19 or 20)), "No bewitched or chained warrior in the waves: the first rises again forever without his item, the second is a captive");
+            using (var q = StrongBattle(1, 1))
+            {
+                q.TakeSurvival(); var home = q.PlayerCastle;
+                bool ground = true; for (int w = 1; w <= 9; w++) { int had = q.Actors.Count; q.CallWaveForTest(); Steps(q, 2); ground &= q.Actors.Skip(had).Where(a => a.Record[3] == 4).All(a => q.CanStand(a, a.Cell)); Steps(q, 298); }
+                Check(ground, "Every man of a wave stands on his own ground (no horseman in a forest)");
+                var men = q.Actors.Where(a => a.Alive && a.Source.TemplateFile == Skirmish.HordeFile && a.Record[3] == 4 && !a.Structure).ToList();
+                var at = men.ToDictionary(m => m.Id, m => m.Cell); Steps(q, 1100);
+                var still = men.Where(m => m.Alive && m.Cell == at[m.Id]).ToList();
+                int alive = men.Count(m => m.Alive);
+                Check(alive >= 100 && still.Count * 20 <= alive, $"Hundreds of men of the waves walk: {still.Count} of {alive} stand still for a minute ({string.Join(", ", still.GroupBy(m => m.Source.TemplateName).Select(g => $"{g.Key} {g.Count()}"))})");
+            }
             using var d = StrongBattle(1, 1); d.Rules.TestMode = false; d.TakeSurvival();
             Check(d.Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок"), "The player has his castle on the first map");
             d.CallWaveForTest(); Steps(d, 4); Steps(d, 40); Check(d.Outcome == "", $"A wave alone is no defeat ({d.Outcome})");
