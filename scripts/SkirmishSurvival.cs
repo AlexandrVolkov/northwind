@@ -7,13 +7,12 @@ namespace Northwind;
 /// lived through. The numbers are Claude's and wait for the user.</summary>
 public sealed partial class Skirmish
 {
-    /// <summary>Seconds to the first wave and between the waves; men in the first wave and more in each next one; the most in one wave.</summary>
-    public const double SurvivalFirstWave = 180, WaveGap = 120;
-    public const int WaveStart = 4, WaveGrowth = 2, WaveMost = 50;
-    /// <summary>Every fifth wave is half again as large.</summary>
-    public const int BigWaveEvery = 5;
-    /// <summary>The kinds of the horde (ARMY__01) and the wave from which each comes: the swordsman and the archer, then the horseman, the moor and the fire-raiser, then the chained and the bewitched warrior.</summary>
-    public static readonly (int Template, int From)[] WaveKinds = [(0, 1), (1, 1), (7, 3), (5, 5), (12, 5), (20, 8), (19, 8)];
+    /// <summary>Seconds to the first wave and between the waves; men in the first wave, how many times more in each next one, the most in one wave.</summary>
+    public const double SurvivalFirstWave = 180, WaveGap = 60;   // the user, 30.12: a wave every minute
+    public const int WaveStart = 4, WaveMost = 200;   // the user, 30.12: half again larger each time, at most 200
+    public const double WaveGrowth = 1.5;
+    /// <summary>The kinds of the horde (ARMY__01) and the wave from which each comes: the swordsman and the archer, then the horseman, the moor and the fire-raiser. No «Закованный воин» (20): a captive of 34 bytes, no soldier. No «Заговоренный» (19): his item +31 is 0, which nobody owns, so E69 raises him again after every death (SkirmishCaptives).</summary>
+    public static readonly (int Template, int From)[] WaveKinds = [(0, 1), (1, 1), (7, 3), (5, 5), (12, 5)];
     private const int RaiderLookUpdates = 64;
     [ImageDefault] private int _wave;
     [ImageDefault] private double _nextWave;
@@ -34,7 +33,7 @@ public sealed partial class Skirmish
     public int WavesHeld => _wave == 0 ? 0 : RaidersAlive == 0 ? _wave : _wave - 1;
     public int RaidersAlive => _raiders?.Count(id => Find(id) is { Alive: true }) ?? 0;
     public int RaidersSlain => _raidersSent - RaidersAlive;
-    public static int WaveSize(int wave) => Math.Min(WaveMost, (WaveStart + WaveGrowth * (wave - 1)) * (wave % BigWaveEvery == 0 ? 3 : 2) / 2);
+    public static int WaveSize(int wave) => (int)Math.Min(WaveMost, Math.Round(WaveStart * Math.Pow(WaveGrowth, Math.Min(wave - 1, 30)), MidpointRounding.AwayFromZero));
     private int RaiderSlot => Rules.HordeSlot >= 0 ? Rules.HordeSlot : Rules.EnemySlot;
 
     private void StepSurvival()
@@ -69,7 +68,7 @@ public sealed partial class Skirmish
         var probe = Hero.Alive ? Hero : Actors.FirstOrDefault(a => a.Alive && !a.Structure) ?? PlayerCastle;
         if (WaveGate(wave, probe) is not { } gate) return;
         var free = new List<Vector2I>();
-        for (int ring = 0; ring <= 8 && free.Count < size; ring++)
+        for (int ring = 0; ring <= 14 && free.Count < size; ring++)
             for (int dy = -ring; dy <= ring && free.Count < size; dy++)
                 for (int dx = -ring; dx <= ring && free.Count < size; dx++)
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == ring && gate + new Vector2I(dx, dy) is var c && Inside(c) && CanStand(probe, c) && Empty(c)) free.Add(c);

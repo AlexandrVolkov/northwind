@@ -11,8 +11,8 @@ public partial class TestRunner
         int before = MapAssets.Current;
         try
         {
-            Check(Skirmish.WaveSize(1) == Skirmish.WaveStart && Skirmish.WaveSize(2) > Skirmish.WaveSize(1) && Skirmish.WaveSize(5) > Skirmish.WaveSize(6) && Skirmish.WaveSize(100) == Skirmish.WaveMost,
-                $"Every wave is larger, the fifth half again (1:{Skirmish.WaveSize(1)} 2:{Skirmish.WaveSize(2)} 5:{Skirmish.WaveSize(5)} 6:{Skirmish.WaveSize(6)} 100:{Skirmish.WaveSize(100)})");
+            Check(Skirmish.WaveSize(1) == 4 && Skirmish.WaveSize(2) == 6 && Skirmish.WaveSize(3) == 9 && Skirmish.WaveSize(4) == 14 && Skirmish.WaveSize(10) == 154 && Skirmish.WaveSize(11) == 200 && Skirmish.WaveSize(100) == 200 && Skirmish.WaveGap == 60,
+                $"Every wave half again larger, at most 200, one a minute ({string.Join(" ", Enumerable.Range(1, 12).Select(Skirmish.WaveSize))})");
             using (var p = StrongBattle(1, 0)) { Steps(p, 100); Check(!p.Survival && p.Wave == 0 && p.NextWaveIn == 0, "No waves without the order"); }
             using var b = StrongBattle(1, 1); b.Recording = true; b.TakeSurvival(); int slot = b.Rules.HordeSlot >= 0 ? b.Rules.HordeSlot : b.Rules.EnemySlot;
             Check(b.Survival && Math.Abs(b.NextWaveIn - Skirmish.SurvivalFirstWave) < 1, $"The first wave in {Skirmish.SurvivalFirstWave} s ({b.NextWaveIn:0})");
@@ -58,6 +58,13 @@ public partial class TestRunner
                 for (int k = 0; k < 60 && !struck; k++) { Steps(f, 100); foreach (var m in men.Where(m => m.Alive)) { nearest = Math.Min(nearest, Math.Max(Math.Abs(m.Cell.X - home.Cell.X), Math.Abs(m.Cell.Y - home.Cell.Y))); struck |= BitConverter.ToUInt32(m.Record, 0x1c) == home.Id && (m.Record[0x14] & 0xf8) == 0x50; } }
                 Check(struck || nearest <= 8, $"The wave comes up to the castle (nearest {nearest} cells, alive {men.Count(m => m.Alive)}, castle {home.Health}/{home.MaxHealth})");
             }
+            using (var g = StrongBattle(1, 1))
+            {
+                g.TakeSurvival(); int last = 0; for (int w = 1; w <= 11; w++) { int had = g.Actors.Count; g.CallWaveForTest(); Steps(g, 2); last = g.Actors.Count - had; }
+                var clock = System.Diagnostics.Stopwatch.StartNew(); Steps(g, 182); double seconds = clock.Elapsed.TotalSeconds;
+                Check(g.Wave == 11 && last == Skirmish.WaveMost, $"The eleventh wave has all its 200 men ({last}; {g.RaidersAlive} of the waves alive, 10 s of play in {seconds:0.0} s)");
+            }
+            Check(Skirmish.WaveKinds.All(k => k.Template is not (19 or 20)), "No bewitched or chained warrior in the waves: the first rises again forever without his item, the second is a captive");
             using var d = StrongBattle(1, 1); d.Rules.TestMode = false; d.TakeSurvival();
             Check(d.Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок"), "The player has his castle on the first map");
             d.CallWaveForTest(); Steps(d, 4); Steps(d, 40); Check(d.Outcome == "", $"A wave alone is no defeat ({d.Outcome})");
