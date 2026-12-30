@@ -283,7 +283,7 @@ public sealed partial class SkirmishActor // C167: optional extended health live
     [field: ImageDefault] internal Vector2I? RunFrom { get; set; }
     [field: ImageDefault] internal int QuietUpdates { get; set; }
     /// <summary>The name for the player: a smithy is not a laboratory.</summary>
-    public string Title => Smithy ? "Кузница" : TowerKind != TowerKind.Plain ? Skirmish.TowerName(TowerKind) : Source.TemplateName;
+    public string Title => LegendName ?? (Smithy ? "Кузница" : TowerKind != TowerKind.Plain ? Skirmish.TowerName(TowerKind) : Source.TemplateName); // C167: the legend label keeps its native template identity.
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
     /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
@@ -1445,6 +1445,9 @@ public sealed partial class Skirmish : IDisposable
         Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.packs", StepPacks);   // G190, G196
         Prof("pass", () => WalkPool(dt));
         Prof("flow", () => { if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); }); _poolStep = 0;   // G196; 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        PlaceLegends(); // C167: retry occupied sites, never recreate an actor already born.
+        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); WatchMills(); WatchMarches(); StepPacks(); Prof("pass", () => WalkPool(dt));   // G190
+        if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
     /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
@@ -1764,6 +1767,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateUnit(SkirmishActor actor, double dt)
     {
             if (!actor.Alive || actor.Scenery) return;   // decorations do nothing
+            if (HoldLegend(actor)) { FirstTurn(actor); return; } // C167: preparatory opt-in, until territorial combat is connected.
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             _returnTable = null;
             if (!Rules.OldFirstTurn) FirstTurn(actor);

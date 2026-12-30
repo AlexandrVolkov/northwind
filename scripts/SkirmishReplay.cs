@@ -103,6 +103,7 @@ public sealed partial class Skirmish
                     case "WideSites": TakeWideSites(); break;
                     case "HordeIncome": TakeHordeIncome(); break;
                     case "HordeForge": TakeHordeForge(); break; // C166
+                    case "Legends": TakeLegends(); break; // C167
                     case "WildBeasts": TakeWildBeasts(); break;
                     case "EvenTax": TakeEvenTax(); break;
                     case "Crowds": TakeCrowds(); break;
