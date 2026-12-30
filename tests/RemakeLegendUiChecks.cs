@@ -21,7 +21,7 @@ public partial class TestRunner
             game.ProcessMode = ProcessModeEnum.Disabled; game.CampaignSavePath = campaign; AddChild(game); await Frames(3);
             var overlay = game.GetChildren().OfType<RemakeOverlay>().Single(); overlay.SetProcess(false);
             var b = game.Battle; b.AiEnabled = false; b.Recording = true; game.ShowFog = false;
-            Check(b.Map.MapNumber == 1 && !b.Legends, "C167 UI fixture starts a genuine map 1; auto activation is still pending travel checks");
+            Check(b.Map.MapNumber == 1 && b.Legends, "C167 UI fixture starts a genuine map 1 with automatic campaign activation");
             Check(b.TryTakeLegends() && b.TryTakeLegends() && b.Journal.Count(e => e.Op == "Legends") == 1, "Soft activation succeeds once and is idempotent");
             var masks = b.Diplomacy.Hostile.ToArray(); game.SelectOne(b.Hero.Id);
             var ordinary = b.SpawnForTest(3, new(100, 100), 7, "ARMY__05.DAT");
@@ -76,7 +76,7 @@ public partial class TestRunner
                 var image = WorldImage.Write(occupied);
                 Check(!occupied.TryTakeLegends() && !occupied.Legends && occupied.Journal.All(e => e.Op != "Legends") && image.SequenceEqual(WorldImage.Write(occupied)) && occupied.Actors.Contains(other), "An occupied chain refuses softly with exactly no world or journal mutation");
             }
-            GD.Print("C167 neutral UI, soft refusal and original warrior visual aliases PASS; no new artwork and no automatic activation");
+            GD.Print("C167 neutral UI, soft refusal and original warrior visual aliases PASS; no new artwork; automatic campaign activation");
         }
         finally
         {

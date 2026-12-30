@@ -64,7 +64,7 @@ public partial class TestRunner
             var restored = game.Battle; string again = System.IO.Path.Combine(root, "returned.sav");
             Check(game.SaveGame(again, "C167 returned") && game.LoadGame(again) && !ReferenceEquals(game.Battle, restored), "A second full save/load after return reconstructs the active world");
             StillDead("active-map reload");
-            GD.Print("C167 real deaths, in-memory and packed campaign returns, active save/load PASS; no auto activation");
+            GD.Print("C167 real deaths, in-memory and packed campaign returns, active save/load PASS; automatic campaign activation");
         }
         finally
         {
