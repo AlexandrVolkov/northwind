@@ -72,6 +72,8 @@ public partial class TestRunner : Node
                 case "remake-legend-building": RemakeLegendBuildingChecks(); break; // C167
                 case "remake-legend-ui": await RemakeLegendUiChecks(); break; // C167
                 case "remake-legend-travel": await RemakeLegendTravelChecks(); break; // C167
+                case "remake-legend-auto": await RemakeLegendAutoChecks(); break; // C167
+                case "remake-legends": await RemakeLegendsChecks(); break; // C167
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;

@@ -3,8 +3,8 @@ using System.Buffers.Binary;
 using System.Text.Json;
 namespace Northwind;
 
-// C167: identities and once-only creation. This opt-in rule is NOT enabled by the overlay
-// until the remaining AI/UI and travel checks are complete. Territorial turns use the native brain.
+// C167: identities and once-only creation, journaled by the campaign overlay.
+// The port leaves it off; territorial turns use the native brain.
 public sealed class LocalLegend
 {
     public string Key = "", Name = "", Story = "", File = "";

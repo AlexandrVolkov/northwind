@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "status": "C167 sites and identities; gameplay is not connected yet",
+  "status": "C167 campaign map1; journaled legends with native unit logic and explicit remake extensions",
   "map": 1,
   "baseline": {
     "file": "ARMY__02.DAT",
@@ -9,7 +9,7 @@
     "health_multiplier": 30,
     "attack_multiplier": 30
   },
-  "pending_choices": "Squares 8x8, 8x8, 6x6 chosen by Codex, awaiting the user's decision; sites await route and gameplay validation.",
+  "pending_choices": "Squares 8x8, 8x8, 6x6 and the existing warrior guise chosen by Codex, awaiting the user's decision; native terrain/occupancy and gameplay checked, roads reviewed visually without a decoded road flag.",
   "legends": [
     {
       "id": "polevik",
