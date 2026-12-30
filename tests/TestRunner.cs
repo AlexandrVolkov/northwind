@@ -67,7 +67,8 @@ public partial class TestRunner : Node
                 case "remake-legend-spawn": RemakeLegendSpawnChecks(); break; // C167
                 case "remake-legend-hits": RemakeLegendHitChecks(); break; // C167
                 case "remake-legend-territory": RemakeLegendTerritoryChecks(); break;
-                case "remake-legend-return": RemakeLegendReturnChecks(); break; // C167
+                case "remake-legend-return": RemakeLegendReturnChecks(); break;
+                case "remake-legend-building": RemakeLegendBuildingChecks(); break; // C167
                 case "remake-nine": RemakeNineChecks(); break;
                 case "remake-survival": RemakeSurvivalChecks(); break;
                 case "remake-march": await RemakeMarchWarnChecks(); break;   // G190
