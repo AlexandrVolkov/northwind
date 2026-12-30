@@ -856,6 +856,15 @@ public sealed partial class Skirmish : IDisposable
         for (int x = center.X - fw / 2; x < center.X - fw / 2 + fw; x++) yield return new(x, y);
     }
     private byte[] _searchCache = [];   // reused between searches (a fresh map-sized array per search cost allocations)
+    /// <summary>ADAPTER (docs/route-failure.md, C155): 73F5 runs forever when the cell of the walker has become forbidden under him (the forest under a bear changed on the update 14365 of
+    /// the map 1, seed 10) and only one neighbour is free: the original hangs in 75A5. The port stops it at its guard; here that is «no way», the walker stands and searches again later.</summary>
+    internal static OriginalRouteSearchResult SafeFind(OriginalRouteSearch search, byte width, byte height, byte footprintWidth, byte footprintHeight, RouteCell start, RouteCell target, Func<byte, byte, byte, bool> admit)
+    {
+        try { return search.Find(width, height, footprintWidth, footprintHeight, start, target, admit); }
+        catch (InvalidDataException) { SearchLoops++; return new OriginalRouteSearchResult(false, [], start); }
+    }
+    /// <summary>How many searches ran into the endless loop of 75A5 (for the checks).</summary>
+    public static int SearchLoops { get; private set; }
     internal List<Vector2I> SearchPath(SkirmishActor actor, Vector2I goal)
     {
         // A goal off the map is a wrapped byte of +22/+23 (a retreat past the edge): 73F5 searches the way to it all the same and goes as near as it can (docs/siege.md).
@@ -882,7 +891,7 @@ public sealed partial class Skirmish : IDisposable
             if (!Rules.OldSiege) end = new((byte)end.X, (byte)end.Y);   // 74CB..: the corner is counted in bytes
             if (start.X < 0 || start.Y < 0 || start.X > Map.Width - fw || start.Y > Map.Height - fh) return [actor.Cell];
             if (Rules.OldSiege && (end.X < 0 || end.Y < 0 || end.X > Map.Width - fw || end.Y > Map.Height - fh)) return [actor.Cell];
-            var result = _search.Find(Occupancy.Width, Occupancy.Height, (byte)fw, (byte)fh,
+            var result = SafeFind(_search, Occupancy.Width, Occupancy.Height, (byte)fw, (byte)fh,
                 new((byte)start.X, (byte)start.Y), new((byte)end.X, (byte)end.Y), Admit);
             var path = new List<Vector2I> { actor.Cell };
             foreach (byte direction in result.Directions)
