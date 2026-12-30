@@ -892,6 +892,7 @@ public sealed partial class Skirmish : IDisposable
             }
             return path;
         }
+        if (LongRoutes && !off) return SearchLongPath(actor, goal, Admit, NativePath);   // G194
         bool guided = !off && ProvisionalGuidance && FlowHelps(actor);
         if (!guided) actor.GuidanceGoal = null;   // also when the mode of the AI has changed on the way
         if (actor.GuidanceGoal != goal)
@@ -1024,7 +1025,7 @@ public sealed partial class Skirmish : IDisposable
         actor.Route.Clear();
         if (!CanStand(actor, goal) || goal == actor.Cell) return goal == actor.Cell;
         var route = SearchPath(actor, goal);
-        return actor.Route.Set(route);
+        return actor.Route.Set(route, LongRoutes);   // G194
     }
     /// <summary>The order of a button (46F7: 4755..4759, 6234: 6243..624C): +14 = (+14 &amp; 7) | 40h | 8 · the next state; the handler that runs now ends by the bit 40h at a point it may, and 8227 goes over to the state.
     /// +1C stays, as in the original: only the attack order writes it.</summary>
