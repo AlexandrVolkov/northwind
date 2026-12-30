@@ -68,7 +68,7 @@ public partial class TestRunner
             var old = SkirmishSave.Unpack(Godot.FileAccess.GetFileAsBytes("res://tests/fixtures/save-compatibility/1101-map1-500.sav"));
             MapAssets.Current = 1;
             using (var b = SkirmishMain.RestoreSkirmish(old)) { Check(b.LoadedFromImage && !b.Legends, "Actual pre-rule image keeps the flag off"); b.TakeLegends(); Check(b.LocalLegends.Count == 3 && b.LocalLegends.All(s => s.Actor is { Health: 300 }), "The order creates all three legends on an actual old image"); }
-            GD.Print("C167 once-only birth, neutral chain, journal, image and old-save activation PASS; combat/return not connected");
+            GD.Print("C167 once-only birth, neutral chain, journal, image and old-save activation PASS; combat/return tested separately");
         }
         finally { MapAssets.Current = previous; }
     }
