@@ -70,6 +70,7 @@ public partial class TestRunner : Node
                 case "remake-legend-return": RemakeLegendReturnChecks(); break;
                 case "remake-legend-building": RemakeLegendBuildingChecks(); break; // C167
                 case "remake-legend-ui": await RemakeLegendUiChecks(); break; // C167
+                case "remake-legend-travel": await RemakeLegendTravelChecks(); break; // C167
                 case "remake-nine": RemakeNineChecks(); break;
                 case "remake-survival": RemakeSurvivalChecks(); break;
                 case "remake-march": await RemakeMarchWarnChecks(); break;   // G190

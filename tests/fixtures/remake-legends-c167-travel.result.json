@@ -1,0 +1,102 @@
+{
+  "task": "C167",
+  "slice": "actual native deaths and persisted campaign map returns",
+  "basis": "47463ad3 / main #1156",
+  "date_utc": "2026-12-30",
+  "godot": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "dotnet_runtime": "10.0.15",
+  "assembly_sha256": "97c34a0d4d2fb24d0ee0714b304f6ed1a055292f29b8537feb6b95ceb879c167",
+  "build": {
+    "errors": 0,
+    "warnings": 666,
+    "log_sha256": "9787776c3227420654ca4fa9dc20f8b84ef39acc69f5488c156f286f7069d3c5"
+  },
+  "source_sha256": {
+    "tests/RemakeLegendTravelChecks.cs": "ef159113e815cb4e5fab3552784ba197147f090e0d05ed3407d78ad0feacb5ef",
+    "tests/TestRunner.cs": "4a610fffa84ffa8fe584a4cc97942682901d126ee75181ef8597d6871adb06da"
+  },
+  "production_changes": false,
+  "checks": {
+    "remake": {
+      "status": "PASS",
+      "checks": 238,
+      "log_sha256": "629031ae2ce5fe772b29d5c7cb507ba418c15cbc8583d53bc49aaa79dc6fc7cb"
+    },
+    "simulation": {
+      "status": "PASS",
+      "checks": 37147,
+      "log_sha256": "e0587c410783f9b5482f6ac2053a6e6db7620bce4adf20962158e32bcbabe066"
+    },
+    "remake-ai": {
+      "status": "PASS",
+      "checks": 25,
+      "log_sha256": "777423b2fe96859e498b166c54a6183d7274724e9bfd3a0303cd9c00f676dbaa"
+    },
+    "remake-comforts": {
+      "status": "PASS",
+      "checks": 369,
+      "log_sha256": "83a6a132dfd12f4be59b9f3dfe323365eff30e64146f4312cecf1b5ccd70f1b7"
+    },
+    "remake-wilds": {
+      "status": "PASS",
+      "checks": 34,
+      "log_sha256": "a5c608ad9ec40987be504d7c90a5a4244004e017d8a41a756178707f5dd9956c"
+    },
+    "remake-legend-ui": {
+      "status": "PASS",
+      "checks": 321,
+      "log_sha256": "7e27fc7e5088b5cc68500e6df50b8b3effb7eca330b01861f512d369f8d1e25f"
+    },
+    "remake-legend-travel": {
+      "status": "PASS",
+      "checks": 37,
+      "log_sha256": "507ac3f3ede62c91bcbbb10ef7a0479b919997717f8f77045e8495dece51b73e"
+    },
+    "remake-survival": {
+      "status": "PASS",
+      "checks": 24,
+      "log_sha256": "0dec6e332f60d32186895cbd3da47591b28eb7fc57e39aa94eee4a0017b8a1f0"
+    },
+    "scene": {
+      "status": "PASS",
+      "checks": 127,
+      "log_sha256": "09817d45c040f6681879ffce5343df2083f948800e84c84b5a0c9fda75c62418"
+    }
+  },
+  "controls": {
+    "initialization": "ordinary Oleg campaign map1 with RemakeDirector; actual first native turns before damage",
+    "damage": "controlled remote melee impacts bypass reach; actual ResolveImpact/BFC9 and native death scripts, no direct HP assignments",
+    "impacts_to_zero": {
+      "polevik": 60,
+      "svyatogor": 100,
+      "leshy": 100
+    },
+    "native_updates_to_removal": 1,
+    "background": "home AI disabled and other actors attack layer zero; map4 default AI runs for100 controlled updates; not a natural war soak",
+    "outbound": "real Depart/FirstArrival through CheckBorderCrossing using a controlled native-admitted edge position; no travel orders claimed",
+    "live_return": "reference equality proves same original map1 object reused",
+    "saved_return": "outer SaveGame on map4; LoadGame rebuilds parked map1 with LeftWorldAt=null; ComeBack creates a different world and LoadedFromImage=true",
+    "after_return": "all three retained site actor references remain dead; no living replacement after active updates or repeated TakeLegends",
+    "active_reload": "another outer save/load on map1 reconstructs a new active world and preserves all deaths"
+  },
+  "python": {
+    "tests": 856,
+    "skipped": 253,
+    "failures": 1,
+    "failure": "known owner-maintained G77 adapter_partial_proposal freshness",
+    "log_sha256": "1ebbd74d89a3c3869a6d6bca42748df3abca73a1674ff21ed978d54c315e43bd"
+  },
+  "development": {
+    "initial_failure": "test incorrectly required Removed=true immediately at zero health; real native script completes removal on its next object pass. Kept zero-health assertion and added bounded native-removal assertion, with actual first turns before combat.",
+    "failed_log_sha256": "a4c618b4fd23434dd531cbbbdc34ea205d9a4f034c252024352f46778bb9a1ea",
+    "uid_editor_log_sha256": "14c281df8c9b9a54ae5d3bff9a3c311f3d391af670c73a4cf73e299681fce069",
+    "editor": "known fontconfig errors and scan-aborted warning; new uid generated",
+    "read_only_review": "gpt-6-luna checked draft APIs and physical parked-map save/reopen path; no repository edits"
+  },
+  "overlay_automatically_enables_legends": false,
+  "remaining": [
+    "roads/route assessment",
+    "overlay activation, complete remake-legends mode and guide"
+  ],
+  "automation_10_min": "paused"
+}
