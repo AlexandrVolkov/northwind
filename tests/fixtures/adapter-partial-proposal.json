@@ -488,29 +488,29 @@
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 389,
+      "line": 390,
       "symbol": "ExecuteAiCommands",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "Carries out the commands the AI wrote into OBE +14 of the enemy's units (adapter, see the class summary). A command (bit 40h: 40h stand, 48h move t…",
-      "reason": "scripts/SkirmishAi.cs:389 (`ExecuteAiCommands`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Carries out the commands the AI wrote into OBE +14 of the enemy's units (adapter, see the class summary). A command (bit 40h: 40h stand, 48h move t…"
+      "reason": "scripts/SkirmishAi.cs:390 (`ExecuteAiCommands`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Carries out the commands the AI wrote into OBE +14 of the enemy's units (adapter, see the class summary). A command (bit 40h: 40h stand, 48h move t…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 398,
+      "line": 399,
       "symbol": "ExecuteAiCommands",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a s…",
-      "reason": "scripts/SkirmishAi.cs:398 (`ExecuteAiCommands`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a s…"
+      "reason": "scripts/SkirmishAi.cs:399 (`ExecuteAiCommands`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a s…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 402,
+      "line": 403,
       "symbol": "ExecuteAiCommands",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -526,11 +526,11 @@
         "0x22F76"
       ],
       "difference": "the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript produce (22F76: +22 = the template, +14 = (…",
-      "reason": "scripts/SkirmishAi.cs:402 (`ExecuteAiCommands`) подменяет/ограничивает `LE:1 0xA879` (`le1-block-rest-a879`, `0xA879..0xAA5A`): the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript produce (22F76: +22 = the template, +14 = (…"
+      "reason": "scripts/SkirmishAi.cs:403 (`ExecuteAiCommands`) подменяет/ограничивает `LE:1 0xA879` (`le1-block-rest-a879`, `0xA879..0xAA5A`): the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript produce (22F76: +22 = the template, +14 = (…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 406,
+      "line": 407,
       "symbol": "ExecuteAiCommands",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -541,11 +541,11 @@
         "0xAFDB"
       ],
       "difference": "or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (Step…",
-      "reason": "scripts/SkirmishAi.cs:406 (`ExecuteAiCommands`) подменяет/ограничивает `LE:1 0xAFDB` (`cx-c42-afdb`, `0xAFDB..0xB030`): or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (Step…"
+      "reason": "scripts/SkirmishAi.cs:407 (`ExecuteAiCommands`) подменяет/ограничивает `LE:1 0xAFDB` (`cx-c42-afdb`, `0xAFDB..0xB030`): or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (Step…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 619,
+      "line": 620,
       "symbol": "SkirmishLabWorld",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -558,11 +558,11 @@
         "0xAD5F"
       ],
       "difference": "The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…",
-      "reason": "scripts/SkirmishAi.cs:619 (`SkirmishLabWorld`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…"
+      "reason": "scripts/SkirmishAi.cs:620 (`SkirmishLabWorld`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): The builder's world in the skirmish: AD5F on the occupancy, A758 as a new actor under construction (adapter for the timing); registration and tree…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 688,
+      "line": 689,
       "symbol": "EnemyConstruct",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -577,11 +577,11 @@
         "0x116BA"
       ],
       "difference": "A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary> 23551 and 116BA leave the health A758 h…",
-      "reason": "scripts/SkirmishAi.cs:688 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary> 23551 and 116BA leave the health A758 h…"
+      "reason": "scripts/SkirmishAi.cs:689 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xA758` (`castle-create-outer`, `0xA758..0xA870`): A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary> 23551 and 116BA leave the health A758 h…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 698,
+      "line": 699,
       "symbol": "EnemyConstruct",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -595,18 +595,18 @@
         "0x22F82"
       ],
       "difference": "The planner may put a man into +22 of a castle that has already taken the command 58h (22F76 after 22F82, the state 3 still to run): AFDB then make…",
-      "reason": "scripts/SkirmishAi.cs:698 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xAFDB` (`cx-c42-afdb`, `0xAFDB..0xB030`): The planner may put a man into +22 of a castle that has already taken the command 58h (22F76 after 22F82, the state 3 still to run): AFDB then make…"
+      "reason": "scripts/SkirmishAi.cs:699 (`EnemyConstruct`) подменяет/ограничивает `LE:1 0xAFDB` (`cx-c42-afdb`, `0xAFDB..0xB030`): The planner may put a man into +22 of a castle that has already taken the command 58h (22F76 after 22F82, the state 3 still to run): AFDB then make…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
-      "line": 707,
+      "line": 708,
       "symbol": "EnemyConstruct",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "if (ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7; adapter for the buildings w…",
-      "reason": "scripts/SkirmishAi.cs:707 (`EnemyConstruct`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7; adapter for the buildings w…"
+      "reason": "scripts/SkirmishAi.cs:708 (`EnemyConstruct`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — if (ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7; adapter for the buildings w…"
     },
     {
       "file": "scripts/SkirmishBirds.cs",
