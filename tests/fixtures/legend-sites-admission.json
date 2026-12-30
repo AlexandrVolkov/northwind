@@ -4,7 +4,7 @@
   "inputs_sha256": {
     "map.json": "7ff0b4a058350b6e66bc9ee3f9b0d3dd3af6ad44754d148766f1487e14c7c1b4",
     "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
-    "remake_legends.json": "336ccccdcdde1224d496dd478c8820c10681284739efee484c96698fd331c6b1"
+    "remake_legends.json": "e1fb41b53a0c6cb27df00fc8aa8a08209d2accf39c818ae91410abcf53663c13"
   },
   "routine": "LE:1 7C63 (existing AdmissionOracle, empty footprint)",
   "limitations": [

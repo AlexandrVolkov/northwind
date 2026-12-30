@@ -1402,7 +1402,8 @@ public partial class SkirmishMain : Node2D
     public static Vector2 OriginalAnchor(SkirmishActor actor, int width, int height)
         => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
     /// <summary>The objects on the layer of the units. One whose health a blow has taken stands until his next turn of the pass, where he lies down (<see cref="Skirmish.StruckDown"/>).</summary>
-    internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
+    // C167: a local animal legend uses the remake's existing unit pictures.
+    internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && (!Skirmish.IsHiddenAnimal(a) || Battle.IsLocalLegend(a)) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && (!Skirmish.UndrawnTemplate(a) || Battle.IsLocalLegend(a)) && !Skirmish.HiddenDragon(a));
     /// <summary>The frame an object is drawn with and its corner; null when it has none.</summary>
     internal (BattleFrame Frame, Vector2 At)? PictureOf(SkirmishActor actor) => _frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out var frame) || FrameOfArmy(actor.Source.TemplateFile, actor.Frame, out frame) ? (frame, OriginalAnchor(actor, frame.Width, frame.Height)) : null;
     internal Texture2D SheetOf(BattleFrame frame) => frame.Page == 1 ? _spritesHorde : _sprites;
@@ -1432,7 +1433,7 @@ public partial class SkirmishMain : Node2D
             if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));   // 1D455: the mark of the selection comes before the test
             if ((actor.Record[3] == Battle.Rules.PlayerSlot || !unseen) && (sbyte)actor.Record[0x19] > 0)
             {   // the contour 1C22 around the point of the object; the colour goes by its health
-                int health = actor.Record[0x19], full = actor.Parameters[0x45]; int c = health > full / 2 ? 0xb0 : health > full / 4 ? 0x31 : 0xfe;
+                int c = ForestHealthPalette(actor); // C167: legends have a wide health counter; ordinary ratios stay native.
                 var colour = PaletteColour(c); var t = point + Vector2.One * .5f;
                 DrawPolyline([t + new Vector2(-5, -5), t + new Vector2(5, -5), t + new Vector2(0, 5), t + new Vector2(-5, -5)], colour, 1);
             }
@@ -1463,7 +1464,7 @@ public partial class SkirmishMain : Node2D
         if (actor.ConstructionRemaining > 0)
             DrawRect(new Rect2(bar.Position + new Vector2(0, 8), new Vector2(width * (float)(1 - actor.ConstructionRemaining / actor.ConstructionDuration), 4)), new Color("e7cd82"));
         if (actor.Hero || actor.Structure || Selection.Contains(actor.Id) || actor.Id == _hover)
-            DrawString(ThemeDB.FallbackFont, point + new Vector2(-40, actor.Structure ? -(frame?.Height ?? actor.Template.Preview.Height) + 12 : -42), actor.Hero ? "ПРЕДВОДИТЕЛЬ" : actor.Source.TemplateName, HorizontalAlignment.Left, -1, 11, color);
+            DrawString(ThemeDB.FallbackFont, point + new Vector2(-40, actor.Structure ? -(frame?.Height ?? actor.Template.Preview.Height) + 12 : -42), actor.Hero ? "ПРЕДВОДИТЕЛЬ" : Battle.IsLocalLegend(actor) ? actor.Title : actor.Source.TemplateName, HorizontalAlignment.Left, -1, 11, color); // C167: folklore display name.
         if (actor.Id == Battle.Objective.Id)
         { var box = Battle.Bounds(actor).Grow(4); DrawRect(box, new Color(color, .7f), false, 1); }
     }
