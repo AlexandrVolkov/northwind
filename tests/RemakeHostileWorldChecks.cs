@@ -206,6 +206,22 @@ public partial class TestRunner
                 }
                 Plans(slot, "post-update");
                 var ai = battle.AiBlock(slot);
+                if (sample)
+                {
+                    // C160: passive gates only. Provoked/Defies would create or consume a demand.
+                    var demand = battle.Demand(slot); uint ownStrength = Read(ai, 0x19f1), threshold = Read(ai, 0x3d);
+                    uint targetStrength = Read(battle.AiBlock(owner), 0x19f1), turn = Read(ai, 1);
+                    Emit("decision-state", new { slot, relation, since, peace_left = battle.PeaceLeft(slot),
+                        hostile_rule = battle.Hostile, long_peace = battle.LongPeace, no_peeking = battle.NoPeeking,
+                        knows_home = battle.KnowsHome(slot), treaties = battle.Treaties,
+                        demand = demand is { } d ? new { gold = d.Gold, left = d.Left } : null,
+                        own_strength = ownStrength, own_threshold = threshold, target_strength = targetStrength,
+                        weak_strength = OriginalAiTurn.WeakStrength, own_sufficient = ownStrength >= threshold,
+                        target_above_weak = targetStrength > OriginalAiTurn.WeakStrength,
+                        native_flags = ai[0x1a27], native_turn = turn, native_relation_phase = (turn & 0x7f) == 0,
+                        restrained = battle.Restrained((byte)slot, (byte)owner),
+                        observation = "post-update sampled state, not the exact Decide branch" });
+                }
                 if (ai[OriginalAiSquads.List] > OriginalAiSquads.Capacity) throw new InvalidDataException("C160 invalid squad count");
                 IReadOnlyList<(byte[] Record, byte[] Template)>? chain = null;
                 for (int k = 0; k < ai[OriginalAiSquads.List]; k++)
