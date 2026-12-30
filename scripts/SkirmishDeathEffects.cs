@@ -90,7 +90,7 @@ public sealed partial class Skirmish
         public override (bool Zf, uint Flags) Service119(ushort ax)
         {
             if (Victim == null) return (true, 0);
-            bool hit = OriginalCombatRules.Hit(Victim.Record, Victim.Parameters, (byte)ax, (byte)(ax >> 8), Random, battle.ExtendedReceiver); // C167
+            bool hit = OriginalCombatRules.Hit(Victim.Record, Victim.Parameters, battle.LegendEffectStrength((byte)ax), (byte)(ax >> 8), Random, battle.ExtendedReceiver); // C167
             return (!hit, U32(Victim.Parameters, 0x40));
         }
     }
