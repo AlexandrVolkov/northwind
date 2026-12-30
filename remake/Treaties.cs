@@ -9,6 +9,8 @@ public partial class RemakePanel
     public Rect2 TalkTabRect(int k) => new(ReturnBox.Position + new Vector2(ReturnBox.Size.X - 460 + k * 178, 12), new Vector2(170, 36));
     public Rect2 TreatyRect(int k) => BribeShareRect(k);
     public Rect2 DemandRect => new(Wide - 680, 96, 226, 34);
+    /// <summary>The demands of the player (docs/remake.md, «Ультиматумы игрока»).</summary>
+    public Rect2 AskRect(int k) => new(ReturnBox.Position + new Vector2(270 + k * 124, 384), new Vector2(116, 42));
     private int? Demanding => game.Battle.Demanding.Where(s => overlay.Journal.Peoples.Contains(s)).Cast<int?>().FirstOrDefault();
     private bool PressTalkTabs(Vector2 p)
     {
@@ -29,6 +31,7 @@ public partial class RemakePanel
         if (b.Demand(who) is not null) { if (TreatyRect(0).HasPoint(p)) overlay.PayDemand(who); return; }
         if (b.Diplomacy.AtWar(b.Rules.PlayerSlot, who)) { if (TreatyRect(0).HasPoint(p)) overlay.BuyPeace(who); return; }
         for (int k = 0; k < Presents.Length; k++) if (TreatyRect(k).HasPoint(p)) { overlay.Present(who, Presents[k]); return; }
+        for (int k = 0; k < Skirmish.Asks.Length; k++) if (AskRect(k).HasPoint(p)) { overlay.Ultimatum(who, Skirmish.Asks[k]); return; }
     }
     private void DrawGifts()
     {
@@ -68,6 +71,15 @@ public partial class RemakePanel
             Write($"Подарить {Presents[k]} золота", r.Position + new Vector2(12, 9), 20, can ? Ink : Dim, true);
             Write($"мир +{Skirmish.PresentPeace(Presents[k]) / 60:0} мин", new(r.End.X - 12, r.Position.Y + 9), 19, can ? Gold : Dim, false, true);
         }
+        Write("Потребовать: плати или война", new(x, at.Y + 352), 19, Dim, true);
+        var asked = b.Asked(who); double wait = b.AskWait(who);
+        for (int k = 0; k < Skirmish.Asks.Length; k++)
+        {
+            var r = AskRect(k); bool can = asked == null && wait <= 0; Box(r, asked?.Gold == Skirmish.Asks[k] ? new Color("5a3416") : Well, can && r.HasPoint(Mouse) ? Gold : Edge, 1.5f);
+            string text = $"{Skirmish.Asks[k]} зол."; Write(text, new(r.GetCenter().X - TextWidth(_bold, text, 19) / 2, r.Position.Y + 10), 19, can ? Ink : Dim, true);
+        }
+        string answer = asked is { } now ? $"Ждём ответа: {Minutes(now.Left)}" : wait > 0 ? $"Снова потребовать можно через {Minutes(wait)}" : "Заплатит, если ваше войско сильнее. Откажет — будет война.";
+        Write(answer, new(x, at.Y + 436), 18, asked != null ? Gold : Dim);
     }
     private void DrawDemand()
     {
@@ -94,23 +106,30 @@ public partial class RemakeOverlay
         var b = game.Battle; uint price = b.PeacePrice(people); if (b.Gold < price) { Tell("Не хватает золота"); return false; }
         if (!b.BuyPeace(people)) return false; game.InterfaceSound(SkirmishMain.OrderSound); Tell($"Мир куплен за {price} золота"); return true;
     }
+    public bool Ultimatum(int people, uint gold)
+    {
+        var b = game.Battle; if (b.Asked(people) != null || b.AskWait(people) > 0) { Tell("Ответа ещё ждём"); return false; }
+        if (!b.Ultimatum(people, gold)) return false; game.InterfaceSound(SkirmishMain.OrderSound); Tell($"{Journal.NameOf(people)}: «Плати {gold} золота, или война». Ответ через {Skirmish.AnswerTime:0} с"); return true;
+    }
     public bool Present(int people, uint gold)
     {
         var b = game.Battle; if (b.Gold < gold) { Tell("Не хватает золота"); return false; }
         if (!b.Present(people, gold)) return false; game.InterfaceSound(SkirmishMain.OrderSound); Tell($"Подарок отправлен: {gold} золота"); return true;
     }
-    private Skirmish? _treatiesOf; private HashSet<int> _demands = []; private int[] _waves = [];
+    private Skirmish? _treatiesOf; private HashSet<int> _demands = []; private int[] _waves = [], _paid = [], _refused = [];
     /// <summary>A new demand and a lost march of a neighbour are told over the small map.</summary>
     private void TickTreaties()
     {
         var b = game.Battle; bool first = _treatiesOf != b; _treatiesOf = b;
-        var now = b.Demanding.ToHashSet(); var waves = Enumerable.Range(0, 16).Select(b.WavesLost).ToArray();
+        var now = b.Demanding.ToHashSet(); var waves = Enumerable.Range(0, 16).Select(b.WavesLost).ToArray(); var paid = Enumerable.Range(0, 16).Select(b.AskPaid).ToArray(); var refused = Enumerable.Range(0, 16).Select(b.AskRefused).ToArray();
         if (!first)
         {
             foreach (int slot in now.Except(_demands)) if (b.Demand(slot) is { } d) Alerts.Say($"{Journal.NameOf(slot)}: «Плати {d.Gold} золота, или война». Окно «Дары и мир»", HomeOf(slot), true);
             for (int s = 0; s < waves.Length && s < _waves.Length; s++) if (waves[s] > _waves[s]) Alerts.Say($"{Journal.NameOf(s)}: войско разбито, он копит силы", HomeOf(s), false);
+            for (int s = 0; s < paid.Length && s < _paid.Length; s++) if (paid[s] > _paid[s]) Alerts.Say($"{Journal.NameOf(s)} заплатил по вашему требованию", HomeOf(s), false);
+            for (int s = 0; s < refused.Length && s < _refused.Length; s++) if (refused[s] > _refused[s]) Alerts.Say($"{Journal.NameOf(s)} отказался платить: война", HomeOf(s), true);
         }
-        _demands = now; _waves = waves;
+        _demands = now; _waves = waves; _paid = paid; _refused = refused;
     }
     private Vector2 HomeOf(int slot) => game.Battle.Actors.Where(a => a.Alive && a.Structure && a.Record[3] == slot).OrderBy(a => a.Source.TemplateName == "Замок" ? 0 : 1).ThenBy(a => a.Id).Select(a => a.Position).FirstOrDefault(game.Battle.PlayerCastle.Position);
 }

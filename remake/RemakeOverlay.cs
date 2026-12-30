@@ -200,7 +200,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             else if (place is >= 0 and < 4 && (key.CtrlPressed || key.ShiftPressed)) { UsePlace(place, key.CtrlPressed); taken = true; }
             else if (key.CtrlPressed) taken = key.PhysicalKeycode is not (Key.A or Key.Ctrl or Key.F10 or Key.F11);   // Ctrl+A chooses the whole army; the port takes the other letters and F1…F4 for its own keys, Ctrl or not
             else if (key.PhysicalKeycode == Key.Escape && (ReturnList != null || JournalPage != null || TrekOpen || BribeOpen)) { ReturnList = null; JournalPage = null; TrekOpen = BribeOpen = false; taken = true; }
-            else if (key.PhysicalKeycode == Key.Escape && Panel.HousesOpen && !ToolArmed) { Panel.HousesOpen = false; taken = true; }
+            else if (key.PhysicalKeycode == Key.Escape && (Panel.HousesOpen || Panel.NeighboursOpen || Panel.WorkersOpen) && !ToolArmed) { Panel.HousesOpen = Panel.NeighboursOpen = Panel.WorkersOpen = false; taken = true; }   // G190, G191
             else if (key.PhysicalKeycode == Key.Escape && Panel.Commands.Aiming != null) { Panel.Commands.Aiming = null; taken = true; }
             else if (KeySettings.Everywhere(key.PhysicalKeycode) is { } act) taken = Do(act);
             else if (key.PhysicalKeycode == Key.F4 || KeySettings.Moved(key.PhysicalKeycode)) taken = true;   // F4: the port opens the map with it, here that is one of the cheats; a key the player has moved must not reach the port
@@ -235,7 +235,9 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             case "castle": game.SelectCastle(); break;
             case "event": if (!Alerts.Jump()) Tell("Событий пока не было"); break;
             case "alarm": RingAlarm(); break;
-            case "houses": Panel.HousesOpen = !Panel.HousesOpen; break;
+            case "houses": Panel.HousesOpen = !Panel.HousesOpen; if (Panel.HousesOpen) Panel.NeighboursOpen = Panel.WorkersOpen = false; break;   // G190, G191
+            case "neighbours": Panel.NeighboursOpen = !Panel.NeighboursOpen; if (Panel.NeighboursOpen) Panel.HousesOpen = Panel.WorkersOpen = false; break;   // G190, G191
+            case "workers": Panel.WorkersOpen = !Panel.WorkersOpen; if (Panel.WorkersOpen) Panel.HousesOpen = Panel.NeighboursOpen = false; break;   // G191
             case "gates": TurnGates(false); break;
             case "tribute": Panel.TakeTribute(); break;
             case "swap": Smash = !Smash; Tell(Smash ? "Правая кнопка ломает здания" : "Правая кнопка захватывает здания"); break;
@@ -387,7 +389,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191
         TickGifts(); TickTreaties();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)

@@ -113,9 +113,12 @@ public sealed partial class Skirmish
                     case "PayDemand": PayDemand(e.Ints[0]); break;
                     case "Present": Present(e.Ints[0], (uint)e.Ints[1]); break;
                     case "BuyPeace": BuyPeace(e.Ints[0]); break;
+                    case "Ultimatum": Ultimatum(e.Ints[0], (uint)e.Ints[1]); break;
                     case "UnevenWaves": TakeUnevenWaves(); break;
                     case "NoPeeking": SetNoPeeking(e.Ints[0] != 0); break;
                     case "Packs": TakePacks(); break;
+                    case "MarchAlerts": TakeMarchAlerts(); break;   // G190
+                    case "WorkerPanel": TakeWorkerPanel(); break;   // G191
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;
                     case "Smithy": TakeSmithyState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Outrun": DropOutrun(e.Ints.Select(v => (byte)v).ToArray()); break;
