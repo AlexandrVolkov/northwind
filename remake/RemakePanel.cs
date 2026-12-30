@@ -239,7 +239,9 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void Face(SkirmishActor unit, Rect2 layout, Color? light = null)
     {
         DrawRect(S(layout), CellBack);
-        if (unit.Smithy) SmithyFace(layout, light);
+        if (game.Battle.IsLocalLegend(unit) && LegendPictures.Portrait(unit) is var (army, template)) // C167: the existing portrait of its visible guise.
+            Cut($"army0{army}_portraits", _armies[army].Portraits.Region(_armies[army].Templates[template].Portrait), layout, .86f, light);
+        else if (unit.Smithy) SmithyFace(layout, light);
         else if (game.Hud.Leader(unit) is { } leader) Cut("hero_portraits", _heroes.Region(leader.Sprite - _heroes.FirstSprite), layout, .92f, light);
         else if (game.Hud.Template(unit) is { } t) Cut($"army0{t.Army}_portraits", _armies[t.Army].Portraits.Region(t.Portrait), layout, .86f, light);
     }
@@ -360,9 +362,10 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void DrawSelected()
     {
         Box(InfoRect, Well, Edge); Box(WhoRect, Well, Edge); var units = Selected(); if (units.Count == 0) return;
-        var lead = units[0]; string name = game.Hud.Leader(lead)?.Name ?? overlay.Statistics.VeteranOf(lead) ?? lead.Title; bool veteran = overlay.Statistics.VeteranOf(lead) != null; var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
+        var lead = units[0]; string name = game.Battle.IsLocalLegend(lead) ? lead.Title : game.Hud.Leader(lead)?.Name ?? overlay.Statistics.VeteranOf(lead) ?? lead.Title; // C167
+        bool veteran = overlay.Statistics.VeteranOf(lead) != null; var face = new Rect2(WhoRect.Position + new Vector2(12, 10), new Vector2(186, 98));
         Face(lead, face); Box(face, Colors.Transparent, Edge); Write(name, WhoRect.Position + new Vector2(12, 112), Fit(_bold, name, 21, 186), Ink, true);
-        string who = units.TrueForAll(a => a.Turncoat) ? units.Count > 1 ? $"оборотней: {units.Count}" : "оборотень" : units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : overlay.Producers.Team() is { Count: > 1 } team ? $"выбрано таких: {team.Count}" : lead.Structure ? HouseLine(lead) : lead.Worker ? "рабочий" : veteran ? $"{lead.Title.ToLower()}, ветеран" : "воин";
+        string who = game.Battle.IsLocalLegend(lead) ? "местная легенда" : units.TrueForAll(a => a.Turncoat) ? units.Count > 1 ? $"оборотней: {units.Count}" : "оборотень" : units.Count > 1 ? $"отряд из {units.Count}" : lead.Team != 0 ? "не ваш" : overlay.Producers.Team() is { Count: > 1 } team ? $"выбрано таких: {team.Count}" : lead.Structure ? HouseLine(lead) : lead.Worker ? "рабочий" : veteran ? $"{lead.Title.ToLower()}, ветеран" : "воин";
         Write(who, WhoRect.Position + new Vector2(12, 136), Fit(_font, who, 17, Narrow && units.Count == 1 ? 180 - TextWidth(_font, HealthText(lead), 17) : 186), Dim);
         if (units.Count > 1)
         {
@@ -390,7 +393,8 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         bool raised = GradeLines(lead).Count > 0; int slain = overlay.Statistics.KillsOf(lead); bool kills = lead.Team == 0 && (!lead.Structure && !lead.Worker || slain > 0); float under = line == "" ? 34 : lead.Team == 0 && Skirmish.IsMine(lead) ? 86 : 60;
         if (!lead.Structure && !lead.Worker && lead.Team == 0 && RemakeSettings.On("ranks")) DrawRank(RemakeCommands.Rank(lead), new Vector2(at.X + TextWidth(_font, line, 19) + 10, at.Y + 40), 15);
         if (kills) { Write($"Убито: {slain}", at + new Vector2(0, under), 19, slain > 0 ? Gold : Dim, slain > 0); under += 26; }
-        if (Fighter.Blow(lead) > 0 && !lead.Worker && at.Y + under < InfoRect.End.Y - 22) { string numbers = Fighter.Line(lead); Write(numbers, at + new Vector2(0, under), Fit(_font, numbers, 19, room), Ink); under += 26; }
+        if (Fighter.Blow(lead) > 0 && !lead.Worker && at.Y + under < InfoRect.End.Y - 22) { string numbers = Fighter.Line(lead, game.Battle); // C167: full local strength.
+            Write(numbers, at + new Vector2(0, under), Fit(_font, numbers, 19, room), Ink); under += 26; }
         Write(name, at, Fit(_bold, name, 26, room), Ink, true); if (line != "") Write(line, at + new Vector2(0, 34), Fit(_font, line, 19, room), Dim); if (raised) DrawGradeLines(lead, at + new Vector2(0, under), room);
         DrawBonuses(lead, raised ? at + new Vector2(Math.Min(room, TextWidth(_bold, name, 26)) + 16, 3) : at + new Vector2(0, under), room);
     }

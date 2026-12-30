@@ -562,7 +562,7 @@ public sealed partial class Skirmish
     /// <summary>[0D] of the main view (486D: 48E7..4923) for an object the player points at: <see cref="OriginalOrderCursor.ObjectClass"/> of its DAT[40], owner +3, the player and [1971] (the last slot). The exception of the
     /// flags 20020h is that of the small map alone (4580: 4624..4631), so a chest of a peaceful hermit asks for the war here.</summary>
     public byte PlayerObjectClass(SkirmishActor obj) => OriginalOrderCursor.ObjectClass(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(obj.Parameters.AsSpan(0x40)) & (Rules.OldWars ? uint.MaxValue : ~0x20020u), obj.Record[3],
-        (byte)Rules.PlayerSlot, (byte)_lastSlot, obj.Record[3] != Rules.PlayerSlot && Diplomacy.AtWar(Rules.PlayerSlot, obj.Record[3]));
+        (byte)Rules.PlayerSlot, (byte)_lastSlot, obj.Record[3] != Rules.PlayerSlot && (IsLocalLegend(obj) || Diplomacy.AtWar(Rules.PlayerSlot, obj.Record[3])) /* C167: hostile cursor, unchanged national masks. */);
     /// <summary>LE:1 52A6, the click of mode 6 («Захватить», slot 3) on an object (<see cref="OriginalPointerCommands.ObjectOrder(byte[])"/>): valid when [0D] has bit 10h and (& 3) != 2
     /// (the player's own or an enemy at war, not a peaceful neighbour). The single object [1969] gets +1C = the target and +14 = (+14 &amp; 7) | [19C0]; [19C0] = 58h is 61C7's request of slot 3
     /// (40h | 3 &lt;&lt; 3), so the next update runs the state 3 = 843E, the visit (a siege machine takes the visitor in 8917).</summary>

@@ -32,6 +32,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public (string Text, bool Either) RightClick(SkirmishActor target)
     {
         var b = game.Battle; var own = game.Selection.Select(b.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false }).ToList(); if (own.Count == 0) return ("", false); byte kind = b.PlayerObjectClass(target); bool peace = (kind & 3) == 2;
+        if (b.IsLocalLegend(target)) return own.TrueForAll(a => a.Worker && !b.CanFell(a)) ? ("", false) : ("Атаковать местную легенду", false); // C167
         bool take = (kind & 0x10) != 0 && Panel.Commands.Card().Exists(c => c.Slot is { Mode: 6 });
         if (take && !Smash) return (peace ? "Народ мирный: захватить нельзя" : "Захватить", true);
         if (!b.Attackable(target) || own.TrueForAll(a => a.Worker && !b.CanFell(a))) return ("", false); return (peace ? "Начать войну: два щелчка" : take ? "Сломать" : "Атаковать", take);
@@ -375,7 +376,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public (ushort First, ushort Last)? SignAt(Vector2 world)
     {
         if (!MapActive || WindowOpen) return null; if (_sign.Left > 0) return _sign.Family;
-        return !ToolArmed && game.Pick(world) is { } foe && game.Explored(foe.Cell) && RightClick(foe).Text is "Атаковать" or "Сломать" ? OriginalOrderCursor.For(2, game.Battle.PlayerObjectClass(foe)) : null;
+        return !ToolArmed && game.Pick(world) is { } foe && game.Explored(foe.Cell) && RightClick(foe).Text is "Атаковать" or "Сломать" or "Атаковать местную легенду" ? OriginalOrderCursor.For(2, game.Battle.PlayerObjectClass(foe)) : null; // C167
     }
     private (Vector2 At, Color Color, double Left) _mark;
 
