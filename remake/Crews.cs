@@ -21,13 +21,19 @@ public static class Crews
 public partial class RemakeOverlay
 {
     private (long Time, Dictionary<uint, int> Counts) _crews = (-1, []);
-    private void DrawCrews(Rect2 view)
+    private void DrawCrews(Rect2 view, IReadOnlyList<SkirmishActor> visible)   // G195
     {
         if (!RemakeSettings.On("crews")) return; var b = game.Battle; long now = b.UpdatesRun / 16; if (_crews.Time != now) _crews = (now, Crews.Count(b));
-        foreach (var a in game.DrawnObjects.Where(a => a is { Team: 0, Alive: true, Structure: true, ConstructionRemaining: <= 0 } && (Skirmish.IsMine(a) || a.Index02 == 4) && view.HasPoint(a.Position)))
+        float vMinX = view.Position.X, vMinY = view.Position.Y, vMaxX = view.End.X, vMaxY = view.End.Y;
+        for (int i = 0; i < visible.Count; i++)
         {
+            var a = visible[i];
+            if (a.Team != 0 || !a.Alive || !a.Structure || a.ConstructionRemaining > 0) continue;
+            if (!Skirmish.IsMine(a) && a.Index02 != 4) continue;
+            var pos = a.Position;
+            if (pos.X < vMinX || pos.X > vMaxX || pos.Y < vMinY || pos.Y > vMaxY) continue;
             int n = _crews.Counts.GetValueOrDefault(a.Id); var box = game.Battle.Bounds(a); string text = n == 0 ? "нет рабочих" : Crews.Words(n);
-            var at = new Vector2(a.Position.X - 150, box.Position.Y - 14); var tone = n == 0 ? RemakeSettings.Warn.Lightened(.2f) : new Color("e8dcc0");
+            var at = new Vector2(pos.X - 150, box.Position.Y - 14); var tone = n == 0 ? RemakeSettings.Warn.Lightened(.2f) : new Color("e8dcc0");
             DrawStringOutline(ThemeDB.FallbackFont, at, text, HorizontalAlignment.Center, 300, 12, 4, new Color(0, 0, 0, .85f)); DrawString(ThemeDB.FallbackFont, at, text, HorizontalAlignment.Center, 300, 12, tone);
         }
     }

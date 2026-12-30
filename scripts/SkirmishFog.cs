@@ -52,27 +52,43 @@ public sealed partial class SkirmishMain
         byte[] colors = [0x26, 0x87, 0x95, 0xc0, 0x04, 0x53, 0x42, 0x60, 0, 0, 0, 0, 0, 0, 0, 0];
         BinaryPrimitives.WriteInt32LittleEndian(colors.AsSpan(8), 0x228 - (width >> 1)); BinaryPrimitives.WriteInt32LittleEndian(colors.AsSpan(12), 0x60 - (height >> 1)); return colors;
     }
+    public double SmallMapMs;   // G195
     public Image? SmallMapImage { get; private set; } private ImageTexture? _smallMap; private byte[] _smallMapRgb = []; private long _smallMapUpdate = -1;
+    private byte[] _smallMapBasePalette = []; private int[][]? _smallMapBaseSource;   // G195
     internal int[] TileColour(int cell) => _terrainColors[Battle.Map.Cells[cell] & 65535];
     /// <summary>A24E..A31B: a cell the player has not seen is black, else the owner of the object of the plane 2 or 1, else the colour of the tile. The original draws it after every world step ([1C4E]).</summary>
     public Texture2D SmallMap()
     {
         int w = Battle.Map.Width, h = Battle.Map.Height, plane = w * h;
         if (_smallMap != null && SmallMapImage!.GetWidth() == w && SmallMapImage.GetHeight() == h && _smallMapUpdate == Battle.UpdatesRun) return _smallMap;
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();   // G195
         if (_smallMapRgb.Length != plane * 3) { _smallMapRgb = new byte[plane * 3]; _smallMap = null; }
-        var graphics = FogLayer.Graphics; var cells = Battle.Occupancy.Cells; var fog = Battle.FogMap; byte player = (byte)Battle.Rules.PlayerSlot, last = (byte)(Battle.ParticipantCount - 1); var colors = SmallMapColors(w, h);
+        if (!ReferenceEquals(_smallMapBaseSource, _terrainColors))
+        {
+            _smallMapBaseSource = _terrainColors;
+            _smallMapBasePalette = new byte[_terrainColors.Length * 3];
+            for (int t = 0; t < _terrainColors.Length; t++) { var c = _terrainColors[t]; _smallMapBasePalette[t * 3] = (byte)c[0]; _smallMapBasePalette[t * 3 + 1] = (byte)c[1]; _smallMapBasePalette[t * 3 + 2] = (byte)c[2]; }
+        }
+        var graphics = FogLayer.Graphics; var pal = graphics.Palette; var cells = Battle.Occupancy.Cells; var fog = Battle.FogMap; var mapCells = Battle.Map.Cells;
+        byte player = (byte)Battle.Rules.PlayerSlot, last = (byte)(Battle.ParticipantCount - 1); var colors = SmallMapColors(w, h);
+        byte darkR = pal[0], darkG = pal[1], darkB = pal[2];
+        bool showFog = ShowFog; int fogLen = fog.Length;
         for (int i = 0; i < plane; i++)
         {
-            uint reference = cells[2 * plane + i] != 0 ? cells[2 * plane + i] : cells[plane + i];
+            int dst = i * 3;
+            byte fogByte = showFog && i < fogLen ? fog[i] : (byte)0;
+            uint reference = cells[2 * plane + i];
+            if (reference == 0) reference = cells[plane + i];
             int owner = reference != 0 && Battle.Find(reference) is { } actor ? actor.Record[3] : -1;
-            int source = OriginalFogReaders.MinimapSource(ShowFog && i < fog.Length ? fog[i] : (byte)0, player, owner, last);
-            if (source == OriginalFogReaders.Dark) graphics.Palette.AsSpan(0, 3).CopyTo(_smallMapRgb.AsSpan(i * 3));
-            else if (source >= 0) graphics.Palette.AsSpan(colors[source] * 3, 3).CopyTo(_smallMapRgb.AsSpan(i * 3));
-            else { var rgb = TileColour(i); for (int k = 0; k < 3; k++) _smallMapRgb[i * 3 + k] = (byte)rgb[k]; }
+            int source = OriginalFogReaders.MinimapSource(fogByte, player, owner, last);
+            if (source == OriginalFogReaders.Dark) { _smallMapRgb[dst] = darkR; _smallMapRgb[dst + 1] = darkG; _smallMapRgb[dst + 2] = darkB; }
+            else if (source >= 0) { int pi = colors[source] * 3; _smallMapRgb[dst] = pal[pi]; _smallMapRgb[dst + 1] = pal[pi + 1]; _smallMapRgb[dst + 2] = pal[pi + 2]; }
+            else { int ti = (int)(mapCells[i] & 65535) * 3; _smallMapRgb[dst] = _smallMapBasePalette[ti]; _smallMapRgb[dst + 1] = _smallMapBasePalette[ti + 1]; _smallMapRgb[dst + 2] = _smallMapBasePalette[ti + 2]; }
         }
         _smallMapUpdate = Battle.UpdatesRun;
         if (_smallMap == null) { SmallMapImage = Image.CreateFromData(w, h, false, Image.Format.Rgb8, _smallMapRgb); _smallMap = ImageTexture.CreateFromImage(SmallMapImage); }
         else { SmallMapImage!.SetData(w, h, false, Image.Format.Rgb8, _smallMapRgb); _smallMap.Update(SmallMapImage); }
+        SmallMapMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;   // G195
         return _smallMap;
     }
 
@@ -83,7 +99,8 @@ public sealed partial class SkirmishMain
     {
         private static OriginalFogGraphics? _graphics; private static Texture2D? _weights, _shades, _palette, _index;
         public static OriginalFogGraphics Graphics => _graphics ??= OriginalFogGraphics.Load();
-        private byte[] _cells = []; private Vector2I _size; private Image? _image; private ImageTexture? _texture;
+        private byte[] _cells = []; private byte[] _scratch = []; private Vector2I _size; private Image? _image; private ImageTexture? _texture;   // G195
+        private bool _anyDark = true;   // G195
         /// <summary>The cells as the shader gets them: 255 not seen, a border of one cell around the map.</summary>
         public byte[] Cells => _cells;
 
@@ -133,12 +150,26 @@ public sealed partial class SkirmishMain
         public void Refresh()
         {
             var battle = game.Battle; int w = battle.Map.Width, h = battle.Map.Height; var fog = battle.FogMap; if (fog.Length != w * h) return;
-            var cells = new byte[(w + 2) * (h + 2)]; Array.Fill(cells, (byte)255); byte player = (byte)battle.Rules.PlayerSlot;
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) cells[(y + 1) * (w + 2) + x + 1] = OriginalFogReaders.Hidden(fog[y * w + x], player) ? (byte)255 : (byte)0;
-            if (_size == new Vector2I(w, h) && cells.AsSpan().SequenceEqual(_cells)) return;
-            _cells = cells;
-            if (_size != new Vector2I(w, h)) { _size = new(w, h); _image = Image.CreateFromData(w + 2, h + 2, false, Image.Format.R8, cells); _texture = ImageTexture.CreateFromImage(_image); ((ShaderMaterial)Material).SetShaderParameter("cells", _texture); }
-            else { _image!.SetData(w + 2, h + 2, false, Image.Format.R8, cells); _texture!.Update(_image); }
+            int need = (w + 2) * (h + 2);
+            if (_scratch.Length != need) { _scratch = new byte[need]; Array.Fill(_scratch, (byte)255); }   // G195
+            byte player = (byte)battle.Rules.PlayerSlot;
+            bool anyDark = false;
+            for (int y = 0; y < h; y++)
+            {
+                int srcRow = y * w, dstRow = (y + 1) * (w + 2) + 1;
+                for (int x = 0; x < w; x++)
+                {
+                    byte v = OriginalFogReaders.Hidden(fog[srcRow + x], player) ? (byte)255 : (byte)0;
+                    _scratch[dstRow + x] = v;
+                    if (v != 0) anyDark = true;
+                }
+            }
+            _anyDark = anyDark;
+            if (_size == new Vector2I(w, h) && _scratch.AsSpan().SequenceEqual(_cells)) return;
+            if (_cells.Length != need) _cells = new byte[need];
+            Buffer.BlockCopy(_scratch, 0, _cells, 0, need);
+            if (_size != new Vector2I(w, h)) { _size = new(w, h); _image = Image.CreateFromData(w + 2, h + 2, false, Image.Format.R8, _cells); _texture = ImageTexture.CreateFromImage(_image); ((ShaderMaterial)Material).SetShaderParameter("cells", _texture); }
+            else { _image!.SetData(w + 2, h + 2, false, Image.Format.R8, _cells); _texture!.Update(_image); }
         }
 
         public override void _Draw()
@@ -146,7 +177,33 @@ public sealed partial class SkirmishMain
             if (!game._ready || !game.ShowFog) return;
             Refresh(); if (_texture == null) return;
             var back = GetViewport().GetCanvasTransform().AffineInverse(); var from = back * Vector2.Zero;   // all of the window: the frame of the HUD lies over it
-            var view = new Rect2(from, back * GetViewport().GetVisibleRect().Size - from).Intersection(new Rect2(0, 0, _size.X * 32, _size.Y * 32)); if (view.HasArea()) DrawRect(view, Colors.White);
+            var view = new Rect2(from, back * GetViewport().GetVisibleRect().Size - from).Intersection(new Rect2(0, 0, _size.X * 32, _size.Y * 32));
+            if (!view.HasArea()) return;
+            if (game.FastDraw)   // G195: shader discards every pixel with !dark(c); skip full-screen screen_texture copy when no visible cell is dark, or clip to dark bounds
+            {
+                if (!_anyDark) return;
+                int x0 = Math.Max(0, (int)MathF.Floor(view.Position.X / 32f));
+                int y0 = Math.Max(0, (int)MathF.Floor(view.Position.Y / 32f));
+                int x1 = Math.Min(_size.X - 1, (int)MathF.Floor(view.End.X / 32f));
+                int y1 = Math.Min(_size.Y - 1, (int)MathF.Floor(view.End.Y / 32f));
+                int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
+                int stride = _size.X + 2;
+                for (int cy = y0; cy <= y1; cy++)
+                {
+                    int row = (cy + 1) * stride + 1;
+                    for (int cx = x0; cx <= x1; cx++)
+                        if (_cells[row + cx] != 0)
+                        {
+                            if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+                            if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+                        }
+                }
+                if (minX > maxX) return;
+                var darkRect = new Rect2(minX * 32, minY * 32, (maxX - minX + 1) * 32, (maxY - minY + 1) * 32);
+                view = view.Intersection(darkRect);
+                if (!view.HasArea()) return;
+            }
+            DrawRect(view, Colors.White);
         }
     }
 }

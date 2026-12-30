@@ -11,9 +11,16 @@ public partial class RemakePanel
     private static int Order(SkirmishActor a) => a.ConstructionRemaining > 0 ? 9 : a.Smithy ? 6 : a.Source.TemplateName switch { "Казарма" => 1, "Конюшня" => 2, "Завод" => 3, "Замок" => 4, _ => 5 };
     public List<Work> Works()
     {
-        var b = game.Battle; if (!b.HasPlayer || !RemakeSettings.On("strip")) return []; var list = new List<Work>();
-        foreach (var a in b.Actors.Where(a => a is { Team: 0, Alive: true, Structure: true }).OrderBy(Order).ThenBy(a => a.Id))
+        var b = game.Battle;
+        if (!b.HasPlayer || !RemakeSettings.On("strip")) return [];
+        var list = new List<Work>();
+        var ownBuildings = new List<SkirmishActor>();
+        var actors = b.Actors;
+        for (int i = 0; i < actors.Count; i++) { var a = actors[i]; if (a.Team == 0 && a.Alive && a.Structure) ownBuildings.Add(a); }
+        ownBuildings.Sort(static (x, y) => { int c = Order(x).CompareTo(Order(y)); return c != 0 ? c : x.Id.CompareTo(y.Id); });
+        for (int i = 0; i < ownBuildings.Count; i++)
         {
+            var a = ownBuildings[i];
             if (list.Count == StripMost) break;
             if (a.ConstructionRemaining > 0) { list.Add(new(a, $"строится, ещё {Math.Ceiling(a.ConstructionRemaining):0} с", 1 - (float)(a.ConstructionRemaining / Math.Max(1, a.ConstructionDuration)), 0, false, false)); continue; }
             if (Skirmish.IsSmithy(a))
@@ -32,8 +39,10 @@ public partial class RemakePanel
             }
         }
         // A house that rises to the next level is not idle.
-        foreach (var a in b.Actors.Where(a => a is { Team: 0, Alive: true, Structure: true, GradeLeft: > 0 }))
+        for (int i = 0; i < ownBuildings.Count; i++)
         {
+            var a = ownBuildings[i];
+            if (a.GradeLeft <= 0) continue;
             var (left, share) = b.GradeWork(a); var work = new Work(a, $"улучшается до уровня {a.Grade + 1}, ещё {Math.Ceiling(left):0} с", (float)share, 0, false, false); int k = list.FindIndex(w => w.Building == a);
             if (k < 0 && list.Count < StripMost) list.Add(work); else if (k >= 0 && list[k].Queue == 0) list[k] = work;
         }

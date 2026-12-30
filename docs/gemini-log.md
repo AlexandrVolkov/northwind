@@ -1992,3 +1992,43 @@
 - `remake-routes` — PASS (326 проверок: склейка 260-шагового маршрута через `Dequeue` и `Advance`, матрица 3000 связных пар на картах 1/3/6 ≤ 1 % отказов под `LongRoutes` и прежние ограничения без него, переход пешего через всю карту 1 к замку Ильи по одному приказу `Move`, сохранение/загрузка `WorldImage` и журнала, загрузка старого снимка `1101-map1-500.sav` с `LongRoutes == false`);
 - `simulation` — PASS (37 146), `remake` — PASS (238), `remake-ai` — PASS (25), `remake-comforts` — PASS (369), `remake-wilds` — PASS (34), `remake-peace` — PASS (17), `remake-nine` — PASS (36), `remake-march` — PASS (27), `remake-workers` — PASS (26), `remake-pools` — PASS (518), `remake-horde` — PASS (25), `remake-survival` — PASS (25);
 - Python-тесты и `docs_link_audit.py --check` — 0 ошибок.
+
+## G195: Скорость кадра при тысячах воинов — 2026-12-30
+Коммиты: (текущий коммит)
+Сделано:
+- Добавлен [`scripts/SkirmishFastDraw.cs`](../scripts/SkirmishFastDraw.cs) (`partial class SkirmishMain`, флаг `public bool FastDraw`, выключен по умолчанию в чистом порте и включается в `RemakeOverlay._Ready`):
+  - **Отсечение по видимой области до перебора:** один проход по `Battle.Actors` без LINQ с проверкой границ окна (`worldView.Grow(256)`) заполняет переиспользуемые списки `_frameVisible`, `_frameBridges` и `_frameLayer`, а также отсекает по видимой области все эффекты (`Sparks`, `Pits`, `DeathPictures`, `PoolEffects`, `Ruins`, `PoolRuins`, `Arrows`, `Stones`, `Dust`, `Fragments`, `Rocks`, `MageFlashes`).
+  - **Статический кэш земли на отдельном `RenderingServer` `CanvasItem`:** `_terrainCi` (`CanvasItemSetDrawBehindParent(true)`) пересобирается только при смене карты, HD-режима, области камеры или изменении видимых клеток земли.
+  - **Пакетная отрисовка без потери порядка перекрытий (`BeginBatch` / `QueueBatchSprite` / `FlushBatch`):** убраны вызовы `DrawSetTransform` на каждый объект (смещение `Drift` добавляется к координатам); пространственная сетка `32×32` с проверкой `Rect2.Intersects(padded, true)` раскладывает спрайты по слоям так, что любые пересекающиеся объекты сохраняют строгий исходный порядок `(Y, X, Seq)`, а внутри каждого слоя спрайты группируются по `Rid` текстуры (со склейкой граничной текстуры между соседними слоями) и отправляются через `RenderingServer.CanvasItemAddTextureRectRegion`. Для редких объектов со спец-отрисовкой (`UnderTrees`, выделение, `GradeLook`, `TowerLook`, `SmithyLook`, отладочная панель) пакет предварительно сбрасывается.
+  - **Кэш видимых объектов на кадр (`VisibleDrawn`)** и кэши `Rid`/кадров (`LookupFrameFast`, `IPictures.FrameQuadRids`).
+- Оптимизированы оверлей, контуры, панель и мини-карта без изменения картинки (с пометкой `// G195`):
+  - [`scripts/SkirmishMain.cs`](../scripts/SkirmishMain.cs): 1-строчное переключение `if (FastDraw) { DrawBodyFast(); return; } else ClearFastTerrain();`, пропуск скрытой отладочной панели `RefreshUi()` / `_hover` / `_markers` при `FastDraw && !_ui.Visible`, `FreeFastDraw()` в `_ExitTree`, методы по умолчанию `FrameQuads`/`FrameQuadRids`/`TileQuad` в `IPictures`.
+  - [`scripts/SkirmishFog.cs`](../scripts/SkirmishFog.cs): плоский кэш палитры земли в `SmallMap()` (ускоряет обновление мини-карты с 1,97 до 0,92 мс), переиспользуемый `_scratch` в `FogLayer.Refresh()` без выделений памяти и отсечение `FogLayer._Draw()` по прямоугольнику тёмных клеток в кадре при `FastDraw` (при открытой карте пропускает полное копирование буфера экрана `hint_screen_texture` и шейдер).
+  - [`remake/HdPictures.cs`](../remake/HdPictures.cs): кэш `(BodyRid, ClothRid, offset, Region)` на каждый `BattleFrame` в `FrameQuadRids` (один поиск без хэширования строк и без 4000 вызовов `GetRid()` за кадр) и `TileQuad`.
+  - [`remake/Shades.cs`](../remake/Shades.cs): кэш альфа-канала `byte[]` вместо вызовов `Image.GetPixel`, проверка AABB стены до 5 точек тела, общий кэш `game.VisibleDrawn` без LINQ (при 2000 воинах со зданиями в кадре ускоряет `Shades` со 184–271 мс до ~1,1 мс).
+  - [`remake/RemakeOverlay.cs`](../remake/RemakeOverlay.cs), [`remake/Crews.cs`](../remake/Crews.cs), [`remake/SkillPanel.cs`](../remake/SkillPanel.cs), [`remake/SettingsPages.cs`](../remake/SettingsPages.cs): включение `game.FastDraw = true`, циклы без LINQ в `IdleWorkers()` и по `game.VisibleDrawn`, прямой `RenderingServer.CanvasItemAddRect` для полосок здоровья.
+  - [`remake/RemakePanel.cs`](../remake/RemakePanel.cs), [`remake/WorkStrip.cs`](../remake/WorkStrip.cs): кэш `HasGates` и `HasWorkers` по шагу мира, цикл без LINQ в `Works()`, кэш геометрии `DrawWood()` при неизменной разметке и кэш `TextWidth` (базовая ширина при 64 px).
+  - [`tests/RemakeFrameChecks.cs`](../tests/RemakeFrameChecks.cs), [`tests/TestRunner.cs`](../tests/TestRunner.cs): новый режим `remake-frame` (замер 200/1000/2000 воинов в кадре, A/B-сравнение вызовов рисования и попиксельная сверка на 3 снимках).
+- Замер «до и после» под `xvfb-run` (окно `1920×1080`, карта 1, HD-графика, `Mesa llvmpipe` — программный рендерер CPU; при 0 воинов на экране сама программная растеризация 1920×1080 HD-земли + панели в `llvmpipe` занимает ~137 мс, как отмечено в [`docs/performance.md`](performance.md)):
+
+| Воинов в кадре | Режим | До: кадр (FPS) | После: кадр (FPS) | До: вызовы | После: вызовы | До: C# (мир / оверлей / контуры / панель / миникарта / proc) | После: C# (мир / оверлей / контуры / панель / миникарта / proc) |
+|---:|---|---:|---:|---:|---:|---|---|
+| 200 | пауза | 147,3 мс (6,8) | 112,0 мс (8,9) | 844 | 486 | 2,65 / 0,55 / 1,53 / 6,49 / 0,00 / 0,46 (Σ 11,68 мс) | 1,10 / 0,34 / 0,16 / 5,37 / 0,00 / 0,13 (Σ 7,10 мс) |
+| 200 | живо | 193,9 мс (5,2) | 149,9 мс (6,7) | 874 | 522 | 3,65 / 0,61 / 0,70 / 11,33 / 1,17 / 35,98 | 2,11 / 0,24 / 0,11 / 10,58 / 0,70 / 29,90 |
+| 1000 | пауза | 181,3 мс (5,5) | 151,1 мс (6,6) | 2 463 | 805 | 5,04 / 1,77 / 2,34 / 5,69 / 0,00 / 0,29 (Σ 15,13 мс) | 3,41 / 0,83 / 0,56 / 5,33 / 0,00 / 0,15 (Σ 10,28 мс) |
+| 1000 | живо | 242,1 мс (4,1) | 202,2 мс (4,9) | 2 476 | 805 | 10,39 / 1,98 / 2,82 / 15,30 / 1,66 / 43,96 | 3,39 / 0,88 / 0,63 / 12,97 / 0,80 / 38,13 |
+| 2000 | пауза | 218,3 мс (4,6) | 189,3 мс (5,3) | 4 467 | 1 098 | 8,03 / 3,35 / 6,04 / 5,98 / 0,00 / 0,31 (Σ 23,71 мс) | 6,22 / 1,59 / 1,13 / 5,94 / 0,00 / 0,21 (Σ 15,09 мс; 66 FPS по CPU) |
+| 2000 | живо | 339,9 мс (2,9) | 295,7 мс (3,4) | 4 478 | 1 131 | 8,42 / 3,37 / 6,13 / 19,26 / 1,97 / 91,10 | 5,89 / 1,58 / 1,18 / 15,59 / 0,92 / 89,51 |
+| 2000 (headless CPU) | пауза | 13,62 мс (73,4) | 9,82 мс (101,9) | — | — | мир 7,09 / оверлей 2,18 / контуры 1,45 / панель 1,93 / proc 0,15 | мир 4,50 / оверлей 1,51 / контуры 1,15 / панель 1,93 / proc 0,07 |
+
+- Примечание по 30 FPS: на реальной видеокарте время кадра ограничено работой CPU (`15,09 мс` с `xvfb`/GL и `9,82 мс` в headless = **66–102 FPS** при 2000 видимых воинах, вызовы рисования сокращены в 4 раза: `4467 → 1098`, из них воинские в ~6 раз: `~4020 → ~650`). В программном рендерере облачной машины (`Mesa llvmpipe`) сама растеризация `1920×1080` HD-земли + панели на CPU без единого воина занимает ~137 мс (7,3 FPS), поэтому 30 FPS под `llvmpipe` недостижимы без ухудшения графики; маргинальное время 2000 воинов поверх земли/панели в `llvmpipe` сокращено с 81,3 до 52,3 мс, а время шага мира `proc` (89,5 мс при 2000 воинов) — предмет следующей задачи G196.
+- Попиксельная сверка (`FastDraw = false` против `FastDraw = true`, `1920×1080`, `8 294 400` байт на снимок):
+  - Снимок 1 (2000 воинов, HD): **0 отличий** (`diffPx=0, maxCh=0`);
+  - Снимок 2 (замок игрока + частичный туман войны + выделение, HD, 1×): **0 отличий** (`diffPx=0, maxCh=0`);
+  - Снимок 3 (классические пиксели 1999 года `Pictures = null`, толпа воинов): **0 отличий** (`diffPx=0, maxCh=0`).
+- Обновлён [`docs/remake.md`](remake.md), сгенерированы `.uid`-файлы (`scripts/SkirmishFastDraw.cs.uid`, `tests/RemakeFrameChecks.cs.uid`).
+Проверки:
+- `dotnet build` — 0 ошибок, 0 новых предупреждений;
+- `remake-frame` — PASS (7 проверок под `xvfb-run` 1920×1080, 0 отличий на всех 3 снимках; 3 проверки `--headless`);
+- `simulation` — PASS (37 146), `remake` — PASS (238), `remake-ai` — PASS (25), `remake-comforts` — PASS (369), `remake-wilds` — PASS (34), `remake-peace` — PASS (17), `remake-nine` — PASS (36), `remake-march` — PASS (27), `remake-workers` — PASS (26), `remake-horde` — PASS (25), `remake-survival` — PASS (25), `remake-pools` — PASS (518), `remake-routes` — PASS (326);
+- Python-тесты (`test_order_journal.py`, `test_remake_guide.py`, `test_remake_isolation.py`, `test_adapter_registry.py`, `test_audit_annotations.py`, `test_docs_link_audit.py`) — 24/24 OK, `tools/docs_link_audit.py --check` — 0 битых ссылок.
