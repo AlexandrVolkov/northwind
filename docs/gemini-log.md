@@ -1743,3 +1743,27 @@
 - `remake-survival` — PASS (25 проверок, включая добавление воинов новой волной при 2000+ живых врагов);
 - `simulation` — PASS (37 146 проверок), `remake` — PASS (238 проверок), `remake-ai` — PASS (25 проверок), `remake-comforts` — PASS (369 проверок), `remake-wilds` — PASS (34 проверки), `remake-peace` — PASS (17 проверок), `remake-nine` — PASS (36 проверок), `remake-march` — PASS (27 проверок), `remake-workers` — PASS (26 проверок), `remake-horde` — PASS (25 проверок);
 - `python3 -W default -m unittest tests/test_order_journal.py tests/test_remake_guide.py tests/test_adapter_registry.py tests/test_audit_annotations.py tests/test_docs_link_audit.py -v` — 21/21 OK (112 `LogOrder` ops, 115 `SkirmishReplay` cases, 0 violations); `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+
+## G194: Поиск пути на дальние расстояния — 2026-12-30
+Коммиты: (текущий коммит)
+Сделано:
+- Добавлен [`scripts/SkirmishLongRoutes.cs`](../scripts/SkirmishLongRoutes.cs) (`partial class Skirmish`, приказ журнала `LongRoutes`, поле `[field: ImageDefault] public bool LongRoutes`): на коротких дистанциях (`<= LongDirectRange`) сначала пробуется нативный `73F5`, на дальних или перекрытых — полнокартовый октильный A* без выделения памяти (`[ImageSkip]` буферы с инкрементальным штампом) с учётом точной маски проходимости юнита (пеший / всадник), габаритов, мостов, огня и зданий, плюс запасной статический проход при пробках из стоящих юнитов вдали от цели (с сохранением живого `admit` на первом шаге `cheb <= 1`, чтобы `7FA7` не уходил в цикл `Rebuild`). Включается в `RemakeOverlay._Process` и `Skirmish.TakeSurvival()`; в чистом порте и старых сохранениях выключено (`OriginalRouteSearch.cs` не изменялся).
+- Расширен [`scripts/SkirmishRoute.cs`](../scripts/SkirmishRoute.cs): добавлено поле `[ImageDefault] private List<Vector2I>? _tail` и флаг `Set(path, chain: true)`. При длине маршрута больше `PrefixSteps = 125` хвост хранится в `_tail`, и на 125-м шаге (`Advance` / `Dequeue`) следующий кусок на 125 шагов сразу укладывается в `OriginalRoutePool` без остановки, без утечки блока маршрута и без расхода `_rebuildBudget`.
+- Минимальные правки с пометкой `// G194`:
+  - [`scripts/Skirmish.cs`](../scripts/Skirmish.cs): вызов `SearchLongPath` в `SearchPath` при `LongRoutes && !off` и `actor.Route.Set(route, LongRoutes)` в `Plan`.
+  - [`scripts/SkirmishStepShadow.cs`](../scripts/SkirmishStepShadow.cs): `actor.Route.Set(_path, battle.LongRoutes)` в `0x802c`.
+  - [`scripts/SkirmishReplay.cs`](../scripts/SkirmishReplay.cs): ветка `case "LongRoutes": TakeLongRoutes(); break;`.
+  - [`scripts/SkirmishSurvival.cs`](../scripts/SkirmishSurvival.cs): вызов `TakeLongRoutes()` в `TakeSurvival()` и фильтрация клеток появления волны через `StaticReachable` при `LongRoutes` (исправляет появление всадников в глухих 3–13-клеточных лесных карманах у края карты 1, несвязных с замком игрока).
+  - [`remake/RemakeOverlay.cs`](../remake/RemakeOverlay.cs): вызов `TakeLongRoutes()`.
+  - [`tests/RemakeRoutesChecks.cs`](../tests/RemakeRoutesChecks.cs) и [`tests/TestRunner.cs`](../tests/TestRunner.cs): новый режим `remake-routes`.
+- Выбранные константы (`scripts/SkirmishLongRoutes.cs`, **выбрано Gemini, ждёт решения пользователя**):
+  - `LongDirectRange = 16` (клеток, порог прямой попытки `73F5` перед переходом на полнокартовый A*).
+- Замер «до и после» (карты 1, 3 и 6, по 500 связных пар для пешего `Ополченец` и всадника `Всадник`, по 125 пар на диапазон ≤ 30 / 31–60 / 61–100 / > 100 клеток; полная таблица — в [`docs/remake.md`](remake.md#дальние-пути)):
+  - **До (`73F5`, `LongRoutes = false`)**: из 3000 связных пар **7 (0,23 %)** без пути и **2835 (94,5 %)** только начало (на расстояниях > 30 клеток — **99,2–100 %** обрываются на окне ±16).
+  - **После (`LongRoutes = true`)**: из 3000 связных пар **0 (0,0 %)** без пути и **0 (0,0 %)** частичных во всех диапазонах на всех трёх картах.
+- Обновлён [`docs/remake.md`](remake.md) (раздел «Дальние пути» и режим `remake-routes`), сгенерированы и добавлены `.uid`-файлы (`scripts/SkirmishLongRoutes.cs.uid`, `tests/RemakeRoutesChecks.cs.uid`).
+Проверки:
+- `dotnet build` — 0 ошибок;
+- `remake-routes` — PASS (326 проверок: склейка 260-шагового маршрута через `Dequeue` и `Advance`, матрица 3000 связных пар на картах 1/3/6 ≤ 1 % отказов под `LongRoutes` и прежние ограничения без него, переход пешего через всю карту 1 к замку Ильи по одному приказу `Move`, сохранение/загрузка `WorldImage` и журнала, загрузка старого снимка `1101-map1-500.sav` с `LongRoutes == false`);
+- `simulation` — PASS (37 146), `remake` — PASS (238), `remake-ai` — PASS (25), `remake-comforts` — PASS (369), `remake-wilds` — PASS (34), `remake-peace` — PASS (17), `remake-nine` — PASS (36), `remake-march` — PASS (27), `remake-workers` — PASS (26), `remake-pools` — PASS (518), `remake-horde` — PASS (25), `remake-survival` — PASS (25);
+- Python-тесты и `docs_link_audit.py --check` — 0 ошибок.

@@ -13,7 +13,11 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     private Vector2I _head;
     /// <summary>The block of the pool this mirror stored its route in (8071 writes +28 = block · 2), or -1.</summary>
     private int _block = -1;
+    /// <summary>NOT the original (G194, LongRoutes): remaining waypoints past the first 125-step route block, loaded into the pool seamlessly on step 125 without pausing. Null in the port and pre-G194 images.</summary>
+    [ImageDefault] private List<Vector2I>? _tail;
     public int Count { get; private set; }
+    /// <summary>Total remaining steps across the current 125-step block and any queued tail chunks (G194).</summary>
+    public int TotalCount => Count + (_tail is { Count: > 1 } t ? t.Count - 1 : 0);
     /// <summary>All steps were read by 7FA7 and the cursor stands on the terminator: the route is still allocated until the next call of 7FA7 releases it (8120).</summary>
     public bool AtTerminator { get; private set; }
     public void Attach(OriginalRoutePool pool, byte[] record)
@@ -21,7 +25,7 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
         if (_pool != null) throw new InvalidOperationException("Route already attached");
         _pool = pool; _record = record; OriginalRoutePool.SetCursor(record, OriginalRoutePool.NoRoute);
     }
-    public bool Set(IReadOnlyList<Vector2I> path)
+    public bool Set(IReadOnlyList<Vector2I> path, bool chain = false)
     {
         Clear();
         if (path.Count < 2) return false;
@@ -35,12 +39,18 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
             directions[i] = (byte)direction;
         }
         if (!_pool.Allocate(_record, directions)) return false;
-        _head = path[0]; Count = count; _block = (int)(OriginalRoutePool.Cursor(_record) / 2) & ~(OriginalRoutePool.BlockBytes - 1); return true;
+        _head = path[0]; Count = count; _block = (int)(OriginalRoutePool.Cursor(_record) / 2) & ~(OriginalRoutePool.BlockBytes - 1);
+        if (chain && path.Count - 1 > PrefixSteps)
+        {   // G194: keep remaining cells starting at path[PrefixSteps] so Advance/Dequeue loads the next 125-step chunk without stopping
+            _tail = new List<Vector2I>(path.Count - PrefixSteps);
+            for (int i = PrefixSteps; i < path.Count; i++) _tail.Add(path[i]);
+        }
+        return true;
     }
     /// <summary>The ported walk (70B0, state default: Put(r, 28h, FFFFFFFFh)) can release the cursor of the record without the object knowing: a count with no cursor is stale and becomes an empty route.</summary>
     public int Live()
     {
-        if (Count > 0 && _pool != null && OriginalRoutePool.Cursor(_record) == OriginalRoutePool.NoRoute) { Count = 0; AtTerminator = false; }
+        if (Count > 0 && _pool != null && OriginalRoutePool.Cursor(_record) == OriginalRoutePool.NoRoute) { Count = 0; AtTerminator = false; _tail = null; }
         return Count;
     }
     public Vector2I Peek()
@@ -51,14 +61,22 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     public Vector2I Dequeue()
     {
         var next = Peek(); _pool!.Consume(_record); _head = next;
-        if (--Count == 0) _pool.Release(_record);
+        if (--Count == 0)
+        {
+            _pool.Release(_record);
+            if (_tail is { Count: > 1 } tail && tail[0] == next) { _tail = null; Set(tail, chain: true); }   // G194
+        }
         return next;
     }
     /// <summary>The step was read by the ported 7FA7, which moved the cursor of the record itself: the head moves, the route is released after the last step.</summary>
     public void Advance(Vector2I next)
     {
         _head = next;
-        if (--Count == 0) AtTerminator = true;
+        if (--Count == 0)
+        {
+            AtTerminator = true;
+            if (_tail is { Count: > 1 } tail && tail[0] == next) { _tail = null; Set(tail, chain: true); }   // G194
+        }
     }
     public void Clear()
     {
@@ -66,7 +84,7 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
         // with +28 = 0 (docs/record28-writers.md, G9). The mirror releases only the block it stored its route in; when +28 points elsewhere the route is forgotten and nothing is released
         // (20.12: a cursor 0 left by the swing released the block 0 of participant 0 while a militiaman of the player walked on it).
         if ((Count > 0 || AtTerminator) && OriginalRoutePool.Cursor(_record) is var cursor && cursor != OriginalRoutePool.NoRoute && cursor / 2 < (uint)_pool!.Bytes.Length && ((int)(cursor / 2) & ~(OriginalRoutePool.BlockBytes - 1)) == _block) _pool.Release(_record);
-        Count = 0; AtTerminator = false; _block = -1;
+        Count = 0; AtTerminator = false; _block = -1; _tail = null;
     }
     public IEnumerator<Vector2I> GetEnumerator()
     {

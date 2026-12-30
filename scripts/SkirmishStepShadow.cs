@@ -102,7 +102,7 @@ public sealed partial class Skirmish
                     }
                     break;
                 case 0x802c when Live:   // the route storage; 7FA7 starts again
-                    if (_path != null && actor.Route.Set(_path)) { Rebuilt = true; RouteEndRebuilds++; }   // a failed storage leaves AH = 1: the walk ends blocked
+                    if (_path != null && actor.Route.Set(_path, battle.LongRoutes)) { Rebuilt = true; RouteEndRebuilds++; }   // a failed storage leaves AH = 1: the walk ends blocked; G194
                     break;
                 default: Unsupported = true; UnsupportedCall = address; g.Zf = true; break;
             }
