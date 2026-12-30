@@ -198,7 +198,7 @@ public partial class OriginalMenus : Node2D
                 {
                     DrawTexture(Tex("button_blank.png"), SurvivalButton.Position); string survival = GameSession.Survival ? "Выживание: да" : "Выживание: нет";
                     _hudFont.Draw(this, new Vector2(SurvivalButton.GetCenter().X - _hudFont.Width(survival) / 2f, SurvivalButton.Position.Y + 7), survival);
-                    if (GameSession.Survival) { string[] lines = ["Выживание: волны орды идут на замок,", "каждая сильнее прошлой.", "Карту покинуть нельзя, счёт - волны."]; for (int i = 0; i < lines.Length; i++) _hudFont.Draw(this, new Vector2(250, 336 + 12 * i), lines[i]); }
+                    if (GameSession.Survival) { string[] lines = ["Выживание: волны орды идут на замок,", "каждая сильнее прошлой.", "Соседи спят, карту покинуть нельзя."]; for (int i = 0; i < lines.Length; i++) _hudFont.Draw(this, new Vector2(250, 336 + 12 * i), lines[i]); }
                 }
                 DrawTexture(Tex("button_blank.png"), TestButton.Position);
                 string test = GameSession.TestMode ? "Тест: да" : "Тест: нет";

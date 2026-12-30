@@ -23,6 +23,9 @@ public sealed partial class Skirmish
     /// <summary>The survival is on (the order «Survival» of the journal, given once at the start of a new game).</summary>
     [field: ImageDefault] public bool Survival { get; private set; }
     public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; }
+    /// <summary>The neighbours are off in the survival (the user, 30.12: «Выключить соседей»): no turn of their AI, no camps of the horde, so no war, no march and no demand of theirs.
+    /// Their men and buildings stay where they are; the waves are led by <see cref="LeadRaiders"/>.</summary>
+    private bool NeighbourAsleep(int slot) => Survival && slot != Rules.PlayerSlot && !IsFaunaSlot(slot);
     /// <summary>The number of the last wave (0 before the first).</summary>
     public int Wave => _wave;
     /// <summary>Seconds to the next wave.</summary>
@@ -82,16 +85,30 @@ public sealed partial class Skirmish
     }
     /// <summary>For the alerts: a wave has come, where it gathers.</summary>
     [ImageDefault] internal Action<int, Vector2I>? WaveCame;
-    /// <summary>The men of the waves who have no target go for the castle, or for the nearest building of the player when it has fallen.</summary>
+    /// <summary>How near the castle a man of a wave is sent on foot before he is told to attack it: the attack order of the brain gives up a target far away.</summary>
+    private const int RaidReach = 8;
+    /// <summary>The men of the waves who stand idle (no order in +14) walk to the castle (order 48h, as «Двигаться»), or the nearest building of the player when it has fallen, and attack it from near (order 50h, as «Атаковать»).
+    /// A man busy with an order of his own, a fight on the way included, is left to it.</summary>
     private void LeadRaiders()
     {
         if (_raiders == null) return; _raiders.RemoveAll(id => Find(id) is not { Alive: true });
         var homes = Actors.Where(a => a.Alive && a.Structure && !a.Removed && a.Team == 0 && a.ConstructionRemaining <= 0).ToList(); if (homes.Count == 0) return;
+        int k = 0;
         foreach (uint id in _raiders)
         {
-            if (Find(id) is not { } man || Find(BinaryPrimitives.ReadUInt32LittleEndian(man.Record.AsSpan(0x1c))) is { Alive: true } && (man.Record[0x14] & 0xf8) != 0) continue;
-            var aim = PlayerCastle is { Alive: true } castle ? castle : homes.OrderBy(a => Apart(a.Cell, man.Cell)).ThenBy(a => a.Id).First();
-            BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(0x1c), aim.Id); man.Record[0x14] = (byte)((man.Record[0x14] & 7) | 0x50);
+            if (Find(id) is not { } man || (man.Record[0x14] & 0xf8) != 0 || !BrainLed(man)) continue;
+            var aim = PlayerCastle is { Alive: true } castle && castle.Team == 0 ? castle : homes.OrderBy(a => Apart(a.Cell, man.Cell)).ThenBy(a => a.Id).First();
+            if (Apart(man.Cell, aim.Cell) <= RaidReach)
+            {
+                man.Goal = null; man.ResumeGoal = null; man.ReplanTimer = 0;
+                BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(0x1c), aim.Id); WriteOrder(man, 0x50);
+                continue;
+            }
+            var near = Enumerable.Range(0, 81).Select(n => aim.Cell + new Vector2I(n % 9 - 4, n / 9 - 4) * 1).Select(c => c + (c - aim.Cell)).Where(c => Inside(c) && CanStand(man, c))
+                .OrderBy(c => Mix((int)id, c.X * 256 + c.Y)).Take(1 + k++ % 5).LastOrDefault(new Vector2I(-1, -1));
+            if (near.X < 0) continue;
+            man.Target = 0; man.Goal = near; man.ResumeGoal = null; man.ReplanTimer = 0;
+            man.Record[0x22] = (byte)near.X; man.Record[0x23] = (byte)near.Y; WriteOrder(man, 0x48);
         }
     }
 }

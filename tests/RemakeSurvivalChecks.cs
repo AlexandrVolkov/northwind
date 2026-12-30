@@ -22,10 +22,10 @@ public partial class TestRunner
             Check(b.Diplomacy.AtWar(slot, b.Rules.PlayerSlot), "The horde is at war with the player");
             var castle = b.PlayerCastle; int far = Math.Min(b.Map.Width, b.Map.Height) / 3;
             Check(raiders.All(a => Math.Max(Math.Abs(a.Cell.X - castle.Cell.X), Math.Abs(a.Cell.Y - castle.Cell.Y)) >= far - 8), $"They come from afar ({string.Join(" ", raiders.Select(a => a.Cell))}, castle {castle.Cell})");
-            Check(raiders.All(a => BitConverter.ToUInt32(a.Record, 0x1c) != 0), "and go for the castle");
             double near = raiders.Min(a => (a.Position - castle.Position).Length()); Steps(b, 600);
             double later = b.Actors.Where(a => raiders.Contains(a) && a.Alive).Select(a => (double)(a.Position - castle.Position).Length()).DefaultIfEmpty(0).Min();
             Check(later < near, $"They march on the castle ({near:0} -> {later:0})");
+            Check(raiders.Where(a => a.Alive).All(a => Math.Max(Math.Abs(a.Record[0x22] - castle.Cell.X), Math.Abs(a.Record[0x23] - castle.Cell.Y)) <= 10), $"and are sent to the castle ({string.Join(" ", raiders.Select(a => $"{a.Record[0x22]},{a.Record[0x23]}"))})");
             Check(Math.Abs(b.NextWaveIn - (Skirmish.WaveGap - 600 / b.Rules.TicksPerSecond)) < 2, $"The next wave in {Skirmish.WaveGap} s ({b.NextWaveIn:0})");
             foreach (var a in b.Actors.Where(a => a.Alive && raiders.Contains(a)).ToList()) { a.Health = 0; a.Record[0x19] = 0; }
             Check(b.RaidersAlive == 0 && b.WavesHeld == 1, $"All slain: one wave held ({b.WavesHeld})");
@@ -38,6 +38,26 @@ public partial class TestRunner
             Check(c.Wave == 1 && kept is { Survival: true } && kept.Wave == 1 && kept.RaidersAlive == c.RaidersAlive && kept.UpdatesRun == c.UpdatesRun && Math.Abs(c.Elapsed - Skirmish.SurvivalFirstWave) < 5,
                 $"The first wave comes by itself at {Skirmish.SurvivalFirstWave} s, and the save keeps it (wave {kept?.Wave}, men {kept?.RaidersAlive}/{c.RaidersAlive}, at {c.Elapsed:0} s)");
             kept?.Dispose();
+            using (var e = StrongBattle(1, 1))
+            {
+                e.TakeSurvival(); e.TakeHostile(); var others = Enumerable.Range(0, e.Diplomacy.Count).Where(s => s != e.Rules.PlayerSlot && s is not (6 or 7) && e.Actors.Any(a => a.Alive && a.Record[3] == s)).ToList();
+                foreach (int s in others) e.AgePeaceForTest(s, 100000);
+                var built = others.ToDictionary(s => s, s => e.Actors.Count(a => a.Record[3] == s && a.Structure)); Steps(e, 3000);
+                Check(others.Count > 0 && others.All(s => !e.Diplomacy.AtWar(s, e.Rules.PlayerSlot) && e.Demand(s) == null), $"The neighbours are off: no war, no demand ({string.Join(" ", others.Select(s => $"{s}:{e.Diplomacy.Relations[s, e.Rules.PlayerSlot]}"))})");
+                Check(others.All(s => e.Actors.Count(a => a.Record[3] == s && a.Structure) == built[s]), $"and they build nothing ({string.Join(" ", others.Select(s => $"{s}:{built[s]}->{e.Actors.Count(a => a.Record[3] == s && a.Structure)}"))})");
+            }
+            using (var e = StrongBattle(1, 1))
+            {
+                e.TakeHostile(); var others = Enumerable.Range(0, e.Diplomacy.Count).Where(s => s != e.Rules.PlayerSlot && s is not (6 or 7) && e.Actors.Any(a => a.Alive && a.Record[3] == s)).ToList();
+                foreach (int s in others) e.AgePeaceForTest(s, 100000); var built = others.ToDictionary(s => s, s => e.Actors.Count(a => a.Record[3] == s && a.Structure)); Steps(e, 3000);
+                Check(others.Any(s => e.Diplomacy.AtWar(s, e.Rules.PlayerSlot) || e.Actors.Count(a => a.Record[3] == s && a.Structure) != built[s]), "Without the survival the same neighbours build or make war");
+            }
+            using (var f = StrongBattle(1, 1))
+            {
+                f.TakeSurvival(); int had = f.Actors.Count; f.CallWaveForTest(); Steps(f, 2); var men = f.Actors.Skip(had).ToList(); var home = f.PlayerCastle; int nearest = int.MaxValue; bool struck = false;
+                for (int k = 0; k < 60 && !struck; k++) { Steps(f, 100); foreach (var m in men.Where(m => m.Alive)) { nearest = Math.Min(nearest, Math.Max(Math.Abs(m.Cell.X - home.Cell.X), Math.Abs(m.Cell.Y - home.Cell.Y))); struck |= BitConverter.ToUInt32(m.Record, 0x1c) == home.Id && (m.Record[0x14] & 0xf8) == 0x50; } }
+                Check(struck || nearest <= 8, $"The wave comes up to the castle (nearest {nearest} cells, alive {men.Count(m => m.Alive)}, castle {home.Health}/{home.MaxHealth})");
+            }
             using var d = StrongBattle(1, 1); d.Rules.TestMode = false; d.TakeSurvival();
             Check(d.Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок"), "The player has his castle on the first map");
             d.CallWaveForTest(); Steps(d, 4); Steps(d, 40); Check(d.Outcome == "", $"A wave alone is no defeat ({d.Outcome})");
