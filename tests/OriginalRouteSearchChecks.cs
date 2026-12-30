@@ -1,3 +1,4 @@
+using System.IO;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Northwind;
@@ -6,6 +7,12 @@ public partial class TestRunner
 {
     private void OriginalRouteSearchChecks()
     {
+        {   // docs/route-failure.md (C155): the start is forbidden, only (2,2) is free, the target (1,4): 75A5 loops for ever. The core stops at its guard; SearchPath takes it as «no way».
+            static bool Free(byte x, byte y, byte d) => x == 2 && y == 2;
+            bool threw = false; try { new OriginalRouteSearch().Find(5, 5, 1, 1, new(2, 1), new(1, 4), (x, y, d) => Free(x, y, d)); } catch (InvalidDataException) { threw = true; }
+            int loops = Skirmish.SearchLoops; var safe = Skirmish.SafeFind(new OriginalRouteSearch(), 5, 5, 1, 1, new(2, 1), new(1, 4), (x, y, d) => Free(x, y, d));
+            Check(threw && !safe.Found && safe.Directions.Length == 0 && Skirmish.SearchLoops == loops + 1, "The endless contour of a walker on a forbidden cell is no way, not a stopped game");
+        }
         OriginalPixelDispatchChecks();
         RoutePreparationChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/route-search.json"); var root = doc.RootElement;
