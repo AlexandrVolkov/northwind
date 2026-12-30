@@ -26,10 +26,12 @@ public partial class TestRunner
         b.TakeEvenTax();
         b.TakeCrowds();
         b.TakeMillDetours();
-        // C160: current overlay defaults from main #1149; frozen #1141 collectors use their own immutable copy.
+        // C160: current overlay defaults; frozen #1141 collectors use their own immutable copy.
         b.TakeFeasts(); b.TakeTreaties(); b.TakeUnevenWaves(); b.TakePacks(); b.SetNoPeeking(true); b.TakeMarchAlerts(); b.TakeWorkerPanel();
         if (b.Rules.AiLevel > 0) { b.TakeOpenDoors(); b.TakeWarySites(); b.TakeTopAi(); b.TakeWideSites(); }
         b.SetAbsence(AbsenceOrder.AsOriginal);
         if (b.Rules.Grades) b.SetAutoGrades(true);
+        // C167/C160: same campaign-only activation as RemakeOverlay.TickLegends, without UI notices.
+        if (b.Map.MapNumber == 1 && !b.Survival) b.TryTakeLegends();
     }
 }

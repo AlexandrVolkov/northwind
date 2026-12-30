@@ -26,6 +26,7 @@ public partial class TestRunner
                 ApplyRemakeWorldPolicyForHostility(b, hostile);
                 b.SeedForTest(unchecked((byte)(seed * 17)), unchecked((byte)(seed * 43)));
                 Check(b.Hostile == hostile && b.LongPeace && b.TopAi, "C160 policy control");
+                Check(b.Map.MapNumber != 1 || b.Survival || b.Legends, "C160 current campaign encounter policy");
                 Check(b.HasPlayer && b.Hero.Standing, "C160 real player or campaign arrival");
                 if (world.Route.Count == 1) Check(b.PlayerCastle.Standing, "C160 real starting settlement");
                 var slots = b.AiSlots.Where(s => s != owner && s >= 0 && s < b.ParticipantCount).Distinct().ToArray();
@@ -43,6 +44,9 @@ public partial class TestRunner
                     return held;
                 };
                 trace.Emit("start", new { rate = rules.TicksPerSecond, map_level = rules.AiLevel, top_ai = b.TopAi, long_peace = b.LongPeace, peace = b.PeaceTime, slots,
+                    horde_forge = b.HordeForge, legends = b.Legends,
+                    legend_sites = b.LocalLegends.Select(s => new { key = s.Key, born = s.Actor != null, alive = s.Actor?.Alive, health = s.Actor?.Health,
+                        cell = s.Actor is { } a ? new[] { a.Cell.X, a.Cell.Y } : null }).ToArray(),
                     owner, route = world.Route, arrival_clock = b.ArrivalClock, arrival_steps = world.Route.Count > 1 ? 5 : 0,
                     campaign_world_time = b.Clock.Time, castle_present = b.PlayerCastle.Alive,
                     detached_partition = "wave: Hunting==0; hunt: Hunting!=0",

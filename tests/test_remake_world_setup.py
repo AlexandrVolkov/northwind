@@ -14,8 +14,14 @@ class RemakeWorldSetupTests(unittest.TestCase):
             "TickOrders();", 1
         )[0]
         expected = {"SetCheats"} | set(re.findall(r"game\.Battle\.(\w+)\(", policy))
+        # C167 puts campaign-only activation in a partial, outside the older inline policy.
+        legends = (ROOT / "remake/Legends.cs").read_text()
+        self.assertIn("TickLegends();", overlay)
+        self.assertIn("battle.Map.MapNumber != 1 || battle.Survival", legends)
+        expected |= set(re.findall(r"battle\.(\w+)\(", legends))
         helper = (ROOT / "tests/RemakeWorldSetup.cs").read_text()
         self.assertEqual(set(re.findall(r"b\.(\w+)\(", helper)), expected)
+        self.assertIn("if (b.Map.MapNumber == 1 && !b.Survival) b.TryTakeLegends();", helper)
         literals = dict(re.findall(r"game\.Battle\.(\w+)\((true|false)?\)", policy))
         copied = dict(re.findall(r"b\.(\w+)\((true|false)?\)", helper))
         self.assertEqual({name: copied.get(name) for name in literals}, literals)

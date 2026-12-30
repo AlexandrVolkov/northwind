@@ -1,0 +1,338 @@
+{
+  "task": "C160",
+  "slice": "current campaign-policy parity and bounded35-minute control pair",
+  "date_utc": "2026-12-30",
+  "basis": "e7d6f7e5 / main #1156",
+  "cohort": "c039191570a760945da0657f",
+  "assembly_sha256": "ad0a013482f7533df3dc2d37738b4ab6cd1598050a76bc5e15666985237636de",
+  "data_sha256": "de56e10379df4000d488563291e91402b78d21448bc663ab7db6eaa0b65a8727",
+  "launch_revision": "e7d6f7e5fa6c81eaddf583aca37c71f118cb60e5",
+  "source_sha256": {
+    "tests/RemakeWorldSetup.cs": "9130db775212fa1338d9403cbab24ae27d7941f554e5ff2c7c1b6b6a75d9d42a",
+    "tests/RemakeHostileWorldChecks.cs": "9be5a8e201831561a26834f12ffadf5a64f837ff48b34a8b48b9de097b69e39b",
+    "tests/test_remake_world_setup.py": "175fa19e6a2d6215994994871c846f843b6d0e20f254ce69fd62388a5daef032"
+  },
+  "production_changes": false,
+  "configuration": {
+    "map": 1,
+    "seed": 1,
+    "profile": 0,
+    "meet_seconds": 120,
+    "duration_seconds": 2100,
+    "policies": [
+      true,
+      false
+    ],
+    "long_peace_retained": true,
+    "other_numeric_rules_changed": false
+  },
+  "initial_policy": [
+    {
+      "rate": 18.2065,
+      "map_level": 1,
+      "top_ai": true,
+      "long_peace": true,
+      "peace": 1800,
+      "slots": [
+        3,
+        4
+      ],
+      "horde_forge": true,
+      "legends": true,
+      "legend_sites": [
+        {
+          "key": "polevik",
+          "born": true,
+          "alive": true,
+          "health": 300,
+          "cell": [
+            16,
+            64
+          ]
+        },
+        {
+          "key": "svyatogor",
+          "born": true,
+          "alive": true,
+          "health": 300,
+          "cell": [
+            65,
+            11
+          ]
+        },
+        {
+          "key": "leshy",
+          "born": true,
+          "alive": true,
+          "health": 300,
+          "cell": [
+            113,
+            16
+          ]
+        }
+      ],
+      "owner": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present": true,
+      "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+      "plan_scope": "player-directed plans1..3 and military5/7; changes and removals",
+      "observation": "post-update and diplomacy-filter boundaries; transient creation+cancel inside one native turn can be missed"
+    },
+    {
+      "rate": 18.2065,
+      "map_level": 1,
+      "top_ai": true,
+      "long_peace": true,
+      "peace": 1800,
+      "slots": [
+        3,
+        4
+      ],
+      "horde_forge": true,
+      "legends": true,
+      "legend_sites": [
+        {
+          "key": "polevik",
+          "born": true,
+          "alive": true,
+          "health": 300,
+          "cell": [
+            16,
+            64
+          ]
+        },
+        {
+          "key": "svyatogor",
+          "born": true,
+          "alive": true,
+          "health": 300,
+          "cell": [
+            65,
+            11
+          ]
+        },
+        {
+          "key": "leshy",
+          "born": true,
+          "alive": true,
+          "health": 300,
+          "cell": [
+            113,
+            16
+          ]
+        }
+      ],
+      "owner": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present": true,
+      "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+      "plan_scope": "player-directed plans1..3 and military5/7; changes and removals",
+      "observation": "post-update and diplomacy-filter boundaries; transient creation+cancel inside one native turn can be missed"
+    }
+  ],
+  "rows": [
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": true,
+      "meet": 120,
+      "seconds": 2100,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 38234,
+      "elapsed": 2100.0192239042763,
+      "duration": 2100.0192239042763,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": true,
+      "outcome": "",
+      "castle_first_observed_hp_loss": null,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 493,
+          "wave_observations": 2,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 2100.0192239042763,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 1282,
+          "wave_observations": 15,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 2100.0192239042763,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": [
+        {
+          "kind": "war-not-observed-by-end",
+          "slot": 3
+        },
+        {
+          "kind": "war-not-observed-by-end",
+          "slot": 4
+        }
+      ]
+    },
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": false,
+      "meet": 120,
+      "seconds": 2100,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 38234,
+      "elapsed": 2100.0192239042763,
+      "duration": 2100.0192239042763,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": true,
+      "outcome": "",
+      "castle_first_observed_hp_loss": null,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 493,
+          "wave_observations": 2,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 2100.0192239042763,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 1282,
+          "wave_observations": 15,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 2100.0192239042763,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": []
+    }
+  ],
+  "raw_logs": [
+    {
+      "name": "1-1-0-1-2100-meet120.log.gz",
+      "sha256": "84cca5f7b445408f94c31ad665d28e045b48ed41136841beab727781d7f406b5"
+    },
+    {
+      "name": "1-1-0-0-2100-meet120.log.gz",
+      "sha256": "d1e305c388cbaba533167a2f3d526ce1ff7fb7d02a0e7987cb94c959e78a7c45"
+    }
+  ],
+  "validation": {
+    "build_errors": 0,
+    "build_warnings": 666,
+    "build_log_sha256": "33d2d444f5cfa60a4e10cd72477b1e21f67e19a4c5197ba46b6e46add7b728bc",
+    "simulation_checks": 37147,
+    "simulation_log_sha256": "e0587c410783f9b5482f6ac2053a6e6db7620bce4adf20962158e32bcbabe066",
+    "targeted_python_checks": 20,
+    "targeted_python_log_sha256": "06bd2ea7b1d466b0346433160b17713d941dea43f2f10c6503125df53633b789",
+    "policy_completeness_test": "updated to follow actual TickLegends partial and assert campaign/Survival scope, preserving set-equality protection",
+    "policy_test_log_sha256": "c346f1228fe88f4ab3cb336ffa610dc3a34ec7c7bb7d05df7a1c222f2d928881",
+    "python_tests": 856,
+    "python_skipped": 253,
+    "python_failures": 1,
+    "python_failure": "known owner-maintained G77 freshness",
+    "python_log_sha256": "856f5cf9095c99352e54f0237cdbafcf31376788767d43aaca98da51139c092a"
+  },
+  "limitations": [
+    "one bounded pair, not ten pairs and not90-minute matrix",
+    "war not observed by end is a censored observation, not proof of no eventual attack",
+    "post-update and diplomacy-filter traces do not prove absence of intra-turn transient plans",
+    "no native decision-boundary observer added to protected production code",
+    "frozen1141 files/queues/results preserved and not mixed with this cohort"
+  ],
+  "automation_10_min": "paused"
+}
