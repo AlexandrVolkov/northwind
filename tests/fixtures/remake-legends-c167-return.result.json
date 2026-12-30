@@ -1,0 +1,179 @@
+{
+  "task": "C167",
+  "slice": "return boundaries and main survival integration",
+  "date_utc": "2026-12-30",
+  "basis": "e99b82d6 merge, main 0882cfc4 (#1155)",
+  "godot": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "dotnet_runtime": "10.0.15",
+  "assembly_sha256": "7b410fa28df541ad2bd3dc75e256a80bd1d97111ee0bf34a038c995eae33d707",
+  "production_changes_after_merge": false,
+  "build": {
+    "errors": 0,
+    "warnings": 666,
+    "log_sha256": "e766d7350dbd0f27edcb47f8aa8b45ee8654ec69d25fc324b1daaf64dbe51cb4"
+  },
+  "checks": {
+    "remake": {
+      "status": "PASS",
+      "checks": 238,
+      "log_sha256": "629031ae2ce5fe772b29d5c7cb507ba418c15cbc8583d53bc49aaa79dc6fc7cb"
+    },
+    "simulation": {
+      "status": "PASS",
+      "checks": 37146,
+      "log_sha256": "8e140fe18fa0c8d4542cbd1c6e1cdbdadeab52b80132265c396076e5ca98340c"
+    },
+    "remake-ai": {
+      "status": "PASS",
+      "checks": 25,
+      "log_sha256": "777423b2fe96859e498b166c54a6183d7274724e9bfd3a0303cd9c00f676dbaa"
+    },
+    "remake-comforts": {
+      "status": "PASS",
+      "checks": 369,
+      "log_sha256": "83a6a132dfd12f4be59b9f3dfe323365eff30e64146f4312cecf1b5ccd70f1b7"
+    },
+    "remake-wilds": {
+      "status": "PASS",
+      "checks": 34,
+      "log_sha256": "a5c608ad9ec40987be504d7c90a5a4244004e017d8a41a756178707f5dd9956c"
+    },
+    "remake-legend-spawn": {
+      "status": "PASS",
+      "checks": 52,
+      "log_sha256": "098437d95e000708b8bac70f4a6416a963d49ddcbab7b7a7a47b692e837479ba"
+    },
+    "remake-legend-hits": {
+      "status": "PASS",
+      "checks": 19,
+      "log_sha256": "b4eaafc4cbcd07bd2ddf3784695be605e13f3f6e027298203ac61fbd517d179e"
+    },
+    "remake-legend-health": {
+      "status": "PASS",
+      "checks": 98323,
+      "log_sha256": "9342b44236e680693e45e05caee7271e7ded7ae6787d619d7fc24c9f97b2df67"
+    },
+    "remake-legend-sites": {
+      "status": "PASS",
+      "checks": 1322,
+      "log_sha256": "884f0f8adc29a48f615e84040d8d54f0b40823f5a7430c3179c8ed42dbbadbb3"
+    },
+    "original-combat": {
+      "status": "PASS",
+      "checks": 768,
+      "log_sha256": "b078c8fab52684dcb02875b52f11741d1789765c93e6a642512c2bbae0fb4eb0"
+    },
+    "remake-legend-territory": {
+      "status": "PASS",
+      "checks": 53,
+      "log_sha256": "b8aa64f03f6a84547c2cefc5046c38808a88c2acc96594f6efe37984fa0d801c"
+    },
+    "remake-legend-return": {
+      "status": "PASS",
+      "checks": 28,
+      "log_sha256": "665e4ec900447257b68afe34ab6fd107443960c3cc8cf3a74a3a1c98ab90d55e"
+    },
+    "remake-survival": {
+      "status": "PASS",
+      "checks": 24,
+      "log_sha256": "0dec6e332f60d32186895cbd3da47591b28eb7fc57e39aa94eee4a0017b8a1f0"
+    },
+    "scene": {
+      "status": "PASS",
+      "checks": 127,
+      "log_sha256": "09817d45c040f6681879ffce5343df2083f948800e84c84b5a0c9fda75c62418"
+    }
+  },
+  "return_variants": [
+    {
+      "legend": "polevik",
+      "from": [
+        16,
+        80
+      ],
+      "to": [
+        15,
+        67
+      ],
+      "grace_updates": 56,
+      "return_updates": 278,
+      "hp": 300
+    },
+    {
+      "legend": "svyatogor",
+      "from": [
+        49,
+        11
+      ],
+      "to": [
+        61,
+        10
+      ],
+      "grace_updates": 56,
+      "return_updates": 400,
+      "hp": 300
+    },
+    {
+      "legend": "leshy",
+      "from": [
+        117,
+        0
+      ],
+      "to": [
+        113,
+        13
+      ],
+      "grace_updates": 56,
+      "return_updates": 335,
+      "hp": 300
+    }
+  ],
+  "controls": {
+    "wound": "real melee resolver, then controlled 200HP counter and relocation",
+    "far_point": "connected cardinal BFS using directional StepAdmission, original record coordinates restored before real relocation",
+    "other_actors": "attack layer DAT[74] cleared",
+    "home": "occupied by a passive 600HP player unit",
+    "close_return": {
+      "from": [
+        21,
+        64
+      ],
+      "to": [
+        19,
+        63
+      ],
+      "updates": 19,
+      "hp": 190
+    },
+    "new_hit_while_returning": "actual new source recorded, next turn cancels return/healing and chooses it",
+    "interrupted_return_image": "whole-world exact equality after one actual update"
+  },
+  "python": {
+    "tests": 855,
+    "skipped": 253,
+    "failures": 1,
+    "failure": "known G77 freshness after source insertions; owner files preserved",
+    "log_sha256": "6993ae2087620152d058b643b73ed3e11965fff4a4b788bc04ef25e68f4b3933"
+  },
+  "development_failures": [
+    {
+      "log_sha256": "f2b2a38333c7f5fa863d0ea33bd872f4bff126a08c7401dcd2c60060d5638da8",
+      "reason": "Four arbitrary far points did not provide an admitted start for Leshy"
+    },
+    {
+      "log_sha256": "ee550618e88c9ced5af3ea5fbbf104f89310876b37c4a7f8b804ba251b939fb2",
+      "reason": "Bounded native SearchPath is not a full connectivity oracle and rejected the selected distant inputs"
+    }
+  ],
+  "uid_editor_log_sha256": "14c281df8c9b9a54ae5d3bff9a3c311f3d391af670c73a4cf73e299681fce069",
+  "overlay_automatically_enables_legends": false,
+  "remaining": [
+    "AI construction reservation including previously queued builds",
+    "strategic expedition eligibility proof",
+    "roads",
+    "neutral UI and graceful occupied-owner handling",
+    "real kill and map round trip persistence",
+    "complete remake-legends mode, graphics and guide"
+  ],
+  "automation_10_min": "paused"
+}

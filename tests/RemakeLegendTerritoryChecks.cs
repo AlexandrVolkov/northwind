@@ -98,7 +98,7 @@ public partial class TestRunner
             HordeSteps(b, 1);
             if (site.Returning && returnAt < 0)
             {
-                returnAt = n; // A checkpoint must not inject an unjournaled pool rebuild into the live continuation.
+                returnAt = n; // A checkpoint must not inject an unjournaled shadow-pool synchronization into the live continuation.
                 returnImage = WorldImage.Read(WorldImage.Write(b), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), b.Rules)!;
                 Check(WorldImage.Differ(b, returnImage) == "", "A mid-return image preserves the pending restoration of wide health");
             }
