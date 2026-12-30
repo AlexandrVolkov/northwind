@@ -21,7 +21,9 @@ public sealed partial class Skirmish
     [ImageDefault] private long _raiderLook;
     /// <summary>The survival is on (the order «Survival» of the journal, given once at the start of a new game).</summary>
     [field: ImageDefault] public bool Survival { get; private set; }
-    public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; }
+    public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; LendRoutes(); }
+    /// <summary>One owner has 128 blocks of routes in the pool of the original: more of his men than that cannot walk at once. The men of the waves borrow the blocks of the owners past the participants.</summary>
+    private void LendRoutes() { _routes.SpillOwner = Survival ? RaiderSlot : -1; _routes.SpillFrom = SkirmishObjectPool.Owners; }
     /// <summary>The neighbours are off in the survival (the user, 30.12: «Выключить соседей»): no turn of their AI, no camps of the horde, so no war, no march and no demand of theirs.
     /// Their men and buildings stay where they are; the waves are led by <see cref="LeadRaiders"/>.</summary>
     private bool NeighbourAsleep(int slot) => Survival && slot != Rules.PlayerSlot && !IsFaunaSlot(slot);
@@ -38,6 +40,7 @@ public sealed partial class Skirmish
 
     private void StepSurvival()
     {
+        if (Survival && _routes.SpillOwner != RaiderSlot) LendRoutes();
         if (!Survival || Outcome != "" || !HasPlayer || RaiderSlot < 0 || RaiderSlot >= Diplomacy.Count) return;
         if (_nextWave == 0) _nextWave = SurvivalFirstWave;
         if (_wave > 0 && !NoDefeat && !Rules.TestMode && !Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок")) { Outcome = $"Поражение — замок пал. Отбито волн: {WavesHeld}"; return; }
@@ -67,17 +70,24 @@ public sealed partial class Skirmish
         var kinds = WaveKinds.Where(k => wave >= k.From).Select(k => k.Template).ToArray(); int size = WaveSize(wave); _raiders ??= [];
         var probe = Hero.Alive ? Hero : Actors.FirstOrDefault(a => a.Alive && !a.Structure) ?? PlayerCastle;
         if (WaveGate(wave, probe) is not { } gate) return;
-        var free = new List<Vector2I>();
-        for (int ring = 0; ring <= 14 && free.Count < size; ring++)
-            for (int dy = -ring; dy <= ring && free.Count < size; dy++)
-                for (int dx = -ring; dx <= ring && free.Count < size; dx++)
-                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == ring && gate + new Vector2I(dx, dy) is var c && Inside(c) && CanStand(probe, c) && Empty(c)) free.Add(c);
-        for (int k = 0; k < free.Count; k++)
+        var free = new List<Vector2I>(); int room = 3 * size;
+        // Every other cell (a chessboard): a crowd packed close at the edge of the map could not find a way out of itself.
+        for (int ring = 0; ring <= 30 && free.Count < room; ring++)
+            for (int dy = -ring; dy <= ring && free.Count < room; dy++)
+                for (int dx = -ring; dx <= ring && free.Count < room; dx++)
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == ring && gate + new Vector2I(dx, dy) is var c && Inside(c) && ((c.X + c.Y) & 1) == ((gate.X + gate.Y) & 1) && CanStand(probe, c) && Empty(c)) free.Add(c);
+        var taken = new bool[free.Count]; int placed = 0;
+        for (int k = 0; placed < size && k < 2 * size; k++)
         {
-            int template = kinds[(int)(Mix(wave, k) % (uint)kinds.Length)];
-            var man = NewEconomyActor(template, free[k], false, true, TeamOfSlot(slot), HordeFile, slot); if (man.PoolRecord < 0) break;
+            int template = kinds[(int)(Mix(wave, k) % (uint)kinds.Length)]; if (free.Count == 0) break;
+            var man = NewEconomyActor(template, free[0], false, true, TeamOfSlot(slot), HordeFile, slot); if (man.PoolRecord < 0) break;   // the 64 KB of objects of the owner are full
+            // Each kind on its own ground: a horseman may not stand in a forest, where the leader can.
+            int at = Enumerable.Range(0, free.Count).FirstOrDefault(n => !taken[n] && CanStand(man, free[n]), -1);
+            if (at < 0) { DetachFromPool(man); continue; }
+            taken[at] = true; placed++; var cell = free[at]; uint x = (uint)(cell.X * 32 + 16), y = (uint)(cell.Y * 32 + 16);
+            BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(8), y); man.Source.RawX = x; man.Source.RawY = y;
             Face(man, (byte)(Mix(k, wave) & 7)); man.Route.Attach(_routes, man.Record); Actors.Add(man); _chainChanged = true;
-            Occupancy.WriteFootprint(man.Parameters[3], man.Parameters[4], man.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(man.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(man.Record.AsSpan(8)), man.Id);
+            Occupancy.WriteFootprint(man.Parameters[3], man.Parameters[4], man.Record[0x0d], x, y, man.Id);
             _raiders.Add(man.Id); _raidersSent++;
         }
         WaveCame?.Invoke(wave, gate); LeadRaiders();
