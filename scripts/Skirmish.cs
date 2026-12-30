@@ -1273,7 +1273,7 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
-        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); WatchMills(); WatchMarches(); StepPacks(); Prof("pass", () => WalkPool(dt));   // G190
+        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); StepSurvival(); WatchMills(); WatchMarches(); StepPacks(); Prof("pass", () => WalkPool(dt));   // G190
         if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }

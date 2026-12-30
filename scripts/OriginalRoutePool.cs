@@ -32,6 +32,18 @@ public sealed class OriginalRoutePool
         int terminal = -1;
         for (int i = 0; i < directions.Length; i++) if ((directions[i] & 8) != 0) { terminal = i; break; }
         if (terminal < 0) throw new ArgumentException("Route needs a terminator");
+        if (Fill(record, directions, start)) return true;
+        // NOT the original: the survival of the remake (docs/remake.md) has more men of one owner than its 128 blocks; they borrow the areas of the owners nobody plays.
+        if (SpillOwner >= 0 && record[3] == SpillOwner) for (int owner = SpillFrom; owner * OwnerBytes < _bytes.Length; owner++) if (Fill(record, directions, owner * OwnerBytes)) return true;
+        return false;
+    }
+    /// <summary>The owner whose routes may also take the areas of the owners <see cref="SpillFrom"/> and later; -1 in the port.</summary>
+    public int SpillOwner { get => _spill - 1; set => _spill = value + 1; }
+    public int SpillFrom { get => _spillFrom == 0 ? 24 : _spillFrom; set => _spillFrom = value; }
+    /// <summary>No image holds them: the survival sets them again at its next step (0 is off).</summary>
+    [ImageSkip] private int _spill, _spillFrom;
+    private bool Fill(Span<byte> record, ReadOnlySpan<byte> directions, int start)
+    {
         for (int block = start; block < start + OwnerBytes; block += BlockBytes)
         {
             if (_bytes[block] != 255) continue;

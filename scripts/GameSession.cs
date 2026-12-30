@@ -16,6 +16,8 @@ public static class GameSession
     public static byte[]? VictoryTotals { get; set; }
     /// <summary>The test mode chosen for the new game (not the original, asked for by the user 20.12, docs/test-mode.md): <see cref="SkirmishRules.TestMode"/>, every map open.</summary>
     public static bool TestMode { get; set; }
+    /// <summary>NOT the original: the new game is the survival of the remake (<see cref="Skirmish.Survival"/>).</summary>
+    public static bool Survival { get; set; }
     /// <summary>The map the test game starts on (the leader is brought there from the first map through the record of the transfer).</summary>
     public static int StartMap { get; set; } = 1;
     /// <summary>The mission scene starts a new game (the files of the campaign and the autosave of the slot are cleared).</summary>

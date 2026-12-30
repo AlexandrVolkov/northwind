@@ -68,6 +68,7 @@ public partial class TestRunner : Node
                 case "remake-legend-hits": RemakeLegendHitChecks(); break; // C167
                 case "remake-legend-territory": RemakeLegendTerritoryChecks(); break; // C167
                 case "remake-nine": RemakeNineChecks(); break;
+                case "remake-survival": RemakeSurvivalChecks(); break;
                 case "remake-march": await RemakeMarchWarnChecks(); break;   // G190
                 case "remake-workers": await RemakeWorkersChecks(); break;   // G191
                 case "remake-statistics": RemakeStatisticsChecks(); break;

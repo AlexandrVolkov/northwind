@@ -105,8 +105,9 @@ public partial class SkirmishMain : Node2D
             if (ExtraFrames != null) foreach (var frame in ExtraFrames(framesData.Frames)) _frames.TryAdd((frame.TemplateFile, frame.TemplateIndex, frame.Frame), frame);
             foreach (int table in framesData.TeamTables) _teamSheets[table] = GD.Load<Texture2D>($"res://assets/imported/battle_frames_team_{table:00}.png");
             Restart(); _ready = true;
+            if (GameSession.NewGame && GameSession.Survival && GameSession.LoadPath == null) Battle.TakeSurvival();   // NOT the original: the order of the journal keeps the survival in the saves
             if (GameSession.LoadPath is { } load) LoadGame(load);
-            else if (GameSession.NewGame && GameSession.TestMode) { if (GameSession.StartMap == MapAssets.Current || !TravelTo(GameSession.StartMap)) AutoSave(); }
+            else if (GameSession.NewGame && GameSession.TestMode && !Battle.Survival) { if (GameSession.StartMap == MapAssets.Current || !TravelTo(GameSession.StartMap)) AutoSave(); }
             else if (GameSession.NewGame) Checkpoint();
             GameSession.NewGame = false; GameSession.LoadPath = null;
         }
@@ -143,6 +144,7 @@ public partial class SkirmishMain : Node2D
     }
     public bool CheckBorderCrossing()
     {
+        if (Battle.Survival) return false;   // NOT the original: the survival is played on one map
         if (Battle.TakeLeaderSent() is var (tx, ty) && CurrentPlace() is { } left) return Travel(CampaignEpisode.Load().MapAt(tx, ty), tx, ty, 0, 0, (left.X, left.Y), true);
         if (!Battle.HasPlayer || !Battle.Hero.Alive || Battle.Outcome != "") return false;
         var episode = CampaignEpisode.Load(); var here = CurrentPlace(); if (here == null) return false;

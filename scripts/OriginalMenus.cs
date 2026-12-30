@@ -17,6 +17,9 @@ public partial class OriginalMenus : Node2D
     public static readonly Rect2 CampaignStart = new(0, 0, 90, 25), CampaignExit = new(0, 30, 90, 25);
     /// <summary>Port addition (the test mode the user asked for, docs/test-mode.md): the switch of the test mode and the start map on the campaign screen.</summary>
     public static readonly Rect2 TestButton = new(504, 410, 128, 28), MapButton = new(504, 444, 128, 28);
+    /// <summary>NOT the original: the survival of the remake (docs/remake.md, «Выживание волнами»), shown only when a game built on the port adds its rules.</summary>
+    public static readonly Rect2 SurvivalButton = new(504, 376, 128, 28);
+    private static bool SurvivalOffered => SkirmishMain.ExtraRules != null;
     /// <summary>Port addition: the right half of a row of the chest loads the save of the slot (its autosave or F5 save, the newer one).</summary>
     public static Rect2 LoadArea(int k) => new(320, 175 + 25 * k, 166, 24);
     /// <summary>The maps of the grid of the campaign (GAME.EPI) the test mode can start on.</summary>
@@ -191,6 +194,12 @@ public partial class OriginalMenus : Node2D
                 var flags = _data.CampaignSprites["campaign_flags"];
                 DrawTextureRectRegion(Tex(flags.Atlas), new Rect2(106, 30, 16, 16), flags.Region(32 - flags.FirstSprite));
                 _gameFont.Draw(this, new Vector2(109, 50), GameSession.HeroName);
+                if (SurvivalOffered)
+                {
+                    DrawTexture(Tex("button_blank.png"), SurvivalButton.Position); string survival = GameSession.Survival ? "Выживание: да" : "Выживание: нет";
+                    _hudFont.Draw(this, new Vector2(SurvivalButton.GetCenter().X - _hudFont.Width(survival) / 2f, SurvivalButton.Position.Y + 7), survival);
+                    if (GameSession.Survival) { string[] lines = ["Выживание: волны орды идут на замок,", "каждая сильнее прошлой.", "Соседи спят, карту покинуть нельзя."]; for (int i = 0; i < lines.Length; i++) _hudFont.Draw(this, new Vector2(250, 336 + 12 * i), lines[i]); }
+                }
                 DrawTexture(Tex("button_blank.png"), TestButton.Position);
                 string test = GameSession.TestMode ? "Тест: да" : "Тест: нет";
                 _hudFont.Draw(this, new Vector2(TestButton.GetCenter().X - _hudFont.Width(test) / 2f, TestButton.Position.Y + 7), test);
@@ -369,7 +378,8 @@ public partial class OriginalMenus : Node2D
                 }
                 break;
             case Screen.Campaign:
-                if (TestButton.HasPoint(p)) { PlayClick(); GameSession.TestMode = !GameSession.TestMode; }
+                if (SurvivalOffered && SurvivalButton.HasPoint(p)) { PlayClick(); GameSession.Survival = !GameSession.Survival; }
+                else if (TestButton.HasPoint(p)) { PlayClick(); GameSession.TestMode = !GameSession.TestMode; }
                 else if (GameSession.TestMode && MapButton.HasPoint(p))
                 {
                     PlayClick(); var maps = TestMaps; int at = Array.IndexOf(maps, GameSession.StartMap);
