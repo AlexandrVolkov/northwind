@@ -361,7 +361,8 @@ public sealed partial class Skirmish
     /// <summary>1E7EA for one participant (before the version 23: for one AI settlement).</summary>
     private void TurnOf(byte me)
     {
-        SyncParticipants(); WatchPeace(me);
+        if (NeighbourAsleep(me)) return;   // NOT the original: the neighbours are off in the survival (docs/remake.md)
+        SyncParticipants(); WatchPeace(me); WatchWaves(me); Answer(me);
         var ai = _aiBlocks[me];
         BinaryPrimitives.WriteUInt32LittleEndian(ai.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(1)) + 1);
         var chain = Rules.OldTurnOrder ? AiChain(me) : PoolChain(me);
@@ -749,6 +750,7 @@ public sealed partial class Skirmish
 
     private sealed class AiSquadWorld(Skirmish battle) : IAiGarrisonWorld, IAiSquadStateWorld, IAiOrdersWorld, IAiEconomyWorld, IAiWorkerWorld
     {
+        public (byte X0, byte Y0, byte X1, byte Y1) EnemyArea(byte me, byte enemy) => battle.EnemyArea(me, enemy);
         public void Taxed(byte participant, uint goods, uint gold, uint wages)
         { if (participant == battle.Rules.PlayerSlot && battle.TributeWait > 0) battle.TributeWait--; if (battle.Booked == null) return; battle.Booked(new(LedgerKind.Tax, participant, goods, goods, gold)); if (wages > 0) battle.Booked(new(LedgerKind.Wages, participant, 0, 0, -(long)wages)); }
         public uint Tithe(byte participant, uint gold) => battle.Tithe(participant, gold);
@@ -845,6 +847,7 @@ public sealed partial class Skirmish
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
         public bool Restrained(byte me, byte target) => battle.Restrained(me, target);
         public bool Provoked(byte me, byte target) => battle.Provoked(me, target);
+        public bool Resting(byte me, byte target) => battle.Resting(me, target);
         public int Count => battle._participantCount;
         public Span<byte> Block(int participant) => battle._aiBlocks[participant];
         public Span<byte> Participant(int participant) => battle._participants[participant];

@@ -19,7 +19,7 @@ public partial class RemakePanel
     public Rect2 CheatRect(int row) => new(ReturnBox.Position + new Vector2(24, 78 + row * 44), new Vector2(440, 38));
 
     /// <summary>The page «Помощь»: two columns.</summary>
-    public Rect2 HelpRect(int row) => new(ReturnBox.Position + new Vector2(24 + row / 9 * 374, 66 + row % 9 * 44), new Vector2(362, 38));
+    public Rect2 HelpRect(int row) => new(ReturnBox.Position + new Vector2(24 + row / 11 * 374, 66 + row % 11 * 44), new Vector2(362, 38));
     private static IEnumerable<(string Text, bool On, Action Do)> HelpRows() => RemakeSettings.Helps.Select(h => (h.Text, RemakeSettings.On(h.Id), (Action)(() => RemakeSettings.Turn(h.Id, !RemakeSettings.On(h.Id)))));
     private void PressSettings(Vector2 p, int page)
     {

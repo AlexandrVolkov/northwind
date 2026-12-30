@@ -44,7 +44,7 @@ public sealed partial class Skirmish
     /// <summary>AH = 1 of the camp (ARMY__00.WRK 0 → 11943) at its place of the pass; a camp that came as a beacon retires in its step. <see cref="AiEnabled"/> is a switch of the tests.</summary>
     private void StepCamp(byte[] camp)
     {
-        if (_campWorld == null || _aiStates == null || _aiMilitary == null || !AiEnabled) return;
+        if (_campWorld == null || _aiStates == null || _aiMilitary == null || !AiEnabled || Survival) return;   // NOT the original: no camps in the survival
         _aiSlot = Rules.HordeSlot; OriginalCamp.Step(_campWorld, camp); _aiSlot = Rules.EnemySlot;
     }
 

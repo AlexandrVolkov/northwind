@@ -102,10 +102,22 @@ public sealed partial class Skirmish
                     case "TopAi": TakeTopAi(); break;
                     case "WideSites": TakeWideSites(); break;
                     case "HordeIncome": TakeHordeIncome(); break;
+                    case "HordeForge": TakeHordeForge(); break; // C166
                     case "WildBeasts": TakeWildBeasts(); break;
                     case "EvenTax": TakeEvenTax(); break;
                     case "Crowds": TakeCrowds(); break;
                     case "MillDetours": TakeMillDetours(); break;
+                    case "Feasts": TakeFeasts(); break;
+                    case "Feast": Feast(); break;
+                    case "Treaties": TakeTreaties(); break;
+                    case "PayDemand": PayDemand(e.Ints[0]); break;
+                    case "Present": Present(e.Ints[0], (uint)e.Ints[1]); break;
+                    case "BuyPeace": BuyPeace(e.Ints[0]); break;
+                    case "Ultimatum": Ultimatum(e.Ints[0], (uint)e.Ints[1]); break;
+                    case "UnevenWaves": TakeUnevenWaves(); break;
+                    case "NoPeeking": SetNoPeeking(e.Ints[0] != 0); break;
+                    case "Packs": TakePacks(); break;
+                    case "Survival": TakeSurvival(); break;
                     case "MarchAlerts": TakeMarchAlerts(); break;   // G190
                     case "WorkerPanel": TakeWorkerPanel(); break;   // G191
                     case "AutoGrade": For(b => SetAutoGrade(b, e.Ints[0] != 0)); break;

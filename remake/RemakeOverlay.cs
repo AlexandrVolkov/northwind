@@ -100,7 +100,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Pointer Pointer { get; private set; } = null!;
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.RuinsUnder = true; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.KeepMapExtra = () => MapState().Write(); game.MapExtraLoaded = line => RestoreMap(RemakeState.Read(line)); CheatSettings.Set(game.Battle.Cheats); DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); TreeExiting += () => DisplaySettingsWindow.Extra = null; game.ExtraLoaded = line => { CheatSettings.Set(game.Battle.Cheats); RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.RuinsUnder = true; Traces = new Traces(game); game.GroundDrawn = Traces.Draw; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.KeepMapExtra = () => MapState().Write(); game.MapExtraLoaded = line => RestoreMap(RemakeState.Read(line)); CheatSettings.Set(game.Battle.Cheats); DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); TreeExiting += () => DisplaySettingsWindow.Extra = null; game.ExtraLoaded = line => { CheatSettings.Set(game.Battle.Cheats); RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         Shades = new Shades(game, this); AddChild(Shades); var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Panel.Commands.Tell = Tell; Trek.Tell = Tell; Plans.Tell = Tell; Careful.Tell = Tell; Lands.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
@@ -263,7 +263,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Chronicle Journal { get; private set; } = null!;
     public Statistics Statistics { get; private set; } = null!;
     /// <summary>The listener of the battle: a method of this node, so the image of the world does not keep it.</summary>
-    private void Book(LedgerLine line) => Statistics.Write(line);
+    private void Book(LedgerLine line) { Statistics.Write(line); Traces.Note(line); }
+    public Traces Traces { get; private set; } = null!;
     /// <summary>Whose statistics the page shows (−1: the player's), and whether of the whole campaign.</summary>
     public int CountsOf { get; set; } = -1;
     public bool CountsAll { get; set; }
@@ -378,6 +379,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     }
     private (Vector2 At, Color Color, double Left) _mark;
 
+    // C166: HordeForge is a journal order, applied with the other remake defaults.
     public override void _Process(double delta)
     {
         game.TimeStopped = Halted || WindowOpen; game.Hud.Visible = !WindowOpen || !MapActive;   // the letters of the port are drawn above the panel
@@ -387,8 +389,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191
-        TickGifts();
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191
+        TickGifts(); TickTreaties(); TickSurvival();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)
         {   // the same tool once more, until the right button or Esc. A refused place and the first end of a line keep it by themselves.
@@ -409,8 +411,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
         foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
         foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
-        DrawLands(); DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawSkillMarks(); DrawFormation();
-        bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64); DrawGrades(view); DrawMasks(view);
+        DrawLands(); DrawHome(game.VisibleWorld().Grow(64)); DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawSkillMarks(); DrawFormation();
+        bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64); DrawGrades(view); DrawMasks(view); DrawCrews(view);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
             float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);

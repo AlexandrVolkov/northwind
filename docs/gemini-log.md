@@ -1869,6 +1869,9 @@
 Сделано: обновлён [`docs/remake-guide.md`](remake-guide.md) — добавлен раздел «Правила ремейка» с описанием войн с соседями, 10-го уровня ИИ и просторной стройки, дохода орды, размножения зверей, налога 30 % и запаса руды ×20, предела 10 000 людей, очереди у лесопилки и поведения новых рабочих.
 Доказательства: все числа и сроки взяты напрямую из кода (`scripts/SkirmishPeace.cs`, `scripts/SkirmishStrongAi.cs`, `scripts/SkirmishOpenDoors.cs`, `scripts/SkirmishWilds.cs`, `scripts/SkirmishTribute.cs`, `scripts/SkirmishGrades.cs`, `scripts/SkirmishPopulation.cs`, `scripts/SkirmishMining.cs`, `scripts/SkirmishMillQueue.cs`, `scripts/SkirmishSkills.cs`, `remake/Foreman.cs`, `remake/RallyPoints.cs`, `remake/Alerts.cs`), без имён файлов и hex-адресов в теле памятки.
 Проверки: `python3 -W default -m unittest tests/test_remake_guide.py -v` (4/4 OK), `python3 tools/docs_link_audit.py --check` (0 битых ссылок).
+- `E02` (Высокая): в `remake/RemakePanel.cs:69, 297-301` подпись `Люди 10000` (шрифт `24`, без `Fit`) рисуется от `Wide - 110` и выходит за правый край экрана (~124 ед.); прогноз `"+240000"` (при 10000 людях и церкви III) сжимает число запаса золота (`1 200 000`) до `~8,2` ед. (~5,5 px на 1280×720).
+- `E04`–`E05`: 25 % старта дают `125` на 8 картах (в 4–8 раз меньше штатных `500/500/1000` от `OriginalCamp`) против `2500` на карте 3; описание церкви в `GradeCommands.cs:43` не упоминает, что при `EvenTax` церковь на те же 50/100/200 % увеличивает металл и дерево с налога.
+
 
 ## G190: Предупреждение о походе и видимое отношение соседей — 2026-12-29
 Коммиты: (текущий коммит)

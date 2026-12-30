@@ -56,7 +56,7 @@ public sealed partial class Skirmish
     {
         int me = Rules.PlayerSlot;
         if (slot < 0 || slot == me || slot >= ParticipantCount || slot >= Diplomacy.Count) return false;
-        if (slot == 7 && ParticipantName(slot) == "Народ 7") return false;
+        if (IsFaunaSlot(slot) && ParticipantName(slot) == $"Народ {slot}") return false;   // the beasts (slot 8 on the map 5)
         return (Diplomacy.Relations[me, slot] | Diplomacy.Relations[slot, me]) != 0;
     }
 

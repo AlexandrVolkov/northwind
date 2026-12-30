@@ -154,11 +154,13 @@ public sealed partial class Skirmish
     {
         if (!Rules.Smithy) return;
         if (_smithy == null) { _smithy = new byte[SmithyOwners * UpgradeKinds]; ArmAi(); }
+        ArmHordeAtHome(); bool hordeBlocked = Horde && HordeWorkBlocked(Rules.HordeSlot); // C166
         foreach (var a in Actors)
         {
             if (!a.Alive) continue; int owner = a.Record[3];
             if (a.Forge != null && a.Forge[0] != 0xff && a.Standing)
             {
+                if (hordeBlocked && owner == Rules.HordeSlot) continue; // C166: paid work waits for a replacement home.
                 var kind = (UpgradeKind)a.Forge[0]; a.ForgeDone += dt * WorkSpeed(a);
                 if (a.ForgeDone < UpgradeCost(kind, UpgradeLevel(owner, kind) + 1).Seconds && !(a.Team == 0 && Cheat(SkirmishCheats.FastUnits))) continue;
                 SetUpgrade(owner, kind, UpgradeLevel(owner, kind) + 1); DropForge(a, 0);
@@ -237,15 +239,17 @@ public sealed partial class Skirmish
     private void ArmAi()
     {
         if (Level < 5) return;
-        foreach (int slot in AiSlots) for (var k = UpgradeKind.ArchersAttack; k <= UpgradeKind.Walls; k++) SetUpgrade(slot, k, (Level - 1) / 4);
+        foreach (int slot in AiSlots) // C166: the horde receives the same prehistory once its tent or castle stands.
+            if (!(HordeForge && slot == Rules.HordeSlot))
+                for (var k = UpgradeKind.ArchersAttack; k <= UpgradeKind.Walls; k++) SetUpgrade(slot, k, (Level - 1) / 4);
     }
     /// <summary>How far the AI goes: one level on the first maps, all three from the 6th.</summary>
     private int AiForgeLimit => Math.Min(3, 1 + Level / 3);
-    private bool IsAiForge(SkirmishActor a) => a.Smithy ? IsSmithy(a) : a.Source.TemplateFile == "ARMY__01.DAT" && a.Source.TemplateIndex == 3 && a is { Standing: true, ConstructionRemaining: <= 0 };   // the horde knows no laboratory: it forges in the barracks
+    private bool IsAiForge(SkirmishActor a) => HordeTentWork(a.Record[3]) ? HordeTent(a) : a.Smithy ? IsSmithy(a) : a.Source.TemplateFile == "ARMY__01.DAT" && a.Source.TemplateIndex == 3 && a is { Standing: true, ConstructionRemaining: <= 0 };   // C166: before a castle, the tent replaces the ordinary horde's barracks forge.
     /// <summary>The strong AI builds its smithy (the second laboratory it lays) and forges what its army has most of, as long as the stores are far from empty.</summary>
     private void ForgeAi(int slot)
     {
-        if (!Rules.Smithy || _aiBlocks[slot] is not { } ai) return;
+        if (!Rules.Smithy || HordeWorkBlocked(slot) || _aiBlocks[slot] is not { } ai) return; // C166
         foreach (var b in Actors) if (b.Index02 == SmithyTemplate && b.Record[3] == slot && b is { Alive: true, Smithy: false, ConstructionRemaining: > 0 } && HasLab(slot)) SmithyOfAi(b, slot);
         if (((_globalTick + slot * 16 + 64) & 127) != 0 || ai[0x1a02] == 0 && AiResources(slot).Third < 1500) return;   // without a gold mine the last gold is for the mine (TidyOrders)
         if (_participants[slot][0] == 2 && KnowsSmithy(slot) && KnowsBuilding(SmithyTemplate, slot) && AiResources(slot) is { First: > 200, Second: > 300, Third: > 500, Fourth: >= 6 })

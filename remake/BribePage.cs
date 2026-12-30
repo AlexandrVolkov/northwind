@@ -20,6 +20,7 @@ public partial class RemakePanel
 
     private void PressBribe(Vector2 p)
     {
+        if (PressTalkTabs(p)) return; if (overlay.GiftsTab || !game.Battle.Rules.Bribes) { PressGifts(p); return; }
         var peoples = overlay.BribePeoples; for (int k = 0; k < peoples.Count; k++) if (BribePeopleRect(k).HasPoint(p)) { overlay.BribePeople = peoples[k]; return; }
         for (int k = 0; k < BribeShares.Length; k++) if (BribeShareRect(k).HasPoint(p)) { overlay.BribeShare = BribeShares[k]; return; }
         if (PayRect.HasPoint(p)) overlay.Pay();
@@ -29,7 +30,8 @@ public partial class RemakePanel
     {
         if (BribeOffered) { Box(BribeButton, new Color("2c1408"), Bronze, 3); Choice(BribeButton, "Подкупить", false); }
         if (!overlay.BribeOpen || !overlay.MapActive) return;
-        DrawBox(); var b = game.Battle; var at = ReturnBox.Position; Write("Подкуп", at + new Vector2(24, 14), 27, Gold, true); Write("Esc", new(ReturnBox.End.X - 24, at.Y + 18), 20, Dim, false, true);
+        if (overlay.GiftsTab || !game.Battle.Rules.Bribes) { DrawBox(); DrawTalkTabs(); DrawGifts(); Write("Esc", new(ReturnBox.End.X - 24, ReturnBox.Position.Y + 18), 20, Dim, false, true); return; }
+        DrawBox(); DrawTalkTabs(); var b = game.Battle; var at = ReturnBox.Position; Write("Подкуп", at + new Vector2(24, 14), 27, Gold, true); Write("Esc", new(ReturnBox.End.X - 24, at.Y + 18), 20, Dim, false, true);
         var peoples = overlay.BribePeoples; if (peoples.Count == 0) { Write("Вы пока ни с кем не познакомились", at + new Vector2(24, 70), 20, Dim); return; }
         int who = overlay.BribePeople;
         for (int k = 0; k < peoples.Count; k++)
@@ -78,7 +80,7 @@ public partial class RemakeOverlay
     public List<int> BribePeoples => [.. Journal.Peoples.OrderBy(p => game.Battle.ArmyOf(p).Count == 0).Take(7)];
     public void ShowBribe(bool open)
     {
-        SettingsPage = null; ReturnList = null; JournalPage = null; TrekOpen = false; BribeOpen = open && game.Battle.Rules.Bribes; if (!BribeOpen) return;
+        SettingsPage = null; ReturnList = null; JournalPage = null; TrekOpen = false; BribeOpen = open && (game.Battle.Rules.Bribes || game.Battle.Treaties); if (!BribeOpen) return; if (!game.Battle.Rules.Bribes) GiftsTab = true;
         if (game.Messages is { Open: true }) _leaveTalks = true;   // the windows of the talks close as by Esc
         var peoples = BribePeoples; if (!peoples.Contains(BribePeople)) BribePeople = peoples.Count > 0 ? peoples[0] : -1;
     }

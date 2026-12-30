@@ -204,6 +204,8 @@ public interface IAiTurnWorld : IEnemySearchWorld
     bool Restrained(byte me, byte target) => false;
     /// <summary>NOT the original's, never in the port: the participant plans a war on the target although none of the reasons of 2323A is there (<see cref="Skirmish.Hostile"/>).</summary>
     bool Provoked(byte me, byte target) => false;
+    /// <summary>NOT the original (the remake's UnevenWaves): after a lost march the people waits before the next one.</summary>
+    bool Resting(byte me, byte target) => false;
     int Count { get; }
     Span<byte> Block(int participant);
     Span<byte> Participant(int participant);
@@ -264,6 +266,7 @@ public static class OriginalAiTurn
                     if (strength > U32(ai, 0x35)) world.Send(0xd, t, me, 0, parameter);
                     break;
                 case 2:
+                    if (world.Resting(me, t)) break;   // NOT the original (UnevenWaves)
                     AddPlan(ai, 3, t, parameter);
                     break;
             }
@@ -396,6 +399,7 @@ public static class OriginalAiPlans
                 goto Next;
             }
             if (plan[2] != 1) goto AtWar;
+            if (Relation() == 2 && world.Resting(me, target)) goto Next;   // NOT the original (UnevenWaves): the army gathers again
             if (Relation() == 2) goto March;
             if (world.Provoked(me, target)) goto March;   // NOT the original (the remake's Hostile): the request 5 would wait until its army is twice the player's (1F... War), and he never comes
             if ((U32(plan, 0x10) & 0x1f) == 0)
