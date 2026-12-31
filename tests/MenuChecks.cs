@@ -46,7 +46,14 @@ public partial class TestRunner
         if (file != null) { using (var f = Godot.FileAccess.Open(kept, Godot.FileAccess.ModeFlags.Write)) f.StoreBuffer(file); DisplaySettings.Load(); }
         DisplaySettings.Set(resolution: resolution, fullscreen: fullscreen, classic: classic, originalAi: original);
         menus.Click(OriginalMenus.SignGame.GetCenter());
-        Check(menus.Current == OriginalMenus.Screen.Slots, "«Игра» opens the save chest");
+        Check(menus.Current == OriginalMenus.Screen.Main && menus.OwlFlying, "«Игра» first sends the raven flying (19279: the phase 1)");
+        menus.Click(OriginalMenus.SignAuthors.GetCenter());
+        Check(menus.Current == OriginalMenus.Screen.Main && menus.OwlFlying, "The signs take no click while it flies (flags 9: phases 0 and 3)");
+        { var seen = new SortedSet<int>(); int ticks = 0; int last = -1; bool steady = true;
+          while (menus.Current == OriginalMenus.Screen.Main && ticks < 400) { int was = menus.OwlFrame; menus.AdvanceTicks(1); ticks++; if (menus.Current != OriginalMenus.Screen.Main) break; if (menus.OwlFrame != was) { steady &= menus.OwlFrame == was + 1; seen.Add(menus.OwlFrame); last = ticks; } if (ticks == 75 && DisplayServer.GetName() != "headless") { menus.ProcessMode = ProcessModeEnum.Disabled; menus.QueueRedraw(); await Shot(menus, "menus-raven-flight"); menus.ProcessMode = ProcessModeEnum.Inherit; } }
+          Check(seen.Count == OriginalMenus.OwlFrames - 1 && seen.Min == 1 && seen.Max == OriginalMenus.OwlFrames - 1 && steady && ticks is >= 150 and <= 153,
+              $"The raven flies MENU.SPR 122..172 one frame every 3 ticks, then the chest opens ({seen.Count} frames, {ticks} ticks)"); }
+        Check(menus.Current == OriginalMenus.Screen.Slots && !menus.OwlFlying && menus.OwlFrame == 0, "«Игра» opens the save chest after the flight, the raven back on its post");
         Check(menus.Music.Playing == 5, "The chest of saves starts no track: the menu music goes on (1CBF7 not called, [9FC9] kept)");
         { var m = new OriginalMenuMusic(); Check(m.Request(5) && !m.Request(5) && m.Request(0), "1CBF7 restarts only on a new number"); }
         if (DisplayServer.GetName() != "headless") { await Shot(menus, "menus-slots"); Compare("menus-slots", "original-save-slots", 12);
