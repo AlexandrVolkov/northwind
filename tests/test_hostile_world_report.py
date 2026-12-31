@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from hostile_world_report import summarize, sampled_gates
+from hostile_world_report import summarize, sampled_gates, observed_leader
 from native_run import read_log
 
 
@@ -32,6 +32,28 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_budget_completion_does_not_prove_original_leader_survived(self):
+        self.assertIsNone(observed_leader([]))
+        text = leg(True)
+        prefix, end = text.rsplit('C160 {"kind": "end"', 1)
+        base = dict(map=1, seed=1, profile=0, hostile=True, meet=-1, seconds=10)
+        observations = []
+        for tick, actor, hp in ((2, 99, 50), (3, 99, 0), (4, 100, 40), (5, 100, 39), (6, 99, 1)):
+            observations.append('C160 ' + json.dumps(dict(kind="player", **base, tick=tick,
+                time=tick / 18.2065, data=dict(id=actor, health=hp))))
+        # Insert samples before the final native sample, preserving chronological order.
+        marker = 'C160 {"kind": "sample"'
+        head, tail = prefix.split(marker)
+        trace = head + '\n'.join(observations) + '\n' + marker + tail + 'C160 {"kind": "end"' + end
+        row = summarize(trace, require_pairs=False)[0]
+        self.assertTrue(row["complete"])
+        self.assertEqual(row["outcome"], "")
+        observed = row["observed_leader"]
+        self.assertEqual(len(observed["identity_changes"]), 2)
+        self.assertEqual(len(observed["zero_health_samples"]), 1)
+        self.assertEqual(observed["identity_changes"][0]["after"]["data"]["id"], 100)
+        self.assertEqual(observed["last"]["data"]["id"], 99)
+
     def test_sampled_gates_do_not_invent_transitions_or_legacy_observations(self):
         self.assertIsNone(sampled_gates([], 3, 0))
         events = []

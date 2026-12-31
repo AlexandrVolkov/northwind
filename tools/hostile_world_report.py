@@ -33,6 +33,18 @@ def sampled_gates(events, slot, deadline):
     )
 
 
+def observed_leader(events):
+    """Track the sampled Hero getter without assuming stable identity or rebirth."""
+    samples = [e for e in events if e["kind"] == "player"]
+    if not samples:
+        return None
+    changes = [dict(before=a, after=b) for a, b in zip(samples, samples[1:])
+               if a["data"]["id"] != b["data"]["id"]]
+    return dict(first=samples[0], last=samples[-1], identity_changes=changes,
+                zero_health_samples=[e for e in samples if e["data"]["health"] == 0],
+                scope="sampled Hero getter, not proof of original leader survival or exact death/replacement cause")
+
+
 def summarize(log, require_pairs=True):
     if not log.endswith("exit=0\n") or "C# remake-hostile-world: PASS (" not in log:
         raise ValueError("native collection did not finish cleanly")
@@ -263,6 +275,7 @@ def summarize(log, require_pairs=True):
                 ),
                 complete=tick == total,
                 outcome=end["data"]["outcome"],
+                observed_leader=observed_leader(events),
                 castle_first_observed_hp_loss=next(
                     (e["time"] for e in events if e["kind"] == "castle-damage"), None
                 ),
