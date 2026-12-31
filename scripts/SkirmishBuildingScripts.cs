@@ -213,8 +213,8 @@ public sealed partial class Skirmish
             if (owner >= SkirmishObjectPool.Owners) return;
             var byOffset = battle.Actors.Where(a => a.PoolRecord >= 0).GroupBy(a => a.PoolRecord).ToDictionary(g => g.Key, g => g.First());
             var part = new byte[0x20];
-            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(14), (uint)(owner * SkirmishObjectPool.Span + 1));
-            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(9), (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner));
+            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(14), pool.Hint(owner));   // G193
+            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(9), pool.End(owner));   // G193
             OriginalBuildingServices.TransferDistant(building.Record, part, (byte)battle._participantCount,
                 p => pool.Record((int)p, 0x20).ToArray(),
                 o => battle.ArmyTemplate(o[0], o[0xe]),   // the DAT of the record's army +0 and template +0E

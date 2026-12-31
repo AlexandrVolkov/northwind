@@ -334,7 +334,7 @@ public partial class TestRunner
         var ground = b.PlayerCastle.Cell + new Vector2I(4, 5); var killers = new List<SkirmishActor>(); var relations = b.Diplomacy.Hostile.ToArray(); b.Diplomacy.Hostile[me] |= 1u << b.Rules.EnemySlot; b.Diplomacy.Hostile[b.Rules.EnemySlot] |= 1u << me;
         foreach (int kind in new[] { 0, 1 })
         {
-            b.Hold(killers.Select(a => a.Id)); ground += new Vector2I(0, 2); var killer = b.SpawnForTest(kind, ground, 0); var foe = b.SpawnForTest(10, ground + new Vector2I(kind == 1 ? 4 : 1, 0), 1); foe.Record[3] = (byte)b.Rules.EnemySlot; int before = counts.Sum(-1, false).Slain; b.Attack([killer.Id], foe.Id);
+            b.Hold(killers.Select(a => a.Id)); ground += new Vector2I(0, 6); /* far from the last killer: the long routes (G194) may lead the foe past him */ var killer = b.SpawnForTest(kind, ground, 0); var foe = b.SpawnForTest(10, ground + new Vector2I(kind == 1 ? 4 : 1, 0), 1); foe.Record[3] = (byte)b.Rules.EnemySlot; int before = counts.Sum(-1, false).Slain; b.Attack([killer.Id], foe.Id);
             for (int k = 0; k < 1500 && foe.Alive; k++) { b.Advance(1.01 / b.Rules.TicksPerSecond); killer.Record[0x19] = 100; } for (int k = 0; k < 30; k++) b.Advance(1.01 / b.Rules.TicksPerSecond);
             Check(!foe.Alive && counts.KillsOf(killer) == 1 && counts.Sum(-1, false).Slain == before + 1, $"{killer.Source.TemplateName} has killed one ({foe.Alive} {foe.Health} {foe.Removed} {foe.Cell} {killer.Cell} {killer.Health}, {counts.KillsOf(killer)}, {counts.Sum(-1, false).Slain - before})"); killers.Add(killer);
         }
@@ -533,7 +533,8 @@ public partial class TestRunner
         // The forecast is what the tax does.
         var (updates, goods, gold) = b.NextTax; Check(updates is > 0 and <= 4096, $"The next tax is within 4096 updates ({updates})");
         var purse = new { b.Metal, b.Gold }; int people = (int)b.FreePeople; b.Advance((updates - 40) / b.Rules.TicksPerSecond); for (int k = 0; k < 30; k++) b.Advance(100 / b.Rules.TicksPerSecond);
-        (updates, goods, gold) = b.NextTax; Check(updates > 0 && goods == 2 * (int)b.FreePeople, "The forecast follows the people");
+        (updates, goods, gold) = b.NextTax; int expect = b.EvenTax ? b.TributeNow.Gold * Skirmish.EvenTaxPercent / 100 : 2 * (int)b.FreePeople;   // EvenTax (28.12): metal and wood are 30 % of the gold
+        Check(updates > 0 && goods == expect, $"The forecast follows the people ({goods}, expected {expect})");
         while (b.NextTax.Updates > 2) b.Advance(Math.Min(200, b.NextTax.Updates - 2) / b.Rules.TicksPerSecond);
         var (_, wood, coins) = b.NextTax; long metal = b.Metal, money = b.Gold; b.Advance(3 / b.Rules.TicksPerSecond);
         Check(b.Metal == metal + wood && b.Gold == Math.Max(0, money + coins), $"The tax comes as foreseen ({coins}: {money} -> {b.Gold}; {wood}: {metal} -> {b.Metal})");

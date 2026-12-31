@@ -26,7 +26,6 @@ public sealed partial class Skirmish
     private PopulationTotals PopulationOf(byte owner)
     {
         var objects = new List<PopulationObject>();
-        var visible = Actors.ToDictionary(a => a.Id);
         void Add(byte[] record, byte[] template, bool alive)
         {
             if (record[3] != owner) return;
@@ -34,9 +33,18 @@ public sealed partial class Skirmish
                 BinaryPrimitives.ReadUInt32LittleEndian(template.AsSpan(0x88)), BinaryPrimitives.ReadUInt32LittleEndian(template.AsSpan(0x78)),
                 BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(8))));
         }
-        foreach (var (id, obj) in _sourceMovementObjects)
-            if (!visible.ContainsKey(id)) Add(obj.Record, obj.Template, true);
-        foreach (var actor in Actors) Add(actor.Record, actor.Parameters, actor.Alive);
+        if (FastTick)   // G196: avoid allocating a Dictionary of all Actors every recount
+        {
+            foreach (var (id, obj) in _sourceMovementObjects)
+                if (obj.Record[3] == owner && FindLiveActor(id) == null) Add(obj.Record, obj.Template, true);
+        }
+        else
+        {
+            var visible = Actors.ToDictionary(a => a.Id);
+            foreach (var (id, obj) in _sourceMovementObjects)
+                if (!visible.ContainsKey(id)) Add(obj.Record, obj.Template, true);
+        }
+        for (int i = 0; i < Actors.Count; i++) { var actor = Actors[i]; Add(actor.Record, actor.Parameters, actor.Alive); }
         return OriginalPopulationRules.Recount(Occupancy.Width, Occupancy.Height, objects);
     }
     private int _populationStep;

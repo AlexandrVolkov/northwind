@@ -37,6 +37,7 @@ public partial class TestRunner
                 { actor.Health = hp; Check(game.ForestHealthPalette(actor) == palette, $"{site.Key}: the visible forest contour uses {hp}/300, not the saturated byte"); }
                 actor.Health = 300;
                 Check(game.Pick(actor.Position) == actor, $"{site.Key}: native picking includes the visible named animal");
+                Check(b.At(actor.Position) == actor && b.AtEveryObject(actor.Position) == actor, $"{site.Key}: C167 indexed and reference picking both include the named animal");
                 Check((b.PlayerObjectClass(actor) & 3) == 3 && b.Attackable(actor), $"{site.Key}: hostile local object class, no peace prompt");
                 Check(overlay.RightClick(actor) == ("Атаковать местную легенду", false), "One attack action without a national declaration");
                 Check(overlay.SignAt(actor.Position) == OriginalOrderCursor.TargetEnemy, "The hover cursor offers the actual enemy strike family");

@@ -104,7 +104,7 @@ public sealed partial class Skirmish
         var templates = new List<byte>();
         if (owner >= SkirmishObjectPool.Owners) return templates;
         SyncObjectPool();
-        var pool = ObjectPool; uint end = (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner);
+        var pool = ObjectPool; uint end = pool.End(owner);   // G193
         for (uint at = pool.Hint(owner); at < end;)
         {
             var head = pool.Record((int)at, 0x14); templates.Add(head[0x0e]);

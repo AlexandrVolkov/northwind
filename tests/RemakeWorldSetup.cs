@@ -28,6 +28,7 @@ public partial class TestRunner
         b.TakeMillDetours();
         // C160: current overlay defaults; frozen #1141 collectors use their own immutable copy.
         b.TakeFeasts(); b.TakeTreaties(); b.TakeUnevenWaves(); b.TakePacks(); b.SetNoPeeking(true); b.TakeMarchAlerts(); b.TakeWorkerPanel();
+        b.TakeBigPools(); b.TakeLongRoutes(); // C160: overlay defaults after G193/G194; earlier cohorts stay frozen.
         if (b.Rules.AiLevel > 0) { b.TakeOpenDoors(); b.TakeWarySites(); b.TakeTopAi(); b.TakeWideSites(); }
         b.SetAbsence(AbsenceOrder.AsOriginal);
         if (b.Rules.Grades) b.SetAutoGrades(true);

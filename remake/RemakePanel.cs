@@ -41,8 +41,28 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     public Rect2 AlarmRect => new(8, 586, 66, 48);
     /// <summary>All the gates at once, while there are any.</summary>
     public Rect2 GatesRect => new(8, 476, 66, 48);
-    private bool HasGates => game.Battle.HasPlayer && overlay.Gates.All().Count > 0;
-    private bool HasWorkers => game.Battle is { PlayerCastle.Alive: true } b && b.Actors.Any(a => a is { Team: 0, Worker: true, Alive: true });
+    private (Skirmish? Battle, long Update, int Actors, bool Gates, bool Workers) _flagsCache = (null, -1, -1, false, false);   // G195
+    private void RefreshFlagsCache()
+    {
+        var b = game.Battle;
+        if (ReferenceEquals(_flagsCache.Battle, b) && _flagsCache.Update == b.UpdatesRun && _flagsCache.Actors == b.Actors.Count) return;
+        bool gates = false, workers = false, checkWorkers = b.PlayerCastle.Alive;
+        if (b.HasPlayer)
+        {
+            var actors = b.Actors;
+            for (int i = 0; i < actors.Count; i++)
+            {
+                var a = actors[i];
+                if (a.Team != 0 || !a.Alive) continue;
+                if (checkWorkers && a.Worker) workers = true;
+                else if (a.Structure && a.ConstructionRemaining <= 0 && a.Source.TemplateName == "Ворота") gates = true;
+                if (gates && (!checkWorkers || workers)) break;
+            }
+        }
+        _flagsCache = (b, b.UpdatesRun, b.Actors.Count, gates, workers);
+    }
+    private bool HasGates { get { RefreshFlagsCache(); return _flagsCache.Gates; } }
+    private bool HasWorkers { get { RefreshFlagsCache(); return _flagsCache.Workers; } }
     /// <summary>The cards of the window of the saves: the autosaves in the first line, the places of the player in the next two.</summary>
     public Rect2 ReturnRect(int row)
     {
@@ -206,10 +226,20 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         Arrange(); Visible = !game.CampaignMapOpen; QueueRedraw();
     }
     private Rect2 S(Rect2 r) => new(ToScreen(r.Position), r.Size * Unit);
+    private readonly Dictionary<(Font, string), float> _textWidth64 = [];   // G195
     private float Fit(Font font, string text, float size, float room) { float width = TextWidth(font, text, size); return width <= room ? size : size * room / width; }
-    private float TextWidth(Font font, string text, float size) => font.GetStringSize(Spelled(text), HorizontalAlignment.Left, -1, 64).X * size / 64;
+    private float TextWidth(Font font, string text, float size)
+    {
+        string s = Spelled(text);
+        if (!_textWidth64.TryGetValue((font, s), out float w64))
+        {
+            if (_textWidth64.Count > 2048) _textWidth64.Clear();
+            _textWidth64[(font, s)] = w64 = font.GetStringSize(s, HorizontalAlignment.Left, -1, 64).X;
+        }
+        return w64 * size / 64;
+    }
     /// <summary>The template of the original is called «Балиста».</summary>
-    private static string Spelled(string text) => text.Replace("Балист", "Баллист").Replace("балист", "баллист");
+    private static string Spelled(string text) => text.Contains("алист", StringComparison.Ordinal) ? text.Replace("Балист", "Баллист").Replace("балист", "баллист") : text;
     /// <summary>A line whose left (or right) upper corner is at the point.</summary>
     private void Write(string text, Vector2 at, float size, Color color, bool bold = false, bool right = false, bool halo = false)
     {
@@ -254,25 +284,56 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     }
     private void Kind(int template, Rect2 layout, Color? light = null) => Cut("army02_portraits", _armies[2].Portraits.Region(_armies[2].Templates[template].Portrait), layout, .86f, light);
 
+    public double DrawMs;   // G195
     public override void _Draw()
     {
         if (!game.ReadyToPlay || _outline.Length == 0) return;
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();   // G195
         DrawWood(); DrawTop(); DrawMap(); DrawGroups(); DrawSelected(); DrawCard(); DrawSkills(); DrawUnrest(); DrawSurvival(); DrawHouses(); DrawNeighbours(); DrawWorkers(); DrawDemand(); DrawTribute(); DrawTrade(); DrawAdvice(); DrawWorks(); DrawHalt(); DrawReturns(); DrawSettings(); DrawJournal(); DrawTrek(); DrawBribe(); DrawSummary(); DrawItemWords(); DrawTip(); DrawKeys();   // G190, G191
+        DrawMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;   // G195
     }
+    private (float Unit, float Wide, float Drop, int OutlineLen, Vector2[] Points, Color[] Colors, Vector2[] Uv, Vector2[] Edge, Vector2[][] Shadows, Vector2[] Wave, Vector2[] Rivets) _woodCache;   // G195
     private void DrawWood()
     {
-        float bottom = 1080 + Drop; var body = new List<Vector2>(_outline) { new(Wide, bottom), new(0, bottom) };
-        var points = body.Select(p => p * Unit).ToArray(); var uv = body.Select(p => p / new Vector2(560, 520)).ToArray();
-        for (int k = 5; k > 0; k--) DrawPolyline([.. _outline.Select(p => (p - new Vector2(0, k * 2)) * Unit)], new Color(0, 0, 0, .1f), 6 * Unit);   // the shadow on the map
-        DrawPolygon(points, body.Select(p => Colors.White.Darkened(Mathf.Clamp((p.Y - Drop - 772) / 308, 0, 1) * .5f)).ToArray(), uv, Picture("wood"));
-        var edge = _outline.Select(p => p * Unit).ToArray();
-        DrawPolyline(edge, Dark, 11 * Unit, true); DrawPolyline(edge, Bronze, 5 * Unit, true); DrawPolyline(edge, Shine, Math.Max(1, 1.5f * Unit), true);
-        var wave = new List<Vector2>(); for (float x = 420; x <= Wide - 560; x += 3) wave.Add(ToScreen(new Vector2(x, 885 - 4.5f * MathF.Sin((x - 420) / 36 * MathF.Tau))));
-        DrawPolyline([.. wave], new Color(Dark, .8f), 4 * Unit, true); DrawPolyline([.. wave], new Color("b9803a"), Math.Max(1, 1.8f * Unit), true);
-        foreach (var (x, y) in new[] { (16f, 788f), (304, 788), (Wide - 454, 794), (Wide - 22, 794), (388, 1060), (Wide - 508, 1060) })
+        if (_woodCache.Points == null || _woodCache.Unit != Unit || _woodCache.Wide != Wide || _woodCache.Drop != Drop || _woodCache.OutlineLen != _outline.Length)
         {
-            var c = ToScreen(new Vector2(x, y));
-            DrawCircle(c, 9 * Unit, Dark, true, -1, true); DrawCircle(c, 7 * Unit, new Color("8a5824"), true, -1, true); DrawCircle(c - Vector2.One * 1.2f * Unit, 5 * Unit, new Color("d39a48"), true, -1, true); DrawCircle(c - new Vector2(2, 3) * Unit, 2 * Unit, new Color("ffe6ae"), true, -1, true);
+            float bottom = 1080 + Drop;
+            int n = _outline.Length;
+            var body = new Vector2[n + 2];
+            for (int i = 0; i < n; i++) body[i] = _outline[i];
+            body[n] = new Vector2(Wide, bottom); body[n + 1] = new Vector2(0, bottom);
+            var points = new Vector2[n + 2]; var uv = new Vector2[n + 2]; var colors = new Color[n + 2];
+            for (int i = 0; i < n + 2; i++)
+            {
+                points[i] = body[i] * Unit;
+                uv[i] = body[i] / new Vector2(560, 520);
+                colors[i] = Godot.Colors.White.Darkened(Mathf.Clamp((body[i].Y - Drop - 772) / 308, 0, 1) * .5f);
+            }
+            var edge = new Vector2[n];
+            for (int i = 0; i < n; i++) edge[i] = _outline[i] * Unit;
+            var shadows = new Vector2[5][];
+            for (int k = 5; k > 0; k--)
+            {
+                var sh = new Vector2[n];
+                for (int i = 0; i < n; i++) sh[i] = (_outline[i] - new Vector2(0, k * 2)) * Unit;
+                shadows[5 - k] = sh;
+            }
+            var waveList = new List<Vector2>();
+            for (float x = 420; x <= Wide - 560; x += 3) waveList.Add(ToScreen(new Vector2(x, 885 - 4.5f * MathF.Sin((x - 420) / 36 * Mathf.Tau))));
+            Vector2[] rivets = [ToScreen(new(16f, 788f)), ToScreen(new(304, 788)), ToScreen(new(Wide - 454, 794)), ToScreen(new(Wide - 22, 794)), ToScreen(new(388, 1060)), ToScreen(new(Wide - 508, 1060))];
+            _woodCache = (Unit, Wide, Drop, n, points, colors, uv, edge, shadows, [.. waveList], rivets);
+        }
+        var shadowCol = new Color(0, 0, 0, .1f);
+        for (int k = 0; k < 5; k++) DrawPolyline(_woodCache.Shadows[k], shadowCol, 6 * Unit);
+        DrawPolygon(_woodCache.Points, _woodCache.Colors, _woodCache.Uv, Picture("wood"));
+        DrawPolyline(_woodCache.Edge, Dark, 11 * Unit, true); DrawPolyline(_woodCache.Edge, Bronze, 5 * Unit, true); DrawPolyline(_woodCache.Edge, Shine, Math.Max(1, 1.5f * Unit), true);
+        DrawPolyline(_woodCache.Wave, new Color(Dark, .8f), 4 * Unit, true); DrawPolyline(_woodCache.Wave, new Color("b9803a"), Math.Max(1, 1.8f * Unit), true);
+        var r1 = new Color("8a5824"); var r2 = new Color("d39a48"); var r3 = new Color("ffe6ae");
+        var rivetsArr = _woodCache.Rivets;
+        for (int i = 0; i < rivetsArr.Length; i++)
+        {
+            var c = rivetsArr[i];
+            DrawCircle(c, 9 * Unit, Dark, true, -1, true); DrawCircle(c, 7 * Unit, r1, true, -1, true); DrawCircle(c - Vector2.One * 1.2f * Unit, 5 * Unit, r2, true, -1, true); DrawCircle(c - new Vector2(2, 3) * Unit, 2 * Unit, r3, true, -1, true);
         }
     }
     private void Plank(Rect2 layout)

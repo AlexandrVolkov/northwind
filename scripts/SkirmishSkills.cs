@@ -200,6 +200,12 @@ public sealed partial class Skirmish
             var flying = new HashSet<byte[]>(Stones, ReferenceEqualityComparer.Instance); foreach (var gone in _skillShots.Keys.Where(r => !flying.Contains(r)).ToList()) _skillShots.Remove(gone);
             if (_burning != null && !_skillShots.Values.Any(IsFlame)) _burning = null;
         }
+        if (FastTick)   // G196: skip unit scan when no owner has learned any skill
+        {
+            bool anySkill = false;
+            for (int i = 0; i < _skills.Length; i++) if (_skills[i] != 0) { anySkill = true; break; }
+            if (!anySkill) return;
+        }
         for (int i = 0; i < Actors.Count; i++)
         {
             var a = Actors[i]; if (!a.Alive || a.Structure || SkillsOf(a) is not { Length: > 0 } kinds) continue;

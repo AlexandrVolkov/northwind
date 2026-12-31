@@ -64,6 +64,10 @@ public partial class TestRunner
                 g.TakeSurvival(); int last = 0; for (int w = 1; w <= 11; w++) { int had = g.Actors.Count; g.CallWaveForTest(); Steps(g, 2); last = g.Actors.Count - had; }
                 var clock = System.Diagnostics.Stopwatch.StartNew(); Steps(g, 182); double seconds = clock.Elapsed.TotalSeconds;
                 Check(g.Wave == 11 && last == Skirmish.WaveMost, $"The eleventh wave has all its 200 men ({last}; {g.RaidersAlive} of the waves alive, 10 s of play in {seconds:0.0} s)");
+                // G193: push past 2000 living raiders and confirm the next wave still spawns warriors (the old 64 KiB pool capped at ~1333).
+                for (int w = 12; w <= 19; w++) { g.CallWaveForTest(); Steps(g, 20); }
+                int beforeExtra = g.RaidersAlive; g.CallWaveForTest(); Steps(g, 2); int added = g.RaidersAlive - beforeExtra;
+                Check(beforeExtra >= 2000 && added > 0, $"Past 2000 living enemies a new wave still adds warriors ({beforeExtra} -> {g.RaidersAlive}, +{added})");
             }
             Check(Skirmish.WaveKinds.All(k => k.Template is not (19 or 20)), "No bewitched or chained warrior in the waves: the first rises again forever without his item, the second is a captive");
             using (var q = StrongBattle(1, 1))

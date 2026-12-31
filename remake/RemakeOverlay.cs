@@ -101,7 +101,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public Pointer Pointer { get; private set; } = null!;
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.Hud.PanelHidden = true; game.RuinsUnder = true; Traces = new Traces(game); game.GroundDrawn = Traces.Draw; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.KeepMapExtra = () => MapState().Write(); game.MapExtraLoaded = line => RestoreMap(RemakeState.Read(line)); CheatSettings.Set(game.Battle.Cheats); DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); TreeExiting += () => DisplaySettingsWindow.Extra = null; game.ExtraLoaded = line => { CheatSettings.Set(game.Battle.Cheats); RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); Foreman = new Foreman(game, Chain, Marches); game.FastDraw = true; game.Hud.PanelHidden = true; game.RuinsUnder = true; Traces = new Traces(game); game.GroundDrawn = Traces.Draw; game.MapCovered = at => Panel.Covers(at); game.OrderNoted = NoteOrder; game.CursorHint = () => Panel.Covers(GetViewport().GetMousePosition()) ? null : SignAt(game.GetGlobalMousePosition()); Motion = new Motion(game); game.Drift = Motion.Of; game.Pictures = new HdPictures(); Journal = new Chronicle(game); Alerts.Heard = Journal.Note; Statistics = new(game, Book) { Told = Journal.Note }; game.WorldReopened = Statistics.Reopen; game.KeepExtra = KeepState; game.KeepMapExtra = () => MapState().Write(); game.MapExtraLoaded = line => RestoreMap(RemakeState.Read(line)); CheatSettings.Set(game.Battle.Cheats); DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); TreeExiting += () => DisplaySettingsWindow.Extra = null; game.ExtraLoaded = line => { CheatSettings.Set(game.Battle.Cheats); RestoreState(line); ShowSummary(RemakeSettings.On("summary")); }; game.Loudness = Volume.Share; if (game.LoadedExtra != null) RestoreState(game.LoadedExtra); game.LetterScrolling = false;   // G195
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         Shades = new Shades(game, this); AddChild(Shades); var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel); Panel.Commands.OpenTrek = () => ShowTrek(true); Panel.Commands.Tell = Tell; Trek.Tell = Tell; Plans.Tell = Tell; Careful.Tell = Tell; Lands.Tell = Tell;
         var above = new CanvasLayer { Layer = 6 }; AddChild(above); above.AddChild(new LeftBoard(game, Left));   // over the map of the campaign (5)
@@ -129,7 +129,14 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     private bool ToolArmed => game.PlacingBuilding || game.PlacingBridge || game.PendingOrder != 0 || Panel.Commands.Aiming != null;
 
     /// <summary>The empty workers without a job, in the order of the world.</summary>
-    public List<SkirmishActor> IdleWorkers() => Alarm.On ? [] : game.Battle.Actors.Where(a => Foreman.Idle(a)).ToList();
+    public List<SkirmishActor> IdleWorkers()
+    {
+        if (Alarm.On) return [];
+        var list = new List<SkirmishActor>();
+        var actors = game.Battle.Actors;
+        for (int i = 0; i < actors.Count; i++) if (Foreman.Idle(actors[i])) list.Add(actors[i]);
+        return list;
+    }
     /// <summary>Selects the next idle worker and shows him.</summary>
     public bool NextIdleWorker()
     {
@@ -390,7 +397,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); game.Battle.TakeBigPools(); game.Battle.TakeLongRoutes(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191, G193, G194
         TickLegends(); // C167: journaled campaign encounters, with a soft occupied-save refusal.
         TickGifts(); TickTreaties(); TickSurvival();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
@@ -407,29 +414,56 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     /// <summary>The bar of health is shown for the hurt and the selected ones, with Alt for all the player sees.</summary>
     public bool ShowsHealth(SkirmishActor a, bool all) => a.Alive && a.MaxHealth > 0 && !Skirmish.IsHidden(a) && game.Explored(a.Cell)
         && (a.Team == 0 || !game.Battle.HiddenFrom(a, game.Battle.Rules.PlayerSlot)) && (all || a.Health < a.MaxHealth || game.Selection.Contains(a.Id));
+    public double DrawMs;   // G195
     public override void _Draw()
     {
         if (!game.ReadyToPlay || game.CampaignMapOpen) return;
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();   // G195
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
-        foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
-        foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
-        DrawLands(); DrawHome(game.VisibleWorld().Grow(64)); DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawSkillMarks(); DrawFormation();
-        bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64); DrawGrades(view); DrawMasks(view); DrawCrews(view);
-        foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
+        var team = Producers.Team();
+        foreach (uint id in game.Selection) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
+        for (int i = 1; i < team.Count; i++)
         {
-            float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);
-            var top = a.Structure ? new Vector2(a.Position.X, game.Battle.Bounds(a).Position.Y - 6) : a.Position - new Vector2(0, 24);
-            top += Motion.Of(a);
-            DrawRect(new Rect2(top - new Vector2(width / 2 + 1, 1), new Vector2(width + 2, 5)), new Color(0, 0, 0, .75f));
-            DrawRect(new Rect2(top - new Vector2(width / 2, 0), new Vector2(width * share, 3)), RemakePanel.HealthColor(share));
+            var other = team[i];
+            if (Rally.Of(other.Id) is { } point) DrawRally(other.Position, (Vector2)point * 32 + Vector2.One * 16);
+            DrawFrame(game.Battle.Bounds(other).Grow(4));
         }
+        var view = game.VisibleWorld().Grow(64);
+        DrawLands(); DrawHome(view); DrawReach(); DrawChains(); DrawSite(); DrawLost(); DrawPlans(); DrawSkillMarks(); DrawFormation();
+        bool all = Input.IsKeyPressed(Key.Alt);
+        var visible = game.VisibleDrawn(view);   // G195: shared per-frame visible cache, zero LINQ
+        DrawGrades(view, visible); DrawMasks(view); DrawCrews(view, visible);
+        float vMinX = view.Position.X, vMinY = view.Position.Y, vMaxX = view.End.X, vMaxY = view.End.Y;
+        var barBack = new Color(0, 0, 0, .75f);
+        var b = game.Battle; int me = b.Rules.PlayerSlot; var sel = game.Selection;
+        var ci = GetCanvasItem();
+        for (int i = 0; i < visible.Count; i++)
+        {
+            var a = visible[i];
+            if (!a.Alive || a.MaxHealth <= 0) continue;
+            if (!all && a.Health >= a.MaxHealth && (sel.Count == 0 || !sel.Contains(a.Id))) continue;
+            var pos = a.Position;
+            if (pos.X < vMinX || pos.X > vMaxX || pos.Y < vMinY || pos.Y > vMaxY) continue;
+            if (Skirmish.IsHidden(a) || !game.Explored(a.Cell) || (a.Team != 0 && b.HiddenFrom(a, me))) continue;
+            float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);
+            var top = a.Structure ? new Vector2(pos.X, b.Bounds(a).Position.Y - 6) : new Vector2(pos.X, pos.Y - 24);
+            top += Motion.Of(a);
+            RenderingServer.CanvasItemAddRect(ci, new Rect2(top.X - width / 2 - 1, top.Y - 1, width + 2, 5), barBack);
+            RenderingServer.CanvasItemAddRect(ci, new Rect2(top.X - width / 2, top.Y, width * share, 3), RemakePanel.HealthColor(share));
+        }
+        DrawMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;   // G195
     }
     /// <summary>The levels of the buildings: up to three golden studs under the wall, and a ring that closes while the next one is made.</summary>
-    private void DrawGrades(Rect2 view)
+    private void DrawGrades(Rect2 view, IReadOnlyList<SkirmishActor> visible)
     {
-        foreach (var a in game.DrawnObjects.Where(a => a.Structure && a.Alive && (a.Grade > 0 || a.GradeLeft > 0) && view.HasPoint(a.Position) && game.Explored(a.Cell)))
+        float vMinX = view.Position.X, vMinY = view.Position.Y, vMaxX = view.End.X, vMaxY = view.End.Y;
+        for (int i = 0; i < visible.Count; i++)
         {
-            var box = game.Battle.Bounds(a); var at = new Vector2(a.Position.X - (Skirmish.MaxGrade - 1) * 4.5f, box.End.Y + 1);
+            var a = visible[i];
+            if (!a.Structure || !a.Alive || (a.Grade <= 0 && a.GradeLeft <= 0)) continue;
+            var pos = a.Position;
+            if (pos.X < vMinX || pos.X > vMaxX || pos.Y < vMinY || pos.Y > vMaxY || !game.Explored(a.Cell)) continue;
+            var box = game.Battle.Bounds(a); var at = new Vector2(pos.X - (Skirmish.MaxGrade - 1) * 4.5f, box.End.Y + 1);
             if (a.Grade > 0) for (int k = 0; k < Skirmish.MaxGrade; k++) { DrawCircle(at + new Vector2(9 * k, 0), 3.8f, new Color(0, 0, 0, .8f), true, -1, true); DrawCircle(at + new Vector2(9 * k, 0), 2.6f, k < a.Grade ? new Color("ffd36b") : new Color("5a4630"), true, -1, true); }
             if (a.Team != 0 || a.GradeLeft <= 0) continue;
             var ring = at + new Vector2(32, -1); DrawCircle(ring, 6, new Color(0, 0, 0, .75f), true, -1, true); DrawArc(ring, 4.5f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * (float)game.Battle.GradeWork(a).Share, 20, new Color("ffd36b"), 2, true);
@@ -452,6 +486,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     /// <summary>The way of the selected units through the orders ahead of them. Units of one chain are drawn once, from the middle of them.</summary>
     private void DrawChains()
     {
+        if (game.Selection.Count == 0) return;   // G195
         var drawn = new HashSet<OrderChain.Step>(ReferenceEqualityComparer.Instance);
         foreach (uint id in game.Selection)
         {

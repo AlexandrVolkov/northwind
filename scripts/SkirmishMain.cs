@@ -270,7 +270,7 @@ public partial class SkirmishMain : Node2D
         MapAssets.Current = maps[(maps.IndexOf(MapAssets.Current) + 1) % maps.Count];
         LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
-    public override void _ExitTree() { _playing--; StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
+    public override void _ExitTree() { _playing--; StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); FreeFastDraw(); }   // G195
     /// <summary>What a game built on the port adds to the rules of a new map (docs/remake.md); null in the port.</summary>
     public static Action<SkirmishRules>? ExtraRules { get; set; }
     /// <summary>How many maps the leader has left behind when the rules of a new one are made.</summary>
@@ -944,8 +944,8 @@ public partial class SkirmishMain : Node2D
         DropHiddenSelection(); ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot: 634B has put the building into +22 (the port keeps it out of the record). With orders in +22 the script shows it (WRK 1F5).
         if (Battle.PlayerCastle.Alive && Battle.PlayerCastle.Record[0x22] == 0xff) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding && !PlacingLeader ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);
-        _hover = (int)(Pick(GetGlobalMousePosition())?.Id ?? 0);
-        RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw();
+        if (!FastDraw || _ui.Visible) _hover = (int)(Pick(GetGlobalMousePosition())?.Id ?? 0);   // G195
+        RefreshTestLine(); RefreshUi(); RedrawWorld(); if (!FastDraw || _ui.Visible) _markers.QueueRedraw(); Hud.QueueRedraw();   // G195
     }
     private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
     private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
@@ -1129,6 +1129,7 @@ public partial class SkirmishMain : Node2D
     private void DrawBody()
     {
         if (!_ready) return;
+        if (FastDraw) { DrawBodyFast(); return; } else ClearFastTerrain();   // G195
         var half = GetViewportRect().Size / Camera.Zoom / 2;
         var first = (Vector2I)((Camera.Position - half) / 32).Floor();
         Battle.ViewCorner = first;
@@ -1302,6 +1303,16 @@ public partial class SkirmishMain : Node2D
     {
         bool Frame(CanvasItem on, BattleFrame frame, Vector2 at, int colours);
         bool Tile(CanvasItem on, int tile, Vector2 at);
+        bool FrameQuads(BattleFrame frame, Vector2 at, int colours, out Texture2D body, out Texture2D? cloth, out Color clothColor, out Rect2 place, out Rect2 region)   // G195
+        { body = null!; cloth = null; clothColor = Colors.White; place = default; region = default; return false; }
+        bool FrameQuadRids(BattleFrame frame, Vector2 at, int colours, out Rid bodyRid, out Rid clothRid, out Color clothColor, out Rect2 place, out Rect2 region)   // G195
+        {
+            if (FrameQuads(frame, at, colours, out var b, out var c, out clothColor, out place, out region))
+            { bodyRid = b.GetRid(); clothRid = c != null ? c.GetRid() : default; return true; }
+            bodyRid = default; clothRid = default; return false;
+        }
+        bool TileQuad(int tile, Vector2 at, out Texture2D sheet, out Rect2 place, out Rect2 region)   // G195
+        { sheet = null!; place = default; region = default; return false; }
     }
     public IPictures? Pictures { get; set; }
     /// <summary>For a game with pictures of its own (docs/remake.md): frames of templates the atlas lacks. Null in the port.</summary>
@@ -1529,7 +1540,7 @@ public partial class SkirmishMain : Node2D
     }
     private void RefreshUi()
     {
-        if (Battle == null) return;
+        if (Battle == null || FastDraw && !_ui.Visible) return;   // G195
         _status.Text = Battle.Outcome != "" ? Battle.Outcome + "\nF9 — загрузить" : Battle.Paused ? "ПАУЗА · Esc — продолжить" :
             Battle.HasObjective && !Battle.Objective.Standing ? $"Замок разрушен\nОсталось защитников: {Battle.Actors.Count(a => a.Team == 1 && !a.Structure && a.Alive)} · T — найти" :
             $"Время {TimeSpan.FromSeconds(Battle.Elapsed):mm\\:ss} · ×{Speed}";
