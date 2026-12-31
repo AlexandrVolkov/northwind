@@ -18,6 +18,7 @@ public sealed partial class Skirmish
         BigPools = true;
         ObjectPool.Grow = true;
         _routes.Grow = true;
+        Stones.Grow = true;   // the effects: arrows, sparks, marks (963 slots in the original)
     }
 
     /// <summary>For G193 checks: spawns an ARMY__01 warrior of <paramref name="owner"/> at <paramref name="cell"/> using the same pool/route path as Survival waves; returns null when the owner's object pool is full.</summary>

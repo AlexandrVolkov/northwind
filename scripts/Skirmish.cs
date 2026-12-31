@@ -877,8 +877,6 @@ public sealed partial class Skirmish : IDisposable
         var size = new Vector2I(a.Parameters[3], a.Parameters[4]);
         return new Rect2((Vector2)((a.Cell - size / 2) * 32), (Vector2)(size * 32));
     }
-    public SkirmishActor? At(Vector2 point) => Actors.Where(a => a.Alive && !IsAnimal(a) && !IsHidden(a) && HitBounds(a).HasPoint(point))
-        .OrderBy(a => a.Structure).ThenBy(a => (a.Position - new Vector2(0, 16)).DistanceSquaredTo(point)).FirstOrDefault();
     private Rect2 HitBounds(SkirmishActor actor)
     {
         var preview = actor.Template.Preview;
