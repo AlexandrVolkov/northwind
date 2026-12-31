@@ -1,0 +1,67 @@
+{
+  "task": "C157",
+  "slice": "all nine1101 fixed states on uniform current loader",
+  "date_utc": "2026-12-31",
+  "game_revision": "30af2d346dca4cdd81a9037fb3616083957f7633",
+  "driver_source_revision": "a7788f7a",
+  "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781",
+  "loader_driver_sha256": "5725b359a8488d60457b7bae206733287a5ab22318012ad8bd04060df4fb40bb",
+  "runtime_data_sha256": "de56e10379df4000d488563291e91402b78d21448bc663ab7db6eaa0b65a8727",
+  "prior_six": "tests/fixtures/save-compatibility/1101-late-complete.result.json",
+  "current_three": [
+    {
+      "case": "1101-map1-500",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 1,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/1101-map1-500.sav",
+      "input_sha256": "3e4824aea9c6e305b97b756ba0bd0422fc69c01352f762956205aa8c50bbdf32",
+      "input_metadata_sha256": "0ab73b258ba841d192f817b3c66f8b1b809c3b23dd0792b54df16dbb3574a498",
+      "result": "build/save-compatibility/current-refresh/1101-map1-500.json",
+      "result_sha256": "cb52b24d6db57be0099e496d03574ffea5ea58c3c14ea1fd896f4af1b75bbb81",
+      "log_sha256": "e0ae792617c196ab73b4183e4f4080d953471f15b7e5218fd3cbce522091b36d",
+      "exit": 0,
+      "status": "PASS",
+      "archived_result": "tests/fixtures/save-compatibility/current-refresh/1101-map1-500.result.json",
+      "archived_result_sha256": "cb52b24d6db57be0099e496d03574ffea5ea58c3c14ea1fd896f4af1b75bbb81"
+    },
+    {
+      "case": "1101-arrival-map3-500",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 3,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/archive/1101-arrival-map3-500.sav",
+      "input_sha256": "0f4fe84243d6bfb58f7171f65e38222f81a7087f995ff1d233d7483cf75a817d",
+      "input_metadata_sha256": "589f1370ad6bbf413c3651d218d8acdd72522f335da30121d5c2c726e8b8043f",
+      "result": "build/save-compatibility/current-refresh/1101-arrival-map3-500.json",
+      "result_sha256": "5dea013b61c63b729ed44c4dc4e3a4937c488fda5815b3fd2f81874828d356c3",
+      "log_sha256": "a109a8473a729a00cac6ea11ef2507ab8bf7491178e2f8b15766211708aab93b",
+      "exit": 0,
+      "status": "PASS",
+      "archived_result": "tests/fixtures/save-compatibility/current-refresh/1101-arrival-map3-500.result.json",
+      "archived_result_sha256": "5dea013b61c63b729ed44c4dc4e3a4937c488fda5815b3fd2f81874828d356c3"
+    },
+    {
+      "case": "1101-arrival-map6-500",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 6,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/archive/1101-arrival-map6-500.sav",
+      "input_sha256": "ff2abf83611d41a3793459593caae4315bcd7cb8be48d5983d21b36dd11a6aeb",
+      "input_metadata_sha256": "26ab2cba589fb4678b7ed97f43f706ea317774d24615fc4636896f9dd5a85361",
+      "result": "build/save-compatibility/current-refresh/1101-arrival-map6-500.json",
+      "result_sha256": "572d15493da973ba3c3d0df3c4235b5fcaa5c5e39a8b3586f42ea2c067796b43",
+      "log_sha256": "84f39cb8c890b6ece05eee34e1f00ca9b330d04c314eb81932ef91ddedc66420",
+      "exit": 0,
+      "status": "PASS",
+      "archived_result": "tests/fixtures/save-compatibility/current-refresh/1101-arrival-map6-500.result.json",
+      "archived_result_sha256": "572d15493da973ba3c3d0df3c4235b5fcaa5c5e39a8b3586f42ea2c067796b43"
+    }
+  ],
+  "strict_latest_passes_for_1101": 9,
+  "limits": [
+    "refresh batch30 is still running; only these three states published here",
+    "global historical35/36 is not uniform latest coverage",
+    "active combat/repair and single-transition case still open"
+  ]
+}

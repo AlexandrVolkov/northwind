@@ -10,6 +10,30 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_six_late_1101_images_use_verified_current_loader_and_c167_scope(self):
+        summary = json.loads((ROOT / "1101-late-complete.result.json").read_text())
+        loader = json.loads((ROOT / "current-loader-2026-12-31.json").read_text())
+        self.assertEqual(len(summary["cases"]), 6)
+        self.assertFalse(summary["historical_matrix"]["uniform_latest_loader"])
+        for entry in summary["cases"]:
+            with self.subTest(case=entry["case"]):
+                case = ROOT / "archive" / (entry["case"] + ".sav")
+                result_path = case.with_suffix(".result.json")
+                result = json.loads(result_path.read_text())
+                self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), entry["save_sha256"])
+                self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), entry["proof_sha256"])
+                self.assertEqual(result["loader_binary_sha256"], loader["loader_binary_sha256"])
+                self.assertEqual(result["loader_driver_sha256"], loader["loader_driver_sha256"])
+                self.assertNotEqual(result["writer_driver_sha256"], result["loader_driver_sha256"])
+                self.assertTrue(result["loader_driver_modified_from_game_base"])
+                self.assertFalse(result["legends_before_policy"])
+                self.assertEqual(result["legends_after_policy"], result["map"] == 1)
+                self.assertEqual(result["overlay_policy_calls"].count("TryTakeLegends"), int(result["map"] == 1))
+                self.assertIn("TakeHordeForge", result["overlay_policy_calls"])
+                self.assertEqual(result["second_policy_extra_orders"], 0)
+                self.assertTrue(result["passed"] and result["loaded_from_image"])
+                self.assertEqual(result["continued_updates"], 6000)
+
     def test_phase_saves_contain_active_work_and_strict_native_results(self):
         cases = sorted((ROOT / "phases").glob("*.sav"))
         self.assertGreater(len(cases), 0)

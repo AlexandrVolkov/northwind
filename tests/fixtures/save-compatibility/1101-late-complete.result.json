@@ -1,0 +1,179 @@
+{
+  "task": "C157",
+  "slice": "six late1101 fixed-time states",
+  "date_utc": "2026-12-31",
+  "game_revision": "30af2d346dca4cdd81a9037fb3616083957f7633",
+  "driver_source_revision": "a7788f7add0cca78901c099c7a6641f18afec281",
+  "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781",
+  "writer": {
+    "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+    "writer_assembly_sha256": "9fdbd4fcedb940a2c1c8b217683272fb740c68872e22a1675330662821cb87c9",
+    "driver_sha256": "2cf5615a5c3b64fd83ed4bbe8fbe26e65cb4d19f6aa79a20c3b92ca7974f00c5",
+    "rows": [
+      {
+        "case": "1101-map1-6000",
+        "map": 1,
+        "ticks": 6000,
+        "save_sha256": "a2fa235bdc982e74ff3585b6bf5f7c4e74929ffaf659e3eb81b0d15e1b03bf67",
+        "sidecar_sha256": "372a22df18d165e75c38294e64680f024c48c90c6a269404fc578c5ef80c945b",
+        "log_sha256": "76b2f4c55d4a2aaa2bcc57b84b4c0ae4e19286a815958b76a1f39aa9078e804b",
+        "packed_bytes": 114228,
+        "image_bytes": 119577,
+        "route": [
+          1
+        ]
+      },
+      {
+        "case": "1101-map1-20000",
+        "map": 1,
+        "ticks": 20000,
+        "save_sha256": "da7c9f3f262cc7db52469f983e79d38f0d42021c3bb84f75a3e0d3c5510db544",
+        "sidecar_sha256": "f61021824f08532e56308e6fcbd5ae727baa038f300af6fbaae16344d6aa8fc3",
+        "log_sha256": "3d645e60d70b6c142a09eee9ac3a10a131a74edf53bb806cc60af47dab12e864",
+        "packed_bytes": 128637,
+        "image_bytes": 133248,
+        "route": [
+          1
+        ]
+      },
+      {
+        "case": "1101-map3-6000",
+        "map": 3,
+        "ticks": 6000,
+        "save_sha256": "5dc8a64c4113de1c5645d8be764262ad4d879fa9749c1b50c25e3238ddd0e64b",
+        "sidecar_sha256": "e80a2816ea7504024fcea5f8ae88486a8f6f9bfb28e2be69639e610204e4b3a9",
+        "log_sha256": "ebd239a12fa9246bcc3dee10d525692695df022494f4a9fc0ada1cca9015fcfe",
+        "packed_bytes": 368239,
+        "image_bytes": 175746,
+        "route": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "case": "1101-map3-20000",
+        "map": 3,
+        "ticks": 20000,
+        "save_sha256": "e96a95505f8a6919b3345dd795a448a3acf742c9185174981b85a2e1a57d5cfa",
+        "sidecar_sha256": "78dfd46b723a77479f029164a84932653691f71c9bdf293790a5c893556c35da",
+        "log_sha256": "31588a0db9978f0a22ceda75e9eaa05b8437798b130ffb4b4187169cbf6cc5fb",
+        "packed_bytes": 380971,
+        "image_bytes": 188794,
+        "route": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "case": "1101-map6-6000",
+        "map": 6,
+        "ticks": 6000,
+        "save_sha256": "0259e290dce6343ab1f6fc22a5b5810b6b28ee27ed57c4a05f9e501d8c97f8f3",
+        "sidecar_sha256": "07675a56d67ea1460212ed7704e9f950e66b2a76cb412462687a79f8e6aa96cd",
+        "log_sha256": "43cc0a87a2eb8d8ef271fe725089c6bf1e49c240b3a05335a5a0582c8b0fc717",
+        "packed_bytes": 462518,
+        "image_bytes": 137802,
+        "route": [
+          1,
+          2,
+          3,
+          6
+        ]
+      },
+      {
+        "case": "1101-map6-20000",
+        "map": 6,
+        "ticks": 20000,
+        "save_sha256": "0b964349495908607199284a8ed276a4227687b545e5b24775012a5980afbb91",
+        "sidecar_sha256": "6363f12ea6f92a0dd8b3332588cb84b4f962e15cb69dc290df0db59f10930196",
+        "log_sha256": "ffe4351fa544c4cc1d619abc7844d9c1fc8400d4b406563fb99feb8949cc6b44",
+        "packed_bytes": 485002,
+        "image_bytes": 159821,
+        "route": [
+          1,
+          2,
+          3,
+          6
+        ]
+      }
+    ],
+    "loader_not_run": true
+  },
+  "cases": [
+    {
+      "case": "1101-map1-6000",
+      "proof": "build/save-compatibility/1101-map1-6000.result.json",
+      "proof_sha256": "4778b6bfb7422070ca29253c6cdd4ecb5b23cd0b7be71860a14a176f0df3910c",
+      "save_sha256": "a2fa235bdc982e74ff3585b6bf5f7c4e74929ffaf659e3eb81b0d15e1b03bf67",
+      "passed": true,
+      "archived_proof": "tests/fixtures/save-compatibility/archive/1101-map1-6000.result.json"
+    },
+    {
+      "case": "1101-map1-20000",
+      "proof": "build/save-compatibility/1101-map1-20000.result.json",
+      "proof_sha256": "625455d88e16b46f0b6207346a2ae745f474b694b8ce0d5e7f21f61fa1af77cd",
+      "save_sha256": "da7c9f3f262cc7db52469f983e79d38f0d42021c3bb84f75a3e0d3c5510db544",
+      "passed": true,
+      "archived_proof": "tests/fixtures/save-compatibility/archive/1101-map1-20000.result.json"
+    },
+    {
+      "case": "1101-map3-6000",
+      "proof": "build/save-compatibility/1101-map3-6000.result.json",
+      "proof_sha256": "0ab7d130f41466d0ff3b3b1d57fd40a9e43e1386fd1719ec21f0407b5741e94b",
+      "save_sha256": "5dc8a64c4113de1c5645d8be764262ad4d879fa9749c1b50c25e3238ddd0e64b",
+      "passed": true,
+      "archived_proof": "tests/fixtures/save-compatibility/archive/1101-map3-6000.result.json"
+    },
+    {
+      "case": "1101-map3-20000",
+      "proof": "build/save-compatibility/1101-map3-20000.result.json",
+      "proof_sha256": "40459f92cd047bbb5d4e113bcfba3fdf24f35d01ec42100248ea314131834847",
+      "save_sha256": "e96a95505f8a6919b3345dd795a448a3acf742c9185174981b85a2e1a57d5cfa",
+      "passed": true,
+      "archived_proof": "tests/fixtures/save-compatibility/archive/1101-map3-20000.result.json"
+    },
+    {
+      "case": "1101-map6-6000",
+      "proof": "build/save-compatibility/1101-map6-6000.result.json",
+      "proof_sha256": "a7350f66d87a9b7d90cff10e2811a4876bf8779b7cf622c857991593486a6499",
+      "save_sha256": "0259e290dce6343ab1f6fc22a5b5810b6b28ee27ed57c4a05f9e501d8c97f8f3",
+      "passed": true,
+      "archived_proof": "tests/fixtures/save-compatibility/archive/1101-map6-6000.result.json"
+    },
+    {
+      "case": "1101-map6-20000",
+      "proof": "build/save-compatibility/1101-map6-20000.result.json",
+      "proof_sha256": "8efdd29bc7ca8261fb3de4052ad15861ff7079489c460cbfa6b9bd2d6f3e42cf",
+      "save_sha256": "0b964349495908607199284a8ed276a4227687b545e5b24775012a5980afbb91",
+      "passed": true,
+      "archived_proof": "tests/fixtures/save-compatibility/archive/1101-map6-20000.result.json"
+    }
+  ],
+  "historical_matrix": {
+    "fixed_cells": 36,
+    "strict_passes_across_historical_loaders": 35,
+    "terminal_interrupted": 1,
+    "pending_fixed_cells": 0,
+    "uniform_latest_loader": false
+  },
+  "limits": [
+    "historical35passes span different loader revisions",
+    "six1101late cases passed latest isolated loader; all other old images still require uniform refresh",
+    "active phases are outside fixed-time matrix",
+    "UI TickOrders/notices and cross-map hero-home response not instantiated",
+    "C157 remains open"
+  ],
+  "validation": {
+    "build_errors": 0,
+    "build_warnings": 658,
+    "targeted_python": 9,
+    "full_python_tests": 859,
+    "skipped": 253,
+    "known_failure": "owner G77 freshness",
+    "control_C160_dll_unchanged": true,
+    "targeted_log_sha256": "5bf49f439eb732344bd22975da4e46c1d255b9d7dcd89af55a907dcc2f6afd0d",
+    "full_python_log_sha256": "0bc0cd7809f2051411e02af02bc0f65130d657240debf9415680e7708963951b"
+  }
+}
