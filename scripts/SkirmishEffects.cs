@@ -183,7 +183,7 @@ public sealed class SkirmishEffects
     public void Update()
     {
         // 96E0..9726 walks the slots themselves: an effect that a script makes in a slot further on gets its first step in the same pass, one in a slot already passed in the next.
-        for (int slot = 0; slot < EffectRecords.Slots; slot++)
+        for (int slot = 0; slot < _store.Capacity; slot++)
         {
             if (_store[slot] is not { } r || !Driven(r) && Own?.Invoke(r) != true) continue;
             if (Own?.Invoke(r) == true) _stoneStep!(r); else Run(1, r, [], 0);
