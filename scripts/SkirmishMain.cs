@@ -1319,6 +1319,8 @@ public partial class SkirmishMain : Node2D
     public static Func<IReadOnlyList<BattleFrame>, IEnumerable<BattleFrame>>? ExtraFrames { get; set; }
     /// <summary>NOT the original (the remake, 31.12): the pictures an object is drawn with in place of those of its template (the legends' own models); null: its own.</summary>
     public static Func<Skirmish, SkirmishActor, (string File, int Template)?>? LookOf { get; set; }
+    /// <summary>NOT the original (the remake, 31.12): the same for a corpse of the pool; null: the frames of its army.</summary>
+    public static Func<Skirmish, byte[], (string File, int Template)?>? CorpseLookOf { get; set; }
     private (string File, int Template) DrawnAs(SkirmishActor actor) => LookOf?.Invoke(Battle, actor) ?? (actor.Source.TemplateFile, actor.Source.TemplateIndex);
     /// <summary>A frame of the atlas with its corner at <paramref name="at"/>, in the colours of the owner (−1: as in the sprite).</summary>
     private void DrawFrame(BattleFrame f, Vector2 at, int owner = -1)
@@ -1346,6 +1348,7 @@ public partial class SkirmishMain : Node2D
     private void DrawDeathPicture(byte[] effect)
     {
         string file = Battle.ArmyFileName(effect[1]); int number = BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3));
+        if (CorpseLookOf?.Invoke(Battle, effect) is var (ownFile, ownTemplate) && _frames.TryGetValue((ownFile, ownTemplate, number), out var own)) { DrawFrame(own, OriginalEffectAnchor(effect, own.Width, own.Height)); return; }
         if (!FrameOfArmy(file.Replace(".DAT", ".EFF"), number, out var f) && !FrameOfArmy(file, number, out f)) return;
         DrawFrame(f, OriginalEffectAnchor(effect, f.Width, f.Height), effect[2] == 0xff ? -1 : effect[2]);
     }

@@ -61,8 +61,6 @@ public sealed class HdPictures : SkirmishMain.IPictures
         if (!Legends.TryGetValue(key, out var sheet)) Legends[key] = sheet = LoadFrom(LegendModels.Folder, LegendModels.File, key);
         return sheet;
     }
-    /// <summary>A frame of a legend's sheet in the points of the sheet, for its portrait.</summary>
-    public static (Texture2D Sheet, Rect2 Region)? LegendRegion(int key, int frame) => Legend(key) is { } sheet && sheet.Frames.TryGetValue(frame, out var f) ? (sheet.Body, new Rect2(f[0] * sheet.Scale, f[1] * sheet.Scale, f[2] * sheet.Scale, f[3] * sheet.Scale)) : null;
     private static Sheet? Find(string file, int template)
     {
         if (!Sheets.TryGetValue((file, template), out var sheet)) Sheets[(file, template)] = sheet = Load(file, template);

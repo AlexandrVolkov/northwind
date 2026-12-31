@@ -29,6 +29,56 @@ public partial class TestRunner
                 if (!drawn) continue;
                 game.Camera.Zoom = Vector2.One * game.HudScale * 1.3f; Input.WarpMouse(new Vector2(5, 5)); game.FocusWorld(actor.Position); await Frames(4); await RemakeShot($"legend-look-{site.Key}");
             }
+            var atlas = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json").Frames;
+            // the portraits, and every frame of the plan with a picture in its sheet
+            foreach (var site in b.LocalLegends) Check(LegendModels.Portrait(site.Actor!)?.GetSize() == new Vector2(640, 400), $"{site.Name} has a portrait of its model");
+            using (var plan = GameData.Read<System.Text.Json.JsonDocument>("res://data/remake_legend_models.json"))
+                foreach (var model in plan.RootElement.GetProperty("legends").EnumerateArray().Concat(plan.RootElement.GetProperty("falls").EnumerateArray()))
+                {
+                    int key = model.GetProperty("key").GetInt32(); using var sheet = GameData.Read<System.Text.Json.JsonDocument>($"{LegendModels.Folder}LEGENDS_DAT_{key}.json"); var cells = sheet.RootElement.GetProperty("frames");
+                    var wanted = new[] { "frames", "remains" }.Where(n => model.TryGetProperty(n, out _)).SelectMany(n => model.GetProperty(n).EnumerateArray().Select(f => f[0].GetInt32())).ToArray();
+                    Check(wanted.All(f => cells.TryGetProperty(f.ToString(), out _)), $"The sheet {key} has all its {wanted.Length} frames");
+                }
+            // the real deaths: every picture of the fall and of the corpse is that of the model
+            // side by side on open ground (the Leshy's own square is all forest, where nobody is drawn), each chosen in his turn for the portrait of the panel
+            void Put(SkirmishActor actor, Vector2 at) { System.BitConverter.TryWriteBytes(actor.Record.AsSpan(4), (uint)at.X); System.BitConverter.TryWriteBytes(actor.Record.AsSpan(8), (uint)at.Y); }
+            var homes = b.LocalLegends.Select(s => s.Actor!.Position).ToArray(); var meadow = b.LocalLegends[0].Actor!.Position; foreach (var other in b.Actors.Where(a => a.LegendName == null && a.Position.DistanceTo(meadow) < 400).ToArray()) Put(other, other.Position + new Vector2(3000, 0));
+            if (drawn)
+            {
+                var units = new[] { b.SpawnForTest(18, b.LocalLegends[0].Actor!.Cell + new Vector2I(2, 3), 0), b.SpawnForTest(26, b.LocalLegends[0].Actor!.Cell + new Vector2I(4, 3), 0) }; Put(units[0], meadow + new Vector2(-40, 90)); Put(units[1], meadow + new Vector2(150, 95));
+                for (int k = 0; k < 3; k++) Put(b.LocalLegends[k].Actor!, meadow + new Vector2(-50 + 115 * k, 0));
+                foreach (var site in b.LocalLegends)
+                {
+                    for (int d = 0; d < 8; d += 3)
+                    {   // three headings of the walk with each choice
+                        foreach (var each in b.LocalLegends) { int first = System.BitConverter.ToUInt16(each.Actor!.Parameters, 0x48); System.BitConverter.TryWriteBytes(each.Actor.Record.AsSpan(1), (ushort)(first + (d + 3) % 8 * 11 + 3 + d)); }
+                        if (d > 0 && site != b.LocalLegends[0]) continue;
+                        game.SelectOne(site.Actor!.Id); game.FocusWorld(meadow + new Vector2(60, 40)); await Frames(4); await RemakeShot($"legend-meadow-{site.Key}-{d}");
+                    }
+                }
+                for (int k = 0; k < 3; k++) Put(b.LocalLegends[k].Actor!, homes[k]); foreach (var u in units) Put(u, u.Position + new Vector2(3000, 0));
+            }
+            game.SetProcess(false); b.Paused = false; b.FrameBudgetMs = b.SearchTimeLimitMs = 0; QuietLegendNeighbours(b); HordeSteps(b, 3);
+            foreach (var site in b.LocalLegends)
+            {
+                var actor = site.Actor!; for (int hits = 0; actor.Alive && hits < 1000; hits++) LegendControlledHit(b, b.Hero, actor);
+                Put(actor, meadow);   // struck down, not yet fallen: under the trees nobody is drawn and no corpse stays (A4DF, the class 1)
+                var shown = new System.Collections.Generic.HashSet<(int, int)>(); int falling = 0, shots = 0;
+                for (int n = 0; n < 700 && (n < 10 || actor.Dying); n++)
+                {
+                    HordeSteps(b, 1); if (!actor.Dying) continue;
+                    var picture = game.PictureOf(actor); if (actor.Record[0x19] < 0xf0) continue; falling++;
+                    if (picture?.Frame.TemplateFile != LegendModels.File || picture?.Frame.Frame != actor.Frame) { Check(false, $"{site.Name} dying: frame {actor.Frame} of its own model, not {picture?.Frame.TemplateFile} {picture?.Frame.Frame}"); break; }
+                    shown.Add((picture.Value.Frame.TemplateIndex, actor.Frame));
+                    if (drawn && shots < 3 && falling is 6 or 16 or 40) { game.FocusWorld(actor.Position); game.QueueRedraw(); await Frames(3); await RemakeShot($"legend-fall-{site.Key}-{++shots}"); }
+                }
+                GD.Print($"LEGEND_LOOK {site.Key}: {falling} updates of the fall, {shown.Count} frames"); Check(shown.Count >= 7 && !actor.Dying, $"{site.Name} falls in the frames of its model ({shown.Count})");
+                var corpse = b.Corpses.FirstOrDefault(r => r[2] == Skirmish.LegendOwner && r[0] == OriginalCorpseRules.Corpse);
+                if (site.File == "ARMY__05.DAT") { Check(LegendModels.Frames(atlas).Any(), "The Leshy leaves no corpse: his fall lasts till he is gone"); continue; }
+                Check(corpse != null && SkirmishMain.CorpseLookOf?.Invoke(b, corpse) is (LegendModels.File, _), $"{site.Name} leaves a corpse of its own model");
+                var stages = Enumerable.Range(0, 4).Select(_ => { int frame = System.BitConverter.ToUInt16(corpse!, 3); for (int n = 0; n < 0x258; n++) OriginalCorpseRules.Step(corpse, corpse[1] == 1 ? OriginalCorpseRules.HordeFrames : OriginalCorpseRules.Frames); return frame; }).ToArray();
+                var known = LegendModels.Frames(atlas).Where(f => f.TemplateIndex == b.LocalLegends.ToList().IndexOf(site)).Select(f => f.Frame).ToHashSet(); Check(stages.All(known.Contains), $"{site.Name}: the stages of the decay {string.Join(" ", stages)} have pictures");
+            }
             var bear = b.SpawnForTest(3, new(100, 100), 7, "ARMY__05.DAT"); Check(SkirmishMain.LookOf?.Invoke(b, bear) == null, "An ordinary bear is no legend");
         }
         finally

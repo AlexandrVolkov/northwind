@@ -289,11 +289,11 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void Face(SkirmishActor unit, Rect2 layout, Color? light = null)
     {
         DrawRect(S(layout), CellBack);
-        if (game.Battle.IsLocalLegend(unit) && LegendModels.Portrait(unit) is { } look)   // 31.12: the legend's own model, the upper part of its frame facing the viewer
+        if (game.Battle.IsLocalLegend(unit) && LegendModels.Portrait(unit) is { } look)   // 31.12: the legend's own model, the middle of its portrait
         {
-            var (sheet, region) = look; var from = new Rect2(region.Position + new Vector2(region.Size.X * .2f, region.Size.Y * .08f), region.Size * new Vector2(.6f, .62f)); float shape = layout.Size.X / layout.Size.Y; var size = from.Size;
+            float shape = layout.Size.X / layout.Size.Y; var size = look.GetSize(); var whole = size;
             if (size.X / size.Y > shape) size.X = size.Y * shape; else size.Y = size.X / shape;
-            DrawTextureRectRegion(sheet, S(layout), new Rect2(from.GetCenter() - size / 2, size), light ?? Colors.White);
+            DrawTextureRectRegion(look, S(layout), new Rect2((whole - size) / 2, size), light ?? Colors.White);
         }
         else if (game.Battle.IsLocalLegend(unit) && LegendPictures.Portrait(unit) is var (army, template)) // C167: the existing portrait of its visible guise.
             Cut($"army0{army}_portraits", _armies[army].Portraits.Region(_armies[army].Templates[template].Portrait), layout, .86f, light);
