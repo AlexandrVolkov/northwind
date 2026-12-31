@@ -39,7 +39,7 @@ public partial class RemakeOverlay
     {
         var b = game.Battle; if (!b.Survival) return;
         if (!ReferenceEquals(b, _survivalBattle)) { _survivalBattle = b; _survivalWave = b.Wave; _survivalKept = false; b.WaveCame = (wave, at) => Alerts.Say($"Волна {wave}: {Skirmish.WaveSize(wave)} врагов идут на замок", (Vector2)at * 32 + Vector2.One * 16, true); }
-        if (b.Wave > _survivalWave) { _survivalWave = b.Wave; if (game.Speed > 1) SetSpeed(1); }
+        if (b.Wave > _survivalWave) { _survivalWave = b.Wave; if (game.Speed > 1 && RemakeSettings.On("slowdown")) SetSpeed(1); }
         if (b.Outcome != "" && !_survivalKept) { _survivalKept = true; int held = b.WavesHeld; Tell(Survival.Keep(held) ? $"Новый рекорд: {held} волн" : $"Отбито волн: {held}, рекорд: {Survival.Best}"); }
     }
 }

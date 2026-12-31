@@ -34,6 +34,7 @@ public partial class RemakePanel
             }
             else if (Skirmish.IsPlayerLab(a))
             {
+                if (Skirmish.LabTopicOf(a) is { } lesson) { list.Add(new(a, $"изучается {RemakeCommands.Title(lesson)}", (float)Math.Min(1, a.LabDone / Skirmish.LabLessonSeconds), 1, false, false)); continue; }   // 31.12
                 if (b.Researching(a) is not { } topic) { list.Add(new(a, b.ResearchTree(a).Any(t => t.Step == Skirmish.ResearchStep.Open) ? "без дела" : "пока нечего изучать", 0, 0, b.ResearchTree(a).Any(t => t.Step == Skirmish.ResearchStep.Open), false)); continue; }
                 uint cost = b.ResearchTree(a).FirstOrDefault(t => t.Id == a.Record[0x28]).Cost; list.Add(new(a, topic.Text, cost == 0 ? 0 : 1 - Math.Min(1, (float)topic.Remaining / cost), 1, false, false));
             }
