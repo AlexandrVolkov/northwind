@@ -2690,8 +2690,7 @@ public sealed partial class Skirmish : IDisposable
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
             // OBE[20] is the record's own visibility mask: creation (A855/8815) and every scenario object use FFh; hidden traps (DC91) differ.
-            if (battle.Find(reference) is { } actor) { if (all || !battle.Overlooked(owner, seeker, actor)) return (actor.Record, actor.Parameters); return (EmptySearchRecord, EmptySearchTemplate); }
-            if (battle.Find(reference) is { } actor) { if (!battle.LegendSearchIgnores(Seeker, actor) && (all || !battle.Overlooked(owner, seeker, actor))) return (actor.Record, actor.Parameters); var nobody = new byte[54]; nobody[0x19] = 0x80; return (nobody, new byte[171]); }
+            if (battle.Find(reference) is { } actor) { if (!battle.LegendSearchIgnores(Seeker, actor) && (all || !battle.Overlooked(owner, seeker, actor))) return (actor.Record, actor.Parameters); return (EmptySearchRecord, EmptySearchTemplate); }   // C167
             if (!battle.Rules.OldSiege)
             {
                 // The reference is an address of the pool: a dead object reads there with the health it died with, and the old record of one that was handed over with 0 (ForgetInRequests), not as the scenario made it.
