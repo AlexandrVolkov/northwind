@@ -54,5 +54,11 @@
     "known_failure": "owner G77 freshness",
     "targeted_log_sha256": "9f906c3cd8fd3338d4a7975aa8df384b2d96c760f23399f994d5405054a5adc2",
     "full_python_log_sha256": "fff687ce4be00c0264c139541f6d8ff28ae67fca7b05b651aa5c1cc382e20307"
+  },
+  "policy_scope_correction": {
+    "erratum": "tests/fixtures/save-compatibility/policy-scope-erratum.result.json",
+    "missing_call": "SetNoPeeking(RemakeSettings.On(\"peeking\"))",
+    "full_live_overlay_policy": false,
+    "retained_evidence": "Historical WorldImage acceptance, initial state equality, idempotence of the recorded subset, +6000 updates and roundtrip equality remain native observations of this explicitly limited policy."
   }
 }

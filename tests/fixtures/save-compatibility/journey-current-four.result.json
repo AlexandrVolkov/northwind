@@ -103,5 +103,11 @@
       "warnings": 657,
       "log_sha256": "cdbd6cce9c72dee02d122c02b8d9ae4b21768287a465343682e7790777dd9343"
     }
+  },
+  "policy_scope_correction": {
+    "erratum": "tests/fixtures/save-compatibility/policy-scope-erratum.result.json",
+    "missing_call": "SetNoPeeking(RemakeSettings.On(\"peeking\"))",
+    "full_live_overlay_policy": false,
+    "retained_evidence": "Historical WorldImage acceptance, initial state equality, idempotence of the recorded subset, +6000 updates and roundtrip equality remain native observations of this explicitly limited policy."
   }
 }

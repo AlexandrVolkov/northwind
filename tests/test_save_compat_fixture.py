@@ -10,6 +10,60 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_corrected_policy_covers_three_active_phases_in_four_historical_builds(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "phase-map1-four-builds.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(cases=12, strict_pass=12, historical_builds=4, active_phases=3))
+        self.assertTrue(proof["outside_fixed36"])
+        keys = set()
+        for row in proof["rows"]:
+            case = repo / row["input"]
+            metadata = json.loads(Path(str(case) + ".json").read_text())
+            result_path = repo / row["result"]
+            result = json.loads(result_path.read_text())
+            self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), row["input_sha256"])
+            self.assertEqual(hashlib.sha256(Path(str(case) + ".json").read_bytes()).hexdigest(), row["metadata_sha256"])
+            self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), row["result_sha256"])
+            self.assertTrue(result["passed"] and result["loaded_from_image"] and result["roundtrip_loaded_from_image"])
+            self.assertTrue(result["no_peeking_after_policy"])
+            self.assertEqual(result["overlay_policy_calls"].count("SetNoPeeking"), 1)
+            self.assertTrue({"TakeBigPools", "TakeLongRoutes"} <= set(result["overlay_policy_calls"]))
+            self.assertEqual(result["loader_revision"], proof["game_revision"])
+            self.assertEqual(result["saved_tick"], metadata["saved_tick"])
+            self.assertLess(metadata["saved_tick"], metadata["requested_ticks"])
+            self.assertEqual(result["continued_updates"], 6000)
+            self.assertEqual(result["second_policy_extra_orders"], 0)
+            self.assertTrue(result["campaign_files_equal"])
+            for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                self.assertEqual(result[key], "")
+            keys.add((row["source_revision"], row["phase"]))
+        sources = {key[0] for key in keys}
+        self.assertEqual(len(sources), 4)
+        self.assertEqual(keys, {(source, phase) for source in sources for phase in ("construction", "forge", "lesson")})
+
+    def test_unknown_nested_policy_is_rejected_by_the_native_driver(self):
+        repo = Path(__file__).resolve().parents[1]
+        control = json.loads((ROOT / "policy-parser-native.result.json").read_text())
+        result_path = repo / control["result"]
+        native = json.loads(result_path.read_text())
+        self.assertTrue(control["passed"] and control["source_restored"] and control["world_image_accepted"])
+        self.assertEqual(control["actual_native_exit"], 1)
+        self.assertFalse(native["passed"])
+        self.assertEqual(native["initial_difference"], "")
+        self.assertIn("Unparsed nested overlay policy call", native["error"])
+        self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), control["result_sha256"])
+
+    def test_old_cohorts_preserve_results_with_an_explicit_policy_scope_correction(self):
+        repo = Path(__file__).resolve().parents[1]
+        correction = json.loads((ROOT / "policy-scope-erratum.result.json").read_text())
+        self.assertEqual(correction["distinct_native_results"], 43)
+        self.assertTrue(correction["existing_input_and_native_result_files_unchanged"])
+        for row in correction["affected_summaries"]:
+            summary_path = repo / row["proof"]
+            summary = json.loads(summary_path.read_text())
+            self.assertFalse(summary["policy_scope_correction"]["full_live_overlay_policy"])
+            self.assertEqual(hashlib.sha256(summary_path.read_bytes()).hexdigest(), row["annotated_sha256"])
+
     def test_one_transition_saves_are_distinct_from_fixed_grid(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "journey-current-four.result.json").read_text())
@@ -116,7 +170,7 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
                 self.assertEqual(result["continued_updates"], 6000)
 
     def test_phase_saves_contain_active_work_and_strict_native_results(self):
-        cases = sorted((ROOT / "phases").glob("*.sav"))
+        cases = sorted([*(ROOT / "phases").glob("*.sav"), *(ROOT / "phases-more").glob("*.sav")])
         self.assertGreater(len(cases), 0)
         for case in cases:
             with self.subTest(case=case.name):

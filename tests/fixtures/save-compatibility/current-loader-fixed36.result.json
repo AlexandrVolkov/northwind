@@ -471,5 +471,11 @@
     "targeted_log_sha256": "caf5f50fc640d54f4d9999879d8250913bc59c6edb76b4127e63e04b7dded712",
     "full_python_log_sha256": "9fc36f0d5c64e2927d9a035aa1e19d60e8c3822ad675e61e1d00514974d0a2a0"
   },
-  "loader_build_provenance": "tests/fixtures/save-compatibility/current-loader-2026-12-31.json"
+  "loader_build_provenance": "tests/fixtures/save-compatibility/current-loader-2026-12-31.json",
+  "policy_scope_correction": {
+    "erratum": "tests/fixtures/save-compatibility/policy-scope-erratum.result.json",
+    "missing_call": "SetNoPeeking(RemakeSettings.On(\"peeking\"))",
+    "full_live_overlay_policy": false,
+    "retained_evidence": "Historical WorldImage acceptance, initial state equality, idempotence of the recorded subset, +6000 updates and roundtrip equality remain native observations of this explicitly limited policy."
+  }
 }

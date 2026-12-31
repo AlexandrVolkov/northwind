@@ -1,0 +1,29 @@
+{
+  "task": "C157",
+  "date_utc": "2026-12-31",
+  "affected_summaries": [
+    {
+      "proof": "tests/fixtures/save-compatibility/current-loader-fixed36.result.json",
+      "before_annotation_sha256": "a4496788c18b040cb5a4244341a3e8464ced76f67c7dc1df2ef983203eb26d79",
+      "annotated_sha256": "8fff1f1f96482e8b5d9428e4e5c78f711ffa071f2dde3a8e5780e36505d8065e"
+    },
+    {
+      "proof": "tests/fixtures/save-compatibility/journey-current-four.result.json",
+      "before_annotation_sha256": "6ccdaada735e12967d628956a917f738337951cb49b78afb1cf85aa8f12909c3",
+      "annotated_sha256": "d79531855b7daad01a8633f631921943f0df4ff5b63bca3ad24490aff82daa56"
+    },
+    {
+      "proof": "tests/fixtures/save-compatibility/phase-current-refresh.result.json",
+      "before_annotation_sha256": "2070bcde8a763bf77a53ac1cf8e23c7a5f0228435dd37a2e69ba43162c42c7e3",
+      "annotated_sha256": "e9ac7e4b13f840a8a1dec9f04dfe5abd4cc2c5915c231fd596fcfc072e920878"
+    }
+  ],
+  "distinct_native_results": 43,
+  "existing_input_and_native_result_files_unchanged": true,
+  "old_loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781",
+  "finding": "The old call regex skipped the nested NoPeeking default; these cohorts never established full live-overlay parity.",
+  "retained_scope": "Acceptance of the actual historical images and equality of the recorded state at load; continuation and second image under the policy explicitly recorded in each raw result.",
+  "replacement_scope": "New driver normalizes the known fresh default and fails on every unparsed nested method call. Native rejection control passed; corrected phase series is in progress.",
+  "writer_scope": "Historical source projects for the nine new phase writers predate the nested peeking call; their authentic input saves remain valid.",
+  "source_checkpoint": "fc59e7d1cc9a95dccb0a8398e8a902a44388e8f9"
+}

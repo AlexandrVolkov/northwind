@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "input": "1101-map1-construction.sav",
+  "passed": false,
+  "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+  "loader_revision": "negative-parser-control",
+  "input_sha256": "9f3b73ba2cf0224ba19ca1a6de32f569bd634e2226f7d61a0f30043be41bbf56",
+  "loaded_from_image": true,
+  "image_refused": "",
+  "map": 1,
+  "saved_tick": 1,
+  "initial_difference": "",
+  "legends_before_policy": false,
+  "error": "Unparsed nested overlay policy call; update the isolated driver"
+}

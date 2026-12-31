@@ -271,6 +271,7 @@ public partial class SaveCompatDriver : Node
                 ?? throw new InvalidOperationException("Cannot copy migrated world: " + WorldImage.Refused);
             ApplyLiveOverlayPolicy(loaded);
             difference = WorldImage.Differ(loaded, once);
+            report["no_peeking_after_policy"] = ReadProperty(loaded, "NoPeeking");
             report["second_policy_difference"] = difference;
             report["second_policy_extra_orders"] = loaded.Journal.Count - journalCount;
             if (difference != "" || loaded.Journal.Count != journalCount) throw new InvalidOperationException("Live policy was not idempotent: " + difference);
@@ -475,7 +476,12 @@ public partial class SaveCompatDriver : Node
 
     private void InvokePolicyCalls(string text, Skirmish battle)
     {
-        foreach (Match call in Regex.Matches(text, @"game\.Battle\.(?<name>\w+)\((?<arg>[^()]*)\)"))
+        // C157: match the fresh-profile default; never silently skip a nested policy call.
+        text = text.Replace("RemakeSettings.On(\"peeking\")", "true", StringComparison.Ordinal);
+        var calls = Regex.Matches(text, @"game\.Battle\.(?<name>\w+)\((?<arg>[^()]*)\)");
+        if (calls.Count != Regex.Matches(text, @"game\.Battle\.\w+\(").Count)
+            throw new InvalidDataException("Unparsed nested overlay policy call; update the isolated driver");
+        foreach (Match call in calls)
         {
             string name = call.Groups["name"].Value;
             string arg = call.Groups["arg"].Value.Trim();

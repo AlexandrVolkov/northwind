@@ -1,0 +1,19 @@
+{
+  "task": "C157",
+  "negative_control": "Inject SetNoPeeking(RemakeSettings.On(\"unexpected\")) into the isolated source read by the policy driver",
+  "passed": true,
+  "expected_native_exit": 1,
+  "actual_native_exit": 1,
+  "expected_error": "Unparsed nested overlay policy call",
+  "world_image_accepted": true,
+  "initial_difference": "",
+  "source_restored": true,
+  "overlay_sha256": "5f0c0a9a9efe979e4d54c8aab65bc540fdd94815d504dc611d1e9a82b76073b2",
+  "loader_binary_sha256": "fc3b1d013963bc7eb6e40bab95eef7313bd356bdfed8f441c707e71d6322fe6a",
+  "loader_driver_sha256": "9278ca5c4b61f5cc888ae428c1d88e6e55aec16f79c313e80ba74da3e2248312",
+  "input_sha256": "9f3b73ba2cf0224ba19ca1a6de32f569bd634e2226f7d61a0f30043be41bbf56",
+  "result_sha256": "b3627393894a310077cb5cc0cf77cdb78def5e550c53d695c4ea9fe45001656b",
+  "log_sha256": "41f5e57d0a97cb26668df9b0b2fb5e1aff22bb58f9189a421fdbf7812f8f913f",
+  "scope": "Only the standalone parser input is sabotaged; game binary and repository sources are unchanged.",
+  "result": "tests/fixtures/save-compatibility/policy-parser-negative.result.json"
+}
