@@ -83,6 +83,7 @@ public partial class Shades(SkirmishMain game, RemakeOverlay overlay) : Node2D
             if (a.Structure || a.Scenery || !a.Alive) continue;
             var pos = a.Position;
             if (pos.X < vMinX || pos.X > vMaxX || pos.Y < vMinY || pos.Y > vMaxY) continue;
+            if (game.OverTrees(a) && b.UnderTrees(a)) continue;   // the Leshy is drawn over the trees himself
             bool hidden = b.HiddenFrom(a, me);
             if (a.Team == 0 ? hidden : hidden || !game.Explored(a.Cell)) { if (a.Team == 0) _hidden.Add(a); continue; }
             if (b.UnderTrees(a)) { _hidden.Add(a); continue; }   // a scout tower shows him, the trees still cover him

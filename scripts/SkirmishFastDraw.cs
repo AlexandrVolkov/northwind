@@ -442,7 +442,7 @@ public sealed partial class SkirmishMain
                 if (Skirmish.IsHidden(actor)) continue;
                 Vector2 shift = driftFn != null ? driftFn(actor) : Vector2.Zero;
                 bool unseen = Battle.HiddenFrom(actor, playerSlot);
-                bool underTrees = unseen || Battle.UnderTrees(actor);
+                bool underTrees = (unseen || Battle.UnderTrees(actor)) && !OverTrees(actor);
                 bool selected = hasSel && Selection.Contains(actor.Id);
                 bool special = debug || underTrees || selected || actor.Smithy && SmithyLook != null || actor.Grade > 0 && GradeLook != null || actor.TowerKind != TowerKind.Plain && TowerLook != null;
                 if (!special)

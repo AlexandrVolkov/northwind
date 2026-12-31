@@ -121,7 +121,7 @@ public partial class RemakeOverlay
             if (!a.Alive || (a.SkillLeft <= 0 && !(a.Hero && a.Team == 0 && gift))) continue;
             var pos = a.Position;
             if (pos.X < vMinX || pos.X > vMaxX || pos.Y < vMinY || pos.Y > vMaxY || !game.Explored(a.Cell)) continue;
-            if (a.Team != 0 && b.HiddenFrom(a, me)) continue;
+            if (a.Team != 0 && game.HiddenFromPlayer(a)) continue;
             var at = pos + Motion.Of(a) + new Vector2(0, 4); bool rage = Skirmish.HasSkill(a, SkillKind.Rage); var tone = rage ? new Color("ff4a2a") : new Color("9fc8ff");
             if (a.Hero) { float reach = (Skirmish.GiftReach + .5f) * 32; DrawArc(at, reach, 0, Mathf.Tau, 96, new Color(1, .8f, .3f, .35f), 2, true); tone = new Color("ffd24a"); }
             DrawArc(at, 15, 0, Mathf.Tau, 28, new Color(0, 0, 0, .5f), 3, true); DrawArc(at, 15, 0, Mathf.Tau, 28, tone, 1.6f, true);

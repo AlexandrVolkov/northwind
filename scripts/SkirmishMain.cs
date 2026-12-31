@@ -1321,6 +1321,12 @@ public partial class SkirmishMain : Node2D
     public static Func<Skirmish, SkirmishActor, (string File, int Template)?>? LookOf { get; set; }
     /// <summary>NOT the original (the remake, 31.12): the same for a corpse of the pool; null: the frames of its army.</summary>
     public static Func<Skirmish, byte[], (string File, int Template)?>? CorpseLookOf { get; set; }
+    /// <summary>NOT the original (the remake, 31.12): who is drawn over the trees and found there by the pointer (the Leshy); null: nobody. The rules of the battle do not ask.</summary>
+    public static Func<Skirmish, SkirmishActor, bool>? OverTreesOf { get; set; }
+    /// <summary>Such an object stands in the forest and the player has his bit in +20.</summary>
+    public bool OverTrees(SkirmishActor actor) => OverTreesOf != null && (actor.VisibleTo & (1 << (Battle.Rules.PlayerSlot & 7))) != 0 && OverTreesOf(Battle, actor);
+    /// <summary><see cref="Skirmish.HiddenFrom"/> for what the player is shown: the same but for those over the trees.</summary>
+    public bool HiddenFromPlayer(SkirmishActor actor) => Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot) && !OverTrees(actor);
     private (string File, int Template) DrawnAs(SkirmishActor actor) => LookOf?.Invoke(Battle, actor) ?? (actor.Source.TemplateFile, actor.Source.TemplateIndex);
     /// <summary>A frame of the atlas with its corner at <paramref name="at"/>, in the colours of the owner (−1: as in the sprite).</summary>
     private void DrawFrame(BattleFrame f, Vector2 at, int owner = -1)
@@ -1434,7 +1440,7 @@ public partial class SkirmishMain : Node2D
         }
         // 1D4BD..1D4E8: under the air layer an object on a tile of the class 1 (the forest), or without the bit of the player in +20, is not drawn; the player's own living one leaves the mark 1DD88 there.
         bool unseen = Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot);
-        if (unseen || Battle.UnderTrees(actor))
+        if ((unseen || Battle.UnderTrees(actor)) && !OverTrees(actor))
         {
             if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));   // 1D455: the mark of the selection comes before the test
             if ((actor.Record[3] == Battle.Rules.PlayerSlot || !unseen) && (sbyte)actor.Record[0x19] > 0)
