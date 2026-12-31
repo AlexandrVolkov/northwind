@@ -6,9 +6,11 @@ public partial class RemakeOverlay
     private Skirmish? _legendNoticeWorld;
     private bool _legendNoticeShown;
     public const string LegendBusyNotice = "Легенды сейчас не появились: их место занято.";
+    /// <summary>For the checks of the campaign route (remake-campaign): the legends stay away when false.</summary>
+    internal static bool LegendsOn = true;
     internal void TickLegends()
     {
-        if (!game.ReadyToPlay) return;
+        if (!game.ReadyToPlay || !LegendsOn) return;
         var battle = game.Battle;
         if (!ReferenceEquals(_legendNoticeWorld, battle)) { _legendNoticeWorld = battle; _legendNoticeShown = false; }
         if (battle.Map.MapNumber != 1 || battle.Survival || battle.Legends || battle.Outcome != "") return;
