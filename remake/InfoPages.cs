@@ -71,6 +71,14 @@ public partial class RemakePanel
         var under = game.Pick(TipAt ?? game.GetGlobalMousePosition());
         if (under is { Alive: true } && GradeLines(under) is { Count: > 0 } level) { lines.Add(($"{under.Title}, уровень {RemakeCommands.Roman(under.Grade)}", true)); lines.AddRange(level.Select(l => (l, false))); return lines; }
         if (under is not { Team: not 0, Alive: true } found || found.Parameters.Length < 0x76 || Skirmish.IsHidden(found) || found.Scenery && !Skirmish.IsMageUnit(found)) return lines;
+        if (game.Battle.IsLocalLegend(found)) // C167: identity comes from the actor, never from participant 5.
+        {
+            lines.Add((found.Title, true)); lines.Add((Skirmish.LocalLegendStatus, false));
+            lines.Add(($"Здоровье {found.Health} из {found.MaxHealth}", false)); lines.Add((Fighter.Line(found, game.Battle), false));
+            if (game.Battle.LegendStory(found) is { } story) lines.AddRange(Wrap(story, 18, Math.Min(560, Wide - 48)).Select(line => (line, false)));
+            if (overlay.RightClick(found) is { Text: not "" } action) lines.Add((action.Text, true));
+            return lines;
+        }
         lines.Add((game.Hud.Leader(found)?.Name ?? found.Title, true)); lines.Add(($"Здоровье {found.Health * game.Battle.Toughness(found) / 100} из {found.MaxHealth * game.Battle.Toughness(found) / 100}{(found.Grade > 0 ? $", уровень {RemakeCommands.Roman(found.Grade)}" : "")}", false)); lines.Add((Fighter.Line(found), false));
         var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false, Worker: false }).ToList(); if (own.Count == 0) return lines;
         int? blows = Fighter.Blows(own, found, game.Battle); string about = blows != null && Fighter.Roughly(own, found, game.Battle) ? "примерно " : "";

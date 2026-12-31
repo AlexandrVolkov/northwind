@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "inputs_sha256": {
+    "map.json": "7ff0b4a058350b6e66bc9ee3f9b0d3dd3af6ad44754d148766f1487e14c7c1b4",
+    "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+    "remake_legends.json": "3de8b0c2f3528eb93194cf61e8685c3516944250d741711a58ae48b0f14fd3e1"
+  },
+  "routine": "LE:1 7C63 (existing AdmissionOracle, empty footprint)",
+  "limitations": [
+    "No scenario or dynamic occupancy in this terrain check",
+    "Roads and AI routes are not verified"
+  ],
+  "legends": [
+    {
+      "id": "polevik",
+      "square": [
+        12,
+        60,
+        8
+      ],
+      "case_count": 512,
+      "blocked": [],
+      "answers_sha256": "c0701ce8c11931e1325d781250c6a35613e006400d661408e3d0e06edf51cea0",
+      "zero_movement_sabotage_rejected": true
+    },
+    {
+      "id": "svyatogor",
+      "square": [
+        61,
+        7,
+        8
+      ],
+      "case_count": 512,
+      "blocked": [],
+      "answers_sha256": "0d450b7ecc59b9de8bcfc70025c682d0050c710d41f6a58e5372e154f3f318b2",
+      "zero_movement_sabotage_rejected": true
+    },
+    {
+      "id": "leshy",
+      "square": [
+        110,
+        13,
+        6
+      ],
+      "case_count": 288,
+      "blocked": [],
+      "answers_sha256": "f169fe9843f12d83e0900549b3be5ce9130f91d8acde13d9170af5d4cf8659c3",
+      "zero_movement_sabotage_rejected": true
+    }
+  ]
+}

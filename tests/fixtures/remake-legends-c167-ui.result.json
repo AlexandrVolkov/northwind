@@ -1,0 +1,190 @@
+{
+  "task": "C167",
+  "slice": "neutral legend UI, existing original art aliases and soft activation refusal",
+  "date_utc": "2026-12-30",
+  "basis": "5a060891 / main #1156",
+  "godot": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "dotnet_runtime": "10.0.15",
+  "assembly_sha256": "a076752649ce45c3d43ec67bd25250e16906b4926fe0e11dc7a18bf8baa94805",
+  "build": {
+    "errors": 0,
+    "warnings": 666,
+    "log_sha256": "bf4d4c050272e1d34ee898c808be3cccad6f33adf6fddccd1218c7db9a2dee83"
+  },
+  "source_sha256": {
+    "scripts/SkirmishLegendView.cs": "3ab4bfb222625cee462c2a6ca6a7c5aa913ceed6260a5be37d54572125b919ad",
+    "scripts/Skirmish.cs": "fb7a3142504b7bbe8e5682133ed004f995a3f7c31afae4fa792a14556b07f1d6",
+    "scripts/SkirmishAi.cs": "174c5ab41c683d4f600ef8a2c7c97a080af89b5e1f5c013dcdbcec81bd5eb1fc",
+    "scripts/SkirmishMain.cs": "f83a428df065263ae03676c1d76ad885a209db080350ef7cf0cb60b6d0b58b3c",
+    "remake/LegendPictures.cs": "b397366b2a18cbb099f5c6b24ef2ef23e6fa413351cf99422ee1d8c5e5fb0741",
+    "remake/RemakeDirector.cs": "21745991f25b32fd69f81416027d6869a475897523ec9b3606490951094ac227",
+    "remake/RemakePanel.cs": "5ebd0e8c185f646127fc880174d81a59d058fbe8ecb4cba3497e879f234d1de2",
+    "remake/RemakeOverlay.cs": "02d82c1b6c43dbd63bf270bd25e596fc8fb0a18820faecba8913fe965b36fe2c",
+    "remake/InfoPages.cs": "879e3e99bed5be5d8e8db16b06a1c80d66c4f2b5d4547b3acbb480a21161c671",
+    "remake/Chronicle.cs": "a5959c0403ba5d821fcee275cbf0104646a7c535373ebde21726eb3a00b53b54",
+    "remake/Fighter.cs": "4bb5cfe21d8414591af2e4ee414a13e4d0250c1758b3b5ca166533c37ccd9dfc",
+    "data/remake_legends.json": "e1fb41b53a0c6cb27df00fc8aa8a08209d2accf39c818ae91410abcf53663c13",
+    "data/remake_legend_pictures.json": "0dc6dae6f6de7d8c6ff4e06878281e08d99a08f7feebf898dc165e46fd5a069c",
+    "tools/legend_pictures.py": "e2c823ac70fc9eb7d4c119eb52a2f0d69dc8785b69a96d03b35bf8db226bb9c1",
+    "tests/RemakeLegendUiChecks.cs": "d51e4409ca653276c1a3fc6dcde8388e8c2ff351fc777cccaca3f1e2ce8483f5",
+    "tests/test_legend_pictures.py": "21316ada8c9f0d08e0ec46ff35911b11aa4314bbd6dce09269b163786f67aacd"
+  },
+  "checks": {
+    "remake": {
+      "checks": 238,
+      "status": "PASS",
+      "log_sha256": "629031ae2ce5fe772b29d5c7cb507ba418c15cbc8583d53bc49aaa79dc6fc7cb"
+    },
+    "simulation": {
+      "checks": 37147,
+      "status": "PASS",
+      "log_sha256": "e0587c410783f9b5482f6ac2053a6e6db7620bce4adf20962158e32bcbabe066"
+    },
+    "remake-ai": {
+      "checks": 25,
+      "status": "PASS",
+      "log_sha256": "777423b2fe96859e498b166c54a6183d7274724e9bfd3a0303cd9c00f676dbaa"
+    },
+    "remake-comforts": {
+      "checks": 369,
+      "status": "PASS",
+      "log_sha256": "83a6a132dfd12f4be59b9f3dfe323365eff30e64146f4312cecf1b5ccd70f1b7"
+    },
+    "remake-wilds": {
+      "checks": 34,
+      "status": "PASS",
+      "log_sha256": "a5c608ad9ec40987be504d7c90a5a4244004e017d8a41a756178707f5dd9956c"
+    },
+    "remake-legend-spawn": {
+      "checks": 52,
+      "status": "PASS",
+      "log_sha256": "098437d95e000708b8bac70f4a6416a963d49ddcbab7b7a7a47b692e837479ba"
+    },
+    "remake-legend-hits": {
+      "checks": 19,
+      "status": "PASS",
+      "log_sha256": "b4eaafc4cbcd07bd2ddf3784695be605e13f3f6e027298203ac61fbd517d179e"
+    },
+    "remake-legend-health": {
+      "checks": 98323,
+      "status": "PASS",
+      "log_sha256": "9342b44236e680693e45e05caee7271e7ded7ae6787d619d7fc24c9f97b2df67"
+    },
+    "remake-legend-sites": {
+      "checks": 1322,
+      "status": "PASS",
+      "log_sha256": "884f0f8adc29a48f615e84040d8d54f0b40823f5a7430c3179c8ed42dbbadbb3"
+    },
+    "original-combat": {
+      "checks": 768,
+      "status": "PASS",
+      "log_sha256": "b078c8fab52684dcb02875b52f11741d1789765c93e6a642512c2bbae0fb4eb0"
+    },
+    "remake-legend-territory": {
+      "checks": 53,
+      "status": "PASS",
+      "log_sha256": "b8aa64f03f6a84547c2cefc5046c38808a88c2acc96594f6efe37984fa0d801c"
+    },
+    "remake-legend-return": {
+      "checks": 28,
+      "status": "PASS",
+      "log_sha256": "665e4ec900447257b68afe34ab6fd107443960c3cc8cf3a74a3a1c98ab90d55e"
+    },
+    "remake-legend-building": {
+      "checks": 50,
+      "status": "PASS",
+      "log_sha256": "4c5bb0e3e2b315f9056d8e3fe06cbbae5a8a2890a9537afe8a8df1e4c0f3d371"
+    },
+    "remake-legend-ui": {
+      "checks": 321,
+      "status": "PASS",
+      "log_sha256": "7e27fc7e5088b5cc68500e6df50b8b3effb7eca330b01861f512d369f8d1e25f"
+    },
+    "original-route-search": {
+      "checks": 799,
+      "status": "PASS",
+      "log_sha256": "e1e0859d000383d151b65ef5ad99ba2ce143851c550456980f96da250a731356"
+    },
+    "remake-survival": {
+      "checks": 24,
+      "status": "PASS",
+      "log_sha256": "0dec6e332f60d32186895cbd3da47591b28eb7fc57e39aa94eee4a0017b8a1f0"
+    },
+    "scene": {
+      "checks": 127,
+      "status": "PASS",
+      "log_sha256": "09817d45c040f6681879ffce5343df2083f948800e84c84b5a0c9fda75c62418"
+    }
+  },
+  "graphics": {
+    "checks": 321,
+    "status": "PASS",
+    "renderer": "X11 OpenGL Compatibility, llvmpipe Mesa25, 1364x1024",
+    "log_sha256": "c2530c24b55d34728dafa6f9c4256370e7e9c120c4921d84fd88218f90173e38",
+    "screenshots_sha256": {
+      "remake-legend-leshy-tip.png": "6c381a9aae3bd45e5239b460efac6264c7062cd8da009458ae5988dcde2306cb",
+      "remake-legend-leshy.png": "041d37eb736cec3d641df1571dbb16a8b5c56cb7c088791f4e43d84b0087cf41",
+      "remake-legend-polevik-tip.png": "7c5107a552a0181163faedd6fdff4022cd49912f37ad72072d2269b50988da21",
+      "remake-legend-polevik.png": "34e447ac7c456b264c756a343568c5a88f4aeb014f6595a9b2c5d93ec96525ea",
+      "remake-legend-svyatogor-tip.png": "686ea0ec7b931884580da76352a58d01ba79fef878011aa7801886fc95b49c2e",
+      "remake-legend-svyatogor.png": "1862ce2b4259ae17a2a3dbc155267f1c01c220ecb20849265504718a01c5b588"
+    },
+    "inspection": "Viewed final selected/tooltip shots for all three: readable names, 300/300, strike150, existing portraits; Leshy keeps forest hiding and outline."
+  },
+  "controlled_ui_fixture": [
+    "world process disabled, ordinary campaign map1",
+    "explored fog disabled for UI inspection; record visibility forced and actual scout towers supply forest coverage",
+    "real map pick, drawn list, actual frame lookup, hover cursor and attack order APIs",
+    "all144 visual frames checked against existing atlas, not invented poses",
+    "native diplomatic sends construct legacy-contact control; local owner5 omitted from Chronicle.Peoples",
+    "ordinary bear remains hidden/unpicked",
+    "occupied owner chain is refused with byte-identical whole WorldImage and no journal mutation"
+  ],
+  "art": {
+    "logical_template": "ARMY__05.DAT[3], unchanged native bear mechanics",
+    "appearance": "existing ARMY__01.DAT[5] Mavr/enchanted-warrior frames and portrait",
+    "source_bear_archive_frames": 231,
+    "source_bear_frame": 230,
+    "observed_source_bear_art": "text label медведь, no actual bear picture",
+    "visual_aliases": 144,
+    "new_drawings": false,
+    "choice": "chosen by Codex, pending user decision"
+  },
+  "unicorn_admission": {
+    "inputs": 1312,
+    "sabotages": 3,
+    "result": "reexecuted after lore text update; answers unchanged",
+    "fixture_sha256": "96c7af942cada2eec6553d4bc0debef4b2b2474e42fac5881644393ed0773c3c",
+    "log_sha256": "068e46f059457d5fcd305dd84aacbd9fe9a8cc18800a865a769f5e1fcd2f66f4"
+  },
+  "python": {
+    "tests": 856,
+    "skipped": 253,
+    "failures": 1,
+    "failure": "known owner-maintained G77 adapter_partial_proposal freshness; no Gemini files changed",
+    "log_sha256": "3a6e023209430136a7ae6fb9d125ceac5e1876801804d35d2cf009d0402284bc",
+    "new_F250_scan_failure": "removed test direct table mutation in favour of existing native MeetForTest; full final run has only G77"
+  },
+  "development": {
+    "contour_fix": "native forest contour now uses wide current/max only for a registered legend;18 legend boundary cases and128 ordinary byte counter controls",
+    "drawing_fix": "registered legend bypasses both ordinary animal and DAT undrawn filters; initial actual UI test exposed second filter",
+    "test_setup_fix": "wait outside root Ready before director installation; cleanup no longer masks real failure",
+    "failed_native_logs_sha256": [
+      "fe242950af8171da27891020a94d586617573866fb26118c8bb10308a4bbf034",
+      "04e610121ceb237233aa958651b863aeb215bc6624dd0c2375c39da975cde8a3",
+      "812db808d6c59f0368349e318f4fb7594e92c8f68325f4942e95c6f87104fb5c"
+    ],
+    "editor": "UIDs generated; known fontconfig errors and scan-aborted warning retained, no runtime ERROR",
+    "editor_log_sha256": "14c281df8c9b9a54ae5d3bff9a3c311f3d391af670c73a4cf73e299681fce069",
+    "independent_review": "gpt-6-luna, read-only, no concrete correctness findings; enemy cursor separately asserted as actual TargetEnemy family"
+  },
+  "original_kernels_changed": false,
+  "new_ported_ranges": false,
+  "overlay_automatically_enables_legends": false,
+  "remaining": [
+    "authoritative roads/route assessment",
+    "actual kill and campaign map round trip persistence",
+    "overlay activation and complete remake-legends mode/guide"
+  ],
+  "automation_10_min": "paused"
+}

@@ -50,6 +50,7 @@ public sealed partial class Skirmish
         public Vector2 At;
         public void Effect(byte army, byte type, byte layer, uint x, uint y)   // 9727
         {
+            using var source = battle.LegendDamageFrom(Attacker.Id); // C167
             if ((type & 0x80) != 0) { army = 0; type &= 0x7f; }
             if (x >= battle.Map.Width * 32 || y >= battle.Map.Height * 32) return;
             if (army == 0 && type == OriginalBurnRules.Small) { battle.FireWorld.Spawn(0, type, layer, x, y, null); return; }
@@ -66,7 +67,7 @@ public sealed partial class Skirmish
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
             OriginalCatapultRules.Hit(attack, kind, planes, cellX, cellY, width, height, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => battle.StruckRecord(r, struck));
+                r => battle.StruckRecord(r, struck), battle.ExtendedReceiver); // C167
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
         public byte Towards { get; private set; } = 4;
@@ -135,6 +136,7 @@ public sealed partial class Skirmish
     /// <summary>AH = 1 of a mage or a phantom at his turn of the pass (42BB), living or dead: the start of his script (ARMY__03.WRK; the quest part of a hermit), FS:DD, FS:E1 with the table of the script, the continuation.</summary>
     internal void StepMage(SkirmishActor mage)
     {
+        using var source = LegendDamageFrom(mage.Id); // C167
         if (IsPhantom(mage)) { _phantomWorld ??= new PhantomWorld(this); _phantomWorld.Phantom = mage; OriginalPhantom.Update(_phantomWorld, mage.Record); return; }   // 246, 2BDB
         _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage);
         switch (mage.Source.TemplateIndex)

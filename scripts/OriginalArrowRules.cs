@@ -97,18 +97,18 @@ public static class OriginalArrowRules
     /// <summary>WRK 5DA..6C6 (AH=1). <paramref name="struck"/> is 982B at the arrow point (null when empty).
     /// Returns the new state, the sounds and, for 7FE/AEB, their BL argument.</summary>
     public static (ArrowState State, int? Sound, byte Argument) Step(Span<byte> effect, Span<byte> target, ReadOnlySpan<byte> targetTemplate,
-        bool struck, uint widthPixels, uint heightPixels, Func<byte> random)
+        bool struck, uint widthPixels, uint heightPixels, Func<byte> random, DamageReceiver? damageReceiver = null) // C167
     {
         if ((int)U32(effect, 0x12) > 0x10)
         {
             if (struck && (U32(targetTemplate, 0x40) & 8) != 0 && effect[2] != target[3] && (random() & 1) != 0)
-                return Hit(effect, target, targetTemplate, random);
+                return Hit(effect, target, targetTemplate, random, damageReceiver);
             return Fly(effect, widthPixels, heightPixels);
         }
         if (!struck) return Miss(effect, 8);
-        return Hit(effect, target, targetTemplate, random);
+        return Hit(effect, target, targetTemplate, random, damageReceiver);
     }
-    private static (ArrowState, int?, byte) Hit(Span<byte> effect, Span<byte> target, ReadOnlySpan<byte> targetTemplate, Func<byte> random)
+    private static (ArrowState, int?, byte) Hit(Span<byte> effect, Span<byte> target, ReadOnlySpan<byte> targetTemplate, Func<byte> random, DamageReceiver? damageReceiver)
     {
         uint flags = U32(targetTemplate, 0x40);
         if ((sbyte)target[0x19] > 0)
@@ -118,7 +118,8 @@ public static class OriginalArrowRules
             {
                 marks |= 2; byte damage = (byte)(4 - targetTemplate[0x44]);
                 sbyte left = (sbyte)(byte)(health - damage);
-                target[0x19] = left < 0 ? (byte)0 : (byte)left;
+                if (damageReceiver?.Invoke(target, damage) != true) // C167
+                    target[0x19] = left < 0 ? (byte)0 : (byte)left;
             }
             target[0x17] = (byte)((target[0x17] & 0xe0) | marks);
             if ((marks & 2) == 0) return Miss(effect, (byte)flags);

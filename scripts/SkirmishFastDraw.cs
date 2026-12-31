@@ -88,7 +88,7 @@ public sealed partial class SkirmishMain
                 if (fillBridgesAndLayer) _frameBridges.Add(a);
                 continue;
             }
-            if ((alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))
+            if ((alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && (!Skirmish.IsHiddenAnimal(a) || Battle.IsLocalLegend(a)) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && (!Skirmish.UndrawnTemplate(a) || Battle.IsLocalLegend(a)) && !Skirmish.HiddenDragon(a))   // C167 as DrawnObjects
             {
                 _frameVisible.Add(a);
                 if (fillBridgesAndLayer) _frameLayer.Add((pos.Y, pos.X, seq++, a, null));

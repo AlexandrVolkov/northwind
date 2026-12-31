@@ -153,7 +153,7 @@ public sealed class SkirmishUnitRules
     public float Cooldown { get; set; } = 1;
     public bool Worker { get; set; }
 }
-public sealed class SkirmishActor
+public sealed partial class SkirmishActor // C167: optional extended health lives in its own file.
 {
     /// <summary>The stand-in of the hero and the castle of a map whose slot of the player is empty (the map 2, docs/campaign-plan.md): dead, outside of the world, the id 0xFFFFFFFF; the screens and the checks of the player's side see a dead player.</summary>
     public static readonly SkirmishActor Nobody = new() { Source = new ObjectRecord { RuntimeReference = uint.MaxValue }, Record = Empty() };
@@ -168,9 +168,9 @@ public sealed class SkirmishActor
     public SkirmishUnitRules Rules { get; init; } = new();
     public int Team { get; set; }
     /// <summary>Original condition byte OBE[19] (signed); damage, healing and death act on the record.</summary>
-    public int Health { get => Math.Max(0, (int)(sbyte)Record[0x19]); set => Record[0x19] = (byte)Math.Clamp(value, 0, 127); }
+    public int Health { get => ExtendedHealth?.Current ?? Math.Max(0, (int)(sbyte)Record[0x19]); set => SetHealth(value); } // C167
     /// <summary>DAT initial condition. OBE[1A] is the condition at the previous update (42BB), not a maximum.</summary>
-    public int MaxHealth => Math.Max(1, (int)Template.InitialCondition);
+    public int MaxHealth => ExtendedHealth?.Maximum ?? Math.Max(1, (int)Template.InitialCondition); // C167
     public bool Alive => Health > 0;
     /// <summary>A completed building at or below its DAT[46] condition threshold counts as destroyed (8ABF/C439 use the same test).</summary>
     public bool Ruined => Structure && ConstructionRemaining <= 0 && (sbyte)Record[0x19] <= (sbyte)Parameters[0x46];
@@ -283,7 +283,7 @@ public sealed class SkirmishActor
     [field: ImageDefault] internal Vector2I? RunFrom { get; set; }
     [field: ImageDefault] internal int QuietUpdates { get; set; }
     /// <summary>The name for the player: a smithy is not a laboratory.</summary>
-    public string Title => Smithy ? "Кузница" : TowerKind != TowerKind.Plain ? Skirmish.TowerName(TowerKind) : Source.TemplateName;
+    public string Title => LegendName ?? (Smithy ? "Кузница" : TowerKind != TowerKind.Plain ? Skirmish.TowerName(TowerKind) : Source.TemplateName); // C167: the legend label keeps its native template identity.
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
     /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
@@ -359,10 +359,11 @@ public sealed partial class Skirmish : IDisposable
     {
         get
         {
-            if (_fx != null) return _fx;
+            if (_fx != null) { BindLegendSources(); return _fx; } // C167: rebind transient observers after an image.
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
-            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, FootWorldOf, CreateStone, StoneWorldOf,
+            _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, FootWorldOf, CreateStone, StoneWorldOf,
                 new SkirmishEffects.DeathServices { File = FileNumber, World = DeathWorldOf, Corpse = RunCorpse }) { Own = IsOwnEffect };
+            BindLegendSources(); return _fx; // C167
         }
     }
     // The calls the world keeps are named methods: the image of the world finds them again after a rebuild (WorldImage).
@@ -373,6 +374,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
     public void RequestEffect(byte army, byte type, uint x, uint y, byte[]? parent = null, uint parentRel = 0, byte layer = 1)
     {
+        using var source = LegendDamageFromParent(parent); // C167
         EffectRequests.Add((army, type, x, y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
         if (parent != null) Fx.Create(army, type, layer, x, y, parent, parentRel);
     }
@@ -394,7 +396,7 @@ public sealed partial class Skirmish : IDisposable
             }
             if (slot == 0x119)   // BFC9 on the object 982B has found (EDI): AL the attack, AH the kind; EDX its template
             {
-                g.Zf = _under == null || !OriginalCombatRules.Hit(_under.Record, _under.Parameters, (byte)g.Eax, (byte)(g.Eax >> 8), Random);
+                g.Zf = _under == null || !OriginalCombatRules.Hit(_under.Record, _under.Parameters, battle.LegendEffectStrength((byte)g.Eax), (byte)(g.Eax >> 8), Random, battle.ExtendedReceiver); // C167: route full damage to the optional world counter.
                 if (_under is { Alive: false }) battle._blowVictim = _under.Id;
                 return;
             }
@@ -410,7 +412,7 @@ public sealed partial class Skirmish : IDisposable
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; SkirmishActor? victim = null;
             byte terrain = OriginalBuildingEffectServices.Strike(Current, ax, (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => battle.FindStanding(r) is { Scenery: false } a && !IsBird(a) ? (victim = a) is { } v ? (v.Record, v.Parameters) : null : null);
+                r => battle.FindStanding(r) is { Scenery: false } a && !IsBird(a) ? (victim = a) is { } v ? (v.Record, v.Parameters) : null : null, battle.ExtendedReceiver); // C167
             if (victim is { Alive: false }) battle.Kill(victim);
             return terrain;
         }
@@ -930,7 +932,8 @@ public sealed partial class Skirmish : IDisposable
         if (reference == 0) return;
         var o = ResolveMovementObject(reference).Record;
         if ((sbyte)o[0x19] <= 0) return;
-        o[0x19] = 0; o[0x17] &= 0xe0; o[0x17] |= 0x11;
+        if (ExtendedReceiver?.Invoke(o, int.MaxValue) != true) o[0x19] = 0; // C167: a crush is explicitly lethal.
+        o[0x17] &= 0xe0; o[0x17] |= 0x11;
     }
     /// <summary>7A36: is the cell next to the unit in the direction free, and where is the first blocker (<see cref="OriginalMovementAdmission.ProbeNeighbour"/>).</summary>
     internal (bool Free, uint Pointer) ProbeNeighbour(SkirmishActor actor, int direction) =>
@@ -941,7 +944,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 1 and 2 wait, 3 contact, FFh blocked). A walker stands in two cells of the plane from the start of its step (43B7 at 8114) to the middle of it (9B0D), so its next cell answers by its record like the one it is leaving.</summary>
     public byte StepAdmission(SkirmishActor actor, Vector2I cell)
     {
-        if (!Inside(cell) || FireStops(actor, cell)) return 0xff;
+        if (!Inside(cell) || FireStops(actor, cell) || !LegendMayEnter(actor, cell)) return 0xff; // C167
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
         if (FastTick && fw == 1 && fh == 1)   // G196: inline 1x1 ProbeArea (exact parity with OriginalMovementAdmission.ProbeArea)
         {
@@ -1271,7 +1274,7 @@ public sealed partial class Skirmish : IDisposable
     private OriginalDiplomacyRules _diplomacyRules = null!;
     private IQuestWorld ItemWorldForQuest => ItemWorld;
     private uint _warWarning;
-    public bool AtWar(SkirmishActor a, SkirmishActor b) => Diplomacy.AtWar(a.Record[3], b.Record[3]);
+    public bool AtWar(SkirmishActor a, SkirmishActor b) => LegendTracking && (a.LegendName != null || b.LegendName != null) ? a != b : Diplomacy.AtWar(a.Record[3], b.Record[3]); // C167: local hostility creates no national war.
     private void InitializeDiplomacy(ScenarioData scenario)
     {
         // The number of participants n is the first byte of the SCN header (2DF8: [6C6] = n, [1971] = n − 1); map 5 has nine, the others eight.
@@ -1299,6 +1302,7 @@ public sealed partial class Skirmish : IDisposable
     /// object sends message 5 «Объявляю тебе войну» (F000 sets war both ways and lets third parties react).</summary>
     private bool DeclareWarByOrder(SkirmishActor foe)
     {
+        if (LegendTracking && foe.LegendName != null) return true; // C167: attacking a local legend is not a declaration to a people.
         byte me = (byte)Rules.PlayerSlot, them = foe.Record[3];
         if ((PlayerObjectClass(foe) & 3) != 2) return true;   // 4EF9..4F02: the question only for [0D] & 3 = 2 (another owner, no war); an object of [1971] is struck without it
         if (_warWarning != foe.Id)
@@ -1440,6 +1444,7 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
+        StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
         Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); });   // G196
         Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.packs", StepPacks);   // G190, G196
         Prof("pass", () => WalkPool(dt));
@@ -1603,6 +1608,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>430E..4384 of one object: its script with AH = 1, then the tail (the condition of this update into +1A, a removed or dead target out of +1C, the marks of the hits).</summary>
     private void VisitObject(SkirmishActor actor, double dt)
     {
+        using var source = LegendDamageFrom(actor.Id); // C167: actor identity also covers delayed native effect creation.
         int place = actor.PoolRecord; Visited?.Invoke(actor); VisitedRecord?.Invoke(actor.Record);
         if ((actor.Record[0x14] & 0x80) != 0 && !_rockfallTemplates.ContainsKey(actor.Record)) RevealRecord(actor.Record);
         _turn = actor; UpdateObject(actor, dt); _turn = null;
@@ -1658,6 +1664,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateUnitFast(SkirmishActor actor, double dt, ushort flags)   // G196
     {
         if (!actor.Alive || actor.Scenery) return;
+        if (actor.LegendName != null && LegendTurn(actor)) return;   // C167, as UpdateUnit
         actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
         _returnTable = null;
         if (!Rules.OldFirstTurn && (actor.Record[0x14] & 0x80) != 0) FirstTurn(actor);
@@ -1763,6 +1770,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateUnit(SkirmishActor actor, double dt)
     {
             if (!actor.Alive || actor.Scenery) return;   // decorations do nothing
+            if (LegendTurn(actor)) return; // C167: site/chase/return decisions over the original brain.
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             _returnTable = null;
             if (!Rules.OldFirstTurn) FirstTurn(actor);
@@ -2053,7 +2061,7 @@ public sealed partial class Skirmish : IDisposable
                 (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
             var victim = FindStanding(found.Reference); byte owner = arrow[2]; int whole = victim?.Health ?? 0;
             var (state, arrowSound, argument) = OriginalArrowRules.Step(arrow, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : new byte[171],
-                victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
+                victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte, ExtendedReceiver); // C167
             EffectSound(arrow, arrowSound);
             if (state == ArrowState.Flying) return;
             SkilledShot(arrow, victim, whole); ForgedBlow(owner, UpgradeBranch.Archers, victim, whole); OneBlow(owner, victim, whole);
@@ -2089,7 +2097,7 @@ public sealed partial class Skirmish : IDisposable
         if (Find(reference) is { } standing) { struck.Add(standing); whole?.Add(standing.Health); return (standing.Record, standing.Parameters); }
         return !Rules.OldFallenBlows && ActorOf(reference) is { } fallen ? (fallen.Record, fallen.Parameters) : (new byte[0x40], new byte[171]);
     }
-    private void StepStone(byte[] stone) { _striker = ShotBy(stone); _shotGrade = stone.Length > 0x22 ? stone[0x22] : 0; FlyStone(stone); _striker = 0; _shotGrade = 0; }
+    private void StepStone(byte[] stone) { using var source = LegendDamageFrom(LegendSourceOf(stone)); _striker = ShotBy(stone); _shotGrade = stone.Length > 0x22 ? stone[0x22] : 0; FlyStone(stone); _striker = 0; _shotGrade = 0; }
     private void FlyStone(byte[] stone)
     {
         if (_skillShots != null && StepFlame(stone)) return;
@@ -2116,7 +2124,7 @@ public sealed partial class Skirmish : IDisposable
                     var struck = new List<SkirmishActor>(); var whole = new List<int>();
                     OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 3, 3, bx, by, 1, 1, (byte)Map.Width, (byte)Map.Height,
                         (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0,
-                        r => StruckRecord(r, struck, whole));
+                        r => StruckRecord(r, struck, whole), ExtendedReceiver); // C167
                     foreach (var (victim, health) in struck.Zip(whole)) { ForgedBlow(stone[2], UpgradeBranch.Siege, victim, health); OneBlow(stone[2], victim, victim.Health); if (!victim.Alive) Kill(victim); }
                     PierceOn(stone, struck); EffectSound(stone, OriginalCatapultRules.CreateBigExplosion(stone));
                 }
@@ -2139,7 +2147,7 @@ public sealed partial class Skirmish : IDisposable
                             (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
                         hit = FindStanding(found.Reference); whole = hit?.Health ?? 0;
                         return (hit != null ? (hit.Record, hit.Parameters) : null, found.TerrainClass);
-                    }, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
+                    }, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte, ExtendedReceiver); // C167
                 if (outcome != FireOutcome.Flying) { SkilledShot(stone, hit, whole); ForgedBlow(owner, UpgradeBranch.Archers, hit, whole); OneBlow(owner, hit, whole); }
                 if (hit is { Alive: false }) Kill(hit);
                 EffectSound(stone, fireSound);
@@ -2176,7 +2184,7 @@ public sealed partial class Skirmish : IDisposable
             var struck = new List<SkirmishActor>(); var whole = new List<int>();
             OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)battle.Map.Width, (byte)battle.Map.Height,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => battle.StruckRecord(r, struck, whole));
+                r => battle.StruckRecord(r, struck, whole), battle.ExtendedReceiver); // C167
             foreach (var (victim, health) in struck.Zip(whole)) { battle.ForgedBlow(owner, UpgradeBranch.Siege, victim, health); battle.OneBlow(owner, victim, victim.Health); if (!victim.Alive) battle.Kill(victim); }
         }
         public void Crater(byte x, byte y)
@@ -2190,6 +2198,8 @@ public sealed partial class Skirmish : IDisposable
     /// not played.</summary>
     private sealed class FireWorldBridge(Skirmish battle) : IFireWorld
     {
+        public bool Damage(byte[] record, int amount) => battle.ExtendedReceiver?.Invoke(record, amount) == true; // C167
+        public bool? Repaired(byte[] record) => battle.WideBurnHealed(Current, record); // C167
         public readonly HashSet<SkirmishActor> Touched = [];
         /// <summary>The effect being updated (A47E takes its army and point).</summary>
         public byte[] Current = new byte[0x22];
@@ -2244,6 +2254,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The axe of a worker at a tree (effect type 6, WRK 762): the hit on the cell, a chopped-tree sound and chips (hard spark).</summary>
     private void ChopHit(SkirmishActor worker, WorkerImpact hit)
     {
+        using var source = LegendDamageFrom(worker.Id); // C167
         if (hit.X >= Map.Width * 32 || hit.Y >= Map.Height * 32) return;
         int plane = Occupancy.Width * Occupancy.Height;
         (uint X, uint Y) at = Rules.OldPlayerMaps ? (hit.X, hit.Y) : (hit.TargetX, hit.TargetY);   // 77B..781: FS:11 looks into the cell of the aim (+28/+2A of 93AD), the chips fly from the axe; before the version 31 the cell of the axe was asked
@@ -2255,13 +2266,13 @@ public sealed partial class Skirmish : IDisposable
         var effect = new byte[0x22]; effect[0] = 6; effect[5] = hit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(7), hit.X); BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(0xc), hit.Y);
         int? sound = OriginalCombatRules.CellHitEffect(effect, worker.Record, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : worker.Parameters,
-            victim != null ? found : found with { Reference = 0 }, _terrainCatalog.NextRandomByte);
+            victim != null ? found : found with { Reference = 0 }, _terrainCatalog.NextRandomByte, ExtendedReceiver); // C167
         EffectSound(effect, sound);
         if (effect[0] is 4 or 5) AddSpark(effect, hit.X, hit.Y);
         if (victim is { Alive: false }) Kill(victim);
     }
 
-    private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact) { _striker = actor.Id; LandImpact(actor, target, impact); _striker = 0; }
+    private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact) { using var source = LegendDamageFrom(actor.Id); _striker = actor.Id; LandImpact(actor, target, impact); _striker = 0; }
     private void LandImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return; // 9727 rejects points outside the map
@@ -2275,7 +2286,7 @@ public sealed partial class Skirmish : IDisposable
             var victim = FindStanding(found.Reference);
             var strike = new byte[0x22]; strike[5] = impact.Layer; int whole = victim?.Health ?? 0;   // 9727: BH
             int? strikeSound = OriginalCombatRules.StrikeEffect(strike, actor.Record, victim != null ? victim.Record : new byte[54],
-                victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte);
+                victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte, ExtendedReceiver, LegendStrike(actor)); // C167
             var point = new byte[0x22]; BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(0xc), impact.Y);
             EffectSound(point, strikeSound);
             if (strike[0] is 4 or 5) AddSpark(strike, impact.X, impact.Y);
@@ -2376,7 +2387,7 @@ public sealed partial class Skirmish : IDisposable
         int hurt = 0;
         foreach (var unit in Actors.Where(a => a.Alive && !a.Structure && area.Contains(a.Cell)).ToArray())
         {
-            OriginalCombatRules.Hit(unit.Record, unit.Parameters, DebrisAttack, 3, _terrainCatalog.NextRandomByte);
+            OriginalCombatRules.Hit(unit.Record, unit.Parameters, DebrisAttack, 3, _terrainCatalog.NextRandomByte, ExtendedReceiver); // C167: route full damage to the optional world counter.
             hurt++;
             if (!unit.Alive) Kill(unit);
         }
@@ -2447,6 +2458,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>90E9 unit prefix; returns true when the unit died this update.</summary>
     private void TickVitals(SkirmishActor actor)
     {
+        if (actor.ExtendedHealth != null) return; // C167: legends heal through their return rule, never the byte vitals.
         byte before = actor.Record[0x2d];
         (_vitalsWorld ??= new(this)).Current = actor; var refuge = RefugeOf(actor);
         OriginalCombatRules.Vitals(actor.Record, actor.Parameters, _globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld, bleeds: refuge == null);
@@ -2571,6 +2583,8 @@ public sealed partial class Skirmish : IDisposable
         byte unitOwner = unit[3];
         byte visibility = unitOwner < 8 ? (byte)(1 << unitOwner) : (byte)0;
         uint hostile = owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0;
+        bool legends = LegendTracking; var legendSeeker = legends ? seeker ?? (_turn?.Record[3] == owner ? _turn : null) : null;   // C167 as SearchWorld
+        if (legends) hostile = LegendTacticalMask(owner, legendSeeker, hostile);
         uint unitX = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(4));
         uint unitY = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(8));
         byte t74 = template[0x74];
@@ -2586,7 +2600,7 @@ public sealed partial class Skirmish : IDisposable
             byte[] targetTemplate;
             if (actorIndex.TryGetValue(reference, out var foundActor) && foundActor.Alive)
             {
-                if (all || !hasBribes || !Overlooked(owner, seeker, foundActor))
+                if ((!legends || !LegendSearchIgnores(legendSeeker, foundActor)) && (all || !hasBribes || !Overlooked(owner, seeker, foundActor)))   // C167 as SearchWorld.Resolve
                 {
                     record = foundActor.Record;
                     targetTemplate = foundActor.Parameters;
@@ -2624,7 +2638,7 @@ public sealed partial class Skirmish : IDisposable
             if ((sbyte)record[0x19] <= (sbyte)targetTemplate[0x46]) continue;
             uint flags = BinaryPrimitives.ReadUInt32LittleEndian(targetTemplate.AsSpan(0x40));
             uint bit = 1u << (recOwner & 31);
-            bool hasContact = owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0;
+            bool hasContact = legends && (owner == LegendOwner || recOwner == LegendOwner) || owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0;   // C167
             if (!hasContact && (flags & 0x20) == 0)
             {
                 byte cx = (byte)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)) >> 5);
@@ -2665,6 +2679,7 @@ public sealed partial class Skirmish : IDisposable
 
     private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false, bool gate = false) : IEnemySearchWorld
     {
+        private SkirmishActor? Seeker => seeker ?? (battle._turn?.Record[3] == owner ? battle._turn : null); // C167
         public bool Round => battle.RoundShots && !gate;
         public byte MapWidth => (byte)battle.Map.Width;
         public byte MapHeight => (byte)battle.Map.Height;
@@ -2675,7 +2690,7 @@ public sealed partial class Skirmish : IDisposable
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
             // OBE[20] is the record's own visibility mask: creation (A855/8815) and every scenario object use FFh; hidden traps (DC91) differ.
-            if (battle.Find(reference) is { } actor) { if (all || !battle.Overlooked(owner, seeker, actor)) return (actor.Record, actor.Parameters); return (EmptySearchRecord, EmptySearchTemplate); }
+            if (battle.Find(reference) is { } actor) { if (!battle.LegendSearchIgnores(Seeker, actor) && (all || !battle.Overlooked(owner, seeker, actor))) return (actor.Record, actor.Parameters); return (EmptySearchRecord, EmptySearchTemplate); }   // C167
             if (!battle.Rules.OldSiege)
             {
                 // The reference is an address of the pool: a dead object reads there with the health it died with, and the old record of one that was handed over with 0 (ForgetInRequests), not as the scenario made it.
@@ -2685,8 +2700,8 @@ public sealed partial class Skirmish : IDisposable
             if (battle._sourceMovementObjects.TryGetValue(reference, out var source)) return (source.Record, source.Template);
             return (EmptySearchRecord, EmptySearchTemplate);
         }
-        public uint HostileMask => owner < battle.Diplomacy.Count ? battle.Diplomacy.Hostile[owner] : 0;
-        public bool Contact(byte their) => owner < battle.Diplomacy.Count && their < 16 && battle.Diplomacy.Relations[owner, their] != 0;
+        public uint HostileMask => battle.LegendTacticalMask(owner, Seeker, owner < battle.Diplomacy.Count ? battle.Diplomacy.Hostile[owner] : 0); // C167
+        public bool Contact(byte their) => battle.LegendTracking && (owner == LegendOwner || their == LegendOwner) || owner < battle.Diplomacy.Count && their < 16 && battle.Diplomacy.Relations[owner, their] != 0; // C167
         public byte TerrainClass(ReadOnlySpan<byte> record)
         {
             int index = (int)(BinaryPrimitives.ReadUInt32LittleEndian(record[8..]) >> 5) * battle.Map.Width + (int)(BinaryPrimitives.ReadUInt32LittleEndian(record[4..]) >> 5);
@@ -2695,6 +2710,7 @@ public sealed partial class Skirmish : IDisposable
         }
         public void Contacted(FirstContact contact)
         {
+            if (battle.LegendTracking && (contact.Owner == LegendOwner || contact.TheirOwner == LegendOwner)) return; // C167: no fictitious encounter with Vladimir.
             if (contact.Owner >= battle.Diplomacy.Count || contact.TheirOwner >= battle.Diplomacy.Count) return;
             battle.Diplomacy.Time = battle.WorldTime;
             // D98F..D997: message 3 to the searcher's own queue; F250 marks contact both ways.

@@ -1,0 +1,115 @@
+{
+  "task": "C167",
+  "date_utc": "2026-12-30",
+  "basis": "main #1149 b6ea2b3b",
+  "status": "preparatory health and once-only birth; overlay activation and territorial combat are not connected",
+  "godot": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+  "dotnet_sdk": "10.0.404",
+  "dotnet_runtime": "10.0.15",
+  "regression_assembly_sha256": "bc14f142bbb6a56a3bf8d8643c870fe82a69e8faefba3caf5084efcd0e09b866",
+  "accept_assembly_sha256": "7dd1ac2598d267e3f97165c316ce6c8d06db7ec83d24c7e911fa1f5dc89aeb75",
+  "assembly_difference": "Only RemakeLegendSpawnChecks assertions/actual port setup strengthened after general regressions; production source unchanged. Final build and both legend modes repeated.",
+  "inputs_sha256": {
+    "assets/imported/map.json": "7ff0b4a058350b6e66bc9ee3f9b0d3dd3af6ad44754d148766f1487e14c7c1b4",
+    "assets/imported/templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+    "data/remake_legends.json": "336ccccdcdde1224d496dd478c8820c10681284739efee484c96698fd331c6b1",
+    "tests/fixtures/legend-damage.json": "2e4c820bffc926f87d106e16bf5bab5b9ab10b50496818dd3fd8507b6567edf9",
+    "tests/fixtures/legend-sites-admission.json": "147ebeb2c8f614e56ecf8c4876ba8427d5b8a1fe83a588fe3d2f6fd6ddb8042d"
+  },
+  "checks": {
+    "simulation": {
+      "status": "PASS",
+      "checks": 37146,
+      "log_sha256": "8e140fe18fa0c8d4542cbd1c6e1cdbdadeab52b80132265c396076e5ca98340c"
+    },
+    "remake-ai": {
+      "status": "PASS",
+      "checks": 25,
+      "log_sha256": "777423b2fe96859e498b166c54a6183d7274724e9bfd3a0303cd9c00f676dbaa"
+    },
+    "remake-legend-health": {
+      "status": "PASS",
+      "checks": 98323,
+      "log_sha256": "9342b44236e680693e45e05caee7271e7ded7ae6787d619d7fc24c9f97b2df67"
+    },
+    "remake-legend-sites": {
+      "status": "PASS",
+      "checks": 1322,
+      "log_sha256": "884f0f8adc29a48f615e84040d8d54f0b40823f5a7430c3179c8ed42dbbadbb3"
+    },
+    "remake-comforts": {
+      "status": "PASS",
+      "checks": 369,
+      "log_sha256": "83a6a132dfd12f4be59b9f3dfe323365eff30e64146f4312cecf1b5ccd70f1b7"
+    },
+    "remake-wilds": {
+      "status": "PASS",
+      "checks": 34,
+      "log_sha256": "a5c608ad9ec40987be504d7c90a5a4244004e017d8a41a756178707f5dd9956c"
+    },
+    "remake-nine": {
+      "status": "PASS",
+      "checks": 36,
+      "log_sha256": "a98c71dbb19ba868ef170392c76c224834cf81c01bb6da588fdf0a60bced0207"
+    },
+    "scene": {
+      "status": "PASS",
+      "checks": 127,
+      "log_sha256": "09817d45c040f6681879ffce5343df2083f948800e84c84b5a0c9fda75c62418"
+    },
+    "remake-march": {
+      "status": "PASS",
+      "checks": 27,
+      "log_sha256": "4ca51c9ee8c9b4c810fe10877d9af30efb98dbbb17b9d20b1db52a223f7e80a0"
+    },
+    "remake-workers": {
+      "status": "PASS",
+      "checks": 26,
+      "log_sha256": "4af9d1ee8eaa41729cd6330da5aefdb330a711b3ba4df5de9e94dd056704d25a"
+    },
+    "remake": {
+      "status": "PASS on isolated repeat",
+      "checks": 238,
+      "log_sha256": "629031ae2ce5fe772b29d5c7cb507ba418c15cbc8583d53bc49aaa79dc6fc7cb"
+    },
+    "remake-legend-spawn-accept": {
+      "status": "PASS",
+      "checks": 52,
+      "log_sha256": "1ac119ba4538780439502f39e12de794000eb4ba6e2816730bc8bddb0e87aeea"
+    },
+    "remake-legend-health-accept": {
+      "status": "PASS",
+      "checks": 98323,
+      "log_sha256": "9342b44236e680693e45e05caee7271e7ded7ae6787d619d7fc24c9f97b2df67"
+    }
+  },
+  "build": {
+    "errors": 0,
+    "warnings": 666,
+    "log_sha256": "285e7288458ced1d783add74cefb30909a12a13ed1f172a7d87b363161bdafb3"
+  },
+  "python": {
+    "tests": 855,
+    "skipped": 253,
+    "failures": 1,
+    "failure": "G77 adapter_partial_proposal freshness: source-line registry is stale after C167 insertions; owned Gemini files were not edited",
+    "log_sha256": "e6cbedc8569ecf1e7a995034fc3b515cdf78aa8ae0caf7fea315a8ca3a30c8b8"
+  },
+  "observed_failed_attempts": [
+    {
+      "mode": "remake",
+      "message": "One is made, one has died (Ополченец 0 2 0 0; Рабочий 1 0 0 0)",
+      "context": "parallel native batch; exact cause of second loss not established",
+      "repeat": "complete isolated mode PASS238 without source/test edits",
+      "log_sha256": "36ff141ba60449d822f26888a2b99bedf23c844fad2286c605a1582a64a6014b"
+    }
+  ],
+  "limitations": [
+    "HoldLegend is a temporary stationary turn; no combat/return yet",
+    "150 is the configured attack strength, not a connected outgoing strike",
+    "Owner 5 is explicitly reserved and occupied chains are refused; graceful UI handling still pending",
+    "No combat-death travel/revisit test yet",
+    "AI routes/roads, building exclusion and expedition exclusion still pending",
+    "No automatic Legends order in RemakeOverlay"
+  ]
+}

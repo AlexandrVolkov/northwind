@@ -27,7 +27,8 @@ public sealed partial class Chronicle(SkirmishMain game)
         string name = System.Text.Encoding.GetEncoding(866).GetString(raw, 0, end < 0 ? raw.Length : end).Trim('\0', '\u00a0', ' '); return name.Length > 0 ? name : $"Народ {people}";
     }
     /// <summary>Either side has met the other: two meetings close together set only one of the relations, as in the original (EDD5 refuses the second message of the kind). The nameless participant 7 are the beasts, known to everybody from the start, but no people (on map 5 he is Кевин).</summary>
-    public bool Knows(int people) => people != Me && !(people == Beasts && NameOf(people) == $"Народ {Beasts}") && people < game.Battle.Diplomacy.Count && (game.Battle.Diplomacy.Relations[Me, people] | game.Battle.Diplomacy.Relations[people, Me]) != 0;
+    // C167: local legends are not a diplomatic people, even in a save with old national contacts.
+    public bool Knows(int people) => !game.Battle.IsLegendNation(people) && people != Me && !(people == Beasts && NameOf(people) == $"Народ {Beasts}") && people < game.Battle.Diplomacy.Count && (game.Battle.Diplomacy.Relations[Me, people] | game.Battle.Diplomacy.Relations[people, Me]) != 0;
     public IEnumerable<int> Peoples => Enumerable.Range(0, Math.Min(game.Battle.ParticipantCount, game.Battle.Diplomacy.Count)).Where(Knows);
     /// <summary>What the player and the people are to each other: 0 war, 1 peace, 2 alliance, 3 the player pays, 4 the people pays.</summary>
     public (int Kind, string Text) Relation(int people)

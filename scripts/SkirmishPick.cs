@@ -34,7 +34,7 @@ public sealed partial class Skirmish
         void Consider(int i)
         {
             var a = Actors[i];
-            if (!a.Alive || IsAnimal(a) || IsHidden(a) || !HitBounds(a).HasPoint(point)) return;
+            if (!a.Alive || IsAnimal(a) && !IsLocalLegend(a) || IsHidden(a) || !HitBounds(a).HasPoint(point)) return;   // C167: a named animal legend uses ordinary picking
             float d = (a.Position - new Vector2(0, 16)).DistanceSquaredTo(point);
             if (best == null || (a.Structure ? 1 : 0, d, i).CompareTo((best.Structure ? 1 : 0, bestDistance, bestIndex)) < 0) { best = a; bestDistance = d; bestIndex = i; }
         }
@@ -46,6 +46,6 @@ public sealed partial class Skirmish
         return best;
     }
     /// <summary>For the checks: the old walk over every object.</summary>
-    internal SkirmishActor? AtEveryObject(Vector2 point) => Actors.Where(a => a.Alive && !IsAnimal(a) && !IsHidden(a) && HitBounds(a).HasPoint(point))
+    internal SkirmishActor? AtEveryObject(Vector2 point) => Actors.Where(a => a.Alive && (!IsAnimal(a) || IsLocalLegend(a)) && !IsHidden(a) && HitBounds(a).HasPoint(point))
         .OrderBy(a => a.Structure).ThenBy(a => (a.Position - new Vector2(0, 16)).DistanceSquaredTo(point)).FirstOrDefault();
 }

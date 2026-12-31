@@ -15,6 +15,7 @@ public sealed class EffectRecords : IEnumerable<byte[]>
     /// <summary>The slots there are now: <see cref="Slots"/> in the port, more once a grown pool has filled.</summary>
     public int Capacity => _slot.Length;
     private int _count;
+    [ImageSkip] internal Action<byte[]>? Added; // C167: optional creation observer on the actual stored array.
 
     public int Count => _count;
 
@@ -25,9 +26,9 @@ public sealed class EffectRecords : IEnumerable<byte[]>
     public bool Add(byte[] record)
     {
         for (int i = 0; i < _slot.Length; i++)
-            if (_slot[i] == null) { _slot[i] = record; _count++; return true; }
+            if (_slot[i] == null) { _slot[i] = record; _count++; Added?.Invoke(record); return true; }
         if (!_grow) return false;
-        int at = _slot.Length; System.Array.Resize(ref _slot, _slot.Length * 2); _slot[at] = record; _count++; return true;
+        int at = _slot.Length; System.Array.Resize(ref _slot, _slot.Length * 2); _slot[at] = record; _count++; Added?.Invoke(record); return true;
     }
 
     public bool Remove(byte[] record)

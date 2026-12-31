@@ -14,6 +14,8 @@ public interface IFireWorld
     void Spawn(byte army, byte type, byte layer, uint x, uint y, byte? height);
     void Sound(int id);
     void Scorch(byte x, byte y);
+    bool Damage(byte[] record, int amount) => false; // C167: optional unsaturated health receiver.
+    bool? Repaired(byte[] record) => null; // C167: a wide condition comparison, otherwise the original byte.
     (int X, int Y) Drift { get; }
 }
 
@@ -73,7 +75,7 @@ public static class OriginalBurnRules
             if (effect[0x17] != 0xff)
             {
                 if (obj == null) { Shrink(effect, world); return; }
-                effect[0x1e] = obj[0x19]; W16(effect, 0x1c, U16(obj, 1));
+                effect[0x1e] = obj[0x19]; world.Repaired(obj); W16(effect, 0x1c, U16(obj, 1)); // C167: start the optional full-condition snapshot here.
             }
             effect[0x16]++; return;
         }
@@ -91,7 +93,7 @@ public static class OriginalBurnRules
                 {
                     var o = world.Resolve(inCell).Record;
                     W16(o, 0x17, (ushort)(U16(o, 0x17) | 0x1f));
-                    if ((sbyte)o[0x19] > 0) { int left = (sbyte)o[0x19] - 5; o[0x19] = left < 0 ? (byte)0 : (byte)left; }
+                    if ((sbyte)o[0x19] > 0 && !world.Damage(o, 5)) { int left = (sbyte)o[0x19] - 5; o[0x19] = left < 0 ? (byte)0 : (byte)left; } // C167
                 }
                 if (terrain != 1) { Shrink(effect, world); return; }
             }
@@ -104,11 +106,12 @@ public static class OriginalBurnRules
         else
         {
             if (obj == null) { Shrink(effect, world); return; }
-            byte condition = obj[0x19]; bool repaired = condition > effect[0x1e]; effect[0x1e] = condition;
+            byte condition = obj[0x19]; bool repaired = world.Repaired(obj) ?? (condition > effect[0x1e]); // C167
+            effect[0x1e] = condition;
             if (repaired) { Shrink(effect, world); return; }
             int shift = (byte)(0x15 - effect[0] + effect[0x17]) & 31;
             byte mask = (byte)((shift < 8 ? 1 << shift : 0) - 1);
-            if ((effect[6] & mask) == 0) { obj[0x19]--; if ((sbyte)obj[0x19] < 0) obj[0x19] = 0; }
+            if ((effect[6] & mask) == 0 && !world.Damage(obj, 1)) { obj[0x19]--; if ((sbyte)obj[0x19] < 0) obj[0x19] = 0; } // C167
             if (effect[0x17] != 0 && (effect[6] & 0x0f) == 0 && U16(obj, 1) != U16(effect, 0x1c))
             {
                 // A building that has fallen to its ruin frames lowers the flames.

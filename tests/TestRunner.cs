@@ -63,6 +63,17 @@ public partial class TestRunner : Node
                 case "remake-frame": await RemakeFrameChecks(); break;   // G195
                 case "remake-tick": RemakeTickChecks(); break;   // G196
                 case "remake-horde": await RemakeHordeChecks(); break; // C166
+                case "remake-legend-sites": RemakeLegendSiteChecks(); break; // C167: preparatory admission checks.
+                case "remake-legend-health": RemakeLegendHealthChecks(); break; // C167
+                case "remake-legend-spawn": RemakeLegendSpawnChecks(); break; // C167
+                case "remake-legend-hits": RemakeLegendHitChecks(); break; // C167
+                case "remake-legend-territory": RemakeLegendTerritoryChecks(); break; // C167
+                case "remake-legend-return": RemakeLegendReturnChecks(); break; // C167
+                case "remake-legend-building": RemakeLegendBuildingChecks(); break; // C167
+                case "remake-legend-ui": await RemakeLegendUiChecks(); break; // C167
+                case "remake-legend-travel": await RemakeLegendTravelChecks(); break; // C167
+                case "remake-legend-auto": await RemakeLegendAutoChecks(); break; // C167
+                case "remake-legends": await RemakeLegendsChecks(); break; // C167
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;

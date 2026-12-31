@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "status": "C167 campaign map1; journaled legends with native unit logic and explicit remake extensions",
+  "map": 1,
+  "baseline": {
+    "file": "ARMY__02.DAT",
+    "template": 18,
+    "experience": 0,
+    "health_multiplier": 30,
+    "attack_multiplier": 30
+  },
+  "pending_choices": "Squares 8x8, 8x8, 6x6 and the existing warrior guise chosen by Codex, awaiting the user's decision; native terrain/occupancy and gameplay checked, roads reviewed visually without a decoded road flag.",
+  "legends": [
+    {
+      "id": "polevik",
+      "name": "Полевик",
+      "file": "ARMY__01.DAT",
+      "template": 0,
+      "square": [
+        12,
+        60,
+        8
+      ],
+      "home": [
+        16,
+        64
+      ],
+      "story": "Сторож забытой межи ниже Олегова лагеря. Говорят, он сбивает путников с тропы и не терпит чужих на своей земле."
+    },
+    {
+      "id": "svyatogor",
+      "name": "Святогор",
+      "file": "ARMY__02.DAT",
+      "template": 18,
+      "square": [
+        61,
+        7,
+        8
+      ],
+      "home": [
+        65,
+        11
+      ],
+      "story": "Богатырь старых былин остановился в северной роще. Его тяжёлый меч не различает ни княжеских знамён, ни ордынских."
+    },
+    {
+      "id": "leshy",
+      "name": "Леший",
+      "file": "ARMY__05.DAT",
+      "template": 3,
+      "square": [
+        110,
+        13,
+        6
+      ],
+      "home": [
+        113,
+        16
+      ],
+      "story": "Хозяин правого верхнего бора принимает облик заколдованного воина. Здесь он гонит прочь и людей, и зверей, нарушивших его покой."
+    }
+  ]
+}

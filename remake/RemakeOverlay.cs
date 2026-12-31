@@ -32,6 +32,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public (string Text, bool Either) RightClick(SkirmishActor target)
     {
         var b = game.Battle; var own = game.Selection.Select(b.Find).OfType<SkirmishActor>().Where(a => a is { Team: 0, Alive: true, Structure: false }).ToList(); if (own.Count == 0) return ("", false); byte kind = b.PlayerObjectClass(target); bool peace = (kind & 3) == 2;
+        if (b.IsLocalLegend(target)) return own.TrueForAll(a => a.Worker && !b.CanFell(a)) ? ("", false) : ("Атаковать местную легенду", false); // C167
         bool take = (kind & 0x10) != 0 && Panel.Commands.Card().Exists(c => c.Slot is { Mode: 6 });
         if (take && !Smash) return (peace ? "Народ мирный: захватить нельзя" : "Захватить", true);
         if (!b.Attackable(target) || own.TrueForAll(a => a.Worker && !b.CanFell(a))) return ("", false); return (peace ? "Начать войну: два щелчка" : take ? "Сломать" : "Атаковать", take);
@@ -382,7 +383,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public (ushort First, ushort Last)? SignAt(Vector2 world)
     {
         if (!MapActive || WindowOpen) return null; if (_sign.Left > 0) return _sign.Family;
-        return !ToolArmed && game.Pick(world) is { } foe && game.Explored(foe.Cell) && RightClick(foe).Text is "Атаковать" or "Сломать" ? OriginalOrderCursor.For(2, game.Battle.PlayerObjectClass(foe)) : null;
+        return !ToolArmed && game.Pick(world) is { } foe && game.Explored(foe.Cell) && RightClick(foe).Text is "Атаковать" or "Сломать" or "Атаковать местную легенду" ? OriginalOrderCursor.For(2, game.Battle.PlayerObjectClass(foe)) : null; // C167
     }
     private (Vector2 At, Color Color, double Left) _mark;
 
@@ -397,6 +398,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
         game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); game.Battle.TakeBigPools(); game.Battle.TakeLongRoutes(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191, G193, G194
+        TickLegends(); // C167: journaled campaign encounters, with a soft occupied-save refusal.
         TickGifts(); TickTreaties(); TickSurvival();
         if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
         if (_placeAgain is { } again)

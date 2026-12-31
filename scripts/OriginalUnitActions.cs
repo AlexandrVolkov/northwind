@@ -44,6 +44,7 @@ public sealed class ActionRegs
 /// <summary>The services and the memory of the unit action handlers.</summary>
 public interface IUnitActionWorld
 {
+    bool Damage(byte[] record, int amount) => false; // C167: explicit lethal damage can reach a wider counter.
     /// <summary>A callee outside the checked function: the world records the call and sets the registers and the flags (68BD only sets EDX, the template).</summary>
     void Call(uint address, ActionRegs g);
     /// <summary>OUT to a port (the palette registers 3C8h/3C9h): the world records the byte.</summary>
@@ -863,7 +864,8 @@ public static class OriginalUnitActions
             if (g.Zf) { g.Ah = 2; return; }
             var o = w.ObjectAt(g.Ecx); g.Cmp(o[0x19], 0, 8);
             if (g.Jle) { g.Ah = 2; return; }
-            o[0x19] = 0; o[0x17] &= 0xe0; o[0x17] |= 0x11; g.Ah = 2; return;
+            if (!w.Damage(o, int.MaxValue)) o[0x19] = 0; // C167
+            o[0x17] &= 0xe0; o[0x17] |= 0x11; g.Ah = 2; return;
         }
         g.Cmp(g.Dl, 2, 8);
         if (g.Zf) { g.Ah = 2; return; }
@@ -1734,7 +1736,7 @@ public static class OriginalUnitActions
                             if (!g.Zf)
                             {
                                 g.Edi += w.PoolBase; var o = w.ObjectAt(g.Edi); g.Cmp(o[0x19], 0, 8);
-                                if (!g.Jle) { o[0x19] = 0; o[0x17] &= 0xe7; o[0x17] |= d[0x1f42]; g.Logic(o[0x17], 8); }
+                                if (!g.Jle) { if (!w.Damage(o, int.MaxValue)) o[0x19] = 0; o[0x17] &= 0xe7; o[0x17] |= d[0x1f42]; g.Logic(o[0x17], 8); } // C167
                             }
                         }
                     }
