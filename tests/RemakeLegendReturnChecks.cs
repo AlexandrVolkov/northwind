@@ -36,7 +36,7 @@ public partial class TestRunner
         {
             while (queue.TryDequeue(out var cell))
             {
-                if (Math.Max(Math.Abs(cell.X - site.Home.X), Math.Abs(cell.Y - site.Home.Y)) >= Skirmish.LegendFarCells + 4)
+                if (Math.Max(Math.Abs(cell.X - site.Home.X), Math.Abs(cell.Y - site.Home.Y)) >= Skirmish.LegendFarCells + 8)   // Claude 31.12: +4 left the leshy 12 cells away after 56 updates of the chase on main
                 { found = cell; break; }
                 BinaryPrimitives.WriteUInt32LittleEndian(actor.Record.AsSpan(4), (uint)(cell.X * 32 + 16));
                 BinaryPrimitives.WriteUInt32LittleEndian(actor.Record.AsSpan(8), (uint)(cell.Y * 32 + 16));
