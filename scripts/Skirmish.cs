@@ -1444,14 +1444,11 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
+        StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
         Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); });   // G196
         Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.packs", StepPacks);   // G190, G196
         Prof("pass", () => WalkPool(dt));
         Prof("flow", () => { if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); }); _poolStep = 0;   // G196; 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
-        PlaceLegends(); // C167: retry occupied sites, never recreate an actor already born.
-        StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
-        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); WatchMills(); WatchMarches(); StepPacks(); Prof("pass", () => WalkPool(dt));   // G190
-        if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
     /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
