@@ -413,7 +413,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     /// <summary>The bar of health is shown for the hurt and the selected ones, with Alt for all the player sees.</summary>
     public bool ShowsHealth(SkirmishActor a, bool all) => a.Alive && a.MaxHealth > 0 && !Skirmish.IsHidden(a) && game.Explored(a.Cell)
-        && (a.Team == 0 || !game.Battle.HiddenFrom(a, game.Battle.Rules.PlayerSlot)) && (all || a.Health < a.MaxHealth || game.Selection.Contains(a.Id));
+        && (a.Team == 0 || !game.HiddenFromPlayer(a)) && (all || a.Health < a.MaxHealth || game.Selection.Contains(a.Id));
     public double DrawMs;   // G195
     public override void _Draw()
     {
@@ -444,7 +444,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             if (!all && a.Health >= a.MaxHealth && (sel.Count == 0 || !sel.Contains(a.Id))) continue;
             var pos = a.Position;
             if (pos.X < vMinX || pos.X > vMaxX || pos.Y < vMinY || pos.Y > vMaxY) continue;
-            if (Skirmish.IsHidden(a) || !game.Explored(a.Cell) || (a.Team != 0 && b.HiddenFrom(a, me))) continue;
+            if (Skirmish.IsHidden(a) || !game.Explored(a.Cell) || (a.Team != 0 && game.HiddenFromPlayer(a))) continue;
             float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);
             var top = a.Structure ? new Vector2(pos.X, b.Bounds(a).Position.Y - 6) : new Vector2(pos.X, pos.Y - 24);
             top += Motion.Of(a);

@@ -29,6 +29,16 @@ public partial class TestRunner
                 if (!drawn) continue;
                 game.Camera.Zoom = Vector2.One * game.HudScale * 1.3f; Input.WarpMouse(new Vector2(5, 5)); game.FocusWorld(actor.Position); await Frames(4); await RemakeShot($"legend-look-{site.Key}");
             }
+            // the Leshy over the trees of his own forest: drawn, found by the pointer, with a bar and without an outline; the others and the rules of sight as before
+            var shades = game.GetChildren().OfType<RemakeOverlay>().Single().Shades; int me = b.Rules.PlayerSlot; var leshy = b.LocalLegends.Single(s => s.Key == "leshy").Actor!; var polevik = b.LocalLegends.Single(s => s.Key == "polevik").Actor!; var den = polevik.Position;
+            game.FocusWorld(leshy.Position); await Frames();
+            Check(b.UnderTrees(leshy) && b.HiddenFrom(leshy, me) && (leshy.VisibleTo & 1 << me) != 0, "The Leshy stands among the trees, hidden by the rule of the original");
+            Check(game.OverTrees(leshy) && !game.HiddenFromPlayer(leshy) && game.Pick(leshy.Position) == leshy && !shades.Hidden().Contains(leshy), "The player sees him over the trees, the pointer finds him");
+            byte seen = leshy.Record[0x20]; leshy.Record[0x20] = (byte)(seen & ~(1 << me)); Check(!game.OverTrees(leshy) && game.HiddenFromPlayer(leshy) && game.Pick(leshy.Position) == null, "Without the bit of the player he stays unseen"); leshy.Record[0x20] = seen;
+            Vector2 home = leshy.Position; void Stand(SkirmishActor actor, Vector2 at) { System.BitConverter.TryWriteBytes(actor.Record.AsSpan(4), (uint)at.X); System.BitConverter.TryWriteBytes(actor.Record.AsSpan(8), (uint)at.Y); }
+            Stand(leshy, den); Stand(polevik, home); Check(b.UnderTrees(polevik) && !game.OverTrees(polevik) && game.HiddenFromPlayer(polevik) && game.Pick(home) == null, "Another legend in the same place is hidden"); Stand(polevik, den); Stand(leshy, home);
+            var look = SkirmishMain.OverTreesOf; SkirmishMain.OverTreesOf = null; Check(game.HiddenFromPlayer(leshy) && game.Pick(home) == null, "In the port nobody is over the trees"); SkirmishMain.OverTreesOf = look;
+            if (drawn) { leshy.Health = leshy.MaxHealth / 2; game.SelectOne(leshy.Id); game.FocusWorld(home); await Frames(4); await RemakeShot("legend-forest-leshy"); leshy.Health = leshy.MaxHealth; game.SelectOne(b.Hero.Id); }
             var atlas = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json").Frames;
             // the portraits, and every frame of the plan with a picture in its sheet
             foreach (var site in b.LocalLegends) Check(LegendModels.Portrait(site.Actor!)?.GetSize() == new Vector2(640, 400), $"{site.Name} has a portrait of its model");
@@ -59,6 +69,9 @@ public partial class TestRunner
                 for (int k = 0; k < 3; k++) Put(b.LocalLegends[k].Actor!, homes[k]); foreach (var u in units) Put(u, u.Position + new Vector2(3000, 0));
             }
             game.SetProcess(false); b.Paused = false; b.FrameBudgetMs = b.SearchTimeLimitMs = 0; QuietLegendNeighbours(b); HordeSteps(b, 3);
+            var striker = b.SpawnForTest(18, leshy.Cell + new Vector2I(0, 2), 0); int whole = leshy.Health; bool taken = b.Attack([striker.Id], leshy.Id), inside = b.UnderTrees(leshy); int beats = 0;
+            for (; beats < 600 && leshy.Health == whole && striker.Alive; beats++) { HordeSteps(b, 1); if (striker.Alive) striker.Health = striker.MaxHealth; leshy.Target = 0; }
+            Check(taken && inside && leshy.Health < whole, $"By the order of the player a knight strikes the Leshy in the forest (taken {taken}, health {leshy.Health} of {whole} after {beats} updates)"); leshy.Health = leshy.MaxHealth; Put(striker, striker.Position + new Vector2(-1500, 0));
             foreach (var site in b.LocalLegends)
             {
                 var actor = site.Actor!; for (int hits = 0; actor.Alive && hits < 1000; hits++) LegendControlledHit(b, b.Hero, actor);

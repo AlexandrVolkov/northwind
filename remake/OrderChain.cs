@@ -105,7 +105,7 @@ public sealed class OrderChain(SkirmishMain game, AttackMove marches)
     {
         var ids = units.Select(a => a.Id).ToList(); if (step.Kind == Kind.March) return marches.Order(ids, step.Cell);
         AttackMove.LeaveSquads(b, units);
-        if (step.Kind == Kind.Strike) return b.Find(step.Target) is { Standing: true } foe && !b.HiddenFrom(foe, b.Rules.PlayerSlot) && AtWarOrBeast(b, foe) && b.Attack(ids, step.Target);
+        if (step.Kind == Kind.Strike) return b.Find(step.Target) is { Standing: true } foe && !game.HiddenFromPlayer(foe) && AtWarOrBeast(b, foe) && b.Attack(ids, step.Target);
         if (step.Kind == Kind.Walk) return b.Move(ids, step.Cell) > 0;
         // The workers work, the others come along.
         var hands = units.Where(a => step.Kind == Kind.Mine ? a.Worker : b.CanFell(a)).Select(a => a.Id).ToList(); var rest = ids.Except(hands).ToList();
