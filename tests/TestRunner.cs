@@ -74,6 +74,8 @@ public partial class TestRunner : Node
                 case "remake-legend-travel": await RemakeLegendTravelChecks(); break; // C167
                 case "remake-select-frame": await RemakeSelectFrameChecks(); break; // 31.12
                 case "remake-lab-lessons": RemakeLabLessonChecks(); break; // 31.12
+                case "render-legends": await RenderLegendModels(); break; // 31.12
+                case "remake-legend-look": await RemakeLegendLookChecks(); break; // 31.12
                 case "remake-best": RemakeBestChecks(); break; // 31.12
                 case "remake-legend-hero": RemakeLegendHeroChecks(); break; // 31.12
                 case "remake-legend-auto": await RemakeLegendAutoChecks(); break; // C167

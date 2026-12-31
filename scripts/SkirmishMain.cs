@@ -1317,6 +1317,9 @@ public partial class SkirmishMain : Node2D
     public IPictures? Pictures { get; set; }
     /// <summary>For a game with pictures of its own (docs/remake.md): frames of templates the atlas lacks. Null in the port.</summary>
     public static Func<IReadOnlyList<BattleFrame>, IEnumerable<BattleFrame>>? ExtraFrames { get; set; }
+    /// <summary>NOT the original (the remake, 31.12): the pictures an object is drawn with in place of those of its template (the legends' own models); null: its own.</summary>
+    public static Func<Skirmish, SkirmishActor, (string File, int Template)?>? LookOf { get; set; }
+    private (string File, int Template) DrawnAs(SkirmishActor actor) => LookOf?.Invoke(Battle, actor) ?? (actor.Source.TemplateFile, actor.Source.TemplateIndex);
     /// <summary>A frame of the atlas with its corner at <paramref name="at"/>, in the colours of the owner (−1: as in the sprite).</summary>
     private void DrawFrame(BattleFrame f, Vector2 at, int owner = -1)
     {
@@ -1405,7 +1408,7 @@ public partial class SkirmishMain : Node2D
     // C167: a local animal legend uses the remake's existing unit pictures.
     internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && (!Skirmish.IsHiddenAnimal(a) || Battle.IsLocalLegend(a)) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && (!Skirmish.UndrawnTemplate(a) || Battle.IsLocalLegend(a)) && !Skirmish.HiddenDragon(a));
     /// <summary>The frame an object is drawn with and its corner; null when it has none.</summary>
-    internal (BattleFrame Frame, Vector2 At)? PictureOf(SkirmishActor actor) => _frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out var frame) || FrameOfArmy(actor.Source.TemplateFile, actor.Frame, out frame) ? (frame, OriginalAnchor(actor, frame.Width, frame.Height)) : null;
+    internal (BattleFrame Frame, Vector2 At)? PictureOf(SkirmishActor actor) => _frames.TryGetValue((DrawnAs(actor).File, DrawnAs(actor).Template, actor.Frame), out var frame) || _frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out frame) || FrameOfArmy(actor.Source.TemplateFile, actor.Frame, out frame) ? (frame, OriginalAnchor(actor, frame.Width, frame.Height)) : null;
     internal Texture2D SheetOf(BattleFrame frame) => frame.Page == 1 ? _spritesHorde : _sprites;
     /// <summary>How far from its place an object or the record of a missile is drawn; null in the port, where everything stands where the last update has put it. The remake shows the way between two updates.</summary>
     public Func<object, Vector2>? Drift { get; set; }
@@ -1440,7 +1443,8 @@ public partial class SkirmishMain : Node2D
             return;
         }
         int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : actor.TowerKind != TowerKind.Plain && TowerLook is { } look ? look.Frame(actor) : actor.Frame;
-        if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex), out var frame))
+        var (lookFile, lookTemplate) = DrawnAs(actor);
+        if (!_frames.TryGetValue((lookFile, lookTemplate, frameIndex), out var frame) && !_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex), out frame))
             if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out frame) && FrameOfArmy(actor.Source.TemplateFile, frameIndex, out var shared))
                 frame = shared;   // the same sprite frame of another template of the army (the hermits 14..21 share Rufin's frames, ARMY__03.SPR from 4)
         if (actor.Smithy && SmithyLook is { } forge && forge(this, actor)) { }
