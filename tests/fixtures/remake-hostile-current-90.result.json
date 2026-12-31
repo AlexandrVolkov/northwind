@@ -1,0 +1,499 @@
+{
+  "task": "C160",
+  "slice": "current policy ninety-minute budget pair with sampled decision gates",
+  "date_utc": "2026-12-30",
+  "cohort": "25043e923262271367a3f203",
+  "manifest": {
+    "godot": "/tmp/godot/godot-4.7.2-mono/godot.linuxbsd.editor.x86_64.mono",
+    "project": "/workspace/northwind",
+    "maps": "1",
+    "profiles": "0",
+    "policies": "1,0",
+    "seed": 1,
+    "count": 1,
+    "seconds": 5400,
+    "meet": 120,
+    "timeout": 7200,
+    "max_legs": 2,
+    "resume": false,
+    "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+    "binary_sha256": "b146fc2e894d8b27ad5fa8e453d6bc65fb6127370ac525cc0731979b667dd9e4",
+    "data_sha256": "de56e10379df4000d488563291e91402b78d21448bc663ab7db6eaa0b65a8727",
+    "launch_checkout_revision": "8b29c509565eba4724face54ed05d9e0832f0bda",
+    "trace_sources": {
+      "tests/RemakeHostileWorldChecks.cs": "67d70bf5b93726c8cf81f21d37acba738b97b1dc8ae088213edce94cb22ae63e",
+      "tests/RemakeHostileCampaignSetup.cs": "300d4f8e332a8a32309396c21f1a83d50c22919260dfa1bd3fb378fac08ad41c",
+      "tests/RemakeWorldSetup.cs": "9130db775212fa1338d9403cbab24ae27d7941f554e5ff2c7c1b6b6a75d9d42a",
+      "tests/TestRunner.cs": "fd2ade272eab248cb8077e625f485c0b0524b23e219574c7c2553b2322fbcb6a"
+    }
+  },
+  "raw_logs": [
+    {
+      "name": "1-1-0-1-5400-meet120.log.gz",
+      "sha256": "f21a9bb7e64012ef006b10c90777655ac4f1d4c7c78719f4fae8905b12bf730d"
+    },
+    {
+      "name": "1-1-0-0-5400-meet120.log.gz",
+      "sha256": "974591337c50054ab43f9ce5cb417e13fa3c9f41966e2e4f6752c2e4ac216885"
+    }
+  ],
+  "rows": [
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": false,
+      "meet": 120,
+      "seconds": 5400,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 66304,
+      "elapsed": 3641.776288689455,
+      "duration": 3641.776288689455,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": false,
+      "outcome": "Поражение — предводитель погиб",
+      "castle_first_observed_hp_loss": 3600.5822096517322,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "sampled_gates": {
+            "observation": "post-update samples, not exact Decide branch or transition times",
+            "count": 63,
+            "after_first_deadline_count": 29,
+            "first_known_home": {
+              "time": 2219.207425920088,
+              "data": {
+                "slot": 3,
+                "relation": 1,
+                "since": 120.06700903522902,
+                "peace_left": 0,
+                "hostile_rule": false,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": true,
+                "treaties": true,
+                "demand": null,
+                "own_strength": 45890,
+                "own_threshold": 22000,
+                "target_strength": 5000,
+                "weak_strength": 1999,
+                "own_sufficient": true,
+                "target_above_weak": true,
+                "native_flags": 1,
+                "native_turn": 80811,
+                "native_relation_phase": false,
+                "restrained": false,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            },
+            "first_demand": null,
+            "first_expired_demand": null,
+            "after_first_deadline_unknown_home": 5,
+            "last": {
+              "time": 3641.776288689455,
+              "data": {
+                "slot": 3,
+                "relation": 2,
+                "since": 0,
+                "peace_left": null,
+                "hostile_rule": false,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": false,
+                "treaties": true,
+                "demand": null,
+                "own_strength": 45950,
+                "own_threshold": 22000,
+                "target_strength": 0,
+                "weak_strength": 1999,
+                "own_sufficient": true,
+                "target_above_weak": false,
+                "native_flags": 1,
+                "native_turn": 132610,
+                "native_relation_phase": false,
+                "restrained": true,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            }
+          },
+          "first_observed_war_plan": null,
+          "first_observed_military7": 3509.8453848913077,
+          "first_war": 3508.5820998008176,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": 3595.089665780036,
+          "nearest_castle_distance_squared": 2,
+          "wave_observations": 8,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [
+            {
+              "time": 3595.089665780036,
+              "launch_counter": 19,
+              "fresh": 56,
+              "declared_size": 56,
+              "observed_members": 56,
+              "goal": 1
+            }
+          ],
+          "first_player_wave": 3595.089665780036,
+          "first_player_wave_size": 56,
+          "last_sample_time": 3641.776288689455,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "sampled_gates": {
+            "observation": "post-update samples, not exact Decide branch or transition times",
+            "count": 63,
+            "after_first_deadline_count": 29,
+            "first_known_home": null,
+            "first_demand": null,
+            "first_expired_demand": null,
+            "after_first_deadline_unknown_home": 29,
+            "last": {
+              "time": 3641.776288689455,
+              "data": {
+                "slot": 4,
+                "relation": 2,
+                "since": 0,
+                "peace_left": null,
+                "hostile_rule": false,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": false,
+                "treaties": true,
+                "demand": null,
+                "own_strength": 0,
+                "own_threshold": 8000,
+                "target_strength": 0,
+                "weak_strength": 1999,
+                "own_sufficient": false,
+                "target_above_weak": false,
+                "native_flags": 2,
+                "native_turn": 132611,
+                "native_relation_phase": false,
+                "restrained": true,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            }
+          },
+          "first_observed_war_plan": null,
+          "first_observed_military7": 3014.1982259094248,
+          "first_war": 2971.9605635360795,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 1282,
+          "wave_observations": 25,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 3641.776288689455,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": []
+    },
+    {
+      "map": 1,
+      "seed": 1,
+      "profile": 0,
+      "hostile": true,
+      "meet": 120,
+      "seconds": 5400,
+      "rate": 18.2065,
+      "map_level": 1,
+      "peace_period": 1800,
+      "ticks": 44288,
+      "elapsed": 2432.537829896776,
+      "duration": 2432.537829896776,
+      "start_tick": 0,
+      "start_time": 0,
+      "route": [
+        1
+      ],
+      "arrival_clock": null,
+      "arrival_steps": 0,
+      "campaign_world_time": 0,
+      "castle_present_at_start": true,
+      "first_observed_castle": 0,
+      "first_ready_castle": 0,
+      "castle_ids": [
+        1
+      ],
+      "castle_status": "ready-observed",
+      "complete": false,
+      "outcome": "Поражение — предводитель погиб",
+      "castle_first_observed_hp_loss": 2397.2207728017684,
+      "countries": [
+        {
+          "slot": 3,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "sampled_gates": {
+            "observation": "post-update samples, not exact Decide branch or transition times",
+            "count": 43,
+            "after_first_deadline_count": 9,
+            "first_known_home": {
+              "time": 2219.207425920088,
+              "data": {
+                "slot": 3,
+                "relation": 1,
+                "since": 120.06700903522902,
+                "peace_left": 0,
+                "hostile_rule": true,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": true,
+                "treaties": true,
+                "demand": {
+                  "gold": 4850,
+                  "left": 117.03402630928395
+                },
+                "own_strength": 45890,
+                "own_threshold": 22000,
+                "target_strength": 5000,
+                "weak_strength": 1999,
+                "own_sufficient": true,
+                "target_above_weak": true,
+                "native_flags": 1,
+                "native_turn": 80811,
+                "native_relation_phase": false,
+                "restrained": false,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            },
+            "first_demand": {
+              "time": 2219.207425920088,
+              "data": {
+                "slot": 3,
+                "relation": 1,
+                "since": 120.06700903522902,
+                "peace_left": 0,
+                "hostile_rule": true,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": true,
+                "treaties": true,
+                "demand": {
+                  "gold": 4850,
+                  "left": 117.03402630928395
+                },
+                "own_strength": 45890,
+                "own_threshold": 22000,
+                "target_strength": 5000,
+                "weak_strength": 1999,
+                "own_sufficient": true,
+                "target_above_weak": true,
+                "native_flags": 1,
+                "native_turn": 80811,
+                "native_relation_phase": false,
+                "restrained": false,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            },
+            "first_expired_demand": {
+              "time": 2339.1645840779374,
+              "data": {
+                "slot": 3,
+                "relation": 1,
+                "since": 120.06700903522902,
+                "peace_left": 0,
+                "hostile_rule": true,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": true,
+                "treaties": true,
+                "demand": {
+                  "gold": 4850,
+                  "left": 0
+                },
+                "own_strength": 45860,
+                "own_threshold": 22000,
+                "target_strength": 5000,
+                "weak_strength": 1999,
+                "own_sufficient": true,
+                "target_above_weak": true,
+                "native_flags": 1,
+                "native_turn": 85179,
+                "native_relation_phase": false,
+                "restrained": false,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            },
+            "after_first_deadline_unknown_home": 5,
+            "last": {
+              "time": 2432.537829896776,
+              "data": {
+                "slot": 3,
+                "relation": 2,
+                "since": 0,
+                "peace_left": null,
+                "hostile_rule": true,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": false,
+                "treaties": true,
+                "demand": null,
+                "own_strength": 45820,
+                "own_threshold": 22000,
+                "target_strength": 0,
+                "weak_strength": 1999,
+                "own_sufficient": true,
+                "target_above_weak": false,
+                "native_flags": 1,
+                "native_turn": 88578,
+                "native_relation_phase": false,
+                "restrained": true,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            }
+          },
+          "first_observed_war_plan": 2339.2744349553714,
+          "first_observed_military7": 2339.2744349553714,
+          "first_war": 2339.2744349553714,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": 2399.143163156862,
+          "nearest_castle_distance_squared": 9,
+          "wave_observations": 4,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [
+            {
+              "time": 2341.196825310465,
+              "launch_counter": 9,
+              "fresh": 56,
+              "declared_size": 56,
+              "observed_members": 56,
+              "goal": 99
+            }
+          ],
+          "first_player_wave": 2341.196825310465,
+          "first_player_wave_size": 56,
+          "last_sample_time": 2432.537829896776,
+          "last_participant_kind": 2
+        },
+        {
+          "slot": 4,
+          "first_contact": 120.06700903522902,
+          "first_deadline": 1920.067009035229,
+          "sampled_gates": {
+            "observation": "post-update samples, not exact Decide branch or transition times",
+            "count": 43,
+            "after_first_deadline_count": 9,
+            "first_known_home": null,
+            "first_demand": null,
+            "first_expired_demand": null,
+            "after_first_deadline_unknown_home": 9,
+            "last": {
+              "time": 2432.537829896776,
+              "data": {
+                "slot": 4,
+                "relation": 1,
+                "since": 120.06700903522902,
+                "peace_left": 0,
+                "hostile_rule": true,
+                "long_peace": true,
+                "no_peeking": true,
+                "knows_home": false,
+                "treaties": true,
+                "demand": null,
+                "own_strength": 5000,
+                "own_threshold": 8000,
+                "target_strength": 0,
+                "weak_strength": 1999,
+                "own_sufficient": false,
+                "target_above_weak": false,
+                "native_flags": 3,
+                "native_turn": 88579,
+                "native_relation_phase": false,
+                "restrained": false,
+                "observation": "post-update sampled state, not the exact Decide branch"
+              }
+            }
+          },
+          "first_observed_war_plan": null,
+          "first_observed_military7": null,
+          "first_war": null,
+          "war_at_first_observation": false,
+          "first_relation_tick": 0,
+          "first_castle_target": null,
+          "nearest_castle_distance_squared": 1282,
+          "wave_observations": 16,
+          "detached_partition": "wave: Hunting==0; hunt: Hunting!=0",
+          "hunt_observations": 0,
+          "player_wave_observations": [],
+          "first_player_wave": null,
+          "first_player_wave_size": null,
+          "last_sample_time": 2432.537829896776,
+          "last_participant_kind": 1
+        }
+      ],
+      "findings": [
+        {
+          "kind": "war-not-observed-by-end",
+          "slot": 4
+        }
+      ]
+    }
+  ],
+  "matrix_counts": {
+    "expected_cases": 20,
+    "valid_closed": 2,
+    "complete_budget": 0,
+    "early_outcome": 2,
+    "findings": 1,
+    "paired_units": 1,
+    "active": 1,
+    "pending": 17,
+    "native_invalid": 0,
+    "failed_attempts": 0
+  },
+  "production_changes": false,
+  "report_sources": {
+    "tools/hostile_world_report.py": "a46597f2b1a9466f5f1474de7ea68ebbe0ea34e41fb24d006e0191a452af5a3a",
+    "tests/test_hostile_world_report.py": "10959a03736caffa63ae6bce161a340695b89827ed9c563237834253ee60b2f4"
+  },
+  "validation": {
+    "targeted_python_log_sha256": "e7725bc9fa8f80d6e1a4c97a07e117c39db7337456ac4f3e2ff435d937550636",
+    "python_log_sha256": "c8dbd149a1cc491bcd032ab1d8528c1723671a7470649942965b3f2ea0af9a20",
+    "targeted_python_tests": 21,
+    "python_tests": 857,
+    "python_skipped": 253,
+    "python_failures": 1,
+    "python_failure": "known owner-maintained G77 freshness",
+    "build_and_simulation": "not repeated: Python report and documentation only; DLL unchanged"
+  },
+  "limits": [
+    "One pair, not ten pairs or full matrix",
+    "An early terminal outcome is valid collection, not a completed ninety-minute budget",
+    "Home and demand times are first sampled observations, not exact transitions or proven branch causality",
+    "Horde war not seen before terminal defeat remains censored",
+    "No protected SkirmishAi observer or gameplay changes; historical1141 untouched"
+  ],
+  "automation_10_min": "paused"
+}
