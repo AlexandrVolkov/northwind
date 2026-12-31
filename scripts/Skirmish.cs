@@ -1664,6 +1664,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateUnitFast(SkirmishActor actor, double dt, ushort flags)   // G196
     {
         if (!actor.Alive || actor.Scenery) return;
+        if (LegendTurn(actor)) return; // C167: same site/chase/return turn as the generic unit path.
         actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
         _returnTable = null;
         if (!Rules.OldFirstTurn && (actor.Record[0x14] & 0x80) != 0) FirstTurn(actor);
@@ -2581,7 +2582,8 @@ public sealed partial class Skirmish : IDisposable
         bool round = RoundShots && !gate;
         byte unitOwner = unit[3];
         byte visibility = unitOwner < 8 ? (byte)(1 << unitOwner) : (byte)0;
-        uint hostile = owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0;
+        var effectiveSeeker = seeker ?? (_turn?.Record[3] == owner ? _turn : null); // C167: same local rules as SearchWorld.
+        uint hostile = LegendTacticalMask(owner, effectiveSeeker, owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0); // C167
         uint unitX = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(4));
         uint unitY = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(8));
         byte t74 = template[0x74];
@@ -2597,7 +2599,7 @@ public sealed partial class Skirmish : IDisposable
             byte[] targetTemplate;
             if (actorIndex.TryGetValue(reference, out var foundActor) && foundActor.Alive)
             {
-                if (all || !hasBribes || !Overlooked(owner, seeker, foundActor))
+                if (!LegendSearchIgnores(effectiveSeeker, foundActor) && (all || !hasBribes || !Overlooked(owner, seeker, foundActor))) // C167
                 {
                     record = foundActor.Record;
                     targetTemplate = foundActor.Parameters;
@@ -2635,7 +2637,7 @@ public sealed partial class Skirmish : IDisposable
             if ((sbyte)record[0x19] <= (sbyte)targetTemplate[0x46]) continue;
             uint flags = BinaryPrimitives.ReadUInt32LittleEndian(targetTemplate.AsSpan(0x40));
             uint bit = 1u << (recOwner & 31);
-            bool hasContact = owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0;
+            bool hasContact = LegendTracking && (owner == LegendOwner || recOwner == LegendOwner) || owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0; // C167: local hostility has no national encounter.
             if (!hasContact && (flags & 0x20) == 0)
             {
                 byte cx = (byte)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)) >> 5);

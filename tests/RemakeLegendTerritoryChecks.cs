@@ -9,6 +9,7 @@ public partial class TestRunner
         int previous = MapAssets.Current;
         try
         {
+            LegendFastTickParityChecks();
             foreach (int index in new[] { 0, 1, 2 })
             foreach (int team in new[] { 0, 1, 3, 4 })
             {
@@ -35,6 +36,31 @@ public partial class TestRunner
             LegendChaseReturnChecks(); LegendCombatJournalChecks(); LegendIdleHourChecks();
         }
         finally { MapAssets.Current = previous; }
+    }
+
+    private void LegendFastTickParityChecks()
+    {
+        using var slow = LegendHitBattle(); using var fast = LegendHitBattle();
+        slow.FastTick = false; fast.FastTick = true;
+        SkirmishActor Gauge(Skirmish b)
+        {
+            var prey = b.SpawnForTest(0, b.LocalLegends[0].Home + new Vector2I(2, 0), 0);
+            b.ExtendVitalsForTest(prey, 600); prey.Parameters[0x74] = 0;
+            return prey;
+        }
+        var slowPrey = Gauge(slow); var fastPrey = Gauge(fast);
+        Check(WorldImage.Differ(slow, fast) == "", "C167: fast and generic legend parity starts from identical worlds");
+        for (int n = 0; n < 600; n++)
+        {
+            HordeSteps(slow, 1); HordeSteps(fast, 1);
+            if ((n + 1) % 100 == 0)
+            {
+                string diff = WorldImage.Differ(slow, fast);
+                Check(diff == "", $"C167: fast and generic legend worlds agree after {n + 1} native updates ({diff})");
+            }
+        }
+        Check(fastPrey.Health < 600 && fastPrey.Health == slowPrey.Health,
+            "C167: both search paths reach and damage a territorial target");
     }
 
     private void LegendIdleHourChecks()
