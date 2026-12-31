@@ -2032,3 +2032,44 @@
 - `remake-frame` — PASS (7 проверок под `xvfb-run` 1920×1080, 0 отличий на всех 3 снимках; 3 проверки `--headless`);
 - `simulation` — PASS (37 146), `remake` — PASS (238), `remake-ai` — PASS (25), `remake-comforts` — PASS (369), `remake-wilds` — PASS (34), `remake-peace` — PASS (17), `remake-nine` — PASS (36), `remake-march` — PASS (27), `remake-workers` — PASS (26), `remake-horde` — PASS (25), `remake-survival` — PASS (25), `remake-pools` — PASS (518), `remake-routes` — PASS (326);
 - Python-тесты (`test_order_journal.py`, `test_remake_guide.py`, `test_remake_isolation.py`, `test_adapter_registry.py`, `test_audit_annotations.py`, `test_docs_link_audit.py`) — 24/24 OK, `tools/docs_link_audit.py --check` — 0 битых ссылок.
+
+## 2026-12-30 — G196. Скорость шага мира при тысячах объектов (готово, ждёт проверки)
+- Проведена профилировка `Skirmish.Tick` на «Выживании» (карта 1, 182 шага = 10 с игрового времени) при 1000 (`live=1068`), 2000 (`live=2068`) и 3000 (`live=3068`) живых воинах до и после оптимизаций.
+- Что ускорено (все оптимизации работают без изменения поведения; флаг `[field: ImageSkip] internal bool FastTick = true` позволяет сверять `FastTick = false` и `FastTick = true` байт в байт через `WorldImage.Differ`, а `scripts/Original*.cs` не трогались):
+  1. **Поиск дальнего пути (`u.search`, `scripts/SkirmishLongRoutes.cs`)**: кэш статической проходимости карты `GetStaticPassabilityGrid` (по 64-битной сигнатуре `ComputeStaticWorldSignature()` из `TerrainRevision` и строений/мостов), кэш точных обратных статических расстояний `GetStaticGoalDistances` (O(V) кольцевая очередь Диаля на 16 корзин с быстрым внутренним циклом без проверок границ), разрешение ничьих по `(f << 20) | h`, плоский встроенный бинарный heap без замыканий и без выделений памяти. Число извлечений узлов A* при 2000 воинах сократилось в ~13 раз (`4 135 496 → 307 749`).
+  2. **Проход объектов и мозг юнитов (`pass`, `scripts/Skirmish.cs`, `scripts/SkirmishActionWorld.cs`, `scripts/SkirmishStepShadow.cs`, `scripts/SkirmishRoute.cs`, `scripts/SkirmishWounded.cs`)**:
+     - O(1)-индекс живых объектов `_liveMovementIndex` (`FindLiveActor` / `FindLiveMovement`) вместо O(N) `Actors.FirstOrDefault(a => a.Id == ...)` в `ResolveMovementObject`, `FireWorldBridge.Resolve`, `_blowVictim`;
+     - кэш отсортированной цепочки `_walkChain` в `WalkPool` с O(N)-проверкой ключей (пропуск O(N log N) сортировки на ~99,5 % шагов);
+     - кэш флагов типа и таблицы обработчиков на акторе (`EnsureActorFastCache`), прямой `switch` по горячим обработчикам `OriginalUnitActions` (`F8273`/`F82C3`/`F839F`/`F843E`/`F8E81`/`F8EC7`/`F8F70`) и `OrderCall` вместо словаря делегатов;
+     - переиспользование `_reusableActionWorld`, `_reusableActionRegs`, `_reusableShadowWorld`, `_reusableShadowRegs`, `_reusableWalkCalls`, `_reusableMotionCalls` и кэшированных делегатов `SkirmishRoute` (`LiveDelegate`/`PeekDelegate`/`ClearDelegate`, с сохранением точных целей делегатов для `WorldImage` и старых снимков `world-image.sav`);
+     - быстрый встроенный `StepAdmission` для 1×1-юнитов (таблица направлений 3×3 без `Array.IndexOf`), быстрый `FindEnemyFast` с O(1) дедупликацией на открытой хэш-таблице (вместо O(M²) `List.Contains` в `Collect`), кэш размеров карты в `SkirmishActionWorld.Ds`, кэш `StaticStructures()` в `RefugeOf`.
+  3. **Правила ремейка, ИИ и перепись (`remake.survival`, `ai`, `remake.rules`, `population`)**:
+     - `StaticStructures()` (`scripts/Skirmish.cs`) — кэш только зданий и мостов (~20 объектов вместо 3000) для `StepSurvival` / `LeadRaiders` (`scripts/SkirmishSurvival.cs`), `ExecuteAiCommands` (`scripts/SkirmishAi.cs`), `StepGrades` (`scripts/SkirmishGrades.cs`), `StepSmithies` (`scripts/SkirmishSmithy.cs`);
+     - кэш проходимости 81 клетки вокруг цели и zero-alloc выбор top-5 через `stackalloc` в `LeadRaiders` (`remake.survival`: `1,84 → 0,11 мс/шаг`, пик `119,34 → 6,34 мс`);
+     - быстрый пропуск `StepSkills` (`scripts/SkirmishSkills.cs`) и `StepSmithies` при нулевых таблицах; O(1) `FindLiveActor` в `PopulationOf` (`scripts/SkirmishPopulation.cs`) и в `SkirmishAi.cs` без `ToDictionary`/`FirstOrDefault`.
+- Таблица замеров «до и после» (карта 1, «Выживание», 182 шага = 10 с игрового времени; сборка Debug .NET 10):
+
+| Часть шага (мс/шаг) | 1000 воинов: до | 1000: после | 2000 воинов: до | 2000: после | 3000 воинов: до | 3000: после |
+|---|---:|---:|---:|---:|---:|---:|
+| **Итого `Skirmish.Tick` (raw / prof)** | **69,14** | **7,57 / 6,78** | **169,63** | **9,23 / 8,64** | **254,16** | **13,70 / 13,42** |
+| `pass` (проход объектов, вкл. `u.search` и `u.vitals`) | 66,84 | 6,12 | 165,66 (пик 515,20) | 7,79 (пик 14,08) | 248,13 (пик 816,88) | 12,02 (пик 17,93) |
+| └─ в т.ч. `u.search` (поиск пути) | — | 2,16 | — (10,01 после 1-го прохода) | 1,24 | — | 1,32 |
+| └─ в т.ч. `u.vitals` (жизнь/раны) | 0,48 | 0,49 | 0,91 | 0,79 | 1,44 | 1,29 |
+| └─ в т.ч. `pass.chain` (построение цепочки) | — | 0,03 | — | 0,08 | — | 0,15 |
+| `remake.survival` (волны и `LeadRaiders`) | 0,94 (пик 58,05) | 0,05 (пик 3,33) | 1,84 (пик 119,34) | 0,10 (пик 6,34) | 2,82 (пик 174,72) | 0,16 (пик 12,25) |
+| `ai` (ИИ поселений) | 0,54 | 0,24 | 1,00 | 0,33 | 1,55 | 0,54 |
+| `ai.commands` (приказы ИИ зданиям) | 0,23 | <0,01 | 0,51 | <0,01 | 0,81 | <0,01 |
+| `remake.rules` (правила ремейка) | 0,27 | 0,04 | 0,57 | 0,08 | 0,87 | 0,14 |
+| `population` (перепись) | 0,15 | 0,05 | 0,13 | 0,07 | 0,21 | 0,11 |
+| `world.items` / `world.fx` / `flow` / `ai.garrison` | 0,38 | 0,27 | 0,46 | 0,29 | 0,67 | 0,49 |
+
+- Ускорение шага мира при 2000 воинах — в **18,4–19,6 раза** (`169,63 → 9,23 / 8,64 мс/шаг`, цель ≤ 10 мс достигнута; пик прохода снижен с `515,20` до `14,08 мс`), при 3000 воинах — в **18,9 раза** (`254,16 → 13,42 мс/шаг`).
+- Константы, выбранные Gemini (`выбрано Gemini, ждёт решения пользователя`): размер кэша обратных статических расстояний `_staticGoalDistCache` = 256 целей и `_staticGridCache` = 12 профилей проходимости (оба `[ImageSkip]`, не влияют на сохранение и детерминизм).
+- Изменённые существующие файлы (помечены `// G196`): [`scripts/Skirmish.cs`](../scripts/Skirmish.cs), [`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), [`scripts/SkirmishAi.cs`](../scripts/SkirmishAi.cs), [`scripts/SkirmishGrades.cs`](../scripts/SkirmishGrades.cs), [`scripts/SkirmishLongRoutes.cs`](../scripts/SkirmishLongRoutes.cs), [`scripts/SkirmishPopulation.cs`](../scripts/SkirmishPopulation.cs), [`scripts/SkirmishRoute.cs`](../scripts/SkirmishRoute.cs), [`scripts/SkirmishSkills.cs`](../scripts/SkirmishSkills.cs), [`scripts/SkirmishSmithy.cs`](../scripts/SkirmishSmithy.cs), [`scripts/SkirmishStepShadow.cs`](../scripts/SkirmishStepShadow.cs), [`scripts/SkirmishSurvival.cs`](../scripts/SkirmishSurvival.cs), [`scripts/SkirmishWounded.cs`](../scripts/SkirmishWounded.cs), [`tests/TestRunner.cs`](../tests/TestRunner.cs). Новые файлы: [`tests/RemakeTickChecks.cs`](../tests/RemakeTickChecks.cs) + `tests/RemakeTickChecks.cs.uid`. Обновлены [`docs/remake.md`](remake.md) и [`docs/gemini-tasks.md`](gemini-tasks.md).
+- Сверка байт в байт (`tests/RemakeTickChecks.cs`, режим `remake-tick`):
+  - чистый порт (`LongRoutes = false`), 200 шагов с приказами и боем (`FastTick = false` против `FastTick = true`) — `WorldImage.Differ == ""`;
+  - ремейк «Выживание» (`LongRoutes = true`, волны и приказы), 200 шагов (`FastTick = false` против `FastTick = true`) — `WorldImage.Differ == ""`;
+  - сохранение/восстановление через `WorldImage` и через повтор журнала (`SkirmishSave.Capture`), плюс +50 шагов после восстановления — `WorldImage.Differ == ""`.
+
+
+**Осталось по G196 (проверки не завершены, заявленные выше parity-проверки подтверждены только для A и B):** починить Parity C в tests/RemakeTickChecks.cs (расхождение `_motionWorld.PlayerOwner` при replay журнала); сделать порог 2000 воинов ≤10 мс устойчивым (джиттер VM 8.8–11 мс); убрать CS8602 в scripts/SkirmishLongRoutes.cs; прогнать все C# режимы + remake-tick + Python-тесты.

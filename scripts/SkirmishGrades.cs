@@ -74,9 +74,10 @@ public sealed partial class Skirmish
     private void StepGrades(double dt)
     {
         if (!Rules.Grades) return;
-        for (int k = 0; k < Actors.Count; k++)
+        var list = FastTick ? StaticStructures() : Actors;   // G196: iterate only structures
+        for (int k = 0; k < list.Count; k++)
         {
-            var a = Actors[k]; if (!a.Structure || !a.Alive) continue;
+            var a = list[k]; if (!a.Structure || !a.Alive) continue;
             if (a.GradeLeft > 0 && a.Standing && !HordeWorkBlocked(a.Record[3])) // C166: pause improving, but keep existing production lines working.
             {
                 a.GradeLeft -= dt * MillSpeed(a.Record[3]); if (a.Team == 0 && Cheat(SkirmishCheats.FastBuildings)) a.GradeLeft = 0;

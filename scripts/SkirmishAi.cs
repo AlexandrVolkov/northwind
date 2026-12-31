@@ -394,6 +394,17 @@ public sealed partial class Skirmish
     /// arrival, attacking when the target is gone.</summary>
     private void ExecuteAiCommands()
     {
+        if (FastTick)   // G196: iterate only structures (~20 instead of thousands of units)
+        {
+            var structs = StaticStructures();
+            for (int i = 0, n = structs.Count; i < n; i++)
+            {
+                var building = structs[i];
+                if (building.Team != _aiTeam || !building.Alive || !building.Structure) continue;
+                if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0 && ConstructionScriptKind(building) < 0 && (Rules.OldPlayerMaps || !LineScript(building))) building.Record[0x14] &= 7;
+            }
+            return;
+        }
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
             // A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a script keep the adapter of StepConstruction).
@@ -646,11 +657,11 @@ public sealed partial class Skirmish
             battle is not { OpenDoors: false, WideSites: false, LostSites.Count: 0 } && !battle.GoodGround(battle.SiteTemplate(army, template), slot, new Vector2I((int)(x >> 5), (int)(y >> 5))) ? BuilderProbe.Rejected :
             OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min(plane, (byte)2),
                 battle.SiteTemplate(army, template), x, y,
-                reference => (battle.Actors.First(a => a.Id == reference).Record, battle.Actors.First(a => a.Id == reference).Parameters)).Status;
+                reference => { var a = battle.FastTick ? battle.FindLiveActor(reference)! : battle.Actors.First(x => x.Id == reference); return (a.Record, a.Parameters); }).Status;   // G196
         public bool Hook(byte template, byte army, uint x, uint y) =>
             army != 2 && !battle.Rules.OldAiMaps || (template == PitTemplate ? battle.PitGround(x, y) : template != 6 || OriginalMineRules.Initialize(battle.Map.Cells, battle.Map.Width, battle.Map.Height, x, y).Remaining > 0);
         public bool Line(byte template, byte army, uint x, uint y) => battle._lineNeighbors.Allowed((byte)battle.Map.Width, (byte)battle.Map.Height,
-            (plane, cell) => battle.Occupancy.Cells[plane * battle.Map.Width * battle.Map.Height + cell] is var id and not 0 ? battle.Actors.FirstOrDefault(a => a.Alive && a.Id == id)?.Record : null,
+            (plane, cell) => battle.Occupancy.Cells[plane * battle.Map.Width * battle.Map.Height + cell] is var id and not 0 ? (battle.FastTick ? battle.Find(id) : battle.Actors.FirstOrDefault(a => a.Alive && a.Id == id))?.Record : null,   // G196
             index => battle._aiTemplates[index], template, x, y);
         public bool Explored(byte participant, uint x, uint y)
         {
@@ -674,7 +685,7 @@ public sealed partial class Skirmish
             if (result.Status == ConstructionPlacementStatus.Rejected) return BuilderProbe.Rejected;
             if (result.Status == ConstructionPlacementStatus.Occupied)
             {
-                blocker = battle.Actors.FirstOrDefault(a => a.Alive && a.Id == result.BlockingObjectOffset)?.Record;
+                blocker = (battle.FastTick ? battle.Find(result.BlockingObjectOffset) : battle.Actors.FirstOrDefault(a => a.Alive && a.Id == result.BlockingObjectOffset))?.Record;   // G196
                 return blocker == null ? BuilderProbe.Rejected : BuilderProbe.Blocked;
             }
             return battle is { OpenDoors: false, WideSites: false, LostSites.Count: 0 } || battle.GoodGround(battle.ArmyTemplate(army, template), slot, cell) ? BuilderProbe.Clear : BuilderProbe.Rejected;

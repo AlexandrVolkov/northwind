@@ -155,8 +155,30 @@ public sealed partial class Skirmish
         if (!Rules.Smithy) return;
         if (_smithy == null) { _smithy = new byte[SmithyOwners * UpgradeKinds]; ArmAi(); }
         ArmHordeAtHome(); bool hordeBlocked = Horde && HordeWorkBlocked(Rules.HordeSlot); // C166
-        foreach (var a in Actors)
+        if (FastTick)   // G196: check if any smithy upgrade is active; if none, only step forging structures
         {
+            bool anyUpgrade = false;
+            for (int i = 0; i < _smithy.Length; i++) if (_smithy[i] != 0) { anyUpgrade = true; break; }
+            if (!anyUpgrade)
+            {
+                var structs = StaticStructures();
+                for (int i = 0; i < structs.Count; i++)
+                {
+                    var a = structs[i];
+                    if (!a.Alive || a.Forge == null || a.Forge[0] == 0xff || !a.Standing) continue;
+                    int owner = a.Record[3];
+                    if (hordeBlocked && owner == Rules.HordeSlot) continue;
+                    var kind = (UpgradeKind)a.Forge[0]; a.ForgeDone += dt * WorkSpeed(a);
+                    if (a.ForgeDone < UpgradeCost(kind, UpgradeLevel(owner, kind) + 1).Seconds && !(a.Team == 0 && Cheat(SkirmishCheats.FastUnits))) continue;
+                    SetUpgrade(owner, kind, UpgradeLevel(owner, kind) + 1); DropForge(a, 0);
+                    if (a.Team == 0) Log($"Кузница: {UpgradeName(kind)}{(MaxLevel(kind) > 1 ? $", уровень {UpgradeLevel(owner, kind)}" : "")}.");
+                }
+                return;
+            }
+        }
+        for (int idx = 0; idx < Actors.Count; idx++)
+        {
+            var a = Actors[idx];
             if (!a.Alive) continue; int owner = a.Record[3];
             if (a.Forge != null && a.Forge[0] != 0xff && a.Standing)
             {

@@ -14,6 +14,20 @@ public sealed partial class Skirmish
     private SkirmishActor? RefugeOf(SkirmishActor actor)
     {
         if (!Rules.WoundedHome || actor.Team != 0 || actor.Structure || (sbyte)actor.Record[0x19] is <= 0 or >= HealsFrom || (actor.Parameters[0x40] & 0x10) != 0) return null;
+        if (FastTick)   // G196
+        {
+            SkirmishActor? best = null;
+            float bestDist = float.MaxValue;
+            var structs = StaticStructures();
+            for (int i = 0; i < structs.Count; i++)
+            {
+                var a = structs[i];
+                if (a is not { Team: 0, Standing: true, ConstructionRemaining: <= 0 } || a.Source.TemplateName != "Замок") continue;
+                float d = a.Position.DistanceSquaredTo(actor.Position);
+                if (best == null || d < bestDist || (d == bestDist && a.Id < best.Id)) { best = a; bestDist = d; }
+            }
+            return best;
+        }
         return Actors.Where(a => a is { Team: 0, Standing: true, ConstructionRemaining: <= 0 } && a.Source.TemplateName == "Замок").OrderBy(a => a.Position.DistanceSquaredTo(actor.Position)).ThenBy(a => a.Id).FirstOrDefault();
     }
     /// <summary>He stops two cells from the castle and mends within six: others may push him about.</summary>
