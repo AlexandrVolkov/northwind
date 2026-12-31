@@ -10,10 +10,12 @@ public sealed partial class RemakeCommands
         [26] = ("Баллиста", "Сначала найдите медвежьи жилы", "Завод делает баллисты и башни с баллистой"),
     };
     public static string Opens(byte topic) => Topics[topic].Opens;
+    public static string Title(byte topic) => Topics[topic].Title;
     /// <summary>The tree of the laboratory: what is learned, what goes on, what may be chosen and what is still closed.</summary>
     private void AddResearch(List<RemakeCommand> card)
     {
         if (Single is not { } lab || !Skirmish.IsPlayerLab(lab) || !game.Battle.Rules.ChooseResearch) return; int cell = 1;
+        if (game.Battle.LabLessons && lab.Record[0x15] == 0) { AddLabLessons(card, lab); return; }   // 31.12
         foreach (var (id, step, cost) in game.Battle.ResearchTree(lab))
         {
             var (title, closed, _) = Topics[id]; uint left = Skirmish.StillToPay(lab, id, cost);
@@ -26,6 +28,30 @@ public sealed partial class RemakeCommands
         card.Add(new(0, "Q", full ? "Работа в полную силу" : "Работа медленная", null, null, true, full, Act: UnitAct.LabPace, Why: full ? "Щелчок: медленно, в 10 раз реже тратить золото" : "Щелчок: в полную силу"));
         card.Add(new(5, "A", $"Добавить работника: {staff} из {Skirmish.MostLabStaff}", null, null, staff < Skirmish.MostLabStaff && game.Battle.FreePeople > 0, false, Act: UnitAct.LabMore, Why: staff >= Skirmish.MostLabStaff ? "Больше работников не поместится" : game.Battle.FreePeople == 0 ? "Нет свободных людей" : "Каждый ускоряет исследование, золото тратится быстрее"));
         card.Add(new(6, "S", $"Отпустить работника: {staff} из {Skirmish.MostLabStaff}", null, null, staff > 1, false, Act: UnitAct.LabLess, Why: staff > 1 ? "Человек вернётся в свободные" : "Один работник остаётся всегда"));
+    }
+    /// <summary>31.12 (Alexandr: «пусть будет как с умениями в кузнице»): a topic is paid at once and learned in its time; a click on the one being learned breaks it off.</summary>
+    private void AddLabLessons(List<RemakeCommand> card, SkirmishActor lab)
+    {
+        int cell = 1; var b = game.Battle;
+        foreach (var (id, step, cost) in b.ResearchTree(lab))
+        {
+            var (title, closed, opens) = Topics[id]; if (id == 22) closed = "Сначала постройте завод";
+            string label = step switch { Skirmish.ResearchStep.Done => $"{title}: изучено", Skirmish.ResearchStep.Running => $"{title}: изучается, нажмите для отмены", _ => $"Исследовать: {title}" };
+            string why = step switch
+            {
+                Skirmish.ResearchStep.Done => "", Skirmish.ResearchStep.Running => LabLessonTime(lab), Skirmish.ResearchStep.Closed => closed,
+                _ => Skirmish.LabTopicOf(lab) != null ? "Здесь уже идёт исследование" : b.LabLearning(id) ? "Уже изучается" : b.MissingResources(new ResourceQuad(0, 0, Skirmish.LabLessonGold, 0)),
+            };
+            bool open = step == Skirmish.ResearchStep.Open && why == "";
+            if (open) why = $"{Skirmish.LabLessonGold} золота сразу, {Skirmish.LabLessonSeconds} с. {opens}";
+            card.Add(new(cell, Grid[cell++].ToString(), label, null, null, open || step == Skirmish.ResearchStep.Running, step == Skirmish.ResearchStep.Running, Research: id, Why: why));
+        }
+    }
+    /// <summary>What is left of the lesson of the laboratory, in words.</summary>
+    public string LabLessonTime(SkirmishActor lab)
+    {
+        double speed = game.Battle.Rules.Grades ? game.Battle.WorkSpeed(lab) : 1; double seconds = Math.Max(0, (Skirmish.LabLessonSeconds - lab.LabDone) / Math.Max(.01, speed));
+        return seconds < 60 ? $"осталось {Math.Ceiling(seconds):0} с" : $"осталось {(int)seconds / 60} мин {(int)seconds % 60:00} с";
     }
     private bool SetLab(UnitAct act)
     {
@@ -46,11 +72,15 @@ public partial class RemakePanel
 {
     private void ResearchPicture(RemakeCommand command, byte topic, Rect2 r, Color light)
     {
-        bool done = command is { Enabled: false, Armed: false, Why: "" }; Kind(topic, r, done || command.Armed ? Colors.White : light); if (!done) return;
+        bool done = command is { Enabled: false, Armed: false, Why: "" }; Kind(topic, r, done || command.Armed ? Colors.White : light);
+        if (command.Armed && game.Battle.LabLessons && game.Battle.Find(game.Selection.Single()) is { LabTopic: > 0 } lab)   // 31.12: the lesson's bar, as that of a skill
+            Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), (float)(lab.LabDone / Skirmish.LabLessonSeconds), new Color("e0a63c"));
+        if (!done) return;
         var c = ToScreen(r.End - new Vector2(18, 16)); float u = Unit; Vector2[] tick = [c + new Vector2(-9, 0) * u, c + new Vector2(-3, 7) * u, c + new Vector2(9, -8) * u]; DrawPolyline(tick, new Color(0, 0, 0, .85f), 8 * u, true); DrawPolyline(tick, new Color("8fe05a"), 4 * u, true);
     }
     private void DrawResearch(SkirmishActor lab, Vector2 at, float room)
     {
+        if (game.Battle.LabLessons && lab.Record[0x15] == 0) { DrawLabLesson(lab, at, room); return; }   // 31.12
         var tree = game.Battle.ResearchTree(lab); var now = tree.FirstOrDefault(t => t.Step == Skirmish.ResearchStep.Running);
         if (now.Cost == 0)
         {
@@ -63,6 +93,19 @@ public partial class RemakePanel
         if (more != "") Write(more, at + new Vector2(0, 102), Fit(_font, more, 17, room), Dim);
     }
 
+    private void DrawLabLesson(SkirmishActor lab, Vector2 at, float room)
+    {
+        if (Skirmish.LabTopicOf(lab) is not { } topic)
+        {
+            var tree = game.Battle.ResearchTree(lab); bool all = tree.Count > 0 && tree.All(t => t.Step == Skirmish.ResearchStep.Done);
+            Write("Лаборатория", at, 26, Ink, true); Write(all ? "Всё изучено" : tree.Any(t => t.Step == Skirmish.ResearchStep.Open) ? $"Выберите исследование: {Skirmish.LabLessonGold} золота, {Skirmish.LabLessonSeconds} с" : "Изучать пока нечего", at + new Vector2(0, 34), 19, Dim);
+            return;
+        }
+        float share = Math.Clamp((float)(lab.LabDone / Skirmish.LabLessonSeconds), 0, 1); string head = $"Исследуется: {RemakeCommands.Title(topic)}";
+        Write(head, at, Fit(_bold, head, 21, room - 60), Ink, true); Write($"{share * 100:0} %", new(at.X + room, at.Y), 21, Dim, false, true); Bar(new Rect2(at + new Vector2(0, 32), new Vector2(room, 10)), share, new Color("e0a63c"));
+        string opens = RemakeCommands.Opens(topic); Write(opens, at + new Vector2(0, 50), Fit(_font, opens, 18, room), Dim);
+        string left = Commands.LabLessonTime(lab); Write(left, at + new Vector2(0, 76), Fit(_font, left, 18, room), Ink);
+    }
     /// <summary>The lines beside the pointer for the unit under it; none over the panel, over the own people (but what an improved building has from its level) or while a building is placed.</summary>
     public List<(string Text, bool Main)> TipLines()
     {

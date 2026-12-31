@@ -267,7 +267,7 @@ public sealed partial class Skirmish
         // A quarter as every fourth blow, not a part of each: 5 less a quarter would need three blows for a man of 10 in place of two.
         if (lost > 0 && actor.SkillLeft > 0 && Can(actor, SkillKind.Shields)) lost = Rules.Balance > 0 ? (_terrainCatalog.NextRandomByte() & 3) != 0 ? lost : 0 : (lost + (_terrainCatalog.NextRandomByte() & 1)) / 2;
         if (lost > 0 && Shielded(victim)) lost = 0;
-        victim.Health = before - lost; if (lost > 0) NoteLegendHit(victim); return heavy; // C167
+        victim.Health = before - lost; if (lost > 0) NoteLegendHit(victim, lost); return heavy; // C167
     }
     private bool Shielded(SkirmishActor victim) => victim.SkillLeft > 0 && Can(victim, SkillKind.Shields) && (_terrainCatalog.NextRandomByte() & 1) != 0;
     /// <summary>An arrow or a fire shot has landed.</summary>

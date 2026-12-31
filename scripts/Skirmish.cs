@@ -821,6 +821,12 @@ public sealed partial class Skirmish : IDisposable
     private const ushort FlagWorkerPit = 1 << 0, FlagStructure = 1 << 1, FlagMageUnit = 1 << 2, FlagBewitched = 1 << 3,
         FlagInvincible = 1 << 4, FlagFauna0 = 1 << 5, FlagChained = 1 << 6, FlagBird = 1 << 7,
         FlagSiege = 1 << 8, FlagBrainLed = 1 << 9, FlagValid = 0x8000;
+    /// <summary>31.12: a world read from its image is made without its constructor (WorldImage), so the fields it does not keep lose their initial values: FastTick came back off,
+    /// and the loaded world searched its long routes by the slow branch while the journal of the same world ran the fast one (the tour of Олег 1→2→1 found them apart). Set them as a new world has them.</summary>
+    internal void TakeSkippedDefaults()
+    {
+        FastTick = true; _walkChainActorsCount = _walkChainScriptsCount = -1; _pickUpdate = -1; _pickCount = -1;
+    }
     private byte FastBrainModeBits() => (byte)((OriginalBrain ? 1 : 0) | (BirdBrain ? 2 : 0) | (FaunaBrain ? 4 : 0) | (MageBrain ? 8 : 0));
     internal ushort EnsureActorFastCache(SkirmishActor actor)   // G196: caches static per-actor predicates and BrainHandlers once per parameter/army version
     {
@@ -1445,7 +1451,7 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
-        Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); });   // G196
+        Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepLabLessons(dt); StepTurncoats(dt); });   // G196
         Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.packs", StepPacks);   // G190, G196
         Prof("pass", () => WalkPool(dt));
         Prof("flow", () => { if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); }); _poolStep = 0;   // G196; 96CD: the scripts of the pool step twice per object update, like the stones of TickStones

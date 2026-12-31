@@ -104,6 +104,7 @@ public sealed partial class Skirmish
                     case "HordeIncome": TakeHordeIncome(); break;
                     case "HordeForge": TakeHordeForge(); break; // C166
                     case "Legends": TakeLegends(); break; // C167
+                    case "HeroLegends": TakeHeroLegends(); break; // 31.12
                     case "WildBeasts": TakeWildBeasts(); break;
                     case "EvenTax": TakeEvenTax(); break;
                     case "Crowds": TakeCrowds(); break;
@@ -128,6 +129,8 @@ public sealed partial class Skirmish
                     case "Outrun": DropOutrun(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Learn": For(b => Learn(b, (SkillKind)e.Ints[0])); break;
                     case "LearnCancel": For(b => CancelLesson(b)); break;
+                    case "LabLesson": For(b => StartLabLesson(b, (byte)e.Ints[0])); break;   // 31.12
+                    case "LabLessonCancel": For(b => CancelLabLesson(b)); break;
                     case "Skill": UseSkill(e.Ids, (SkillKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2]), (uint)e.Ints[3]); break;
                     case "SkillAuto": SetSkillAuto(e.Ids, (SkillKind)e.Ints[0], e.Ints[1] != 0); break;
                     case "Skills": TakeSkillState(e.Ints.Select(v => (byte)v).ToArray()); break;
@@ -144,6 +147,7 @@ public sealed partial class Skirmish
                     case "GateMode": For(b => SetGateMode(b, e.Ints[0])); break;
                     case "Research": For(b => { if (ResearchRows().FirstOrDefault(r => r.Id == e.Ints[0]) is { } row) StartResearch(b, row); }); break;
                     case "QuickLab": TakeQuickLab(); break;
+                    case "LabLessons": TakeLabLessons(); break;   // 31.12
                     case "OpenDoors": TakeOpenDoors(); break;
                     case "WarySites": TakeWarySites(); break;
                     case "LabScreen": For(b => TakeLabScreen(b, (byte)e.Ints[0], (byte)e.Ints[1])); break;
@@ -295,7 +299,7 @@ public static class SkirmishSave
         try { battle = WorldImage.Read(Inflate(data.Image), templates, System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)); }
         catch (Exception e) when (e is not OutOfMemoryException) { GD.Print($"The image of the world in the save cannot be read, the journal runs again: {e.GetType().Name} {e.Message}"); return null; }
         if (battle == null) { GD.Print($"The image of the world is of another build of the game, the journal runs again: {WorldImage.Refused}"); return null; }
-        battle.CampaignFile = null; battle.TakeLeaderExit(); battle.TakeLeaderSent(); battle.Journal.AddRange(data.Journal); battle.Recording = true; battle.LoadedFromImage = true;
+        battle.TakeSkippedDefaults(); battle.CampaignFile = null; battle.TakeLeaderExit(); battle.TakeLeaderSent(); battle.Journal.AddRange(data.Journal); battle.Recording = true; battle.LoadedFromImage = true;
         return battle;
     }
 

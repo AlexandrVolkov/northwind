@@ -14,6 +14,7 @@ public sealed class ExtendedVitals
         Maximum = Current = maximum;
     }
     internal void Set(int value) => Current = Math.Clamp(value, 0, Maximum);
+    internal void Resize(int maximum) { if (maximum <= 0) throw new ArgumentOutOfRangeException(nameof(maximum)); Maximum = maximum; Current = Math.Min(Current, maximum); }
 }
 
 public sealed partial class SkirmishActor
@@ -44,8 +45,8 @@ public sealed partial class Skirmish
         foreach (var actor in _wideActors ?? [])
             if (actor.ExtendedHealth != null && record.Overlaps(actor.Record.AsSpan(), out int offset) && offset == 0)
             {
-                int before = actor.Health; actor.Health = amount >= before ? 0 : before - amount;
-                if (actor.Health < before) NoteLegendHit(actor);
+                int before = actor.Health; amount = LegendArmoured(actor, amount); actor.Health = amount >= before ? 0 : before - amount;   // 31.12: the armour 2
+                if (actor.Health < before) NoteLegendHit(actor, before - actor.Health);
                 return true;
             }
         return false;

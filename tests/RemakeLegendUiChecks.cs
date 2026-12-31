@@ -42,7 +42,7 @@ public partial class TestRunner
                 Check(overlay.SignAt(actor.Position) == OriginalOrderCursor.TargetEnemy, "The hover cursor offers the actual enemy strike family");
                 overlay.Panel.TipAt = actor.Position;
                 var lines = overlay.Panel.TipLines().Select(l => l.Text).ToArray();
-                Check(lines.Contains(site.Name) && lines.Contains(Skirmish.LocalLegendStatus) && lines.Contains("Здоровье 300 из 300") && lines.Any(l => l.StartsWith("Удар 150 ")) && string.Join(" ", lines).Contains(site.Story), $"{site.Key}: own name, neutral status, full HP and story in the real tooltip");
+                Check(lines.Contains(site.Name) && lines.Contains(Skirmish.LocalLegendStatus) && lines.Contains("Здоровье 300 из 300") && lines.Any(l => l.StartsWith("Удар 210 ")) && string.Join(" ", lines).Contains(site.Story), $"{site.Key}: own name, neutral status, full HP and story in the real tooltip");
                 Check(b.Attack([b.Hero.Id], actor.Id) && masks.SequenceEqual(b.Diplomacy.Hostile), "The first real attack order succeeds without changing national war masks");
                 game.SelectOne(actor.Id); game.FocusWorld(actor.Position); overlay.Panel.TipAt = null;
                 game.QueueRedraw(); overlay.Panel.QueueRedraw(); overlay.QueueRedraw();

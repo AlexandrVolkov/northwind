@@ -47,10 +47,10 @@ public sealed partial class Skirmish
     private uint EnterLegendSource(byte[] record)
     { uint previous = _legendDamageSource; _legendDamageSource = LegendSourceOf(record); return previous; }
     private void LeaveLegendSource(uint previous) => _legendDamageSource = previous;
-    private void NoteLegendHit(SkirmishActor victim)
+    private void NoteLegendHit(SkirmishActor victim, int wound = 0)
     {
         if (!LegendTracking || victim.LegendName == null || _legends?.FirstOrDefault(s => ReferenceEquals(s.Actor, victim)) is not { } site) return;
-        site.WasHit = true; site.LastHitTick = _legendTicks; site.LastAttacker = _legendDamageSource;
+        site.WasHit = true; site.LastHitTick = _legendTicks; site.LastAttacker = _legendDamageSource; site.Wound += wound;
     }
     private void StepLegendWorld()
     {
@@ -61,6 +61,8 @@ public sealed partial class Skirmish
             var live = new HashSet<byte[]>(Stones, ReferenceEqualityComparer.Instance);
             foreach (var gone in _legendSources.Keys.Where(r => !live.Contains(r) || r[0] == 0xff).ToArray()) _legendSources.Remove(gone);
         }
+        foreach (var site in _legends!)
+            if (site.Actor is { Alive: false } && !site.Fallen) MournLegend(site);
         PlaceLegends();
     }
     internal long LegendTicksForTest => _legendTicks;
