@@ -20,6 +20,12 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     public int TotalCount => Count + (_tail is { Count: > 1 } t ? t.Count - 1 : 0);
     /// <summary>All steps were read by 7FA7 and the cursor stands on the terminator: the route is still allocated until the next call of 7FA7 releases it (8120).</summary>
     public bool AtTerminator { get; private set; }
+    [ImageSkip] private Func<int>? _liveDel;   // G196
+    [ImageSkip] private Func<Vector2I>? _peekDel;   // G196
+    [ImageSkip] private Action? _clearDel;   // G196
+    internal Func<int> LiveDelegate => _liveDel ??= Live;   // G196
+    internal Func<Vector2I> PeekDelegate => _peekDel ??= Peek;   // G196
+    internal Action ClearDelegate => _clearDel ??= Clear;   // G196
     public void Attach(OriginalRoutePool pool, byte[] record)
     {
         if (_pool != null) throw new InvalidOperationException("Route already attached");
