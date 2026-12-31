@@ -10,6 +10,59 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_one_transition_saves_are_distinct_from_fixed_grid(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "journey-current-four.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(cases=4, strict_pass=4))
+        self.assertEqual(len({x["source_revision"] for x in proof["rows"]}), 4)
+        for row in proof["rows"]:
+            with self.subTest(source=row["source_revision"]):
+                case = repo / row["input"]
+                metadata = json.loads(Path(str(case) + ".json").read_text())
+                result_path = repo / row["result"]
+                result = json.loads(result_path.read_text())
+                self.assertEqual(metadata["route"], [1, 2])
+                self.assertTrue(metadata["single_transition"])
+                self.assertEqual((metadata["map"], metadata["saved_tick"]), (2, 500))
+                self.assertEqual(sum(x.startswith("DepartArrival:") for x in metadata["orders"]), 1)
+                self.assertTrue(any(x.startswith("Move:") for x in metadata["orders"]))
+                self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), result["input_sha256"])
+                self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), row["result_sha256"])
+                self.assertTrue(result["outside_fixed36"])
+                if "discarded_startup_attempt" in result:
+                    self.assertFalse(result["discarded_startup_attempt"]["accepted"])
+                self.assertTrue(result["passed"] and result["loaded_from_image"] and result["roundtrip_loaded_from_image"])
+                self.assertEqual(result["loader_binary_sha256"], proof["loader_binary_sha256"])
+                self.assertEqual(result["continued_updates"], 6000)
+                self.assertEqual(result["second_policy_extra_orders"], 0)
+                self.assertTrue(result["campaign_files_equal"])
+                self.assertFalse(result["legends_after_policy"])
+                for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                    self.assertEqual(result[key], "")
+
+    def test_current_loader_preserves_three_active_phase_images(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "phase-current-refresh.result.json").read_text())
+        self.assertEqual(len(proof["rows"]), 3)
+        kinds = set()
+        for row in proof["rows"]:
+            source = repo / row["input"]
+            metadata = json.loads(Path(str(source) + ".json").read_text())
+            result_path = repo / row["archived_result"]
+            result = json.loads(result_path.read_text())
+            kinds.add(metadata["phase"])
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
+            self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), row["archived_result_sha256"])
+            self.assertTrue(result["passed"] and result["loaded_from_image"] and result["roundtrip_loaded_from_image"])
+            self.assertEqual(result["saved_tick"], metadata["saved_tick"])
+            self.assertLess(metadata["saved_tick"], metadata["requested_ticks"])
+            self.assertEqual(result["continued_updates"], 6000)
+            self.assertEqual(result["second_policy_extra_orders"], 0)
+            self.assertTrue(result["campaign_files_equal"])
+            for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                self.assertEqual(result[key], "")
+        self.assertEqual(kinds, {"construction", "forge", "lesson"})
+
     def test_uniform_current_loader_covers_all_36_fixed_states(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "current-loader-fixed36.result.json").read_text())

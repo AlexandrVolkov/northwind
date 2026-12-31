@@ -1,0 +1,58 @@
+{
+  "game_revision": "30af2d346dca4cdd81a9037fb3616083957f7633",
+  "driver_revision": "a7788f7a",
+  "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781",
+  "rows": [
+    {
+      "case": "1123-phase-construction",
+      "input": "tests/fixtures/save-compatibility/phases/1123-phase-construction.sav",
+      "input_sha256": "cde39695ffcda199e56f9ce4fac2ffa008f1d1c631339a2ad5667266cfcb713d",
+      "result": "build/save-compatibility/phase-refresh/1123-phase-construction.json",
+      "result_sha256": "ee1f48ec403b910bb0a5a3294b9df8a6dbc14d46bf54465bf89a9efcf81ed998",
+      "log_sha256": "efd78e24b4974c5b3f27591b53824588b7d4bb6d1730b315b1eff7577fb51fb6",
+      "passed": true,
+      "exit": 0,
+      "archived_result": "tests/fixtures/save-compatibility/phase-current-refresh/1123-phase-construction.result.json",
+      "archived_result_sha256": "ee1f48ec403b910bb0a5a3294b9df8a6dbc14d46bf54465bf89a9efcf81ed998"
+    },
+    {
+      "case": "1123-phase-forge",
+      "input": "tests/fixtures/save-compatibility/phases/1123-phase-forge.sav",
+      "input_sha256": "a5a27c2584ca7827ae9dbdc63f2da385df947256cf74f3a8f3cf00d25af70791",
+      "result": "build/save-compatibility/phase-refresh/1123-phase-forge.json",
+      "result_sha256": "080b562375b90b7da040776534a0491b8d0ca0d874b23e775312b31237382daa",
+      "log_sha256": "78ca880087d6326e82914389eef17487ace9f164ea6ba1a4539d6e191b277a0a",
+      "passed": true,
+      "exit": 0,
+      "archived_result": "tests/fixtures/save-compatibility/phase-current-refresh/1123-phase-forge.result.json",
+      "archived_result_sha256": "080b562375b90b7da040776534a0491b8d0ca0d874b23e775312b31237382daa"
+    },
+    {
+      "case": "1123-phase-lesson",
+      "input": "tests/fixtures/save-compatibility/phases/1123-phase-lesson.sav",
+      "input_sha256": "07ebf2f3d58285d8df478222808514764ca364a604ca6532ae8055bbf0cda3c6",
+      "result": "build/save-compatibility/phase-refresh/1123-phase-lesson.json",
+      "result_sha256": "e1e5ce0d9870edffbefd896327426f34e3be11afc0f845fac3695524d2f2f727",
+      "log_sha256": "e7a8e9ae2cf57ccc764fa9992f1af24bcf0c219bf97470b70e5197d325a95f83",
+      "passed": true,
+      "exit": 0,
+      "archived_result": "tests/fixtures/save-compatibility/phase-current-refresh/1123-phase-lesson.result.json",
+      "archived_result_sha256": "e1e5ce0d9870edffbefd896327426f34e3be11afc0f845fac3695524d2f2f727"
+    }
+  ],
+  "task": "C157",
+  "date_utc": "2026-12-31",
+  "limits": [
+    "three existing1123/map1construction-forge-lesson snapshots only",
+    "combat/repair not included",
+    "not part of fixed36"
+  ],
+  "validation": {
+    "targeted_python": 12,
+    "full_python_tests": 862,
+    "skipped": 253,
+    "known_failure": "owner G77 freshness",
+    "targeted_log_sha256": "9f906c3cd8fd3338d4a7975aa8df384b2d96c760f23399f994d5405054a5adc2",
+    "full_python_log_sha256": "fff687ce4be00c0264c139541f6d8ff28ae67fca7b05b651aa5c1cc382e20307"
+  }
+}

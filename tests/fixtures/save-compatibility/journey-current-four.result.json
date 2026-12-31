@@ -1,0 +1,107 @@
+{
+  "task": "C157",
+  "slice": "single core transition for four historical builds",
+  "date_utc": "2026-12-31",
+  "game_revision": "30af2d346dca4cdd81a9037fb3616083957f7633",
+  "loader_driver_revision": "a7788f7a",
+  "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781",
+  "writer_driver_sha256": "40049c3f5412ac254af0c03db390c9c3b68a875fb62117c591b89bcf584aeaa2",
+  "rows": [
+    {
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 2,
+      "saved_tick": 500,
+      "route": [
+        1,
+        2
+      ],
+      "input": "tests/fixtures/save-compatibility/journey/1101-onehop-map2-500.sav",
+      "input_sha256": "1a58838f514df4f2ea07205d55b99afd133207f86e40ebdf472f5df8f8366c54",
+      "result": "tests/fixtures/save-compatibility/journey/1101-onehop-map2-500.result.json",
+      "result_sha256": "dca5d259ecf2d9103981843cb4b9af6d204cb4482a848ab907cddcce7e5bd619",
+      "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781"
+    },
+    {
+      "source_revision": "92886de2c8398a48479241fb03527c739ae2a749",
+      "map": 2,
+      "saved_tick": 500,
+      "route": [
+        1,
+        2
+      ],
+      "input": "tests/fixtures/save-compatibility/journey/1112-onehop-map2-500.sav",
+      "input_sha256": "c958618e7959a6198c5c04f3451b5d77ee847088380b7f554e355329410eb4dc",
+      "result": "tests/fixtures/save-compatibility/journey/1112-onehop-map2-500.result.json",
+      "result_sha256": "9ac602fbb4bcf25d99cec77a8ca24893d12af9a227c0a1d2026d79f82f8b08c9",
+      "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781"
+    },
+    {
+      "source_revision": "e60356d781ae65da69937c1903c0b79553537468",
+      "map": 2,
+      "saved_tick": 500,
+      "route": [
+        1,
+        2
+      ],
+      "input": "tests/fixtures/save-compatibility/journey/1119-onehop-map2-500.sav",
+      "input_sha256": "aa1cfc1e7416a6387adeb8541b1f0073953ed99b93fafc2b2ac92ee9eb10d8be",
+      "result": "tests/fixtures/save-compatibility/journey/1119-onehop-map2-500.result.json",
+      "result_sha256": "27a34755eb68b395c96ce6c97a09cab51030bb44f099cbc568e47d19087da7b7",
+      "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781"
+    },
+    {
+      "source_revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+      "map": 2,
+      "saved_tick": 500,
+      "route": [
+        1,
+        2
+      ],
+      "input": "tests/fixtures/save-compatibility/journey/1123-onehop-map2-500.sav",
+      "input_sha256": "aac14b7835cdcc22e114dde5db89518d68660cfd242d71da68effe8929b4fe92",
+      "result": "tests/fixtures/save-compatibility/journey/1123-onehop-map2-500.result.json",
+      "result_sha256": "a6c73ad84c2d286944f863f8b139d8225381ee2125d502c3c0d6057de9426526",
+      "loader_binary_sha256": "2d18c05f1a4aeaebb65b373d4f1c2483026126f3abaa649f6a3896e824c55781"
+    }
+  ],
+  "counts": {
+    "cases": 4,
+    "strict_pass": 4
+  },
+  "outside_fixed36": true,
+  "limits": [
+    "core1to2 transaction, not on-foot border/UI F5-F9",
+    "only map2/500 for single-transition scenario",
+    "combat and repair phases remain open"
+  ],
+  "validation": {
+    "targeted_python": 12,
+    "full_python_tests": 862,
+    "skipped": 253,
+    "known_failure": "owner G77 freshness",
+    "targeted_log_sha256": "9f906c3cd8fd3338d4a7975aa8df384b2d96c760f23399f994d5405054a5adc2",
+    "full_python_log_sha256": "fff687ce4be00c0264c139541f6d8ff28ae67fca7b05b651aa5c1cc382e20307"
+  },
+  "historical_writer_builds": {
+    "1101": {
+      "errors": 0,
+      "warnings": 656,
+      "log_sha256": "2e8d187ebce901f3e5c04799b4f677a41af3d487493ca7bfc341b462d13fef20"
+    },
+    "1112": {
+      "errors": 0,
+      "warnings": 657,
+      "log_sha256": "7210233ec1e7f2ee9089ba0ebd381f967152adfab9da179b46c8861120a6cacb"
+    },
+    "1119": {
+      "errors": 0,
+      "warnings": 657,
+      "log_sha256": "3c023776ab8895cab1ea9e369035d8fc61254f71d2c061fce69503b12c5c3cc6"
+    },
+    "1123": {
+      "errors": 0,
+      "warnings": 657,
+      "log_sha256": "cdbd6cce9c72dee02d122c02b8d9ae4b21768287a465343682e7790777dd9343"
+    }
+  }
+}
