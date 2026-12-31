@@ -39,7 +39,7 @@ public partial class TestRunner
             }
             using (var b = StrongBattle(1, 1))
             {
-                var blocker = b.SpawnForTest(18, new(16, 64), 1); b.TakeLegends();
+                var blocker = b.SpawnForTest(18, new(5, 64), 1); b.TakeLegends();
                 var first = b.LocalLegends[0];
                 Check(first.Actor != null && first.Actor.Cell != blocker.Cell && first.Square.HasPoint(first.Actor.Cell), "An occupied home uses a free cell within the same square");
                 var victim = first.Actor!; b.StrikeForTest(victim); HordeSteps(b, 2);
@@ -50,7 +50,7 @@ public partial class TestRunner
             using (var b = StrongBattle(1, 1))
             {
                 // Team 15 maps back to owner 5 through the existing founded-team encoding.
-                var other = b.SpawnForTest(18, new(16, 64), 15); bool refused = false;
+                var other = b.SpawnForTest(18, new(5, 64), 15); bool refused = false;
                 try { b.TakeLegends(); } catch (InvalidOperationException) { refused = true; }
                 Check(other.Record[3] == Skirmish.LegendOwner && refused && !b.Legends && b.LocalLegends.Count == 0, "Never borrow an occupied owner chain");
             }

@@ -52,7 +52,7 @@ public partial class TestRunner
         using var b = StrongBattle(1, 1); b.AiEnabled = false; LegendFlatBuildingArea(b, square);
         const byte owner = 3, army = 2, tower = 13;
         var castle = b.Actors.First(a => a.Record[3] == owner && a.Index02 == 2);
-        var home = square.Position + new Vector2I(-5, 2);
+        var home = square.Position.X >= 5 ? square.Position + new Vector2I(-5, 2) : new Vector2I(square.End.X + 4, square.Position.Y + 2);   // Claude 31.12: Polevik's square lies at the left edge
         Teleport(b, castle, (uint)(home.X * 32), (uint)(home.Y * 32 + 16));
         var raw = Convert.FromHexString(GameData.Read<TemplatesData>("res://assets/imported/templates.json").Armies["ARMY__02.DAT"].Templates[tower].RawRecordHex);
         var cell = square.Position + Vector2I.One; var point = LegendBuildPoint(raw, cell);
@@ -88,13 +88,13 @@ public partial class TestRunner
     private void LegendQueuedBuilding(bool line, bool legends)
     {
         using var b = StrongBattle(1, 1); b.AiEnabled = false;
-        var square = new Rect2I(12, 60, 8, 8); LegendFlatBuildingArea(b, square);
+        var square = new Rect2I(1, 60, 8, 8); LegendFlatBuildingArea(b, square);
         var builder = b.Actors.First(a => a.Record[3] == 3 && a.Index02 == 2);
-        Teleport(b, builder, 7 * 32, 62 * 32 + 16);
+        Teleport(b, builder, 4 * 32, 55 * 32 + 16);   // Claude 31.12: the square lies at the left edge, so the line comes down into it
         byte index = line ? (byte)25 : (byte)13;
         var raw = Convert.FromHexString(GameData.Read<TemplatesData>("res://assets/imported/templates.json").Armies["ARMY__02.DAT"].Templates[index].RawRecordHex);
-        var start = LegendBuildPoint(raw, line ? new(9, 61) : new(13, 61));
-        var end = LegendBuildPoint(raw, line ? new(23, 61) : new(13, 61));
+        var start = LegendBuildPoint(raw, line ? new(4, 57) : new(4, 61));
+        var end = LegendBuildPoint(raw, line ? new(4, 71) : new(4, 61));
         LegendQueueBuild(builder, index, start, end); // The order predates rule activation.
         b.SetAiResources(3, new(10000, 10000, 10000, 1000));
         if (legends) b.TakeLegends();
