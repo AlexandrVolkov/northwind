@@ -15,6 +15,7 @@ public static class LegendPictures
     public static IEnumerable<BattleFrame> Frames(IReadOnlyList<BattleFrame> frames)
     {
         foreach (var frame in HdPictures.HordeFrames(frames)) yield return frame;
+        var aliases = new List<BattleFrame>();
         var root = Data.RootElement;
         string file = root.GetProperty("file").GetString()!, source = root.GetProperty("picture_file").GetString()!;
         int template = root.GetProperty("template").GetInt32(), picture = root.GetProperty("picture_template").GetInt32();
@@ -22,8 +23,10 @@ public static class LegendPictures
         foreach (var alias in root.GetProperty("frames").EnumerateArray())
         {
             var f = available[alias[1].GetInt32()];
-            yield return new BattleFrame { TemplateFile = file, TemplateIndex = template, Frame = alias[0].GetInt32(),
+            var made = new BattleFrame { TemplateFile = file, TemplateIndex = template, Frame = alias[0].GetInt32(),
                 Page = f.Page, X = f.X, Y = f.Y, Width = f.Width, Height = f.Height, TeamSlot = f.TeamSlot };
+            yield return made; aliases.Add(made);
         }
+        foreach (var frame in LegendModels.Frames([.. frames, .. aliases])) yield return frame;   // 31.12: the legends' own models
     }
 }

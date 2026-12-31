@@ -448,7 +448,8 @@ public sealed partial class SkirmishMain
                 if (!special)
                 {
                     int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : actor.Frame;
-                    var frame = LookupFrameFast(actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex, actor.Frame);
+                    var (lookFile, lookTemplate) = DrawnAs(actor);
+                    var frame = LookupFrameFast(lookFile, lookTemplate, frameIndex, actor.Frame) ?? (lookFile != actor.Source.TemplateFile || lookTemplate != actor.Source.TemplateIndex ? LookupFrameFast(actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex, actor.Frame) : null);
                     if (frame != null)
                     {
                         QueueFrameQuad(frame, OriginalAnchor(actor, frame.Width, frame.Height) + shift, actor.Record[3]);

@@ -20,9 +20,10 @@ public sealed class HdPictures : SkirmishMain.IPictures
     };
     private static Color Of(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f);
 
-    private static Sheet? Load(string file, int template, bool pixels = false)
+    private static Sheet? Load(string file, int template, bool pixels = false) => LoadFrom(pixels ? HordeFolder : Folder, file, template, pixels);
+    private static Sheet? LoadFrom(string folder, string file, int template, bool pixels = false)
     {
-        string stem = $"{(pixels ? HordeFolder : Folder)}{file.Replace('.', '_')}_{template}"; if (!Godot.FileAccess.FileExists(stem + ".json")) return null;
+        string stem = $"{folder}{file.Replace('.', '_')}_{template}"; if (!Godot.FileAccess.FileExists(stem + ".json")) return null;
         using var data = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(stem + ".json")); var frames = new Dictionary<int, int[]>();
         foreach (var f in data.RootElement.GetProperty("frames").EnumerateObject()) frames[int.Parse(f.Name)] = f.Value.Deserialize<int[]>()!;
         if (Picture(stem + ".webp", pixels) is not { } body) return null;
@@ -50,9 +51,18 @@ public sealed class HdPictures : SkirmishMain.IPictures
     }
     private static Sheet? Shown(BattleFrame frame)
     {
+        if (frame.TemplateFile == LegendModels.File) return Legend(frame.TemplateIndex);   // 31.12: the legends' models, with or without the enlarged pictures
         if (RemakeSettings.Hd) return Find(frame.TemplateFile, frame.TemplateIndex); if (frame.TemplateFile != "ARMY__01.DAT" || !Workers.Any(w => w.Horde == frame.TemplateIndex)) return null;
         if (!Horde.TryGetValue(frame.TemplateIndex, out var sheet)) Horde[frame.TemplateIndex] = sheet = Load(frame.TemplateFile, frame.TemplateIndex, true); return sheet;
     }
+    private static readonly Dictionary<int, Sheet?> Legends = [];
+    private static Sheet? Legend(int key)
+    {
+        if (!Legends.TryGetValue(key, out var sheet)) Legends[key] = sheet = LoadFrom(LegendModels.Folder, LegendModels.File, key);
+        return sheet;
+    }
+    /// <summary>A frame of a legend's sheet in the points of the sheet, for its portrait.</summary>
+    public static (Texture2D Sheet, Rect2 Region)? LegendRegion(int key, int frame) => Legend(key) is { } sheet && sheet.Frames.TryGetValue(frame, out var f) ? (sheet.Body, new Rect2(f[0] * sheet.Scale, f[1] * sheet.Scale, f[2] * sheet.Scale, f[3] * sheet.Scale)) : null;
     private static Sheet? Find(string file, int template)
     {
         if (!Sheets.TryGetValue((file, template), out var sheet)) Sheets[(file, template)] = sheet = Load(file, template);
