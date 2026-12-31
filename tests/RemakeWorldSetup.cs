@@ -18,7 +18,7 @@ public partial class TestRunner
         b.SetAlliesSpare(true);
         b.TakeGiftsInOrder();
         b.TakeRichMines();
-        if (b.Rules.ChooseResearch) b.TakeQuickLab();
+        if (b.Rules.ChooseResearch) { b.TakeQuickLab(); b.TakeLabLessons(); }
         if (hostile) b.TakeHostile();
         b.TakeHordeIncome();
         b.TakeHordeForge(); // C166

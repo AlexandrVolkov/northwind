@@ -4,10 +4,12 @@
   "map": 1,
   "baseline": {
     "file": "ARMY__02.DAT",
-    "template": 18,
-    "experience": 0,
-    "health_multiplier": 30,
-    "attack_multiplier": 30
+    "template": 20,
+    "experience": 127,
+    "health_multiplier": 6,
+    "attack_multiplier": 30,
+    "note": "31.12, Alexandr: the strike of the leader at the top of his experience ×30, his health ×6 (300: «1500 здоровья - это слишком, давай 300 оставим»), armour 2",
+    "armour": 2
   },
   "pending_choices": "Squares 8x8, 8x8, 6x6 and the existing warrior guise chosen by Codex, awaiting the user's decision; native terrain/occupancy and gameplay checked, roads reviewed visually without a decoded road flag.",
   "legends": [

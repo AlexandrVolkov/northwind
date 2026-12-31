@@ -132,6 +132,8 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         if (command.Grade != GradeAct.None) return Do(command.Grade, many);
         if (command.Repeat) return producers.ToggleRepeat();
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); PatrolArmed = command.Patrol; Aim = UnitAct.None; return true; }
+        if (command.Research is { } labTopic && game.Battle.LabLessons && Single is { } classroom && classroom.Record[0x15] == 0)   // 31.12
+        { if (!(Skirmish.LabTopicOf(classroom) == labTopic ? game.Battle.CancelLabLesson(classroom) : game.Battle.StartLabLesson(classroom, labTopic))) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Research is { } topic) { if (Single is not { } lab || game.Battle.ResearchRows().FirstOrDefault(r => r.Id == topic) is not { } row || !game.Battle.StartResearch(lab, row)) return false; game.InterfaceSound(SkirmishMain.OrderSound); Tell?.Invoke($"{Topics[topic].Title}: {LabTime(lab)}"); return true; }
         if (command.Lesson is { } lesson) return PressLesson(lesson);
         if (command.Page >= 0) { _page = command.Page; return true; }

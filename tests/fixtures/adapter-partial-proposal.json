@@ -236,7 +236,7 @@
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1019,
+      "line": 1025,
       "symbol": "SafeFind",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -251,33 +251,33 @@
         "0xC155"
       ],
       "difference": "ADAPTER (docs/route-failure.md, C155): 73F5 runs forever when the cell of the walker has become forbidden under him (the forest under a bear change…",
-      "reason": "scripts/Skirmish.cs:1019 (`SafeFind`) подменяет/ограничивает `LE:1 0xC155` (`le1-unit-actions-c0f6`, `0xC0F6..0xC331`): ADAPTER (docs/route-failure.md, C155): 73F5 runs forever when the cell of the walker has become forbidden under him (the forest under a bear change…"
+      "reason": "scripts/Skirmish.cs:1025 (`SafeFind`) подменяет/ограничивает `LE:1 0xC155` (`le1-unit-actions-c0f6`, `0xC0F6..0xC331`): ADAPTER (docs/route-failure.md, C155): 73F5 runs forever when the cell of the walker has become forbidden under him (the forest under a bear change…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1106,
+      "line": 1112,
       "symbol": "GoesRound",
       "kind": "исключение пользователя",
       "decision": "оставить ported",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "ADAPTER, an exception the user asked for (25.12, «Убрать хождение кругами»; docs/route-circles.md): 73F5 looks 16 cells far, and between two dead e…",
-      "reason": "scripts/Skirmish.cs:1106 (`GoesRound`): исключение пользователя — ADAPTER, an exception the user asked for (25.12, «Убрать хождение кругами»; docs/route-circles.md): 73F5 looks 16 cells far, and between two dead e…"
+      "reason": "scripts/Skirmish.cs:1112 (`GoesRound`): исключение пользователя — ADAPTER, an exception the user asked for (25.12, «Убрать хождение кругами»; docs/route-circles.md): 73F5 looks 16 cells far, and between two dead e…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1117,
+      "line": 1123,
       "symbol": "StandingGrid",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "ADAPTER (docs/route-circles.md): the guidance grid without the units, for a goal the first one gives no way to. A troop in a narrow passage half th…",
-      "reason": "scripts/Skirmish.cs:1117 (`StandingGrid`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER (docs/route-circles.md): the guidance grid without the units, for a goal the first one gives no way to. A troop in a narrow passage half th…"
+      "reason": "scripts/Skirmish.cs:1123 (`StandingGrid`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER (docs/route-circles.md): the guidance grid without the units, for a goal the first one gives no way to. A troop in a narrow passage half th…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1299,
+      "line": 1305,
       "symbol": "Attackable",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -290,11 +290,11 @@
         "0x4F04"
       ],
       "difference": "4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…",
-      "reason": "scripts/Skirmish.cs:1299 (`Attackable`) подменяет/ограничивает `LE:1 0x4E6F` (`le1-tool-attack-4e40`, `0x4E40..0x4FCE`): 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…"
+      "reason": "scripts/Skirmish.cs:1305 (`Attackable`) подменяет/ограничивает `LE:1 0x4E6F` (`le1-tool-attack-4e40`, `0x4E40..0x4FCE`): 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1822,
+      "line": 1828,
       "symbol": "OriginalWalkEnd",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -307,11 +307,11 @@
         "0x7FA7"
       ],
       "difference": "When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…",
-      "reason": "scripts/Skirmish.cs:1822 (`OriginalWalkEnd`) подменяет/ограничивает `LE:1 0x70B0` (`le1-unit-walk-70b0`, `0x70B0..0x72FE`): When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…"
+      "reason": "scripts/Skirmish.cs:1828 (`OriginalWalkEnd`) подменяет/ограничивает `LE:1 0x70B0` (`le1-unit-walk-70b0`, `0x70B0..0x72FE`): When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1905,
+      "line": 1911,
       "symbol": "RebuildRoute",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -327,11 +327,11 @@
         "0x7FF5"
       ],
       "difference": "[1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…",
-      "reason": "scripts/Skirmish.cs:1905 (`RebuildRoute`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): [1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…"
+      "reason": "scripts/Skirmish.cs:1911 (`RebuildRoute`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): [1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1941,
+      "line": 1947,
       "symbol": "BindWalk",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -345,11 +345,11 @@
         "0x800F"
       ],
       "difference": "A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…",
-      "reason": "scripts/Skirmish.cs:1941 (`BindWalk`) подменяет/ограничивает `LE:1 0x7FF0` (`route-consumer-contact`, `0x7FA7..0x802C`): A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…"
+      "reason": "scripts/Skirmish.cs:1947 (`BindWalk`) подменяет/ограничивает `LE:1 0x7FF0` (`route-consumer-contact`, `0x7FA7..0x802C`): A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1994,
+      "line": 2000,
       "symbol": "MoveTick",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -360,11 +360,11 @@
         "0x7FA7"
       ],
       "difference": "Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…",
-      "reason": "scripts/Skirmish.cs:1994 (`MoveTick`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…"
+      "reason": "scripts/Skirmish.cs:2000 (`MoveTick`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 2000,
+      "line": 2006,
       "symbol": "MoveTick",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -375,11 +375,11 @@
         "0x9A8E"
       ],
       "difference": "EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…",
-      "reason": "scripts/Skirmish.cs:2000 (`MoveTick`) подменяет/ограничивает `LE:1 0x9A8E` (`le1-unit-actions-9a8e`, `0x9A8E..0x9B0D`): EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…"
+      "reason": "scripts/Skirmish.cs:2006 (`MoveTick`) подменяет/ограничивает `LE:1 0x9A8E` (`le1-unit-actions-9a8e`, `0x9A8E..0x9B0D`): EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 2263,
+      "line": 2269,
       "symbol": "ChopHit",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -390,7 +390,7 @@
         "0xC0F6"
       ],
       "difference": "The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…",
-      "reason": "scripts/Skirmish.cs:2263 (`ChopHit`) подменяет/ограничивает `LE:1 0xC0F6` (`le1-unit-actions-c0f6`, `0xC0F6..0xC331`): The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…"
+      "reason": "scripts/Skirmish.cs:2269 (`ChopHit`) подменяет/ограничивает `LE:1 0xC0F6` (`le1-unit-actions-c0f6`, `0xC0F6..0xC331`): The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",

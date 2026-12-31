@@ -49,6 +49,7 @@ public sealed partial class Skirmish
         foreach (byte id in new byte[] { 16, 22, 26 })
         {
             int at = OriginalTechRules.Find(tree, 0, id); if (at < 0) { list.Add((id, ResearchStep.Done, 0)); continue; }
+            if (LabLessons && !(lab.Record[0x15] != 0 && lab.Record[0x28] == id)) { list.Add((id, LabLessonStep(lab, tree, id), LabLessonGold)); continue; }   // 31.12
             list.Add((id, lab.Record[0x15] != 0 && lab.Record[0x28] == id ? ResearchStep.Running : tree[at + 2] == 0 ? ResearchStep.Open : ResearchStep.Closed, BinaryPrimitives.ReadUInt32LittleEndian(tree.AsSpan(at + 7))));
         }
         return list;

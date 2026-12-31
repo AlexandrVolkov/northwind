@@ -9,11 +9,14 @@ public partial class RemakePanel
     public Rect2 SideRect(int k) => new(ReturnBox.Position + new Vector2(24 + k * 186, 62), new Vector2(178, 62));
     public Rect2 AbsenceRect(int k) => new(ReturnBox.Position + new Vector2(24 + k * 248, 402), new Vector2(240, 38));
     public Rect2 GoRect => new(ReturnBox.End - new Vector2(224, 60), new Vector2(200, 42));
+    /// <summary>«80 лучших» beside «Идут» (31.12).</summary>
+    public Rect2 BestRect => new(ReturnBox.Position + new Vector2(150, 134), new Vector2(200, 38));
     private void PressTrek(Vector2 p)
     {
         var trek = overlay.Trek;
         for (int k = 0; k < Trek.Sides.Length; k++) if (SideRect(k).HasPoint(p) && trek.Ways.Exists(w => w.Direction == Trek.Sides[k].Direction && w.Edge.Count > 0)) { trek.Chosen = Trek.Sides[k].Direction; return; }
         for (int k = 0; k < Absences.Length; k++) if (AbsenceRect(k).HasPoint(p)) { RemakeSettings.Leave((AbsenceOrder)k); return; }
+        if (BestRect.HasPoint(p)) { trek.TakeBest(); ControlGroups.SelectUnits(game, [.. trek.Men.Select(a => a.Id)]); game.InterfaceSound(SkirmishMain.OrderSound); return; }
         if (GoRect.HasPoint(p) && trek.Start()) { overlay.ShowTrek(false); game.InterfaceSound(SkirmishMain.OrderSound); }
     }
     private void DrawTrek()
@@ -27,7 +30,7 @@ public partial class RemakePanel
             Write(Trek.Sides[k].Name, r.Position + new Vector2(12, 6), 21, on ? Gold : open ? Ink : Dim, true); Write(way == null ? "земли нет" : !open ? "не пройти" : way.Known ? $"карта {way.Map}, вы там были" : $"карта {way.Map}", r.Position + new Vector2(12, 33), 17, Dim);
         }
         // Who goes.
-        int fits = trek.Fits; float y = at.Y + 142; Write("Идут", new(at.X + 24, y), 21, Gold, true); y += 30; Write("Предводитель", new(at.X + 24, y), 19, Ink); y += 25;
+        int fits = trek.Fits; float y = at.Y + 142; Write("Идут", new(at.X + 24, y), 21, Gold, true); Choice(BestRect, $"{Trek.BestCount} лучших", true); y += 30; Write("Предводитель", new(at.X + 24, y), 19, Ink); y += 25;
         var kinds = trek.Men.Take(fits).GroupBy(a => a.Source.TemplateName).OrderByDescending(g => g.Count()).ToList();
         foreach (var kind in kinds.Take(5)) { Write($"{kind.Key}: {kind.Count()}", new(at.X + 24, y), 19, Ink); y += 25; }
         if (kinds.Count > 5) { Write($"и ещё {kinds.Skip(5).Sum(g => g.Count())}", new(at.X + 24, y), 19, Dim); y += 25; }

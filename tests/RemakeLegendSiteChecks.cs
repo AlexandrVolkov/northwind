@@ -19,8 +19,8 @@ public partial class TestRunner
         var knight = templates.Armies[baseline.GetProperty("file").GetString()!].Templates[baseline.GetProperty("template").GetInt32()];
         Check(knight.InitialCondition * baseline.GetProperty("health_multiplier").GetInt32() == 300
             && OriginalCombatRules.StrikeAttack((byte)baseline.GetProperty("experience").GetInt32())
-                * baseline.GetProperty("attack_multiplier").GetInt32() == 150,
-            "C167 derives 300 health and 150 attack from the actual plain knight");
+                * baseline.GetProperty("attack_multiplier").GetInt32() == 210 && knight.Name == "Предводитель" && baseline.GetProperty("experience").GetInt32() == Skirmish.LegendExperience,
+            "The legends derive 300 health and 210 attack from the actual leader at experience 127 (31.12)");
         foreach (var spec in config.RootElement.GetProperty("legends").EnumerateArray())
         {
             string id = spec.GetProperty("id").GetString()!;
