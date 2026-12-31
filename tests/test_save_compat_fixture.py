@@ -10,6 +10,34 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_uniform_current_loader_covers_all_36_fixed_states(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "current-loader-fixed36.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(fixed_cells=36, strict_pass=36, terminal_interrupted=0, failed=0))
+        self.assertEqual(len(proof["rows"]), 36)
+        keys = set()
+        for entry in proof["rows"]:
+            with self.subTest(case=entry["case"]):
+                result_path = repo / entry["result"]
+                result = json.loads(result_path.read_text())
+                self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), entry["result_sha256"])
+                self.assertEqual(hashlib.sha256((repo / entry["input"]).read_bytes()).hexdigest(), entry["input_sha256"])
+                self.assertEqual(result["loader_revision"], proof["game_revision"])
+                self.assertTrue(result["passed"] and result["loaded_from_image"] and result["roundtrip_loaded_from_image"])
+                self.assertEqual(result["continued_updates"], 6000)
+                self.assertEqual(result["second_policy_extra_orders"], 0)
+                self.assertTrue(result["campaign_files_equal"])
+                for name in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                    self.assertEqual(result[name], "")
+                keys.add((entry["source_revision"], entry["map"], entry["saved_tick"]))
+        sources = {key[0] for key in keys}
+        self.assertEqual(len(sources), 4)
+        self.assertEqual(keys, {(s, m, t) for s in sources for m in (1, 3, 6) for t in (500, 6000, 20000)})
+        old = json.loads((repo / proof["former_terminal"]["historical_result"]).read_text())
+        self.assertFalse(old["passed"])
+        self.assertEqual(old["input_sha256"], proof["former_terminal"]["input_sha256"])
+        self.assertTrue(proof["former_terminal"]["current_passed"])
+
     def test_six_late_1101_images_use_verified_current_loader_and_c167_scope(self):
         summary = json.loads((ROOT / "1101-late-complete.result.json").read_text())
         loader = json.loads((ROOT / "current-loader-2026-12-31.json").read_text())
