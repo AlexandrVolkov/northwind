@@ -1,0 +1,75 @@
+{
+  "task": "C160",
+  "reason": "Keep one old cohort while codex-work receives main #1158",
+  "frozen_project": {
+    "source_revision": "8afb686ca8cca6ce6cdd449cc9d7cad43499be5f",
+    "game_base_revision": "30af2d346dca4cdd81a9037fb3616083957f7633",
+    "binary_sha256": "b146fc2e894d8b27ad5fa8e453d6bc65fb6127370ac525cc0731979b667dd9e4",
+    "cohort": "25043e923262271367a3f203",
+    "data_storage": "hardlinked existing inputs; source C# and assembly copied; keep existing input bytes immutable",
+    "import_cache": "shared unchanged UI cache; core checks only",
+    "trace_sources": {
+      "tests/RemakeHostileWorldChecks.cs": "67d70bf5b93726c8cf81f21d37acba738b97b1dc8ae088213edce94cb22ae63e",
+      "tests/RemakeHostileCampaignSetup.cs": "300d4f8e332a8a32309396c21f1a83d50c22919260dfa1bd3fb378fac08ad41c",
+      "tests/RemakeWorldSetup.cs": "9130db775212fa1338d9403cbab24ae27d7941f554e5ff2c7c1b6b6a75d9d42a",
+      "tests/TestRunner.cs": "fd2ade272eab248cb8077e625f485c0b0524b23e219574c7c2553b2322fbcb6a"
+    }
+  },
+  "identity": {
+    "cohort_id": "25043e923262271367a3f203",
+    "engine": "4.7.2.stable.mono.custom_build.ed1daf0bf",
+    "binary_sha256": "b146fc2e894d8b27ad5fa8e453d6bc65fb6127370ac525cc0731979b667dd9e4",
+    "data_sha256": "de56e10379df4000d488563291e91402b78d21448bc663ab7db6eaa0b65a8727"
+  },
+  "snapshot": "tests/fixtures/remake-hostile-current-progress54.result.json",
+  "snapshot_sha256": "34dd917a46e942f51a41e6ad531e2c3cee60ac7f0e7b590737c1b2747801638b",
+  "inputs_unchanged_by_main": [
+    "data",
+    "assets",
+    "project.godot",
+    "global.json",
+    ".godot-version"
+  ],
+  "smoke": {
+    "seconds": 1,
+    "map": 1,
+    "seed": 1,
+    "profile": 0,
+    "hostile": true,
+    "meet": -1,
+    "exit": 0,
+    "raw_log_sha256": "0ebe7125b59ecdb71d0153f0f92c7d3bc178ac02609901c67ae5c35982becc6a",
+    "outside_5400_second_matrix": true
+  },
+  "pending_natural": {
+    "profiles": [
+      1,
+      2
+    ],
+    "meet": -1,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "policies": [
+      1,
+      0
+    ],
+    "expected_cases": 40,
+    "status": "waiting for existing profile0 natural collector; frozen source/DLL/data hashes checked before launch"
+  },
+  "limitations": [
+    "Copied game and trace C# plus Northwind.dll; data/assets and test non-C# inputs hardlinked and must stay immutable.",
+    "Existing native collectors keep the old root assembly; future natural profiles use frozen project.",
+    "New main build and headless policy form a different cohort; do not merge their outcomes.",
+    "The paused 10-minute automation was not enabled."
+  ]
+}
