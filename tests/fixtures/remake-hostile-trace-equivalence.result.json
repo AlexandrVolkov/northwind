@@ -1,0 +1,206 @@
+{
+  "task": "C160",
+  "slice": "observed gameplay trace equivalence in five no-Ilya-war seeds",
+  "date_utc": "2026-12-31",
+  "cohort": "25043e923262271367a3f203",
+  "normalization": [
+    "remove only top-level hostile experiment tag",
+    "exclude all decision-state telemetry, whose passive fields include policy flags and Restrained"
+  ],
+  "rows": [
+    {
+      "seed": 3,
+      "equal": true,
+      "logs": [
+        {
+          "hostile": true,
+          "name": "1-3-0-1-5400-meet120.log.gz",
+          "raw_sha256": "e74536abe352358a7c1ce288a08d3defa1730b39798ec985a88aa301fb4ca144",
+          "retained_events": 10678,
+          "retained_sha256": "8bb29ee93aad577826652c1535e4ac9a1a111b2f65ced4bd5b77d69ae1584111"
+        },
+        {
+          "hostile": false,
+          "name": "1-3-0-0-5400-meet120.log.gz",
+          "raw_sha256": "32417f23a4c18127bc7478af7f65de9552adfb27f1e11eee3255b57fa5eca49a",
+          "retained_events": 10678,
+          "retained_sha256": "8bb29ee93aad577826652c1535e4ac9a1a111b2f65ced4bd5b77d69ae1584111"
+        }
+      ],
+      "equal_prefix_events": 10678,
+      "first_difference": null
+    },
+    {
+      "seed": 5,
+      "equal": true,
+      "logs": [
+        {
+          "hostile": true,
+          "name": "1-5-0-1-5400-meet120.log.gz",
+          "raw_sha256": "1e1dd659168cb8ea2d2918d59d5855b47886b38724f6eb524dcea0a99ec96278",
+          "retained_events": 12228,
+          "retained_sha256": "fff9e5b0d9dd7ce09f454ed4827221e9dded36f202d2b91a5ffc1aaf549c12b3"
+        },
+        {
+          "hostile": false,
+          "name": "1-5-0-0-5400-meet120.log.gz",
+          "raw_sha256": "6f2b3ee0d65c4f3d8813030d9f27b47a48a08e5c19ef1bfc7242b60e1ad68f5e",
+          "retained_events": 12228,
+          "retained_sha256": "fff9e5b0d9dd7ce09f454ed4827221e9dded36f202d2b91a5ffc1aaf549c12b3"
+        }
+      ],
+      "equal_prefix_events": 12228,
+      "first_difference": null
+    },
+    {
+      "seed": 7,
+      "equal": false,
+      "logs": [
+        {
+          "hostile": true,
+          "name": "1-7-0-1-5400-meet120.log.gz",
+          "raw_sha256": "d4ef3470db379e56b85b47985ac1209d925486123be29c030f28be785853b462",
+          "retained_events": 11113,
+          "retained_sha256": "a825162bfbe4403ba25bd9ffc76d34c8f6b3e0824f5e08f1aedfa405580cc438"
+        },
+        {
+          "hostile": false,
+          "name": "1-7-0-0-5400-meet120.log.gz",
+          "raw_sha256": "057e772e5222a9f56dee9fb89dc02dafe4fbc4244b70a03ee189031c07e15e92",
+          "retained_events": 12709,
+          "retained_sha256": "da8f76b1001f4fd5255fdf2145e5ef642464930297c31b0b9347452685afa6af"
+        }
+      ],
+      "equal_prefix_events": 6776,
+      "first_difference": {
+        "hostile": {
+          "kind": "relation",
+          "map": 1,
+          "seed": 7,
+          "profile": 0,
+          "meet": 120,
+          "seconds": 5400,
+          "tick": 53085,
+          "time": 2915.7169142899083,
+          "data": {
+            "slot": 4,
+            "relation": 2,
+            "since": 120.06700903522902,
+            "deadline": 1920.067009035229
+          }
+        },
+        "control": {
+          "kind": "squad",
+          "map": 1,
+          "seed": 7,
+          "profile": 0,
+          "meet": 120,
+          "seconds": 5400,
+          "tick": 53087,
+          "time": 2915.8267651673423,
+          "data": {
+            "slot": 3,
+            "id": 245,
+            "state": 4,
+            "step": 0,
+            "pending": 0,
+            "target": 1049270,
+            "census": 3,
+            "goal": [
+              0,
+              0
+            ],
+            "step_goal": [
+              0,
+              0
+            ],
+            "members": [
+              {
+                "id": 1048677,
+                "x": 52,
+                "y": 103,
+                "target": 1049239,
+                "worker": false,
+                "structure": false,
+                "strength": 20,
+                "native_only": false
+              },
+              {
+                "id": 1048999,
+                "x": 50,
+                "y": 109,
+                "target": 1049239,
+                "worker": false,
+                "structure": false,
+                "strength": 20,
+                "native_only": false
+              },
+              {
+                "id": 1048686,
+                "x": 54,
+                "y": 101,
+                "target": 1049239,
+                "worker": false,
+                "structure": false,
+                "strength": 20,
+                "native_only": false
+              }
+            ],
+            "castle_distance_squared": 7466,
+            "targeting_castle": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 8,
+      "equal": true,
+      "logs": [
+        {
+          "hostile": true,
+          "name": "1-8-0-1-5400-meet120.log.gz",
+          "raw_sha256": "838281716fef87cfbc162c235a9ae10e761fb1769593f00ffcdde13939209e13",
+          "retained_events": 5801,
+          "retained_sha256": "e76e1918f704918ac2b55d7c3e3bad9d98bc8b85d289f0216a6bb315d957ed2f"
+        },
+        {
+          "hostile": false,
+          "name": "1-8-0-0-5400-meet120.log.gz",
+          "raw_sha256": "87c439512882777f77c6a950544b9113373fb608ca7168b312fa3e56db9ea59b",
+          "retained_events": 5801,
+          "retained_sha256": "e76e1918f704918ac2b55d7c3e3bad9d98bc8b85d289f0216a6bb315d957ed2f"
+        }
+      ],
+      "equal_prefix_events": 5801,
+      "first_difference": null
+    },
+    {
+      "seed": 9,
+      "equal": true,
+      "logs": [
+        {
+          "hostile": true,
+          "name": "1-9-0-1-5400-meet120.log.gz",
+          "raw_sha256": "88c672f828212cff3ec212864d566b23cc798c1b18b1654602f10207822f16d6",
+          "retained_events": 8185,
+          "retained_sha256": "5aa2d87755f7eed294757dc75440eb7eba320e151b63583847d463637c295146"
+        },
+        {
+          "hostile": false,
+          "name": "1-9-0-0-5400-meet120.log.gz",
+          "raw_sha256": "4a9ae60b981da61a4dfa534a2c15b1e868fa03dac889e8496699e4e39db1d60a",
+          "retained_events": 8185,
+          "retained_sha256": "5aa2d87755f7eed294757dc75440eb7eba320e151b63583847d463637c295146"
+        }
+      ],
+      "equal_prefix_events": 8185,
+      "first_difference": null
+    }
+  ],
+  "limits": [
+    "equality of emitted gameplay events, not full world memory or unobserved actions",
+    "only selected five seeds from map1/profile0/meet120 ten-pair protocol",
+    "NoPeeking causal path remains sampled, no exact Decide boundary",
+    "no simulation source or gameplay changes"
+  ]
+}
