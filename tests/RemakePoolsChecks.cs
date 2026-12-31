@@ -252,6 +252,6 @@ public partial class TestRunner
         var old = SkirmishSave.Unpack(Godot.FileAccess.GetFileAsBytes("res://tests/fixtures/save-compatibility/1101-map1-500.sav"));
         using var legacy = SkirmishMain.RestoreSkirmish(old);
         Check(legacy.LoadedFromImage && !legacy.BigPools && !legacy.ObjectPool.Grow && !legacy.RoutePool.Grow,
-            "Pre-G193 WorldImage loads cleanly with BigPools off");
+            $"Pre-G193 WorldImage loads cleanly with BigPools off (image {legacy.LoadedFromImage}: {WorldImage.Refused}, pools {legacy.BigPools} {legacy.ObjectPool.Grow} {legacy.RoutePool.Grow})");
     }
 }

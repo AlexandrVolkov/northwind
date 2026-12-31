@@ -75,10 +75,14 @@ public partial class TestRunner
             b.ProfileOn = false;
             double avgTickMs = sw.Elapsed.TotalMilliseconds / Ticks;
 
-            var swRaw = Stopwatch.StartNew();
-            for (int t = 0; t < Ticks; t++) b.Advance(1.0 / b.Rules.TicksPerSecond);
-            swRaw.Stop();
-            double rawAvgMs = swRaw.Elapsed.TotalMilliseconds / Ticks;
+            // The best of three runs of 10 s each: a shared machine adds pauses of its own (one run on the VM gave 8.8–11 ms where the others gave 6).
+            double rawAvgMs = double.MaxValue;
+            for (int run = 0; run < 3; run++)
+            {
+                var swRaw = Stopwatch.StartNew();
+                for (int t = 0; t < Ticks; t++) b.Advance(1.0 / b.Rules.TicksPerSecond);
+                swRaw.Stop(); rawAvgMs = Math.Min(rawAvgMs, swRaw.Elapsed.TotalMilliseconds / Ticks);
+            }
 
             GD.Print($"TICK_PROF target={targetWarriors} live={actualLive} totalActors={b.Actors.Count} ticks={Ticks} | raw={rawAvgMs:0.00}ms/tick prof={avgTickMs:0.00}ms/tick");
             foreach (var kv in b.Profile.OrderByDescending(e => e.Value.Ms))
@@ -154,6 +158,8 @@ public partial class TestRunner
             RemakeDirector.Rules(rules);
             rules.RivalSlot = 1;
             using var orig = new Skirmish(map, scenario, templates, rules) { Recording = true, FastTick = true };
+            // As in the game: the map has its place in the campaign (the journal restore sets it from the map of the save, and the border and the motion world follow it).
+            if (CampaignEpisode.Load().PlaceOf(1) is { } place) orig.CampaignPlace = ((byte)place.X, (byte)place.Y);
             orig.TakeSurvival();
             orig.TakeWildBeasts();
             orig.TakePacks();
@@ -164,15 +170,15 @@ public partial class TestRunner
             for (int t = 0; t < 150; t++) orig.Advance(1.0 / orig.Rules.TicksPerSecond);
             orig.SyncObjectPool();
 
-            var withImage = SkirmishSave.Capture(orig, "G196-img", map: 0, image: true);
-            var journalOnly = SkirmishSave.Capture(orig, "G196-jrn", map: 0, image: false);
+            var withImage = SkirmishSave.Capture(orig, "G196-img", map: 1, image: true);
+            var journalOnly = SkirmishSave.Capture(orig, "G196-jrn", map: 1, image: false);
             using var fromImage = SkirmishSave.Restore(withImage, map, scenario, templates);
             using var fromJournal = SkirmishSave.Restore(journalOnly, map, scenario, templates);
 
             orig.Sounds.Clear(); fromImage.Sounds.Clear(); fromJournal.Sounds.Clear();
             orig.SyncObjectPool(); fromImage.SyncObjectPool(); fromJournal.SyncObjectPool();
 
-            string[] replaySkip = [.. WorldImage.OfReplay, "<CampaignPlace>k__BackingField"];
+            string[] replaySkip = WorldImage.OfReplay;
             string dImg0 = WorldImage.Differ(orig, fromImage);
             string dJrn0 = WorldImage.Differ(orig, fromJournal, replaySkip);
             Check(dImg0 == "", $"G196: WorldImage restore matches live FastTick world ({dImg0})");

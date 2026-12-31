@@ -147,7 +147,7 @@ public sealed partial class Skirmish
         Array.Fill(head, -1);
         var poolCell = _dialPoolCell;
         var poolNext = _dialPoolNext;
-        if (poolCell == null || poolCell.Length < area * 3)
+        if (poolCell == null || poolNext == null || poolCell.Length < area * 3)
         {
             poolCell = _dialPoolCell = new int[area * 3];
             poolNext = _dialPoolNext = new int[area * 3];
@@ -244,6 +244,14 @@ public sealed partial class Skirmish
     }
     [ImageSkip] private int[]? _dialPoolCell, _dialPoolNext;   // G196
 
+    /// <summary>The first step goes round every unit of his own owner beside the walker, also one that is walking itself: two walkers that took each other's cell
+    /// for free stood face to face for good (the waves of the survival, 31.12). The native search (73F5) meets the same pair with its own contour. Both loops (FastTick on and off) ask it.</summary>
+    private bool FirstStepBlocked(bool unit1x1, int layer, int nx, int ny, int sx, int sy, uint occupant, uint actorId, byte owner)
+    {
+        if (!unit1x1 || layer >= 3 || Math.Abs(nx - sx) > 1 || Math.Abs(ny - sy) > 1 || occupant == 0 || occupant == actorId) return false;
+        var o = ResolveMovementObject(occupant);
+        return o.Record[3] == owner;   // only his own: a stranger keeps the rule of 7D4C (one who walks gives way)
+    }
     private List<Vector2I> RunLongAStar(SkirmishActor actor, Vector2I goal, Func<byte, byte, byte, bool> admit, bool ignoreUnits, out bool reachedGoal)
     {
         reachedGoal = false;
@@ -340,6 +348,7 @@ public sealed partial class Skirmish
                     if ((uint)nx >= (uint)w || (uint)ny >= (uint)h) continue;
                     int next = ny * w + nx;
                     if (closed[next] == run) continue;
+                    if (FirstStepBlocked(unit1x1, layer, nx, ny, sx, sy, layer < 3 ? occ[layerOffset + next] : 0, actorId, actor.Record[3])) continue;
                     if (!PassableCell(actor, nx, ny, ox, oy, fw, fh, maxLeft, maxTop, admit, ignoreUnits, start, w, run, staticStamp, staticOk)) continue;
                     int ng = cg + LongStepCost[d];
                     if (stamp[next] != run || ng < gScore[next])
@@ -437,6 +446,7 @@ public sealed partial class Skirmish
                 if (closed[next] == run) continue;
 
                 bool useLive = !ignoreUnits || (Math.Abs(nx - sx) <= 1 && Math.Abs(ny - sy) <= 1);
+                if (FirstStepBlocked(unit1x1, layer, nx, ny, sx, sy, layer < 3 ? occ[layerOffset + next] : 0, actorId, actor.Record[3])) continue;
                 if (useLive)
                 {
                     if (fast1x1Clean)
@@ -450,8 +460,9 @@ public sealed partial class Skirmish
                             if (cached == 0)
                             {
                                 var other = ResolveMovementFastNoSync(r, liveMap); var rec = other.Record; var param = other.Template;
+                                // As ProbeArea (7D4C): a building (DAT[40] bit 8) that is not trampled stops the step before its +14/+2D are read (a building's record may be shorter).
                                 bool ok = (baseWarMask & (1u << rec[3])) != 0 && actorWeight - param[0x3f] >= 10
-                                    || ((rec[0x14] & 0x40) != 0 || ((rec[0x2d] >> 4) == 2 && rec[0x24] != 2));
+                                    || (BinaryPrimitives.ReadUInt32LittleEndian(param.AsSpan(0x40)) & 8) == 0 && ((rec[0x14] & 0x40) != 0 || ((rec[0x2d] >> 4) == 2 && rec[0x24] != 2));
                                 liveCache[next] = ok ? (byte)1 : (byte)2;
                                 if (!ok) continue;
                             }

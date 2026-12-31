@@ -2709,7 +2709,7 @@ public sealed partial class Skirmish : IDisposable
     private sealed class VitalsWorld(Skirmish battle) : IVitalsWorld
     {
         public SkirmishActor? Current;
-        private readonly int _plane = battle.Occupancy.Width * battle.Occupancy.Height;   // G196
+        private int _plane => battle.Occupancy.Width * battle.Occupancy.Height;   // G196 (no field: the images before it have none)
         public void Sound(uint reference) { if (Current != null) battle.ObjectSound(Current, reference); }   // the wound sound DAT[A3]
         public uint Occupant(int plane, int cell) => battle.Occupancy.Cells[plane * _plane + cell];   // G196
     }
