@@ -1667,6 +1667,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateUnitFast(SkirmishActor actor, double dt, ushort flags)   // G196
     {
         if (!actor.Alive || actor.Scenery) return;
+        if (actor.LegendName != null && LegendTurn(actor)) return;   // C167, as UpdateUnit
         actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
         _returnTable = null;
         if (!Rules.OldFirstTurn && (actor.Record[0x14] & 0x80) != 0) FirstTurn(actor);
@@ -2585,6 +2586,8 @@ public sealed partial class Skirmish : IDisposable
         byte unitOwner = unit[3];
         byte visibility = unitOwner < 8 ? (byte)(1 << unitOwner) : (byte)0;
         uint hostile = owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0;
+        bool legends = LegendTracking; var legendSeeker = legends ? seeker ?? (_turn?.Record[3] == owner ? _turn : null) : null;   // C167 as SearchWorld
+        if (legends) hostile = LegendTacticalMask(owner, legendSeeker, hostile);
         uint unitX = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(4));
         uint unitY = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(8));
         byte t74 = template[0x74];
@@ -2600,7 +2603,7 @@ public sealed partial class Skirmish : IDisposable
             byte[] targetTemplate;
             if (actorIndex.TryGetValue(reference, out var foundActor) && foundActor.Alive)
             {
-                if (all || !hasBribes || !Overlooked(owner, seeker, foundActor))
+                if ((!legends || !LegendSearchIgnores(legendSeeker, foundActor)) && (all || !hasBribes || !Overlooked(owner, seeker, foundActor)))   // C167 as SearchWorld.Resolve
                 {
                     record = foundActor.Record;
                     targetTemplate = foundActor.Parameters;
@@ -2638,7 +2641,7 @@ public sealed partial class Skirmish : IDisposable
             if ((sbyte)record[0x19] <= (sbyte)targetTemplate[0x46]) continue;
             uint flags = BinaryPrimitives.ReadUInt32LittleEndian(targetTemplate.AsSpan(0x40));
             uint bit = 1u << (recOwner & 31);
-            bool hasContact = owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0;
+            bool hasContact = legends && (owner == LegendOwner || recOwner == LegendOwner) || owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0;   // C167
             if (!hasContact && (flags & 0x20) == 0)
             {
                 byte cx = (byte)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)) >> 5);

@@ -26,12 +26,9 @@ public sealed class EffectRecords : IEnumerable<byte[]>
     public bool Add(byte[] record)
     {
         for (int i = 0; i < _slot.Length; i++)
-            if (_slot[i] == null) { _slot[i] = record; _count++; return true; }
-        if (!_grow) return false;
-        int at = _slot.Length; System.Array.Resize(ref _slot, _slot.Length * 2); _slot[at] = record; _count++; return true;
-        for (int i = 0; i < Slots; i++)
             if (_slot[i] == null) { _slot[i] = record; _count++; Added?.Invoke(record); return true; }
-        return false;
+        if (!_grow) return false;
+        int at = _slot.Length; System.Array.Resize(ref _slot, _slot.Length * 2); _slot[at] = record; _count++; Added?.Invoke(record); return true;
     }
 
     public bool Remove(byte[] record)
