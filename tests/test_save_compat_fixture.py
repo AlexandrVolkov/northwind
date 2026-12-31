@@ -10,6 +10,37 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_authentic_combat_image_preserves_health_and_both_targets(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "combat1123-current.result.json").read_text())
+        case = repo / proof["input"]
+        metadata = json.loads(Path(str(case) + ".json").read_text())
+        result_path = repo / proof["result"]
+        result = json.loads(result_path.read_text())
+        evidence = metadata["phase_evidence"]
+        actors = {a["id"]: a for a in metadata["state"]["actors"]}
+        victim, attacker = actors[evidence["actor_id"]], actors[evidence["attacker_id"]]
+        self.assertEqual((metadata["map"], metadata["saved_tick"], metadata["phase"]), (1, 286, "combat"))
+        self.assertFalse(evidence["test_mode"])
+        self.assertTrue(victim["alive"] and attacker["alive"] and not victim["removed"] and not attacker["removed"])
+        self.assertEqual((evidence["health_before"], evidence["health_after"], victim["hp"]), (50, 48, 48))
+        record_target = lambda a: int.from_bytes(bytes.fromhex(a["record"])[0x1c:0x20], "little")
+        self.assertEqual(record_target(victim), evidence["victim_target"])
+        self.assertEqual(record_target(attacker), evidence["attacker_target"])
+        self.assertEqual((evidence["victim_target"], evidence["attacker_target"]), (attacker["id"], victim["id"]))
+        self.assertTrue(any(order.startswith("CombatMove:") and order.endswith(":2,28") for order in metadata["orders"]))
+        self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), proof["input_sha256"])
+        self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), proof["result_sha256"])
+        self.assertTrue(result["passed"] and result["loaded_from_image"] and result["combat_phase_preserved"])
+        self.assertTrue(result["no_peeking_after_policy"] and result["roundtrip_loaded_from_image"] and result["campaign_files_equal"])
+        self.assertEqual(result["combat_phase_witness"]["health"], 48)
+        self.assertEqual(result["combat_phase_witness"]["victim_target"], attacker["id"])
+        self.assertEqual(result["combat_phase_witness"]["attacker_target"], victim["id"])
+        self.assertEqual(result["continued_updates"], 6000)
+        self.assertEqual(result["second_policy_extra_orders"], 0)
+        for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+            self.assertEqual(result[key], "")
+
     def test_corrected_policy_covers_three_active_phases_in_four_historical_builds(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "phase-map1-four-builds.result.json").read_text())

@@ -1,0 +1,58 @@
+{
+  "task": "C157",
+  "slice": "Authentic #1123 active combat on map1; normal exploration Move and explicit initial health/targets contract",
+  "source_revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+  "game_source_commit": "f7221bdb33a8046e907df0a59bd6c4b18c08a35f",
+  "game_source_fingerprint": "0a11746931ebf14bc57b8825c7c21d4e4cd6c3963eec796ea41e12150fc3b841",
+  "writer_binary_sha256": "d6f77d44f6561c7cd7cff584b3dc81f414267a1f9f7ce899c21b33de9971d6ea",
+  "writer_driver_sha256": "3e03c35fd1b9c7aa20ca3d03ceb4410ced4c157e9e68fae5958c3fd07decbe8a",
+  "writer_driver": "tests/fixtures/save-compatibility/combat/1123-combat-writer.cs.txt",
+  "writer_assets_verified": {
+    "revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+    "verified_assets": 1477
+  },
+  "writer_log_sha256": "4b255ab50b6c12e47420d6a809e0199bb8e1b2824d53e6b106258da76e21adef",
+  "loader_binary_sha256": "4aa30cb449ca65ddc8234ae8765585c047ee22ba8f74df7cb865fc729ab2ddfd",
+  "loader_driver_sha256": "c21e2d73ba8c98250b1f9c4ac721b3a966d2ec5d6d6582f191ccf2d3e5ed7fc8",
+  "loader_provenance": "tests/fixtures/save-compatibility/combat-final-loader.json",
+  "loader_provenance_sha256": "9a455824eb5af5b226796141fdf6f2791109ce4c4c2c048de0bd8a0224c94a4b",
+  "input": "tests/fixtures/save-compatibility/combat/1123-map1-combat.sav",
+  "input_sha256": "c6a54bc21ae284b4411f303171a0d52eef3d003ae4e5c580204311a44cf05bf4",
+  "input_metadata_sha256": "2139e445db59e81f0299011f188aff970fcea869c355ef1f24bde56883546356",
+  "result": "tests/fixtures/save-compatibility/combat/1123-map1-combat.result.json",
+  "result_sha256": "e9b7fa133bbd08bfe7beddaf13556da16aafd9eb5b0a95022aabe883fae08bd9",
+  "loader_log_sha256": "5860ffd23dd14ca7f9e7c380bc5efe91bf4fd65f5c645981ce9856fe089315e5",
+  "native_exit": 0,
+  "map": 1,
+  "saved_tick": 286,
+  "phase_evidence": {
+    "kind": "combat",
+    "actor_id": 99,
+    "owner": 0,
+    "file": "ARMY__02.DAT",
+    "template": 20,
+    "health_before": 50,
+    "health_after": 48,
+    "victim_target": 460296,
+    "attacker_id": 460296,
+    "attacker_owner": 7,
+    "attacker_file": "ARMY__05.DAT",
+    "attacker_template": 2,
+    "attacker_target": 99,
+    "attacker_record_target": 99,
+    "test_mode": false,
+    "attribution": "HP decreased during a native update with a live attacker targeting this victim; individual strike attribution not instrumented"
+  },
+  "orders": [
+    "BuildFarm:1048576",
+    "Move:50:15,33",
+    "CombatMove:99:2,28"
+  ],
+  "passed": true,
+  "outside_fixed36": true,
+  "limits": [
+    "One historical build/map combat case; repair and broader combat coverage remain open.",
+    "No health/owner edits, SpawnForTest, cheats or rule changes were used; only the fixed ground Move plus existing ordinary development commands.",
+    "Actual HP decrease and mutual live targets prove active combat; individual blow attribution was not separately instrumented."
+  ]
+}

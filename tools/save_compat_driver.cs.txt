@@ -48,7 +48,7 @@ public partial class SaveCompatDriver : Node
         int mapNumber = int.Parse(Env("C157_MAP", "1"), CultureInfo.InvariantCulture);
         int ticks = int.Parse(Env("C157_TICKS", "500"), CultureInfo.InvariantCulture);
         string phase = Env("C157_PHASE", "");
-        if (phase is not ("" or "construction" or "forge" or "lesson")) throw new ArgumentOutOfRangeException("C157_PHASE");
+        if (phase is not ("" or "construction" or "forge" or "lesson" or "combat")) throw new ArgumentOutOfRangeException("C157_PHASE");
         string output = Environment.GetEnvironmentVariable("C157_OUTPUT") ?? throw new InvalidOperationException("C157_OUTPUT is required");
         if (mapNumber is not (1 or 2 or 3 or 6) || ticks is not (500 or 6000 or 20000)) throw new ArgumentOutOfRangeException("C157_MAP/C157_TICKS");
         if (string.IsNullOrWhiteSpace(output)) throw new InvalidOperationException("C157_OUTPUT is empty");
@@ -62,13 +62,22 @@ public partial class SaveCompatDriver : Node
 
             ApplyLiveOverlayPolicy(battle);
             TryNormalOrders(battle);
+            if (phase == "combat")
+            {
+                if (mapNumber != 1) throw new NotSupportedException("Combat exploration route is verified on map1 only");
+                if (battle.Rules.TestMode) throw new InvalidOperationException("Combat probe must not use TestMode healing");
+                // A predetermined ordinary ground move; never target an unseen actor.
+                if (battle.Move([battle.Hero.Id], new Vector2I(2, 28)) <= 0) throw new InvalidOperationException("Combat exploration Move refused");
+                _orders.Add($"CombatMove:{battle.Hero.Id}:2,28");
+            }
             object? phaseEvidence = null;
             for (int n = checked((int)battle.UpdatesRun); n < ticks; n++)
             {
                 ApplyLiveOverlayPolicy(battle);
                 if (n % 50 == 0) TryNormalOrders(battle);
                 if (battle.Outcome != "") throw new InvalidOperationException($"Outcome before requested tick {n}: {battle.Outcome}");
-                var before = phase == "construction" ? battle.Actors.Where(a => a.Team == 0 && a.Structure && a.Alive && !a.Removed && a.ConstructionRemaining > 0)
+                var before = phase == "combat" ? battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Removed).ToDictionary(a => a.Id, a => (double)a.Health)
+                    : phase == "construction" ? battle.Actors.Where(a => a.Team == 0 && a.Structure && a.Alive && !a.Removed && a.ConstructionRemaining > 0)
                     .ToDictionary(a => a.Id, a => a.ConstructionRemaining) : null;
                 battle.Advance(1 / battle.Rules.TicksPerSecond);
                 if (phase != "" && ActivePhase(battle, phase, before) is { } evidence) { phaseEvidence = evidence; break; }
@@ -114,6 +123,22 @@ public partial class SaveCompatDriver : Node
 
     private static object? ActivePhase(Skirmish battle, string phase, Dictionary<uint, double>? before)
     {
+        if (phase == "combat")
+        {
+            foreach (var victim in battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Removed))
+            {
+                if (before == null || !before.TryGetValue(victim.Id, out double hp) || victim.Health >= hp) continue;
+                var attacker = battle.Actors.FirstOrDefault(a => a.Team != 0 && a.Alive && !a.Removed && !a.Structure &&
+                    a.Target == victim.Id && BitConverter.ToUInt32(a.Record, 0x1c) == victim.Id);
+                if (attacker != null) return new { kind = phase, actor_id = victim.Id, owner = victim.Record[3], file = victim.Source.TemplateFile,
+                    template = victim.Source.TemplateIndex, health_before = hp, health_after = victim.Health, victim_target = victim.Target,
+                    attacker_id = attacker.Id, attacker_owner = attacker.Record[3], attacker_file = attacker.Source.TemplateFile,
+                    attacker_template = attacker.Source.TemplateIndex, attacker_target = attacker.Target,
+                    attacker_record_target = BitConverter.ToUInt32(attacker.Record, 0x1c), test_mode = battle.Rules.TestMode,
+                    attribution = "HP decreased during a native update with a live attacker targeting this victim; individual strike attribution not instrumented" };
+            }
+            return null;
+        }
         foreach (var a in battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Removed))
         {
             bool active = phase switch
@@ -262,6 +287,27 @@ public partial class SaveCompatDriver : Node
             string difference = JsonDifference(original, actual);
             report["initial_difference"] = difference;
             if (difference != "") throw new InvalidOperationException("Historical state differs at " + difference);
+
+            if (expected.RootElement.TryGetProperty("phase", out var savedPhase) && savedPhase.GetString() == "combat")
+            {
+                var witness = expected.RootElement.GetProperty("phase_evidence");
+                uint victimId = witness.GetProperty("actor_id").GetUInt32();
+                uint attackerId = witness.GetProperty("attacker_id").GetUInt32();
+                var victim = loaded.Find(victimId); var attacker = loaded.Find(attackerId);
+                bool kept = victim is { Alive: true, Removed: false } && attacker is { Alive: true, Removed: false }
+                    && victim.Health == witness.GetProperty("health_after").GetInt32()
+                    && witness.GetProperty("health_before").GetDouble() > victim.Health
+                    && victim.Target == witness.GetProperty("victim_target").GetUInt32()
+                    && attacker.Target == witness.GetProperty("attacker_target").GetUInt32()
+                    && BitConverter.ToUInt32(attacker.Record, 0x1c) == witness.GetProperty("attacker_record_target").GetUInt32()
+                    && attacker.Target == victimId && BitConverter.ToUInt32(attacker.Record, 0x1c) == victimId
+                    && !loaded.Rules.TestMode;
+                report["combat_phase_preserved"] = kept;
+                report["combat_phase_witness"] = new { victim_id = victimId, health = victim?.Health, victim_target = victim?.Target,
+                    attacker_id = attackerId, attacker_target = attacker?.Target,
+                    attacker_record_target = attacker == null ? (uint?)null : BitConverter.ToUInt32(attacker.Record, 0x1c) };
+                if (!kept) throw new InvalidOperationException("Combat health/targets differ before live policy");
+            }
 
             report["legends_before_policy"] = ReadProperty(loaded, "Legends");
             ApplyLiveOverlayPolicy(loaded);
