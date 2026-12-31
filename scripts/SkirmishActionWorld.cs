@@ -196,37 +196,65 @@ public sealed partial class Skirmish
 
     /// <summary>FS:13E = 89F1 of a leader without health: his script (ARMY__02.WRK 1144..1150) asks for the place of a castle all the same, and the death has cleared +2E, so 22E46 takes a random byte in the turn of the death.</summary>
     private void FallenLeader(SkirmishActor actor) { if (!Rules.OldPlayerMaps && BrainHandlers(actor) == LeaderHandlers) new SkirmishActionWorld(this, actor, actor.Record).Leader89F1(); }
-    private void OriginalBrainUpdate(SkirmishActor actor)
+    [ImageSkip] private SkirmishActionWorld? _reusableActionWorld;   // G196
+    [ImageSkip] private ActionRegs? _reusableActionRegs;   // G196
+    private void OriginalBrainUpdate(SkirmishActor actor, ushort? precomputedFlags = null)   // G196
     {
         var table = _returnTable; _returnTable = null;
         OriginalBrainSteps++;
         // The motion machine 9210 acts on the state and the request of the previous update, then the script decides (the request 20h of the walk is seen one update, the walk starts on the next).
         // An attack order of the player (Attack sets Target): the target goes into +1C, where the handlers (8EC7, 8E81) look for it.
         // A worker led by its record (the AI's 58h/48h/60h): +1C is the job the AI wrote (a mine), not an attack order; Target only mirrors it.
-        if (RecordLed(actor)) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
-        // The squads of the AI (1EE02, 1FB9C) write their target into +1C themselves. Nobody in the port has changed the mirror since the last update: the record leads. Before (23.12) the old mirror was written over the new
-        // target with a fresh request 50h, the squad wrote its own again, and the soldier stood with +14 = 52h for as long as the squad kept the target; the column behind him waited too (7E2D: bit 40h = wait).
+        if (actor.Worker && RecordLed(actor)) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);   // G196
         else if (actor.Target == actor.MirroredTarget) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
-        if (actor.Target != 0 && Find(actor.Target) is not { Alive: true }) actor.Target = 0;   // the ordered target is gone: the order ends (otherwise it is written again every update)
+        var target = actor.Target != 0 ? Find(actor.Target) : null;   // G196: single Find lookup per tick
+        if (target == null) actor.Target = 0;
         if (actor.Target != 0 && BitConverter.ToUInt32(actor.Record, 0x1c) != actor.Target)
         { BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), actor.Target); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x50); }   // +14 bits 3..5 = the next state 2 (839F: the unit has a target), bit 6 = the flag in BL: the same OriginalFauna.Hunt writes
-        var target = Find(actor.Target);
-        EnsureMotion(); BindWalk(actor);
+        EnsureMotion(); if (!FastTick || !MotionSwing) BindWalk(actor);   // G196: SwingStep already calls BindWalk when MotionSwing is true
         var impact = SwingStep(actor, target); MotionSteps++;
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
         if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the axe (effect type 6) strikes what stands at its point: +1C may still hold the sawmill of the last load
         else if (impact is { } hit && (target != null || !Rules.OldLostShot)) ResolveImpact(actor, target, hit);   // 945C..948B: the shot and the blow go to the point +28/+2A of 93AD; nobody asks whether the target still lives
         if (!actor.Alive) { FallenLeader(actor); actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
-        GoOnRetreating(actor);
+        if (actor.Withdraws != null) GoOnRetreating(actor);   // G196
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
-        var world = new SkirmishActionWorld(this, actor, actor.Record);
-        BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
-        if (BrainHandlers(actor) == LeaderHandlers) world.Leader89F1();   // ARMY__02.WRK 1144..1150: FS:DD (the vitals, TickVitals), FS:13E = 89F1, then FS:E1 = 8227
-        if (SiegeScript(actor) && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
-        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, table ?? BrainHandlers(actor) ?? StandardUnitHandlers); }
-        catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
-        KeepPlace(actor);
+        SkirmishActionWorld world;
+        ActionRegs regs;
+        bool reused = false;
+        if (FastTick)   // G196: reuse SkirmishActionWorld and ActionRegs without per-unit heap allocations
+        {
+            world = _reusableActionWorld ?? new SkirmishActionWorld(this, actor, actor.Record);
+            _reusableActionWorld = null;
+            world.Reset(actor, actor.Record);
+            regs = _reusableActionRegs ?? new ActionRegs();
+            _reusableActionRegs = null;
+            regs.Eax = 0; regs.Ebx = 0; regs.Ecx = 0; regs.Edx = 0; regs.Edi = 0; regs.Esi = actor.Id; regs.Ebp = 0;
+            regs.Zf = false; regs.Cf = false; regs.Sf = false; regs.Of = false;
+            reused = true;
+        }
+        else
+        {
+            world = new SkirmishActionWorld(this, actor, actor.Record);
+            regs = new ActionRegs { Esi = actor.Id };
+        }
+        try
+        {
+            BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
+            ushort fastFlags = FastTick ? (precomputedFlags ?? EnsureActorFastCache(actor)) : (ushort)0;   // G196
+            var handlers = FastTick ? actor.FastBrainHandlers : BrainHandlers(actor);   // G196
+            if (handlers == LeaderHandlers) world.Leader89F1();   // ARMY__02.WRK 1144..1150: FS:DD (the vitals, TickVitals), FS:13E = 89F1, then FS:E1 = 8227
+            bool isSiege = FastTick ? (fastFlags & FlagSiege) != 0 : SiegeScript(actor);   // G196
+            if (isSiege && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
+            try { OriginalUnitActions.F8227(world, regs, actor.Record, 0x6007e8, table ?? handlers ?? StandardUnitHandlers); }
+            catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
+        }
+        finally
+        {
+            if (reused) { _reusableActionWorld = world; _reusableActionRegs = regs; }
+        }
+        if (actor.Holding) KeepPlace(actor);   // G196
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c); actor.MirroredTarget = targetId;
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
         // The walk of an AI worker ended (8273: AH = 1 after a failed 73F5, or arrival): no request, no step, state not 1 -> the goal is gone (the original has no goal of its own; here it mirrors +22/+23).
@@ -252,6 +280,16 @@ public sealed partial class Skirmish
 
     private sealed class SkirmishActionWorld(Skirmish battle, SkirmishActor actor, byte[] record) : IUnitActionWorld
     {
+        private static readonly bool BrainCallsEnv = System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1";   // G196
+        private static readonly bool BrainCallsWorkersEnv = System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1";   // G196
+        internal void Reset(SkirmishActor a, byte[] r)   // G196: reset all per-step state for reuse
+        {
+            actor = a; record = r;
+            _g512 = 0; _g516 = 0; _g51a = 0; _g51e = 0; _g522 = 0;
+            G1C9F = 0; G50E = 0; Fs13D = 0; Fs10 = 0; Fs17F = 0; G1C61 = 0; Pushed = 0;
+            Created = null; Boarded = null; Handed = null; _stats = null; _start = null; _part = null; _digging = false;
+            _orderGlobals.G512 = 0; _orderGlobals.G516 = 0; _orderGlobals.G51A = 0; _orderGlobals.G51E = 0; _orderGlobals.G522 = 0;
+        }
         private static T No<T>(string what) => throw new ActionNotDriven(what);
         /// <summary>9727 (an effect at ECX, EDX: BL the type, AL the army, BH the layer) for the callers that make one; without it the call is not driven.</summary>
         public Action<ActionRegs>? Effect9727 { get; init; }
@@ -261,10 +299,18 @@ public sealed partial class Skirmish
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
-            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || ((actor.Worker || IsBird(actor)) && System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1"))) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
-            if (OrderCall(address, g)) return;
+            if (BrainCallsEnv && (actor.Id == 99 || ((actor.Worker || IsBird(actor)) && BrainCallsWorkersEnv))) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");   // G196
             switch (address)
             {
+                // G196: direct dispatch for the hottest unit brain & order handlers (avoids ActionDelegates dictionary + delegate invoke)
+                case 0x8273: OriginalUnitActions.F8273(this, g, record); return;
+                case 0x82c3: OriginalUnitActions.F82C3(this, g, record); return;
+                case 0x839f: OriginalUnitActions.F839F(this, g, record); return;
+                case 0x843e: OriginalUnitActions.F843E(this, g, record); return;
+                case 0x8e81: OriginalUnitActions.F8E81(this, g, record); return;
+                case 0x8ec7: OriginalUnitActions.F8EC7(this, g, record); return;
+                case 0x8f70: OriginalUnitActions.F8F70(this, g, record); return;
+                case 0x8ca1: case 0x8cbb: case 0x8d0b: case 0x8d1a: case 0x8d3e: case 0x8d89: OrderCall(address, g); return;
                 case 0x8c98: record[0x2d] &= 0x0f; g.Zf = record[0x2d] == 0; return;   // clear a pending request
                 case 0x12406:   // the visit of the object EDI: a dead one or one without DAT[40] 20000h answers AL = 0, ZF = 0; else its WRK script with AH = 8 (an item on the ground: ZF = 1 and its code; a jug or a chest: OriginalContainer.Visit)
                 {
@@ -368,7 +414,7 @@ public sealed partial class Skirmish
                     }
                     var live = battle.Actors.Where(o => o.Record[3] == owner).Select(o => o.PoolRecord).ToHashSet();
                     foreach (int at in pool.Chain(owner)) if (!live.Contains(at)) pool.Bury(at);   // a record without an actor is a dead object
-                    _part = new byte[0x20]; BitConverter.GetBytes(ChainBase + (uint)owner * SkirmishObjectPool.Span + pool.Length(owner)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase + pool.Hint(owner)).CopyTo(_part, 0xe);
+                    _part = new byte[0x20]; BitConverter.GetBytes(ChainBase + pool.End(owner)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase + pool.Hint(owner)).CopyTo(_part, 0xe);   // G193
                     OriginalUnitActions.FC439(this, g, record);
                     int found = g.Edi >= ChainBase ? (int)(g.Edi - ChainBase) : -1;
                     g.Edi = found < 0 ? 0 : battle.Actors.FirstOrDefault(a => a.PoolRecord == found)?.Id ?? 0; g.Zf = g.Edi == 0; return;
@@ -413,7 +459,9 @@ public sealed partial class Skirmish
                 case WoundOnlyHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;
                 case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
                 {
-                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3], actor));
+                    var found = battle.FastTick   // G196
+                        ? battle.FindEnemyFast(actor.Id, record, actor.Parameters, g.Al != 0, record[3], actor, out _)
+                        : OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3], actor));
                     g.Eax = found.Enemies; g.Ebx = found.Others; g.Edi = found.Target; g.Zf = found.Target == 0; return;
                 }
                 case 0x43b0:   // the footprint of the unit at its place: EAX = its reference, 0 = removed
@@ -638,13 +686,17 @@ public sealed partial class Skirmish
         }
         private Skirmish Battle => battle; private SkirmishActor Actor => actor; private byte[] Rec => record;
         private readonly OriginalUnitOrders.Globals _orderGlobals = new();
+        private readonly OrderRegs _orderRegs = new();   // G196
+        private OrderWorld? _orderWorld;   // G196
         /// <summary>The order helpers 8CA1..8D89 of <see cref="OriginalUnitOrders"/> (their own register and world types): the registers go over, the globals G512..G522 of this world are kept in sync.</summary>
         private bool OrderCall(uint address, ActionRegs g)
         {
             if (address is not (0x8ca1 or 0x8cbb or 0x8d0b or 0x8d1a or 0x8d3e or 0x8d89)) return false;
-            var o = new OrderRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Edi = g.Edi, Zf = g.Zf };
+            var o = _orderRegs;
+            o.Eax = g.Eax; o.Ebx = g.Ebx; o.Ecx = g.Ecx; o.Edx = g.Edx; o.Edi = g.Edi; o.Zf = g.Zf;
             _orderGlobals.G512 = _g512; _orderGlobals.G516 = _g516; _orderGlobals.G51A = _g51a; _orderGlobals.G51E = _g51e; _orderGlobals.G522 = _g522;
-            var world = new OrderWorld(battle, actor);
+            var world = _orderWorld ??= new OrderWorld(battle, actor);
+            world.Rebind(actor);
             switch (address)
             {
                 case 0x8ca1: OriginalUnitOrders.Move(record, o, world); break;
@@ -661,11 +713,14 @@ public sealed partial class Skirmish
         private uint _g512, _g516, _g51a, _g51e; private byte _g522;
         private sealed class OrderWorld(Skirmish battle, SkirmishActor actor) : IOrderWorld
         {
+            public void Rebind(SkirmishActor a) { actor = a; _collected = null; }   // G196
             public void ReleaseRoute() => actor.Route.Clear();
             /// <summary>D895 (FS:17B): AL != 0 takes the radius of a unit that moves (DAT[72]); results: EDI the best target, EAX the count of enemies, EBX of the others (ZF = no target).</summary>
             public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode)
             {
-                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor), list => _collected = list);
+                var found = battle.FastTick   // G196
+                    ? battle.FindEnemyFast(actor.Id, actor.Record, actor.Parameters, mode != 0, actor.Record[3], actor, out _collected)
+                    : OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor), list => _collected = list);
                 return (found.Target != 0, found.Enemies, found.Others, found.Target);
             }
             private List<uint>? _collected;
@@ -749,7 +804,22 @@ public sealed partial class Skirmish
         }
         private const uint ChainBase = 0x50000000; private byte[]? _part;
         // one data segment for all worlds (single thread; the scratch cells 273F, 2740 and 19C3 are rewritten before each use); the map's width [18DE] and height [18E2] (C591, C35F) are those of this battle
-        public byte[] Ds { get { var d = SharedData; BitConverter.TryWriteBytes(d.AsSpan(0x18de), (uint)battle.Occupancy.Width); BitConverter.TryWriteBytes(d.AsSpan(0x18e2), (uint)battle.Occupancy.Height); return d; } }
+        private static uint _sharedDataW, _sharedDataH;   // G196
+        public byte[] Ds
+        {
+            get
+            {
+                var d = SharedData;
+                uint w = battle.Occupancy.Width, h = battle.Occupancy.Height;
+                if (w != _sharedDataW || h != _sharedDataH)   // G196: avoid TryWriteBytes twice per unit per tick
+                {
+                    BitConverter.TryWriteBytes(d.AsSpan(0x18de), w);
+                    BitConverter.TryWriteBytes(d.AsSpan(0x18e2), h);
+                    _sharedDataW = w; _sharedDataH = h;
+                }
+                return d;
+            }
+        }
         private static readonly byte[] SharedData = MakeData();
         private static byte[] MakeData() { var d = new byte[0x10000]; for (int i = 0; i < 8; i++) { d[0x19c7 + 2 * i] = (byte)(sbyte)Deltas[i].X; d[0x19c8 + 2 * i] = (byte)(sbyte)Deltas[i].Y; } return d; }
         public uint PlanePointer(uint k) => PlaneBase + k * (uint)(battle.Occupancy.Width * battle.Occupancy.Height) * 4; public uint PlaneRead(uint address) => battle.Occupancy.Cells[(int)((address - PlaneBase) / 4)];

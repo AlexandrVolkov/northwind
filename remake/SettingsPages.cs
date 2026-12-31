@@ -91,9 +91,13 @@ public partial class RemakePanel
     private void DrawDots(Rect2 map, Vector2 world)
     {
         if (!RemakeSettings.ColorBlind) return;
-        foreach (var a in game.DrawnObjects.Where(a => a.Team == 0 || !Skirmish.IsHidden(a) && game.Explored(a.Cell) && !game.Battle.HiddenFrom(a, game.Battle.Rules.PlayerSlot)))
+        var b = game.Battle; var actors = b.Actors; int me = b.Rules.PlayerSlot;   // G195
+        for (int i = 0; i < actors.Count; i++)
         {
-            bool enemy = a.Team != 0 && game.Battle.Diplomacy.AtWar(game.Battle.Rules.PlayerSlot, a.Record[3]); if (a.Team != 0 && !enemy) continue;
+            var a = actors[i];
+            if (!(a.Alive || a.Dying || a.Collapsing || b.StruckDown(a)) || Skirmish.IsHiddenAnimal(a) || a.Index02 == 7 || Skirmish.IsWorkerPit(a) || Skirmish.UndrawnTemplate(a) || Skirmish.HiddenDragon(a)) continue;
+            if (a.Team != 0 && (Skirmish.IsHidden(a) || !game.Explored(a.Cell) || b.HiddenFrom(a, me))) continue;
+            bool enemy = a.Team != 0 && b.Diplomacy.AtWar(me, a.Record[3]); if (a.Team != 0 && !enemy) continue;
             float size = (a.Structure ? 9 : 5) * Unit; var at = map.Position + a.Position / world * map.Size; var dot = new Rect2(at - Vector2.One * size / 2, Vector2.One * size); DrawRect(dot.Grow(Unit), Colors.Black); DrawRect(dot, enemy ? RemakeSettings.Bad : RemakeSettings.Good);
         }
     }

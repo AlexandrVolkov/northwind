@@ -68,9 +68,45 @@ public sealed class HdPictures : SkirmishMain.IPictures
     }
     public bool Frame(CanvasItem on, BattleFrame frame, Vector2 at, int colours)
     {
-        if (Look(frame, at) is not var (body, place, region)) return false;
+        if (!FrameQuads(frame, at, colours, out var body, out var cloth, out var clothColor, out var place, out var region)) return false;
         on.DrawTextureRectRegion(body, place, region);
-        if (Shown(frame)?.Cloth is { } cloth) on.DrawTextureRectRegion(cloth, place, region, Cloths.GetValueOrDefault(colours, Cloths[2]));
+        if (cloth != null) on.DrawTextureRectRegion(cloth, place, region, clothColor);
+        return true;
+    }
+    private readonly record struct CachedQuad(bool Found, Rid BodyRid, Rid ClothRid, float OffX, float OffY, float W, float H, Rect2 Region);
+    private readonly Dictionary<BattleFrame, CachedQuad> _hdCache = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<BattleFrame, CachedQuad> _pixelCache = new(ReferenceEqualityComparer.Instance);
+    public bool FrameQuadRids(BattleFrame frame, Vector2 at, int colours, out Rid bodyRid, out Rid clothRid, out Color clothColor, out Rect2 place, out Rect2 region)   // G195
+    {
+        var cache = RemakeSettings.Hd ? _hdCache : _pixelCache;
+        if (!cache.TryGetValue(frame, out var c))
+        {
+            if (Shown(frame) is { } sheet && sheet.Frames.TryGetValue(frame.Frame, out var f))
+            {
+                float w = f[2] + 2, h = f[3] + 2;
+                c = new CachedQuad(true, sheet.Body.GetRid(), sheet.Cloth != null ? sheet.Cloth.GetRid() : default, f[4] - 1, f[5] - 1, w, h,
+                    new Rect2((f[0] - 1) * sheet.Scale, (f[1] - 1) * sheet.Scale, w * sheet.Scale, h * sheet.Scale));
+            }
+            else c = default;
+            cache[frame] = c;
+        }
+        if (!c.Found) { bodyRid = default; clothRid = default; clothColor = Colors.White; place = default; region = default; return false; }
+        bodyRid = c.BodyRid;
+        clothRid = c.ClothRid;
+        clothColor = clothRid.IsValid ? Cloths.GetValueOrDefault(colours, Cloths[2]) : Colors.White;
+        place = new Rect2(at.X + c.OffX, at.Y + c.OffY, c.W, c.H);
+        region = c.Region;
+        return true;
+    }
+    public bool FrameQuads(BattleFrame frame, Vector2 at, int colours, out Texture2D body, out Texture2D? cloth, out Color clothColor, out Rect2 place, out Rect2 region)   // G195
+    {
+        if (Shown(frame) is not { } sheet || !sheet.Frames.TryGetValue(frame.Frame, out var f))
+        { body = null!; cloth = null; clothColor = Colors.White; place = default; region = default; return false; }
+        body = sheet.Body;
+        cloth = sheet.Cloth;
+        clothColor = cloth != null ? Cloths.GetValueOrDefault(colours, Cloths[2]) : Colors.White;
+        place = new Rect2(at + new Vector2(f[4] - 1, f[5] - 1), new Vector2(f[2] + 2, f[3] + 2));
+        region = new Rect2((f[0] - 1) * sheet.Scale, (f[1] - 1) * sheet.Scale, place.Size * sheet.Scale);
         return true;
     }
     private static readonly Dictionary<int, Texture2D?> Roofs = [];
@@ -85,9 +121,14 @@ public sealed class HdPictures : SkirmishMain.IPictures
     private Texture2D? _ground; private int _groundOf;
     public bool Tile(CanvasItem on, int tile, Vector2 at)
     {
-        if (!RemakeSettings.Hd) return false;
+        if (!TileQuad(tile, at, out var sheet, out var place, out var region)) return false;
+        on.DrawTextureRectRegion(sheet, place, region); return true;
+    }
+    public bool TileQuad(int tile, Vector2 at, out Texture2D sheet, out Rect2 place, out Rect2 region)   // G195
+    {
+        if (!RemakeSettings.Hd) { sheet = null!; place = default; region = default; return false; }
         if (_groundOf != MapAssets.Current) { _groundOf = MapAssets.Current; _ground = Picture($"{Folder}terrain_{_groundOf:00}.webp"); }
-        if (_ground == null) return false;
-        on.DrawTextureRectRegion(_ground, new Rect2(at, new Vector2(32, 32)), new Rect2(tile % 32 * 136 + 4, tile / 32 * 136 + 4, 128, 128)); return true;
+        if (_ground == null) { sheet = null!; place = default; region = default; return false; }
+        sheet = _ground; place = new Rect2(at, new Vector2(32, 32)); region = new Rect2((tile & 31) * 136 + 4, (tile >> 5) * 136 + 4, 128, 128); return true;
     }
 }

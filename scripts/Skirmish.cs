@@ -185,6 +185,10 @@ public sealed class SkirmishActor
     public Vector2I Cell => new((int)Position.X >> 5, (int)Position.Y >> 5);
     public ushort Frame => BinaryPrimitives.ReadUInt16LittleEndian(Record.AsSpan(1));
     public SkirmishRoute Route { get; } = new();
+    [ImageSkip] internal byte[]? FastCachedParams;   // G196
+    [ImageSkip] internal byte FastCachedArmy, FastCachedModes;   // G196
+    [ImageSkip] internal ushort FastKindFlags;   // G196: bit 15 = valid
+    [ImageSkip] internal uint[]? FastBrainHandlers;   // G196
     internal Vector2I? GuidanceGoal { get; set; }
     /// <summary>The cells the native search has started from on the way to <see cref="SearchedGoal"/> (for <c>Skirmish.GoesRound</c>, the exception against the circles).</summary>
     [field: ImageDefault(Empty = true)] internal List<Vector2I> SearchedFrom { get; } = [];
@@ -749,11 +753,103 @@ public sealed partial class Skirmish : IDisposable
         for (; _recordsIndexed < Actors.Count; _recordsIndexed++) _recordIndex.TryAdd(Actors[_recordsIndexed].Record, Actors[_recordsIndexed]);
         return _recordIndex.TryGetValue(record, out var actor) ? actor : null;
     }
+    /// <summary>G196: enables zero-behavior-change O(1) indexes and allocation-free tick paths; toggled to false only by parity checks in <c>remake-tick</c>.</summary>
+    [field: ImageSkip] internal bool FastTick { get; set; } = true;   // G196
+    [ImageSkip] private Dictionary<uint, (SkirmishActor Actor, MovementObject Obj)>? _liveMovementIndex;   // G196
+    [ImageSkip] private int _liveMovementIndexed;   // G196
+    private void SyncLiveMovementIndex()
+    {
+        var map = _liveMovementIndex ??= new Dictionary<uint, (SkirmishActor, MovementObject)>(Math.Max(64, Actors.Count));
+        for (; _liveMovementIndexed < Actors.Count; _liveMovementIndexed++)
+        {
+            var a = Actors[_liveMovementIndexed];
+            map.TryAdd(a.Id, (a, new MovementObject(a.Record, a.Parameters)));
+        }
+    }
+    internal SkirmishActor? FindLiveActor(uint id)
+    {
+        SyncLiveMovementIndex();
+        return _liveMovementIndex!.TryGetValue(id, out var entry) ? entry.Actor : null;
+    }
+    private MovementObject? FindLiveMovement(uint id)
+    {
+        SyncLiveMovementIndex();
+        if (!_liveMovementIndex!.TryGetValue(id, out var entry)) return null;
+        if (!ReferenceEquals(entry.Obj.Template, entry.Actor.Parameters) || !ReferenceEquals(entry.Obj.Record, entry.Actor.Record))
+        {
+            entry.Obj = new MovementObject(entry.Actor.Record, entry.Actor.Parameters);
+            _liveMovementIndex[id] = entry;
+        }
+        return entry.Obj;
+    }
+    [ImageSkip] private List<SkirmishActor>? _structuresCache;   // G196
+    [ImageSkip] private int _structuresIndexed;   // G196
+    internal List<SkirmishActor> StaticStructures()
+    {
+        var list = _structuresCache ??= new List<SkirmishActor>(32);
+        for (; _structuresIndexed < Actors.Count; _structuresIndexed++)
+        {
+            var a = Actors[_structuresIndexed];
+            if (a.Structure || (a.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x0a) != 0))
+                list.Add(a);
+        }
+        return list;
+    }
+    internal ulong ComputeStaticWorldSignature()   // G196: fast O(structures) signature for static passability cache invalidation
+    {
+        ulong h = (ulong)TerrainRevision * 0x9E3779B97F4A7C15ul;
+        var structs = StaticStructures();
+        h ^= (ulong)structs.Count * 0xBF58476D1CE4E5B9ul;
+        int w = Map.Width, area = w * Map.Height;
+        var occ = Occupancy.Cells;
+        for (int i = 0; i < structs.Count; i++)
+        {
+            var s = structs[i];
+            uint f = s.Parameters.Length > 0x43 ? BinaryPrimitives.ReadUInt32LittleEndian(s.Parameters.AsSpan(0x40)) & 0x0au : 0;
+            bool above = s.Parameters.Length > 0x46 && (sbyte)s.Record[0x19] > (sbyte)s.Parameters[0x46];
+            uint x = BinaryPrimitives.ReadUInt32LittleEndian(s.Record.AsSpan(4)) >> 5;
+            uint y = BinaryPrimitives.ReadUInt32LittleEndian(s.Record.AsSpan(8)) >> 5;
+            int occIdx = (s.Record[0x0d] & 3) * area + (int)y * w + (int)x;
+            bool onOcc = (uint)occIdx < (uint)occ.Length && occ[occIdx] == s.Id;
+            ulong v = s.Id ^ ((ulong)x << 20) ^ ((ulong)y << 28) ^ ((ulong)f << 36) ^ (above ? 1ul << 44 : 0) ^ (onOcc ? 1ul << 45 : 0) ^ ((ulong)s.Parameters[0x3f] << 46) ^ ((ulong)(s.Record[0x0d] & 3) << 54);
+            h = (h ^ v) * 0x94D049BB133111EBul;
+        }
+        return h;
+    }
+    private const ushort FlagWorkerPit = 1 << 0, FlagStructure = 1 << 1, FlagMageUnit = 1 << 2, FlagBewitched = 1 << 3,
+        FlagInvincible = 1 << 4, FlagFauna0 = 1 << 5, FlagChained = 1 << 6, FlagBird = 1 << 7,
+        FlagSiege = 1 << 8, FlagBrainLed = 1 << 9, FlagValid = 0x8000;
+    private byte FastBrainModeBits() => (byte)((OriginalBrain ? 1 : 0) | (BirdBrain ? 2 : 0) | (FaunaBrain ? 4 : 0) | (MageBrain ? 8 : 0));
+    internal ushort EnsureActorFastCache(SkirmishActor actor)   // G196: caches static per-actor predicates and BrainHandlers once per parameter/army version
+    {
+        byte modes = FastBrainModeBits();
+        if ((actor.FastKindFlags & FlagValid) != 0 && ReferenceEquals(actor.FastCachedParams, actor.Parameters) && actor.FastCachedArmy == actor.Record[0] && actor.FastCachedModes == modes)
+            return actor.FastKindFlags;
+        ushort flags = FlagValid;
+        if (IsWorkerPit(actor)) flags |= FlagWorkerPit;
+        bool isStruct = actor.Structure;
+        if (isStruct) flags |= FlagStructure;
+        if (IsMageUnit(actor)) flags |= FlagMageUnit;
+        if (IsBewitched(actor)) flags |= FlagBewitched;
+        if (IsInvincible(actor)) flags |= FlagInvincible;
+        if (actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0) flags |= FlagFauna0;
+        if (actor.Source.TemplateFile == "ARMY__01.DAT" && actor.Parameters.Length > 0x3e && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64) flags |= FlagChained;
+        if (IsBird(actor)) flags |= FlagBird;
+        if (SiegeScript(actor)) flags |= FlagSiege;
+        var handlers = BrainHandlers(actor);
+        actor.FastBrainHandlers = handlers;
+        if (OriginalBrain && !actor.Worker && !isStruct && ((Engages(actor) && !actor.Scenery && handlers != null) || MageLed(actor))) flags |= FlagBrainLed;
+        actor.FastCachedParams = actor.Parameters;
+        actor.FastCachedArmy = actor.Record[0];
+        actor.FastCachedModes = modes;
+        actor.FastKindFlags = flags;
+        return flags;
+    }
     /// <summary>Takes an object out of <see cref="Actors"/>. The list gets shorter, so both indexes are brought to its end first: otherwise the next object created would stand before their mark and never be found.</summary>
     private void RemoveActor(SkirmishActor actor)
     {
         ActorOf(0); ActorOfRecord(actor.Record);
-        if (Actors.Remove(actor)) { _actorsIndexed = Actors.Count; _recordsIndexed = Actors.Count; }
+        if (Actors.Remove(actor)) { _actorsIndexed = Actors.Count; _recordsIndexed = Actors.Count; _liveMovementIndex = null; _liveMovementIndexed = 0; _structuresCache = null; _structuresIndexed = 0; _walkChainActorsCount = -1; }   // G196
     }
     /// <summary>Who stands on the cell for 982B (FS:A1): the killed too, until the turn in which he falls (90E9) takes him off the planes. A second arrow of the same pass strikes him with a spark. The journals before the version 16 see the living only.</summary>
     internal SkirmishActor? FindStanding(uint id) => Find(id) ?? (!Rules.OldLostShot && _actorIndex.TryGetValue(id, out var fallen) && (StruckDown(fallen) || fallen.Collapsing && !fallen.Removed) ? fallen : null);
@@ -810,17 +906,26 @@ public sealed partial class Skirmish : IDisposable
     internal MovementObject ResolveMovementObject(uint reference)
     {
         // Runtime records override the initial snapshot, including worker template changes.
+        if (FastTick)   // G196
+        {
+            if (FindLiveMovement(reference) is { } live) return live;
+            if (_sourceMovementObjects.TryGetValue(reference, out var src)) return src;
+            if (ActorOf(reference) is { } gone) return new(gone.Record, gone.Parameters);
+            throw new InvalidDataException($"Unknown movement reference {reference:X}");
+        }
         var actor = Actors.FirstOrDefault(a => a.Id == reference);
         if (actor != null) return new(actor.Record, actor.Parameters);
         if (_sourceMovementObjects.TryGetValue(reference, out var obj)) return obj;
         if (ActorOf(reference) is { } left) return new(left.Record, left.Parameters);
         throw new InvalidDataException($"Unknown movement reference {reference:X}");
     }
+    private static readonly int[] StepDirectionLookup = [7, 0, 1, 6, -1, 2, 5, 4, 3];   // G196: (dy+1)*3 + (dx+1) -> index in StepDirections
+    private static int StepDirectionIndex(int dx, int dy) => StepDirectionLookup[(Math.Sign(dy) + 1) * 3 + (Math.Sign(dx) + 1)];
     /// <summary>809D, the contact answer (DL = 3): BB26 takes the record in the cell one footprint away in the direction of the step; a living one (health +19 above 0) is struck down (+19 = 0, +17 = (+17 and E0h) or 11h).</summary>
     private void Trample(SkirmishActor actor, Vector2I cell)
     {
         var here = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
-        int d = Array.IndexOf(StepDirections, (cell - here).Sign()); if (d < 0) return;
+        int d = FastTick ? StepDirectionIndex(cell.X - here.X, cell.Y - here.Y) : Array.IndexOf(StepDirections, (cell - here).Sign()); if (d < 0) return;   // G196
         byte column = unchecked((byte)(here.X + (sbyte)(byte)(actor.Parameters[3] * StepDirections[d].X))), row = unchecked((byte)(here.Y + (sbyte)(byte)(actor.Parameters[4] * StepDirections[d].Y)));
         if (row >= Occupancy.Height || column >= Occupancy.Width) return;
         uint reference = Occupancy.Cells[(actor.Record[0x0d] & 3) * Occupancy.Width * Occupancy.Height + (ushort)(row * Occupancy.Width) + column];
@@ -840,13 +945,67 @@ public sealed partial class Skirmish : IDisposable
     {
         if (!Inside(cell) || FireStops(actor, cell)) return 0xff;
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
+        if (FastTick && fw == 1 && fh == 1)   // G196: inline 1x1 ProbeArea (exact parity with OriginalMovementAdmission.ProbeArea)
+        {
+            int layer = actor.Record[0x0d] & 3;
+            if (layer < 3)
+            {
+                int w = Occupancy.Width, h = Occupancy.Height, area = w * h;
+                int x = cell.X, y = cell.Y;
+                if ((uint)x < (uint)w && (uint)y < (uint)h)
+                {
+                    int idx = y * w + x;
+                    var occ = Occupancy.Cells;
+                    var tmpl = actor.Parameters;
+                    byte code = 0;
+                    uint reference = occ[layer * area + idx];
+                    if (reference != 0 && reference != actor.Id)
+                    {
+                        var other = ResolveMovementObject(reference);
+                        var rec = other.Record; var param = other.Template;
+                        byte owner = rec[3];
+                        uint warMask = StepMask(actor, actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, x, y);
+                        bool skip = false;
+                        if ((warMask & (1u << owner)) != 0)
+                        {
+                            code = 3;
+                            if (tmpl[0x3f] - param[0x3f] >= 10) skip = true;
+                        }
+                        if (!skip)
+                        {
+                            if ((BinaryPrimitives.ReadUInt32LittleEndian(param.AsSpan(0x40)) & 8) != 0) return 0xff;
+                            code = 1;
+                            if ((rec[0x14] & 0x40) == 0)
+                            {
+                                if ((rec[0x2d] >> 4) != 2 || rec[0x24] == 2) return 0xff;
+                                int hxF = (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5);
+                                int hyF = (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5);
+                                int stepF = StepDirectionIndex(x - hxF, y - hyF);
+                                if (((rec[0x25] + 4) & 7) == (stepF < 0 ? 0 : stepF)) code = 2;
+                            }
+                        }
+                    }
+                    int prop = (int)(Map.Cells[idx] & 65535) * 8;
+                    byte terrain = _properties[prop], val = tmpl[0x58 + (terrain & 15)];
+                    byte adj = (val & 128) != 0 ? (byte)(val & 127) : unchecked((byte)(val - (terrain >> 3)));
+                    if ((sbyte)adj <= 0)
+                    {
+                        if (layer != 1 || occ[idx] == 0) return 0xff;
+                        var sup = ResolveMovementObject(occ[idx]);
+                        if ((BinaryPrimitives.ReadUInt32LittleEndian(sup.Template.AsSpan(0x40)) & 2) == 0 ||
+                            (sbyte)sup.Record[0x19] <= (sbyte)sup.Template[0x46] || sup.Template[0x3f] < tmpl[0x3f]) return 0xff;
+                    }
+                    return code;
+                }
+            }
+        }
         byte left = unchecked((byte)(cell.X - fw / 2)), top = unchecked((byte)(cell.Y - fh / 2));
         // 7C63 reads the war mask of the owner (97A + F5 * owner + 12 = Diplomacy.Hostile) and the direction of the step.
-        var here = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
-        int step = Array.IndexOf(StepDirections, (cell - here).Sign());
-        uint warMask = StepMask(actor, actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, left, top);
+        int hx = (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), hy = (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5);
+        int step = FastTick ? StepDirectionIndex(cell.X - hx, cell.Y - hy) : Array.IndexOf(StepDirections, (cell - new Vector2I(hx, hy)).Sign());   // G196
+        uint warMaskSlow = StepMask(actor, actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, left, top);
         var result = OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
-            Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, (byte)(step < 0 ? 0 : step), warMask, _resolveMovement, actor.Id);
+            Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, (byte)(step < 0 ? 0 : step), warMaskSlow, _resolveMovement, actor.Id);
         return result.Code;
     }
     private static IEnumerable<Vector2I> FootprintCells(SkirmishActor actor, Vector2I center)
@@ -866,6 +1025,11 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>How many searches ran into the endless loop of 75A5 (for the checks).</summary>
     public static int SearchLoops { get; private set; }
     internal List<Vector2I> SearchPath(SkirmishActor actor, Vector2I goal)
+    {
+        if (!ProfileOn) return SearchPathCore(actor, goal);   // G196
+        long t0 = P0(); var res = SearchPathCore(actor, goal); P1("u.search", t0); return res;
+    }
+    private List<Vector2I> SearchPathCore(SkirmishActor actor, Vector2I goal)
     {
         // A goal off the map is a wrapped byte of +22/+23 (a retreat past the edge): 73F5 searches the way to it all the same and goes as near as it can (docs/siege.md).
         bool off = !Inside(goal);
@@ -901,6 +1065,7 @@ public sealed partial class Skirmish : IDisposable
             }
             return path;
         }
+        if (LongRoutes && !off) return SearchLongPath(actor, goal, Admit, NativePath);   // G194
         bool guided = !off && ProvisionalGuidance && FlowHelps(actor);
         if (!guided) actor.GuidanceGoal = null;   // also when the mode of the AI has changed on the way
         if (actor.GuidanceGoal != goal)
@@ -1033,7 +1198,7 @@ public sealed partial class Skirmish : IDisposable
         actor.Route.Clear();
         if (!CanStand(actor, goal) || goal == actor.Cell) return goal == actor.Cell;
         var route = SearchPath(actor, goal);
-        return actor.Route.Set(route);
+        return actor.Route.Set(route, LongRoutes);   // G194
     }
     /// <summary>The order of a button (46F7: 4755..4759, 6234: 6243..624C): +14 = (+14 &amp; 7) | 40h | 8 · the next state; the handler that runs now ends by the bit 40h at a point it may, and 8227 goes over to the state.
     /// +1C stays, as in the original: only the attack order writes it.</summary>
@@ -1277,21 +1442,104 @@ public sealed partial class Skirmish : IDisposable
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); StepWilds(); StepSurvival(); WatchMills(); WatchMarches(); StepPacks(); Prof("pass", () => WalkPool(dt));   // G190
-        if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); });   // G196
+        Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.packs", StepPacks);   // G190, G196
+        Prof("pass", () => WalkPool(dt));
+        Prof("flow", () => { if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); }); _poolStep = 0;   // G196; 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
     /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
     /// after each object (4384), so an object made during the pass behind the current one still gets its update, and one handed over to a later participant (D1BA) gets it there.
     /// An actor without a place in the pool comes last among those of his owner. The objects without an actor (traps, generators, camps, switches) stand in the chain with their scripts (<see cref="Script"/>).
     /// The mages and the phantoms have their whole script there too (<see cref="StepMage"/>).</summary>
+    [ImageSkip] private List<(int Owner, int Place, int Seq, SkirmishActor? Actor, byte[] Record)>? _walkChain;   // G196
+    [ImageSkip] private HashSet<byte[]>? _walkUnplaced;   // G196
+    [ImageSkip] private int _walkChainActorsCount = -1, _walkChainScriptsCount = -1;   // G196
+    private static int CompareWalkEntry((int Owner, int Place, int Seq, SkirmishActor? Actor, byte[] Record) a, (int Owner, int Place, int Seq, SkirmishActor? Actor, byte[] Record) b)
+    {
+        int c = a.Owner.CompareTo(b.Owner);
+        if (c != 0) return c;
+        c = a.Place.CompareTo(b.Place);
+        return c != 0 ? c : a.Seq.CompareTo(b.Seq);
+    }
+    private bool WalkActorActive(SkirmishActor a) => a.Dying || a.Collapsing || !a.Removed && (a.Structure || a.Scenery || a.Alive || StruckDown(a));
+    private void FillWalkChainAll(List<(int Owner, int Place, int Seq, SkirmishActor? Actor, byte[] Record)> chain)
+    {
+        chain.Clear();
+        int seq = 0;
+        for (int idx = 0; idx < Actors.Count; idx++)
+        {
+            var a = Actors[idx];
+            chain.Add((a.Record[3], PoolOrder(a), seq++, a, a.Record));
+        }
+        foreach (var s in _scripts)
+            if (!s.Value.Actor) chain.Add((s.Key[3], s.Value.Place, seq++, null, s.Key));
+        bool sorted = true;
+        for (int idx = 1; idx < chain.Count; idx++)
+            if (CompareWalkEntry(chain[idx - 1], chain[idx]) > 0) { sorted = false; break; }
+        if (!sorted) System.Runtime.InteropServices.CollectionsMarshal.AsSpan(chain).Sort(CompareWalkEntry);
+        _walkChainActorsCount = Actors.Count;
+        _walkChainScriptsCount = _scripts.Count;
+    }
+    private bool WalkChainValid(List<(int Owner, int Place, int Seq, SkirmishActor? Actor, byte[] Record)> chain)
+    {
+        if (Actors.Count != _walkChainActorsCount || _scripts.Count != _walkChainScriptsCount) return false;
+        for (int i = 0; i < chain.Count; i++)
+        {
+            var e = chain[i];
+            if (e.Actor != null)
+            {
+                if (e.Actor.Record[3] != e.Owner || PoolOrder(e.Actor) != e.Place) return false;
+            }
+            else if (!_scripts.TryGetValue(e.Record, out var s) || s.Actor || e.Record[3] != e.Owner || s.Place != e.Place) return false;
+        }
+        return true;
+    }
     private void WalkPool(double dt)
     {
         ReviveBewitched(); LiftFootprints();
+        if (FastTick)   // G196
+        {
+            var chainFast = _walkChain ??= new(Math.Max(64, Actors.Count));
+            var unplacedFast = _walkUnplaced ??= new(ReferenceEqualityComparer.Instance);
+            unplacedFast.Clear();
+            long tFast = P0();
+            if (_chainChanged || !WalkChainValid(chainFast)) FillWalkChainAll(chainFast);
+            P1("pass.chain", tFast);
+            int countFast = Actors.Count;
+            var lastFast = countFast > 0 ? Actors[countFast - 1] : null;
+            _chainChanged = false;
+            for (int i = 0; i < chainFast.Count; i++)
+            {
+                var (owner, place, _, actor, record) = chainFast[i];
+                if (actor != null && !WalkActorActive(actor)) continue;
+                if (place == int.MaxValue && !unplacedFast.Add(record)) continue;
+                if (_lifted != null) PutFootprint(actor?.Id ?? (uint)place);
+                if (actor != null) VisitObject(actor, dt); else VisitLoose(record);
+                int nowCount = Actors.Count;
+                var nowLast = nowCount > 0 ? Actors[nowCount - 1] : null;
+                if (nowCount == countFast && ReferenceEquals(nowLast, lastFast) && !_chainChanged) continue;
+                countFast = nowCount; lastFast = nowLast; _chainChanged = false;
+                long tReFast = P0(); FillWalkChainAll(chainFast); P1("pass.chain", tReFast);
+                int found = -1;
+                for (int j = 0; j < chainFast.Count; j++)
+                {
+                    var e = chainFast[j];
+                    if (e.Actor != null && !WalkActorActive(e.Actor)) continue;
+                    if (e.Owner > owner || (e.Owner == owner && (e.Place > place || e.Place == int.MaxValue))) { found = j; break; }
+                }
+                i = found - 1;
+                if (i < -1) break;
+            }
+            if (_lifted != null) { foreach (uint id in _lifted.Keys.ToList()) PutFootprint(id); _lifted = null; }
+            return;
+        }
         (int Owner, int Place) Key(SkirmishActor a) => (a.Record[3], PoolOrder(a));
         List<((int Owner, int Place) Key, SkirmishActor? Actor, byte[] Record)> Chain() => [.. Actors.Where(a => a.Dying || a.Collapsing || !a.Removed && (a.Structure || a.Scenery || a.Alive || StruckDown(a))).Select(a => (Key(a), (SkirmishActor?)a, a.Record))
             .Concat(_scripts.Where(s => !s.Value.Actor).Select(s => (((int)s.Key[3], s.Value.Place), (SkirmishActor?)null, s.Key))).OrderBy(e => e.Item1)];   // OrderBy is stable: those without a place keep the order of their creation
+        long tChain = P0();
         var chain = Chain(); var unplaced = new HashSet<byte[]>(ReferenceEqualityComparer.Instance); int count = Actors.Count; var last = Actors.LastOrDefault(); _chainChanged = false;
+        P1("pass.chain", tChain);
         for (int i = 0; i < chain.Count; i++)
         {
             var (key, actor, record) = chain[i];
@@ -1299,7 +1547,8 @@ public sealed partial class Skirmish : IDisposable
             if (_lifted != null) PutFootprint(actor?.Id ?? (uint)key.Place);
             if (actor != null) VisitObject(actor, dt); else VisitLoose(record);
             if (Actors.Count == count && ReferenceEquals(Actors.LastOrDefault(), last) && !_chainChanged) continue;
-            count = Actors.Count; last = Actors.LastOrDefault(); _chainChanged = false; chain = Chain();
+            count = Actors.Count; last = Actors.LastOrDefault(); _chainChanged = false;
+            long tRe = P0(); chain = Chain(); P1("pass.chain", tRe);
             i = chain.FindIndex(e => e.Key.CompareTo(key) > 0 || e.Key.Place == int.MaxValue && e.Key.Owner == key.Owner) - 1;
             if (i < -1) break;   // nothing left behind the current object
         }
@@ -1372,6 +1621,26 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateObject(SkirmishActor actor, double dt)
     {
         if (actor.Scenery && StepScenery(actor)) return;   // by the kind, before the rest: a jug is a structure too, and a broken one or a fallen dragon still runs its script
+        if (FastTick)   // G196: cached per-actor kind flags avoid repeated string/bitfield scans per unit per tick
+        {
+            ushort flags = EnsureActorFastCache(actor);
+            if ((flags & FlagWorkerPit) != 0) { StepWorkerPit(actor); return; }
+            if ((flags & FlagStructure) != 0) { StepBuilding(actor); return; }
+            if ((flags & FlagMageUnit) != 0) { StepMage(actor); _mageTurn = null; return; }
+            if (!actor.Alive)
+            {
+                if (StruckDown(actor) && !Rules.OldRetreat) BearFell(actor);
+                if (StruckDown(actor)) Bury(actor);
+                if (actor.Dying) StepDeath(actor);
+                return;
+            }
+            if ((flags & FlagBewitched) != 0) StepBewitched(actor);
+            else if ((flags & FlagInvincible) != 0) { StepInvincible(actor); if (!actor.Alive) return; }
+            UpdateUnitFast(actor, dt, flags);
+            if (!BirdBrain && (flags & FlagBird) != 0) StepAdapterBird(actor);
+            if (!actor.Alive) LeaderContinuation(actor);
+            return;
+        }
         if (IsWorkerPit(actor)) { StepWorkerPit(actor); return; }
         if (actor.Structure) { StepBuilding(actor); return; }
         if (IsMageUnit(actor)) { StepMage(actor); _mageTurn = null; return; }   // living or dead: the script is his own
@@ -1387,6 +1656,39 @@ public sealed partial class Skirmish : IDisposable
         UpdateUnit(actor, dt);   // a health that ends in his own turn (912E, 91FE, his own blast) waits for the next one as well: 90E9 goes on to the motion (9210)
         if (!BirdBrain && IsBird(actor)) StepAdapterBird(actor);
         if (!actor.Alive) LeaderContinuation(actor);   // the leader's 116E comes after FS:E1 of this very turn
+    }
+    private void UpdateUnitFast(SkirmishActor actor, double dt, ushort flags)   // G196
+    {
+        if (!actor.Alive || actor.Scenery) return;
+        actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
+        _returnTable = null;
+        if (!Rules.OldFirstTurn && (actor.Record[0x14] & 0x80) != 0) FirstTurn(actor);
+        if ((flags & FlagFauna0) != 0) ObjectVoice(actor, 0, 0x7ff);
+        bool led = actor.Worker && RecordLed(actor);
+        if (!Rules.OldAiMaps && led) EmptyCarrier(actor);
+        if (ProfileOn) { long t0 = P0(); TickVitals(actor); P1("u.vitals", t0); } else TickVitals(actor);   // G196
+        if ((flags & FlagChained) != 0)
+        {
+            if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;
+            if ((_globalTick & 3) == 0)
+            {
+                ushort frame = (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(actor.Record.AsSpan(1)) + 1);
+                if (frame >= 0x912) frame = 0x907;
+                BinaryPrimitives.WriteUInt16LittleEndian(actor.Record.AsSpan(1), frame);
+            }
+            return;
+        }
+        if (Rules.OldPlayerMaps ? (actor.Worker && RecordLed(actor)) : led) { if (actor.Alive) HelpWorker(actor); RecordWorkerStep(actor); return; }
+        bool brainLed = actor.Worker ? RecordLed(actor) : (flags & FlagBrainLed) != 0;
+        if (brainLed)
+        {
+            if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}");
+            OriginalBrainUpdate(actor, flags);
+            if ((actor.SkillLeft > 0 && RageTurn(actor)) || ((GiftChosen != 0 || GiftsInOrder) && GiftTurn(actor))) OriginalBrainUpdate(actor);
+            return;
+        }
+        actor.Record[0x2e]++;
+        MoveTick(actor);
     }
     /// <summary>The first instructions of the script of a unit (TEST [ESI+14], 80h; AND 7Fh; FS:1D): a new object loses the bit and opens the fog around it, before 90E9 (which may take its health in this very turn).</summary>
     private void FirstTurn(SkirmishActor actor)
@@ -1418,7 +1720,7 @@ public sealed partial class Skirmish : IDisposable
     private void Tail(byte[] record, uint id)
     {
         uint reference = BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0x1c));
-        bool stale = _staleTargets.Remove(id, out uint old) && old == reference;
+        bool stale = _staleTargets.Count > 0 && _staleTargets.Remove(id, out uint old) && old == reference;   // G196
         var engaged = reference == 0 || stale ? null : ActorOf(reference);   // the dead too: a target with the health 0 keeps the reference until his own turn makes it negative (4368)
         if (engaged is { Removed: true, Dying: false, Collapsing: false }) engaged = null;
         OriginalCombatRules.AfterUpdate(record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
@@ -1439,12 +1741,11 @@ public sealed partial class Skirmish : IDisposable
     private void WorldStep(int step)
     {
         _poolStep = step;
-        PoolStepping?.Invoke(); Fx.Update(); StepDust(); TickMageFlashes(); FinishStones();
+        Prof("world.fx", () => { PoolStepping?.Invoke(); Fx.Update(); StepDust(); TickMageFlashes(); FinishStones(); });   // G196
         Prof("population", () => PopulationStep(step));
-        if (!LeaderAway) { HealStep(); ItemStep(step); }   // 31C2, 31C7: only the mission loop 319F calls them; 11087 (an arrival, the time spent on other maps) has neither (docs/arrival-random.md)
-        CheckLeader(); if (!LeaderAway) MessageScan?.Invoke();   // 44C0 (its widget callbacks are the scene's), F5CE
+        Prof("world.items", () => { if (!LeaderAway) { HealStep(); ItemStep(step); } CheckLeader(); if (!LeaderAway) MessageScan?.Invoke(); });   // G196; 31C2, 31C7, 44C0, F5CE
         _aiSecondPass = step == 1; Prof("ai", TickAi);
-        WindStep();
+        Prof("world.wind", WindStep);   // G196
         _poolStep = 0; _aiSecondPass = false;
     }
     /// <summary>The port's test skirmish ends with «Победа» when the enemy settlement falls (not the original: docs/campaign-blockers.md B03); the game's campaign turns it off.</summary>
@@ -1520,14 +1821,28 @@ public sealed partial class Skirmish : IDisposable
     public bool MotionSwing { get; set; } = true;
     /// <summary>The number of updates of engaged units that went through the motion machine.</summary>
     public long SwingSteps { get; private set; }
+    [ImageSkip] private WalkCalls? _reusableWalkCalls, _reusableMotionCalls;   // G196
     internal WorkerImpact? SwingStep(SkirmishActor actor, SkirmishActor? target)
     {
         if (!MotionSwing) return target == null ? OriginalWorkerAnimation.Step(actor.Record, actor.Parameters) : OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
         EnsureMotion(); BindWalk(actor);   // the walk world too: TickWorker did not bind it, and the walk its automaton began was written into the record of the last unit that had walked
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; var calls = new WalkCalls(this, actor, target); _motionWorld.MoveStepOf = calls.Move; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
-        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
-        _motionWorld.Resolver = calls.Resolve;
-        _walkStep!.Cap = PaceOf(actor); _motion!.Step(actor.Record, actor.Parameters, actor.Id); _walkStep.Cap = 0; MotionSteps++; SwingSteps++;
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
+        if (FastTick)   // G196: bind _motionWorld delegates once and rebind actor/target in place
+        {
+            if (_reusableMotionCalls == null)
+            {
+                _reusableMotionCalls = new WalkCalls(this, actor, target);
+                _motionWorld.MoveStepOf = _reusableMotionCalls.Move; _motionWorld.Border = _reusableMotionCalls.Border; _motionWorld.Cross = _reusableMotionCalls.Cross; _motionWorld.Resolver = _reusableMotionCalls.Resolve;
+            }
+            else _reusableMotionCalls.Rebind(actor, target);
+        }
+        else
+        {
+            _reusableMotionCalls = null;
+            var calls = new WalkCalls(this, actor, target); _motionWorld.MoveStepOf = calls.Move; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross; _motionWorld.Resolver = calls.Resolve;
+        }
+        _walkStep!.Cap = actor.Together != 0 ? PaceOf(actor) : (byte)0; _motion!.Step(actor.Record, actor.Parameters, actor.Id); _walkStep.Cap = 0; MotionSteps++; SwingSteps++;   // G196
         return _motionWorld.Impact;
     }
     private void EnsureMotion()
@@ -1559,8 +1874,22 @@ public sealed partial class Skirmish : IDisposable
     {
         if (!MotionAutomaton) { _walkWorld!.GiveBackEarlyRoute(); return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0); }
         EnsureMotion();
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; var calls = new WalkCalls(this, actor, null); _motionWorld.MoveStepOf = calls.Move; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
-        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
+        if (FastTick)   // G196
+        {
+            if (_reusableMotionCalls == null)
+            {
+                _reusableMotionCalls = new WalkCalls(this, actor, null);
+                _motionWorld.MoveStepOf = _reusableMotionCalls.Move; _motionWorld.Border = _reusableMotionCalls.Border; _motionWorld.Cross = _reusableMotionCalls.Cross; _motionWorld.Resolver = _reusableMotionCalls.Resolve;
+            }
+            else _reusableMotionCalls.Rebind(actor, null);
+        }
+        else
+        {
+            _reusableMotionCalls = null;
+            var calls = new WalkCalls(this, actor, null); _motionWorld.MoveStepOf = calls.Move; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross;
+        }
         _walkStep!.Cap = PaceOf(actor); _motion!.Step(actor.Record, actor.Parameters, actor.Id); _walkStep.Cap = 0; MotionSteps++;
         return _motionWorld.LastWalkFlags;
     }
@@ -1581,7 +1910,24 @@ public sealed partial class Skirmish : IDisposable
         {
             _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = MakeFootstep, Fog = Rules.OldAiMaps ? null : RevealRecord }; _walkStep = new OriginalUnitWalk(_walkWorld);
         }
-        var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id; var calls = new WalkCalls(this, actor, null);
+        var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
+        if (FastTick)   // G196: bind _walkWorld delegates once and rebind actor in place; keep SkirmishRoute as RouteCount/Peek/Release target for WorldImage parity
+        {
+            world.RouteCount = actor.Route.LiveDelegate; world.RoutePeek = actor.Route.PeekDelegate; world.Release = actor.Route.ClearDelegate;
+            if (_reusableWalkCalls == null)
+            {
+                var callsFast = _reusableWalkCalls = new WalkCalls(this, actor, null);
+                world.RouteDequeue = callsFast.Dequeue;
+                world.Search = callsFast.Search;
+                world.Admission = callsFast.Admission; world.Contact = callsFast.Contact; world.Rebuild = callsFast.Rebuild; world.AtTerminator = callsFast.AtTerminator;
+                world.RouteWanted = callsFast.RouteWanted; world.Wrap = callsFast.Wrap; world.OriginalStep = callsFast.NextStep; world.Granted = callsFast.Granted;
+            }
+            else _reusableWalkCalls.Rebind(actor, null);
+            world.CanEnter = null;
+            return;
+        }
+        _reusableWalkCalls = null;
+        var calls = new WalkCalls(this, actor, null);
         world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = calls.Dequeue; world.Release = actor.Route.Clear;
         world.Search = calls.Search;
         world.Admission = calls.Admission; world.Contact = calls.Contact; world.Rebuild = calls.Rebuild; world.AtTerminator = calls.AtTerminator;
@@ -1594,12 +1940,13 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The services of the walk and of the motion machine for the unit of this step (<see cref="BindWalk"/>, <see cref="SwingStep"/>): named methods, so that the image of the world finds them after a rebuild (<see cref="WorldImage"/>).</summary>
     private sealed class WalkCalls(Skirmish battle, SkirmishActor actor, SkirmishActor? target)
     {
+        public void Rebind(SkirmishActor a, SkirmishActor? t) { actor = a; target = t; }   // G196: mutates primary-constructor fields without changing WorldImage field shape
         public byte Move(byte bl) => battle.MoveStepOf(actor, bl);
         public byte Border() => battle.BorderClass(actor);
         public bool Cross() => battle.CrossBorder(actor);
         public byte[]? Resolve(uint id) => target != null && id == target.Id ? target.Record : battle.RecordOf(id);
         public void Dequeue() => actor.Route.Dequeue();
-        public void Search(byte mode) => OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor));
+        public void Search(byte mode) { if (battle.FastTick) battle.FindEnemyFast(actor.Id, actor.Record, actor.Parameters, mode != 0, actor.Record[3], actor, out _); else OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3], actor)); }   // G196
         public byte Admission(Vector2I cell) => battle.StepAdmission(actor, cell);
         public void Contact(Vector2I cell) => battle.Trample(actor, cell);
         public byte Rebuild() => battle.RebuildRoute(actor);
@@ -1851,7 +2198,7 @@ public sealed partial class Skirmish : IDisposable
         private int Plane => battle.Occupancy.Width * battle.Occupancy.Height;
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
-            var actor = reference >= OldRecordIds ? battle.ActorOf(reference) : battle.Actors.FirstOrDefault(a => a.Id == reference);
+            var actor = reference >= OldRecordIds ? battle.ActorOf(reference) : (battle.FastTick ? battle.FindLiveActor(reference) : battle.Actors.FirstOrDefault(a => a.Id == reference));   // G196
             if (actor == null) return (new byte[0x40], new byte[171]);   // gone: reads as dead
             Touched.Add(actor); battle.Burnt(actor); return (actor.Record, actor.Parameters);
         }
@@ -1978,7 +2325,7 @@ public sealed partial class Skirmish : IDisposable
         EffectRequests.Add((impact.Army, impact.Code, impact.X, impact.Y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
         _blowTarget = target; Fx.Request(impact.Army, impact.Code, impact.Layer, impact.X, impact.Y, actor.Record, EffectParent(actor), 0, 0, 0); _blowTarget = null;
         if (target is { Alive: false, Removed: false }) Kill(target);
-        if (_blowVictim != 0 && Actors.FirstOrDefault(a => a.Id == _blowVictim) is { Alive: false, Removed: false } struck) Kill(struck);
+        if (_blowVictim != 0 && (FastTick ? FindLiveActor(_blowVictim) : Actors.FirstOrDefault(a => a.Id == _blowVictim)) is { Alive: false, Removed: false } struck) Kill(struck);   // G196
         _blowVictim = 0;
     }
     /// <summary>The debris of a collapsing building falls on the units standing in its footprint and one cell around it: each takes a hit of
@@ -2109,8 +2456,11 @@ public sealed partial class Skirmish : IDisposable
         // 8E0E: a unit with +19 of 2 and less draws a new random cell in every update, and 939A of the same update reads that cell from +22/+23. The mirror follows it before the walk (docs/siege.md).
         if (!Rules.OldSiege)
         {
-            var point = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
-            if ((actor.Record[0x2d] >> 4) == 2 && actor.Goal != point && (!actor.Worker || RecordLed(actor) || !Rules.OldPlayerMaps && !actor.Alive)) { actor.Goal = point; if (FlowHelps(actor)) actor.Route.Clear(); actor.ReplanTimer = 0; }
+            if ((actor.Record[0x2d] >> 4) == 2)   // G196: avoid Vector2I alloc/compare when no walk request
+            {
+                var point = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
+                if (actor.Goal != point && (!actor.Worker || RecordLed(actor) || !Rules.OldPlayerMaps && !actor.Alive)) { actor.Goal = point; if (FlowHelps(actor)) actor.Route.Clear(); actor.ReplanTimer = 0; }
+            }
         }
         else if (!actor.Worker && (actor.Record[0x2d] >> 4) == 2 && (before >> 4) != 2)
         { actor.Target = 0; actor.Goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]); if (FlowHelps(actor)) actor.Route.Clear(); actor.ReplanTimer = 0; }
@@ -2130,16 +2480,204 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>World inputs of D895 for one searching settlement: war mask and relations from the diplomacy state.</summary>
     internal IEnemySearchWorld SearchWorldForTest(byte owner) => new SearchWorld(this, owner);
+    // G196: zero-allocation, O(1)-dedup equivalent of OriginalTargetRules.FindEnemy (exact byte-for-byte parity)
+    [ImageSkip] private List<uint>? _fastSearchList;
+    [ImageSkip] private uint[]? _fastSeenKey;
+    [ImageSkip] private int[]? _fastSeenStamp;
+    [ImageSkip] private int _fastSeenRun;
+
+    internal EnemySearch FindEnemyFast(uint self, byte[] unit, byte[] template, bool moving, byte owner, SkirmishActor? seeker, out List<uint> collected, bool all = false, bool gate = false)
+    {
+        byte radius = template[0x72];
+        if (!moving)
+        {
+            radius = template[0x47];
+            if ((BinaryPrimitives.ReadUInt32LittleEndian(template.AsSpan(0x40)) & 8) == 0 && unit[0x16] >= 0x28) radius++;
+        }
+        int mapW = Map.Width, mapH = Map.Height;
+        byte twice = unchecked((byte)(radius * 2));
+        var (left, top, right, bottom) = OriginalTargetRules.Clip(
+            (byte)(BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(4)) >> 5),
+            (byte)(BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(8)) >> 5),
+            unchecked((byte)(template[3] + twice)),
+            unchecked((byte)(template[4] + twice)),
+            (byte)mapW, (byte)mapH);
+
+        int width = unchecked((byte)(right - left + 1));
+        int height = unchecked((byte)(bottom - top + 1));
+        if (width == 0) width = 256;
+        if (height == 0) height = 256;
+
+        var list = _fastSearchList ??= new List<uint>(64);
+        list.Clear();
+        var seenKey = _fastSeenKey ??= new uint[1024];
+        var seenStamp = _fastSeenStamp ??= new int[1024];
+        int run = ++_fastSeenRun;
+        if (run == int.MaxValue - 1) { Array.Clear(seenStamp); run = _fastSeenRun = 1; }
+
+        var occ = Occupancy.Cells;
+        int plane1 = Occupancy.Width * Occupancy.Height;
+        int plane2 = plane1 + plane1;
+        int count = 0;
+
+        for (int row = 0; row < height; row++)
+        {
+            int rowBase = (top + row) * mapW + left;
+            for (int col = 0; col < width; col++)
+            {
+                int cell = rowBase + col;
+                uint r0 = occ[cell];
+                if (r0 != 0 && count < 504)
+                {
+                    int slot = (int)((r0 * 0x9E3779B1u) >> 22);
+                    while (true)
+                    {
+                        if (seenStamp[slot] != run) { seenStamp[slot] = run; seenKey[slot] = r0; list.Add(r0); count++; break; }
+                        if (seenKey[slot] == r0) break;
+                        slot = (slot + 1) & 1023;
+                    }
+                }
+                uint r1 = occ[plane1 + cell];
+                if (r1 != 0 && count < 504)
+                {
+                    int slot = (int)((r1 * 0x9E3779B1u) >> 22);
+                    while (true)
+                    {
+                        if (seenStamp[slot] != run) { seenStamp[slot] = run; seenKey[slot] = r1; list.Add(r1); count++; break; }
+                        if (seenKey[slot] == r1) break;
+                        slot = (slot + 1) & 1023;
+                    }
+                }
+                uint r2 = occ[plane2 + cell];
+                if (r2 != 0 && count < 504)
+                {
+                    int slot = (int)((r2 * 0x9E3779B1u) >> 22);
+                    while (true)
+                    {
+                        if (seenStamp[slot] != run) { seenStamp[slot] = run; seenKey[slot] = r2; list.Add(r2); count++; break; }
+                        if (seenKey[slot] == r2) break;
+                        slot = (slot + 1) & 1023;
+                    }
+                }
+            }
+        }
+
+        collected = list;
+        if (count == 1) return new(0, 0, 0, false);
+
+        for (; _actorsIndexed < Actors.Count; _actorsIndexed++) _actorIndex.TryAdd(Actors[_actorsIndexed].Id, Actors[_actorsIndexed]);
+        var actorIndex = _actorIndex;
+        bool hasBribes = _bribes != null;
+        bool oldSiege = Rules.OldSiege;
+        bool round = RoundShots && !gate;
+        byte unitOwner = unit[3];
+        byte visibility = unitOwner < 8 ? (byte)(1 << unitOwner) : (byte)0;
+        uint hostile = owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0;
+        uint unitX = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(4));
+        uint unitY = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(8));
+        byte t74 = template[0x74];
+        byte t71 = template[0x71];
+        bool shootsRound = round && moving && RoundReach.Shoots(template);
+
+        uint best = 0, bestDistance = uint.MaxValue, enemies = 0, others = 0;
+        for (int i = 0; i < count; i++)
+        {
+            uint reference = list[i];
+            if (reference == self) continue;
+            byte[] record;
+            byte[] targetTemplate;
+            if (actorIndex.TryGetValue(reference, out var foundActor) && foundActor.Alive)
+            {
+                if (all || !hasBribes || !Overlooked(owner, seeker, foundActor))
+                {
+                    record = foundActor.Record;
+                    targetTemplate = foundActor.Parameters;
+                }
+                else
+                {
+                    record = SearchWorld.EmptySearchRecord;
+                    targetTemplate = SearchWorld.EmptySearchTemplate;
+                }
+            }
+            else if (!oldSiege && reference >= OldRecordIds && _oldRecords.TryGetValue((int)(reference - OldRecordIds), out var leftRec))
+            {
+                record = leftRec.Record;
+                targetTemplate = leftRec.Parameters;
+            }
+            else if (!oldSiege && foundActor != null)
+            {
+                record = foundActor.Record;
+                targetTemplate = foundActor.Parameters;
+            }
+            else if (_sourceMovementObjects.TryGetValue(reference, out var srcObj))
+            {
+                record = srcObj.Record;
+                targetTemplate = srcObj.Template;
+            }
+            else
+            {
+                record = SearchWorld.EmptySearchRecord;
+                targetTemplate = SearchWorld.EmptySearchTemplate;
+            }
+
+            byte recOwner = record[3];
+            if (recOwner == unitOwner) { others++; continue; }
+            if ((record[0x20] & visibility) == 0) continue;
+            if ((sbyte)record[0x19] <= (sbyte)targetTemplate[0x46]) continue;
+            uint flags = BinaryPrimitives.ReadUInt32LittleEndian(targetTemplate.AsSpan(0x40));
+            uint bit = 1u << (recOwner & 31);
+            bool hasContact = owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0;
+            if (!hasContact && (flags & 0x20) == 0)
+            {
+                byte cx = (byte)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)) >> 5);
+                byte cy = (byte)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(8)) >> 5);
+                if (owner < Diplomacy.Count && recOwner < Diplomacy.Count)
+                {
+                    Diplomacy.Time = WorldTime;
+                    bool sent = _diplomacyRules.Send(Diplomacy, 3, owner, owner, recOwner, ((uint)recOwner << 16) | ((uint)cy << 8) | cx);
+                    if (sent && (owner == Rules.PlayerSlot || recOwner == Rules.PlayerSlot)) Log("Обнаружен неизвестный народ!");
+                }
+                continue;
+            }
+            if ((flags & 0x400000) == 0 && (hostile & bit) == 0) { others++; continue; }
+            if ((flags & 0x8020) != 0) continue;
+            if (shootsRound && RoundReach.Cells(RoundReach.Gap(unit, record, template, targetTemplate)) > radius) continue;
+            enemies++;
+            if (((t74 >> (record[0x0d] & 3)) & 1) == 0) continue;
+            if (t71 <= targetTemplate[0x44]) continue;
+            uint rx = BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4));
+            uint ry = BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(8));
+            uint dx = unitX - rx;
+            uint dy = unitY - ry;
+            if ((dx & 0x80000000) != 0) dx = unchecked(0u - dx);
+            if ((dy & 0x80000000) != 0) dy = unchecked(0u - dy);
+            uint distance = dx > dy ? dx : dy;
+            if ((record[0x0d] & 2) == 0 && distance >= 0x30)
+            {
+                int idx = (int)(ry >> 5) * mapW + (int)(rx >> 5);
+                byte kind = (byte)(_properties[(int)(Map.Cells[idx] & 0xffff) * 8] & 7);
+                if (kind == 1 && !Scouted(new Vector2I(idx % mapW, idx / mapW), owner)) continue;
+            }
+            if (distance > bestDistance) continue;
+            if (distance == bestDistance && BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0x1c)) != self) continue;
+            best = reference; bestDistance = distance;
+        }
+        return new(best, enemies, others, true);
+    }
+
     private sealed class SearchWorld(Skirmish battle, byte owner, SkirmishActor? seeker = null, bool all = false, bool gate = false) : IEnemySearchWorld
     {
         public bool Round => battle.RoundShots && !gate;
         public byte MapWidth => (byte)battle.Map.Width;
         public byte MapHeight => (byte)battle.Map.Height;
         public uint Occupant(int plane, int cell) => battle.Occupancy.Cells[plane * battle.Occupancy.Width * battle.Occupancy.Height + cell];
+        internal static readonly byte[] EmptySearchRecord = MakeEmptySearchRecord();   // G196
+        internal static readonly byte[] EmptySearchTemplate = new byte[171];   // G196
+        private static byte[] MakeEmptySearchRecord() { var r = new byte[54]; r[0x19] = 0x80; return r; }
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
             // OBE[20] is the record's own visibility mask: creation (A855/8815) and every scenario object use FFh; hidden traps (DC91) differ.
-            if (battle.Find(reference) is { } actor) { if (all || !battle.Overlooked(owner, seeker, actor)) return (actor.Record, actor.Parameters); var nobody = new byte[54]; nobody[0x19] = 0x80; return (nobody, new byte[171]); }
+            if (battle.Find(reference) is { } actor) { if (all || !battle.Overlooked(owner, seeker, actor)) return (actor.Record, actor.Parameters); return (EmptySearchRecord, EmptySearchTemplate); }
             if (!battle.Rules.OldSiege)
             {
                 // The reference is an address of the pool: a dead object reads there with the health it died with, and the old record of one that was handed over with 0 (ForgetInRequests), not as the scenario made it.
@@ -2147,7 +2685,7 @@ public sealed partial class Skirmish : IDisposable
                 if (battle.ActorOf(reference) is { } dead) return (dead.Record, dead.Parameters);
             }
             if (battle._sourceMovementObjects.TryGetValue(reference, out var source)) return (source.Record, source.Template);
-            var none = new byte[54]; none[0x19] = 0x80; return (none, new byte[171]);
+            return (EmptySearchRecord, EmptySearchTemplate);
         }
         public uint HostileMask => owner < battle.Diplomacy.Count ? battle.Diplomacy.Hostile[owner] : 0;
         public bool Contact(byte their) => owner < battle.Diplomacy.Count && their < 16 && battle.Diplomacy.Relations[owner, their] != 0;
@@ -2171,8 +2709,9 @@ public sealed partial class Skirmish : IDisposable
     private sealed class VitalsWorld(Skirmish battle) : IVitalsWorld
     {
         public SkirmishActor? Current;
+        private int _plane => battle.Occupancy.Width * battle.Occupancy.Height;   // G196 (no field: the images before it have none)
         public void Sound(uint reference) { if (Current != null) battle.ObjectSound(Current, reference); }   // the wound sound DAT[A3]
-        public uint Occupant(int plane, int cell) => battle.Occupancy.Cells[plane * battle.Occupancy.Width * battle.Occupancy.Height + cell];
+        public uint Occupant(int plane, int cell) => battle.Occupancy.Cells[plane * _plane + cell];   // G196
     }
     public void Dispose() { _guidance.Dispose(); foreach (var g in _guidanceGrids.Values) g.Grid.Dispose(); }
 }

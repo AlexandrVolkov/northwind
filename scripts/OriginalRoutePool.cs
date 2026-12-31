@@ -5,8 +5,14 @@ namespace Northwind;
 public sealed class OriginalRoutePool
 {
     public const int OwnerBytes = 8192, BlockBytes = 64, BlocksPerOwner = 128;
+    /// <summary>NOT the original (G193, docs/remake.md): number of 64-byte route blocks added each time the shared extension area fills up (512 blocks = 32 KiB per growth step).</summary>
+    public const int RouteGrowBlocks = 512;
     public const uint NoRoute = uint.MaxValue;
-    private readonly byte[] _bytes;
+    private byte[] _bytes;
+    /// <summary>NOT the original (G193): when true, any owner whose 128 blocks are full allocates from a dynamically growing shared extension area past the initial owner areas. False in the port and pre-G193 images.</summary>
+    [ImageDefault] private bool _grow;
+    [ImageDefault] private int _extraStart, _extraHint;
+    public bool Grow { get => _grow; set => _grow = value; }
     public ReadOnlySpan<byte> Bytes => _bytes;
     /// <summary>The pool itself for the ported route step 7FA7, which only reads it (the cursor of the record moves, not the bytes).</summary>
     public byte[] Storage => _bytes;
@@ -32,19 +38,22 @@ public sealed class OriginalRoutePool
         int terminal = -1;
         for (int i = 0; i < directions.Length; i++) if ((directions[i] & 8) != 0) { terminal = i; break; }
         if (terminal < 0) throw new ArgumentException("Route needs a terminator");
-        if (Fill(record, directions, start)) return true;
-        // NOT the original: the survival of the remake (docs/remake.md) has more men of one owner than its 128 blocks; they borrow the areas of the owners nobody plays.
-        if (SpillOwner >= 0 && record[3] == SpillOwner) for (int owner = SpillFrom; owner * OwnerBytes < _bytes.Length; owner++) if (Fill(record, directions, owner * OwnerBytes)) return true;
-        return false;
+        if (Fill(record, directions, start, start + OwnerBytes, out _)) return true;
+        // NOT the original (G193, docs/remake.md): in the remake any owner may exceed its 128 route blocks using a dynamically growing extension area past the initial 32 owner slots.
+        if (!_grow) return false;
+        if (_extraStart == 0) { _extraStart = _bytes.Length; _extraHint = _extraStart; }
+        int scan = Math.Max(_extraStart, _extraHint);
+        if (scan < _bytes.Length && Fill(record, directions, scan, _bytes.Length, out int placed)) { _extraHint = placed + BlockBytes; return true; }
+        int fresh = _bytes.Length;
+        Array.Resize(ref _bytes, fresh + RouteGrowBlocks * BlockBytes);
+        for (int i = fresh; i < _bytes.Length; i += BlockBytes) _bytes[i] = 255;
+        Fill(record, directions, fresh, _bytes.Length, out int at);
+        _extraHint = at + BlockBytes;
+        return true;
     }
-    /// <summary>The owner whose routes may also take the areas of the owners <see cref="SpillFrom"/> and later; -1 in the port.</summary>
-    public int SpillOwner { get => _spill - 1; set => _spill = value + 1; }
-    public int SpillFrom { get => _spillFrom == 0 ? 24 : _spillFrom; set => _spillFrom = value; }
-    /// <summary>No image holds them: the survival sets them again at its next step (0 is off).</summary>
-    [ImageSkip] private int _spill, _spillFrom;
-    private bool Fill(Span<byte> record, ReadOnlySpan<byte> directions, int start)
+    private bool Fill(Span<byte> record, ReadOnlySpan<byte> directions, int start, int limit, out int block)
     {
-        for (int block = start; block < start + OwnerBytes; block += BlockBytes)
+        for (block = start; block < limit; block += BlockBytes)
         {
             if (_bytes[block] != 255) continue;
             SetCursor(record, (uint)(block * 2));
@@ -79,7 +88,9 @@ public sealed class OriginalRoutePool
         uint cursor = Cursor(record);
         if (cursor == NoRoute) return;
         if (cursor / 2 >= _bytes.Length) throw new InvalidOperationException("Invalid route cursor");
-        _bytes[(cursor / 2) & ~63u] = 255;
+        int block = (int)((cursor / 2) & ~63u);
+        _bytes[block] = 255;
+        if (_extraStart > 0 && block >= _extraStart && block < _extraHint) _extraHint = block;   // G193
         SetCursor(record, NoRoute);
     }
 }

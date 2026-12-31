@@ -54,8 +54,13 @@ public partial class TestRunner : Node
                 case "remake-wilds": RemakeWildsChecks(); break;
                 case "remake-nine": RemakeNineChecks(); break;
                 case "remake-survival": RemakeSurvivalChecks(); break;
+                case "remake-aitables": RemakeAiTablesChecks(); break;   // G197
                 case "remake-march": await RemakeMarchWarnChecks(); break;   // G190
                 case "remake-workers": await RemakeWorkersChecks(); break;   // G191
+                case "remake-pools": RemakePoolsChecks(); break;   // G193
+                case "remake-routes": RemakeRoutesChecks(); break;   // G194
+                case "remake-frame": await RemakeFrameChecks(); break;   // G195
+                case "remake-tick": RemakeTickChecks(); break;   // G196
                 case "remake-horde": await RemakeHordeChecks(); break; // C166
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;

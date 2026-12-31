@@ -227,7 +227,7 @@ public sealed partial class Skirmish
     {
         if (owner >= SkirmishObjectPool.Owners) yield break;
         SyncObjectPool();
-        int at = (int)ObjectPool.Hint(owner), end = owner * SkirmishObjectPool.Span + (int)ObjectPool.Length(owner);
+        int at = (int)ObjectPool.Hint(owner), end = (int)ObjectPool.End(owner);   // G193
         while (at != end)
         {
             if (RecordAt(at) is { } record) yield return record;
@@ -242,7 +242,7 @@ public sealed partial class Skirmish
         public override byte[] PartOf(byte owner)
         {
             var part = new byte[0x20];
-            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(9), (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner));
+            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(9), pool.End(owner));   // G193
             BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(0xe), pool.Hint(owner));
             return part;
         }

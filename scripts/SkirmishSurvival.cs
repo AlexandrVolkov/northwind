@@ -21,9 +21,7 @@ public sealed partial class Skirmish
     [ImageDefault] private long _raiderLook;
     /// <summary>The survival is on (the order «Survival» of the journal, given once at the start of a new game).</summary>
     [field: ImageDefault] public bool Survival { get; private set; }
-    public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; LendRoutes(); }
-    /// <summary>One owner has 128 blocks of routes in the pool of the original: more of his men than that cannot walk at once. The men of the waves borrow the blocks of the owners past the participants.</summary>
-    private void LendRoutes() { _routes.SpillOwner = Survival ? RaiderSlot : -1; _routes.SpillFrom = SkirmishObjectPool.Owners; }
+    public void TakeSurvival() { if (Survival) return; LogOrder("Survival", null); Survival = true; TakeBigPools(); TakeLongRoutes(); }   // G193, G194
     /// <summary>The neighbours are off in the survival (the user, 30.12: «Выключить соседей»): no turn of their AI, no camps of the horde, so no war, no march and no demand of theirs.
     /// Their men and buildings stay where they are; the waves are led by <see cref="LeadRaiders"/>.</summary>
     private bool NeighbourAsleep(int slot) => Survival && slot != Rules.PlayerSlot && !IsFaunaSlot(slot);
@@ -40,10 +38,19 @@ public sealed partial class Skirmish
 
     private void StepSurvival()
     {
-        if (Survival && _routes.SpillOwner != RaiderSlot) LendRoutes();
         if (!Survival || Outcome != "" || !HasPlayer || RaiderSlot < 0 || RaiderSlot >= Diplomacy.Count) return;
         if (_nextWave == 0) _nextWave = SurvivalFirstWave;
-        if (_wave > 0 && !NoDefeat && !Rules.TestMode && !Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок")) { Outcome = $"Поражение — замок пал. Отбито волн: {WavesHeld}"; return; }
+        if (_wave > 0 && !NoDefeat && !Rules.TestMode)
+        {
+            bool hasCastle = false;
+            if (FastTick)   // G196: check only structures instead of scanning thousands of units
+            {
+                var structs = StaticStructures();
+                for (int i = 0; i < structs.Count; i++) { var a = structs[i]; if (a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок") { hasCastle = true; break; } }
+            }
+            else hasCastle = Actors.Any(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок");
+            if (!hasCastle) { Outcome = $"Поражение — замок пал. Отбито волн: {WavesHeld}"; return; }
+        }
         if (Elapsed >= _nextWave) { _wave++; _nextWave = Elapsed + WaveGap; SendWave(_wave); }
         if (UpdatesRun / RaiderLookUpdates > _raiderLook) { _raiderLook = UpdatesRun / RaiderLookUpdates; LeadRaiders(); }
     }
@@ -76,13 +83,14 @@ public sealed partial class Skirmish
             for (int dy = -ring; dy <= ring && free.Count < room; dy++)
                 for (int dx = -ring; dx <= ring && free.Count < room; dx++)
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == ring && gate + new Vector2I(dx, dy) is var c && Inside(c) && ((c.X + c.Y) & 1) == ((gate.X + gate.Y) & 1) && CanStand(probe, c) && Empty(c)) free.Add(c);
-        var taken = new bool[free.Count]; int placed = 0;
+        var taken = new bool[free.Count]; int placed = 0; var reach = LongRoutes ? new Dictionary<int, bool[]>() : null;   // G194
         for (int k = 0; placed < size && k < 2 * size; k++)
         {
             int template = kinds[(int)(Mix(wave, k) % (uint)kinds.Length)]; if (free.Count == 0) break;
             var man = NewEconomyActor(template, free[0], false, true, TeamOfSlot(slot), HordeFile, slot); if (man.PoolRecord < 0) break;   // the 64 KB of objects of the owner are full
-            // Each kind on its own ground: a horseman may not stand in a forest, where the leader can.
-            int at = Enumerable.Range(0, free.Count).FirstOrDefault(n => !taken[n] && CanStand(man, free[n]), -1);
+            // Each kind on its own ground: a horseman may not stand in a forest or an isolated clearing cut off from the castle (G194).
+            bool[]? ok = null; if (reach != null && !reach.TryGetValue(template, out ok)) reach[template] = ok = StaticReachable(man, PlayerCastle.Cell);
+            int at = Enumerable.Range(0, free.Count).FirstOrDefault(n => !taken[n] && (ok == null || ok[free[n].Y * Map.Width + free[n].X]) && CanStand(man, free[n]), -1);
             if (at < 0) { DetachFromPool(man); continue; }
             taken[at] = true; placed++; var cell = free[at]; uint x = (uint)(cell.X * 32 + 16), y = (uint)(cell.Y * 32 + 16);
             BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(8), y); man.Source.RawX = x; man.Source.RawY = y;
@@ -101,6 +109,94 @@ public sealed partial class Skirmish
     private void LeadRaiders()
     {
         if (_raiders == null) return; _raiders.RemoveAll(id => Find(id) is not { Alive: true });
+        if (FastTick)   // G196: zero-LINQ home lookup, per-(aim,template,layer,owner) 81-cell standability cache, and stackalloc top-K selection
+        {
+            var homesFast = new List<SkirmishActor>();
+            var structs = StaticStructures();
+            for (int i = 0; i < structs.Count; i++)
+            {
+                var a = structs[i];
+                if (a.Alive && a.Structure && !a.Removed && a.Team == 0 && a.ConstructionRemaining <= 0) homesFast.Add(a);
+            }
+            if (homesFast.Count == 0) return;
+            var homeCastle = PlayerCastle is { Alive: true } c && c.Team == 0 ? c : null;
+            bool canCache = _burning == null && _bribes == null;
+            Dictionary<(Vector2I Aim, string File, int Template, byte Tuned, int Layer, byte Owner), List<Vector2I>>? cellCache = null;
+            List<Vector2I>? scratch = null;
+            Span<(uint Key, Vector2I Cell)> top = stackalloc (uint, Vector2I)[5];
+            int kf = 0;
+            for (int ri = 0; ri < _raiders.Count; ri++)
+            {
+                uint id = _raiders[ri];
+                if (Find(id) is not { } man || (man.Record[0x14] & 0xf8) != 0 || !BrainLed(man)) continue;
+                SkirmishActor aim;
+                if (homeCastle != null) aim = homeCastle;
+                else
+                {
+                    aim = homesFast[0];
+                    int bestD = Apart(aim.Cell, man.Cell);
+                    for (int h = 1; h < homesFast.Count; h++)
+                    {
+                        var cand = homesFast[h];
+                        int d = Apart(cand.Cell, man.Cell);
+                        if (d < bestD || (d == bestD && cand.Id < aim.Id)) { aim = cand; bestD = d; }
+                    }
+                }
+                int distToAim = Apart(man.Cell, aim.Cell);
+                if (distToAim <= RaidReach)
+                {
+                    man.Goal = null; man.ResumeGoal = null; man.ReplanTimer = 0;
+                    BinaryPrimitives.WriteUInt32LittleEndian(man.Record.AsSpan(0x1c), aim.Id); WriteOrder(man, 0x50);
+                    continue;
+                }
+                int want = 1 + (kf++ % 5);
+                List<Vector2I> valid;
+                int footMax = Math.Max(man.Parameters[3], man.Parameters[4]);
+                if (canCache && distToAim > RaidReach + footMax)
+                {
+                    cellCache ??= [];
+                    var key = (aim.Cell, man.Source.TemplateFile, man.Source.TemplateIndex, man.Tuned, man.Record[0x0d] & 3, man.Record[3]);
+                    if (!cellCache.TryGetValue(key, out valid!))
+                    {
+                        valid = new List<Vector2I>(81);
+                        for (int n = 0; n < 81; n++)
+                        {
+                            var cand = new Vector2I(aim.Cell.X + 2 * (n % 9 - 4), aim.Cell.Y + 2 * (n / 9 - 4));
+                            if (Inside(cand) && CanStand(man, cand)) valid.Add(cand);
+                        }
+                        cellCache[key] = valid;
+                    }
+                }
+                else
+                {
+                    scratch ??= new List<Vector2I>(81);
+                    scratch.Clear();
+                    for (int n = 0; n < 81; n++)
+                    {
+                        var cand = new Vector2I(aim.Cell.X + 2 * (n % 9 - 4), aim.Cell.Y + 2 * (n / 9 - 4));
+                        if (Inside(cand) && CanStand(man, cand)) scratch.Add(cand);
+                    }
+                    valid = scratch;
+                }
+                if (valid.Count == 0) continue;
+                int topCount = 0;
+                for (int j = 0; j < valid.Count; j++)
+                {
+                    var cand = valid[j];
+                    uint mkey = Mix((int)id, cand.X * 256 + cand.Y);
+                    if (topCount < want || mkey < top[topCount - 1].Key)
+                    {
+                        int pos = topCount < want ? topCount++ : topCount - 1;
+                        while (pos > 0 && mkey < top[pos - 1].Key) { top[pos] = top[pos - 1]; pos--; }
+                        top[pos] = (mkey, cand);
+                    }
+                }
+                var near = top[topCount - 1].Cell;
+                man.Target = 0; man.Goal = near; man.ResumeGoal = null; man.ReplanTimer = 0;
+                man.Record[0x22] = (byte)near.X; man.Record[0x23] = (byte)near.Y; WriteOrder(man, 0x48);
+            }
+            return;
+        }
         var homes = Actors.Where(a => a.Alive && a.Structure && !a.Removed && a.Team == 0 && a.ConstructionRemaining <= 0).ToList(); if (homes.Count == 0) return;
         int k = 0;
         foreach (uint id in _raiders)

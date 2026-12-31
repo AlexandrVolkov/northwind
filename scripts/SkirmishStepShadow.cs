@@ -19,23 +19,50 @@ public sealed partial class Skirmish
 
     /// <summary>7FA7 itself drives the step of a skirmish unit: the ported function runs on the live record and the live route pool; 7C63 answers with <see cref="StepAdmission"/>, BB26 finds the record in front (the contact blow of 809D is done by the ported code), 8120 releases the route, 43B7
     /// writes the unit into the next cell; the pairs of 43B0 around 7C63 and 73F5 (the unit takes itself off the map and puts itself back) are the reference that the probe ignores. Not driven: the rebuild (FFh; 73F5, 802C).</summary>
+    [ImageSkip] private StepShadowWorld? _reusableShadowWorld;   // G196
+    [ImageSkip] private ActionRegs? _reusableShadowRegs;   // G196
     private (byte Heading, byte Code) OriginalRouteStep(SkirmishActor actor, Vector2I _)
     {
-        OriginalStepTotal++; var world = new StepShadowWorld(this, actor, _routes.Storage) { Live = true };
-        ActionRegs g = new();
-        for (int pass = 0; pass < 8; pass++)
+        OriginalStepTotal++;
+        StepShadowWorld world;
+        ActionRegs g;
+        bool reused = false;
+        if (FastTick)   // G196: reuse StepShadowWorld and ActionRegs across route steps
         {
-            g = new ActionRegs { Esi = actor.Id }; world.Rebuilt = false;   // 810B: the reference 43B7 writes is ESI minus the pool
-            OriginalUnitActions.F7FA7(world, g, actor.Record);
-            if (world.Unsupported) throw new InvalidOperationException($"7FA7 left the driven part (call {world.UnsupportedCall:X})");
-            if (!world.Rebuilt) break;   // 802C stored a new route: the original continues at the start of 7FA7
+            world = _reusableShadowWorld ?? new StepShadowWorld(this, actor, _routes.Storage) { Live = true };
+            _reusableShadowWorld = null;
+            world.ResetLive(actor, _routes.Storage);
+            g = _reusableShadowRegs ?? new ActionRegs();
+            _reusableShadowRegs = null;
+            reused = true;
         }
-        switch (g.Ah)
+        else
         {
-            case 0x20: { var d = StepDirections[g.Al & 7]; var next = actor.Cell + d; actor.Route.Advance(next); _walkWorld!.Granted?.Invoke(next); return (g.Al, 3); }
-            case 2: return (g.Al, 2);
-            case 0: return (0, 0);
-            default: return (0, 1);
+            world = new StepShadowWorld(this, actor, _routes.Storage) { Live = true };
+            g = new();
+        }
+        try
+        {
+            for (int pass = 0; pass < 8; pass++)
+            {
+                if (reused) { g.Eax = 0; g.Ebx = 0; g.Ecx = 0; g.Edx = 0; g.Edi = 0; g.Esi = actor.Id; g.Ebp = 0; g.Zf = false; g.Cf = false; g.Sf = false; g.Of = false; }
+                else g = new ActionRegs { Esi = actor.Id };
+                world.Rebuilt = false;   // 810B: the reference 43B7 writes is ESI minus the pool
+                OriginalUnitActions.F7FA7(world, g, actor.Record);
+                if (world.Unsupported) throw new InvalidOperationException($"7FA7 left the driven part (call {world.UnsupportedCall:X})");
+                if (!world.Rebuilt) break;   // 802C stored a new route: the original continues at the start of 7FA7
+            }
+            switch (g.Ah)
+            {
+                case 0x20: { var d = StepDirections[g.Al & 7]; var next = actor.Cell + d; actor.Route.Advance(next); _walkWorld!.Granted?.Invoke(next); return (g.Al, 3); }
+                case 2: return (g.Al, 2);
+                case 0: return (0, 0);
+                default: return (0, 1);
+            }
+        }
+        finally
+        {
+            if (reused) { _reusableShadowWorld = world; _reusableShadowRegs = g; }
         }
     }
 
@@ -71,7 +98,11 @@ public sealed partial class Skirmish
     private sealed class StepShadowWorld(Skirmish battle, SkirmishActor actor, byte[] route) : IUnitActionWorld
     {
         public bool Live, Rebuilt, Ending; public uint UnsupportedCall; private List<Vector2I>? _path; private uint _g2730 = 0xffffffff; public bool Unsupported; public byte LastCode = 0xee; public Vector2I LastCell;
-        public byte[] Route => route;
+        public void ResetLive(SkirmishActor a, byte[] r)   // G196
+        {
+            actor = a; route = r; Live = true; Rebuilt = false; Ending = false; UnsupportedCall = 0; _path = null; _g2730 = 0xffffffff; Unsupported = false; LastCode = 0xee; LastCell = default;
+        }
+        public byte[] Route => Live ? battle._routes.Storage : route;   // G193
         public uint PoolBase => 0;
         public byte G525 => actor.Goal is { } g ? (byte)g.X : (byte)0xff; public byte G526 => actor.Goal is { } g ? (byte)g.Y : (byte)0xff;
         public byte G1C61 { get { if (Live) return (byte)battle._rebuildBudget; Unsupported = true; return 0; }   // only the rebuild reads it: the route ended short of the goal (a new order), not shadowed
@@ -102,7 +133,7 @@ public sealed partial class Skirmish
                     }
                     break;
                 case 0x802c when Live:   // the route storage; 7FA7 starts again
-                    if (_path != null && actor.Route.Set(_path)) { Rebuilt = true; RouteEndRebuilds++; }   // a failed storage leaves AH = 1: the walk ends blocked
+                    if (_path != null && actor.Route.Set(_path, battle.LongRoutes)) { Rebuilt = true; RouteEndRebuilds++; }   // a failed storage leaves AH = 1: the walk ends blocked; G194
                     break;
                 default: Unsupported = true; UnsupportedCall = address; g.Zf = true; break;
             }
