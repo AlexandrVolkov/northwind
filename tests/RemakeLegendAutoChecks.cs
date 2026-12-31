@@ -42,7 +42,7 @@ public partial class TestRunner
             string occupied = System.IO.Path.Combine(root, "occupied-1101.sav"); MapAssets.Current = 1;
             using (var source = SkirmishMain.RestoreSkirmish(SkirmishSave.Unpack(bytes)))
             {
-                var other = source.SpawnForTest(18, new(16, 64), 15);
+                var other = source.SpawnForTest(18, new(5, 64), 15);
                 Check(!source.Legends && other.Record[3] == Skirmish.LegendOwner, "The occupied control is a real old image with a controlled extra resident");
                 SkirmishSave.Write(occupied, SkirmishSave.Capture(source, "C167 occupied", 1, image: true), source);
             }

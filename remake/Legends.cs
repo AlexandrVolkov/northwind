@@ -6,7 +6,7 @@ public partial class RemakeOverlay
     private Skirmish? _legendNoticeWorld;
     private bool _legendNoticeShown;
     public const string LegendBusyNotice = "Легенды сейчас не появились: их место занято.";
-    /// <summary>For the checks of the campaign route (remake-campaign): the legends stay away when false.</summary>
+    /// <summary>For the checks (remake-campaign with REMAKE_LEGENDS=0): the legends stay away when false.</summary>
     internal static bool LegendsOn = true;
     internal void TickLegends()
     {

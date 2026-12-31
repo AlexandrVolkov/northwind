@@ -72,7 +72,7 @@ public partial class TestRunner
             Check(!overlay.Journal.Knows(Skirmish.LegendOwner) && !overlay.Journal.Peoples.Contains(Skirmish.LegendOwner) && overlay.Journal.Knows(3) && overlay.Journal.NameOf(3) == "Илья", "Legends are absent from peoples even with legacy contacts; actual Ilya stays a neighbour");
             using (var occupied = StrongBattle(1, 1))
             {
-                var other = occupied.SpawnForTest(18, new(16, 64), 15); occupied.Recording = true;
+                var other = occupied.SpawnForTest(18, new(5, 64), 15); occupied.Recording = true;
                 var image = WorldImage.Write(occupied);
                 Check(!occupied.TryTakeLegends() && !occupied.Legends && occupied.Journal.All(e => e.Op != "Legends") && image.SequenceEqual(WorldImage.Write(occupied)) && occupied.Actors.Contains(other), "An occupied chain refuses softly with exactly no world or journal mutation");
             }
