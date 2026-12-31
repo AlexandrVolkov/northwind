@@ -21,6 +21,7 @@ public sealed class Alerts(SkirmishMain game)
     /// <summary>The player's people are struck after half a minute of peace.</summary>
     public bool PeaceBroken { get; private set; }
     private ulong _struck;
+    internal void ResetPeaceForTest() => _struck = 0;
     /// <summary>Every new one, for the journal.</summary>
     public Action<string, Vector2>? Heard { get; set; }
     /// <summary>A line of the other helpers of the remake (the demands, the waves).</summary>

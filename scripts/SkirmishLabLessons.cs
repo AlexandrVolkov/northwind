@@ -17,7 +17,10 @@ public sealed partial class Skirmish
     public const int LabLessonSeconds = 60;
     public static readonly byte[] LabTopics = [16, 22, 26];
     [field: ImageDefault] public bool LabLessons { get; private set; }
-    public void TakeLabLessons() { if (LabLessons) return; LogOrder("LabLessons", null); LabLessons = true; }
+    public void TakeLabLessons() { if (LabLessons || _lessonsOffForTest) return; LogOrder("LabLessons", null); LabLessons = true; }
+    /// <summary>Tests: a world of before 31.12, whose laboratory still pays as the original's.</summary>
+    internal void LabLessonsForTest(bool on) { LabLessons = on; _lessonsOffForTest = !on; }
+    [ImageSkip] private bool _lessonsOffForTest;
     /// <summary>A factory of the people stands built (ARMY__02 template 15).</summary>
     public bool HasFactory(int owner) => Actors.Any(a => a is { Alive: true, Structure: true } && a.Record[3] == owner && a.ConstructionRemaining <= 0 && (a.Source.TemplateFile, a.Source.TemplateIndex) is ("ARMY__02.DAT", 15));
     /// <summary>The topic may be learned now as a lesson: not learned yet and its condition met.</summary>
