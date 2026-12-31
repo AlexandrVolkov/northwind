@@ -17,6 +17,7 @@ public partial class SaveCompatDriver : Node
     private readonly HashSet<string> _seenPolicyCalls = [];
     private readonly List<string> _orders = [];
     private string? _policyStatements;
+    private bool _legendPolicy;
     private Vector2I? _farmSite, _barracksSite, _smithySite;
     private bool _searchedFarm, _searchedBarracks, _searchedSmithy;
     private string? _campaignPath;
@@ -261,7 +262,9 @@ public partial class SaveCompatDriver : Node
             report["initial_difference"] = difference;
             if (difference != "") throw new InvalidOperationException("Historical state differs at " + difference);
 
+            report["legends_before_policy"] = ReadProperty(loaded, "Legends");
             ApplyLiveOverlayPolicy(loaded);
+            report["legends_after_policy"] = ReadProperty(loaded, "Legends");
             int journalCount = loaded.Journal.Count;
             using var once = WorldImage.Read(WorldImage.Write(loaded), Tables(), loaded.Rules)
                 ?? throw new InvalidOperationException("Cannot copy migrated world: " + WorldImage.Refused);
@@ -397,8 +400,21 @@ public partial class SaveCompatDriver : Node
             int policy = process < 0 ? -1 : source.IndexOf("game.Battle.SetCheats(", process, StringComparison.Ordinal);
             if (policy < 0 || tickOrders < policy) throw new InvalidDataException("Cannot locate the historical overlay policy line");
             _policyStatements = Regex.Replace(source[policy..tickOrders], @"game\.Battle\.SetCheats\([^)]*\);", "game.Battle.SetCheats(SkirmishCheats.None);");
+            // C167 lives in a partial after TickOrders; old overlays never enter this path.
+            _legendPolicy = source.Contains("TickLegends();", StringComparison.Ordinal);
+            if (_legendPolicy)
+            {
+                string partial = File.ReadAllText(ProjectSettings.GlobalizePath("res://remake/Legends.cs"));
+                const string guard = "if (battle.Map.MapNumber != 1 || battle.Survival || battle.Legends || battle.Outcome != \"\") return;";
+                if (!partial.Contains(guard, StringComparison.Ordinal) || !partial.Contains("battle.TryTakeLegends()", StringComparison.Ordinal))
+                    throw new InvalidDataException("Unknown TickLegends policy; update the isolated driver before claiming current parity");
+            }
         }
         RunPolicyStatements(_policyStatements, battle);
+        // The standalone core world is ready; MapActive/notice handling belongs to the UI.
+        if (_legendPolicy && Convert.ToInt32(ReadProperty(battle.Map, "MapNumber"), CultureInfo.InvariantCulture) == 1 &&
+            ReadProperty(battle, "Survival") is not true && ReadProperty(battle, "Legends") is not true && battle.Outcome == "")
+            InvokePolicyCalls("game.Battle.TryTakeLegends()", battle);
     }
 
     private void RunPolicyStatements(string text, Skirmish battle)
