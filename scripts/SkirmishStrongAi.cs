@@ -51,8 +51,8 @@ public sealed partial class Skirmish
         for (int k = 0; k < 20; k++) if (ai[OriginalAiMilitary.Orders + k * 0x15] != 0xff && ai[OriginalAiMilitary.Orders + k * 0x15 + 1] == StrongKey) return;   // one of ours is still waiting
         // The defence comes after the first farms and never takes the last of the stores.
         if (own.Count(a => a.Index02 == 9) < 4 || !own.Any(a => a.Index02 == 4) || stores.Second < 450 || stores.Third < (ai[0x1a02] > 0 ? 500 : 1800)) return;
-        var towers = own.Where(a => a.Index02 == TowerIndex).ToList(); int lines = FenceLines(slot);
-        if (lines < FencesWanted && towers.Count >= lines + 2 && FencePlace(slot, own, towers) is { } line)
+        var towers = own.Where(a => a.Index02 == TowerIndex).ToList();
+        if (FencesWanted > 0 && RingSide(slot, towers) is { } line)   // 01.01.2027: every tower standing is closed in by a fence on all four sides
             OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 3, StrongKey, 0xc4, (byte)line.From.X, (byte)line.From.Y, (byte)line.To.X, (byte)line.To.Y, FenceTemplate | 2u << 8);
         else if ((towers.Count < TowersWanted || towers.Count(t => t.TowerKind != TowerKind.Plain) < CrownsWanted) && TowerPlace(slot, own, towers) is { } cell)
             OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 3, StrongKey, 0xc4, (byte)cell.X, (byte)cell.Y, (byte)cell.X, (byte)cell.Y, TowerIndex | 2u << 8);
@@ -90,8 +90,60 @@ public sealed partial class Skirmish
 
     private bool Free(byte template, int slot, Vector2I cell) => Inside(cell) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(this, slot), _aiTemplates[template], template, 2, (byte)slot, (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16)) && (template == FenceTemplate || WalkedRound(_aiTemplates[template], slot, cell));
 
-    /// <summary>A free place 3..6 cells from one of the buildings, far from the other towers and rather on the side of the enemy.</summary>
+    /// <summary>01.01.2027 (Alexandr: «противник башни должен ставить по своему периметру, закрывать их забором так, чтобы их нельзя было уничтожать воинам ближнего боя, т.е. со всех сторон»):
+    /// a place on the edge of the settlement, three to five cells beyond its farthest house, as far round from the other towers as there is, rather on the side of the enemy.
+    /// The ring of fence round it (<see cref="Ring"/>) must find its twelve cells free, and men must still walk round it.</summary>
     private Vector2I? TowerPlace(int slot, List<SkirmishActor> own, List<SkirmishActor> towers)
+    {
+        var home = own.First(a => a.Index02 == 2).Position; var way = (Threat(slot, home) - home).Normalized(); Vector2I? best = null; float worth = float.MinValue;
+        var houses = own.Where(a => a.Index02 is not (TowerIndex or FenceTemplate or 7 or 14 or 25)).ToList(); if (houses.Count == 0) return null;
+        float edge = houses.Max(a => a.Position.DistanceTo(home)) / 32; var walker = Actors.FirstOrDefault(a => a.Alive && !a.Structure && a.Record[3] == slot);
+        float Angle(Vector2 at) => (at - home).Angle();
+        static float Apart(float a, float b) { float d = Math.Abs(Mathf.Wrap(a - b, -Mathf.Pi, Mathf.Pi)); return d; }
+        for (int k = 0; k < 48; k++)
+            for (float reach = edge + 3; reach <= edge + 5; reach += 1)
+            {
+                float angle = k * Mathf.Tau / 48; var cell = (Vector2I)(home / 32 + Vector2.FromAngle(angle) * reach).Round(); var at = (Vector2)cell * 32;
+                float gap = towers.Count == 0 ? Mathf.Pi : towers.Min(t => Apart(Angle(t.Position), angle)), score = 4 * gap + 0.6f * Vector2.FromAngle(angle).Dot(way) - 0.05f * (reach - edge);
+                if (towers.Any(t => t.Cell.DistanceTo(cell) < 6) || score <= worth || !Free(TowerIndex, slot, cell)) continue;
+                if (walker != null && !RingFits(slot, walker, cell)) continue;
+                worth = score; best = cell;
+            }
+        return best ?? NearTowerPlace(slot, own, towers);
+    }
+    /// <summary>The twelve cells round a tower of 2 × 2 whose point is the cell (the footprint is cell − 1 .. cell), as four straight sides: top, bottom, left, right.</summary>
+    private static (Vector2I From, Vector2I To)[] Ring(Vector2I cell) =>
+    [
+        (cell + new Vector2I(-2, -2), cell + new Vector2I(1, -2)), (cell + new Vector2I(-2, 1), cell + new Vector2I(1, 1)),
+        (cell + new Vector2I(-2, -1), cell + new Vector2I(-2, 0)), (cell + new Vector2I(1, -1), cell + new Vector2I(1, 0)),
+    ];
+    private static IEnumerable<Vector2I> Cells((Vector2I From, Vector2I To) side)
+    {
+        var step = new Vector2I(Math.Sign(side.To.X - side.From.X), Math.Sign(side.To.Y - side.From.Y)); int n = Math.Max(Math.Abs(side.To.X - side.From.X), Math.Abs(side.To.Y - side.From.Y));
+        for (int k = 0; k <= n; k++) yield return side.From + step * k;
+    }
+    /// <summary>The ring can stand: its cells are free and ground a man stands on, and men still go round it (left to right, above to below).</summary>
+    private bool RingFits(int slot, SkirmishActor walker, Vector2I cell)
+    {
+        var closed = new HashSet<Vector2I>(Ring(cell).SelectMany(Cells)); for (int y = -1; y <= 0; y++) for (int x = -1; x <= 0; x++) closed.Add(cell + new Vector2I(x, y));
+        foreach (var c in Ring(cell).SelectMany(Cells)) if (!Inside(c) || !CanStand(walker, c) || !Free(FenceTemplate, slot, c)) return false;
+        return Joined(walker, cell + new Vector2I(-3, 0), cell + new Vector2I(2, 0), closed) && Joined(walker, cell + new Vector2I(0, -3), cell + new Vector2I(0, 2), closed);
+    }
+    /// <summary>The next side of the ring of a finished tower that is still open and can be built now; null when all are closed or none can be.</summary>
+    private (Vector2I From, Vector2I To)? RingSide(int slot, List<SkirmishActor> towers)
+    {
+        var fences = Actors.Where(a => a.Alive && a.Index02 == FenceTemplate && a.Record[3] == slot).Select(a => a.Cell).ToHashSet();
+        foreach (var tower in towers.Where(t => t.ConstructionRemaining <= 0).OrderBy(t => t.Id))
+            foreach (var side in Ring(tower.Cell))
+            {
+                var open = Cells(side).Where(c => !fences.Contains(c)).ToList(); if (open.Count == 0) continue;
+                if (open.All(c => Free(FenceTemplate, slot, c))) return (open[0], open[^1]) is var (a, b) && (a.X == b.X || a.Y == b.Y) && open.Count == Math.Max(Math.Abs(b.X - a.X), Math.Abs(b.Y - a.Y)) + 1 ? (a, b) : (open[0], open[0]);
+            }
+        return null;
+    }
+
+    /// <summary>The place of before: 3..6 cells from one of the buildings, far from the other towers and rather on the side of the enemy (when the edge has none).</summary>
+    private Vector2I? NearTowerPlace(int slot, List<SkirmishActor> own, List<SkirmishActor> towers)
     {
         var home = own.First(a => a.Index02 == 2).Position; var way = (Threat(slot, home) - home).Normalized(); Vector2I? best = null; float worth = float.MinValue;
         foreach (var b in own.Where(a => a.Index02 is not (TowerIndex or FenceTemplate or 7 or 14 or 25)))
@@ -105,26 +157,6 @@ public sealed partial class Skirmish
         return best;
     }
 
-    /// <summary>A straight fence of five to nine cells before one of the towers, across the way to the enemy; the longest one there is place for. It must leave the way out of the settlement open.</summary>
-    private (Vector2I From, Vector2I To)? FencePlace(int slot, List<SkirmishActor> own, List<SkirmishActor> towers)
-    {
-        var home = own.First(a => a.Index02 == 2).Position; var way = Threat(slot, home) - home; var fences = own.Where(a => a.Index02 == FenceTemplate).ToList();
-        bool across = Math.Abs(way.X) >= Math.Abs(way.Y); var ahead = across ? new Vector2I(Math.Sign(way.X), 0) : new Vector2I(0, Math.Sign(way.Y)); var side = across ? Vector2I.Down : Vector2I.Right;
-        var walker = Actors.FirstOrDefault(a => a.Alive && !a.Structure && a.Record[3] == slot); if (walker == null) return null;
-        (Vector2I From, Vector2I To)? best = null; int longest = 4;
-        foreach (var tower in towers)
-            for (int far = 2; far <= 6; far++)
-            {
-                var middle = tower.Cell + ahead * far; if (fences.Any(f => Math.Max(Math.Abs(f.Cell.X - middle.X), Math.Abs(f.Cell.Y - middle.Y)) <= 6)) continue;
-                for (int at = -4, run = 0; at <= 4; at++)
-                {
-                    var c = middle + side * at; run = Inside(c) && CanStand(walker, c) && Free(FenceTemplate, slot, c) ? run + 1 : 0; if (run <= longest) continue;
-                    var from = c - side * (run - 1); var closed = Enumerable.Range(0, run).Select(k => from + side * k).ToHashSet(); var centre = from + side * (run / 2);
-                    if (Joined(walker, centre - ahead, centre + ahead, closed)) { best = (from, c); longest = run; }
-                }
-            }
-        return best;
-    }
     /// <summary>A walker comes from one side of the fence to the other round it within some 40 cells.</summary>
     private bool Joined(SkirmishActor walker, Vector2I from, Vector2I to, HashSet<Vector2I> closed)
     {
