@@ -1,0 +1,101 @@
+{
+  "task": "C165",
+  "scope": "Two actual sawmill-queue saves: historical1137 and modern1167 -> modern1167; ordinary distant mill/recruit/timber orders only; not a prolonged-jam or detour-trigger guarantee",
+  "passed": true,
+  "counts": {
+    "saves": 2,
+    "strict_pass": 2,
+    "rejected_negative_controls": 2
+  },
+  "rows": [
+    {
+      "case": "1167-mill-v3",
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3.sav",
+      "input_sha256": "727341ece5c7d2846956a9bcf28a6f23a8bc7281ba6c125aafaf6bd9325fcf36",
+      "metadata_sha256": "0f316c6c1ad40f631b09b9f329724f31f137fd6343319ac59742faa9e0e9a8e6",
+      "result": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3-main1167.result.json",
+      "result_sha256": "769d2c7a905c4aab4d690ddeafd7f28ab6662cef79cf447ea36f84e7d18d1ca3",
+      "writer_log_sha256": "9f0fe1807073976b088190839bba37654f47caed5f98d9f2cd39d897a1a2de01",
+      "loader_log_sha256": "b8aef182d1b5d19482e00ae5f0d6cf14b85abf8285da6304b9daf666fb0b05be",
+      "input_lock": {
+        "writer_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+        "writer_driver": "884606c07a7c5cacaae28846fb532bfecf360534e83431522a21fa9777e5fe52",
+        "loader_binary": "2eba82bcc01e5af507d2e2feb61c779b6517a9ffa734b608202079af168cfcc2",
+        "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+        "loader_source": "884606c07a7c5cacaae28846fb532bfecf360534e83431522a21fa9777e5fe52",
+        "writer_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+        "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+        "policy_sources": {
+          "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+          "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+        }
+      },
+      "source": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3-driver.cs.txt",
+      "source_sha256": "884606c07a7c5cacaae28846fb532bfecf360534e83431522a21fa9777e5fe52",
+      "project_source": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3-project.csproj.txt",
+      "project_source_sha256": "974261ea0693e168dc9fed68fe1e9efe8ad40094f68ae6ee4b99048901d16790",
+      "driver_binary_sha256": "2eba82bcc01e5af507d2e2feb61c779b6517a9ffa734b608202079af168cfcc2",
+      "build_log_sha256": "92d317760328fc5db4dfc2f413f0a3e7d1e6d2c99bb6851648ae56445dcba81b",
+      "writer_policy_sha256": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34"
+    },
+    {
+      "case": "1137-mill-v3",
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165phases/1137-mill-v3.sav",
+      "input_sha256": "b2ba5f9d7d19f67a8e8fb35a2ba7b1893d761fa1f76415ff2a3128530e4358d5",
+      "metadata_sha256": "1d3b5417f93fc9b2ca60db28a045888e9c5ad26a7c9cde83c626c154ca45af9d",
+      "result": "tests/fixtures/save-compatibility/c165phases/1137-mill-v3-main1167.result.json",
+      "result_sha256": "d2de1c6660c47bc91b85cf98e586e4991c87a307d228bb34445fdc8a7d1feceb",
+      "writer_log_sha256": "af3df6482075feaf57cff6c2d80f83730b830900ab4aeb2cb1932578d6f0ccf0",
+      "loader_log_sha256": "d7195915c5c71b0d66620e6c6b92de381f5b58ab988b076bcb1d5380df81170b",
+      "input_lock": {
+        "writer_binary": "daf6e8a5f36a819fb01a971c2774e4ae16ccb2a8969a7ff57c2edb1c41a17f91",
+        "writer_driver": "11f6b5d49f33555725edd50ec07c93998850d1c6b997b4be5b4da98a35d056ec",
+        "loader_binary": "2eba82bcc01e5af507d2e2feb61c779b6517a9ffa734b608202079af168cfcc2",
+        "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+        "loader_source": "884606c07a7c5cacaae28846fb532bfecf360534e83431522a21fa9777e5fe52",
+        "writer_data": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+        "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+        "policy_sources": {
+          "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+          "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+        }
+      },
+      "source": "tests/fixtures/save-compatibility/c165phases/1137-mill-v3-driver.cs.txt",
+      "source_sha256": "11f6b5d49f33555725edd50ec07c93998850d1c6b997b4be5b4da98a35d056ec",
+      "project_source": "tests/fixtures/save-compatibility/c165phases/1137-mill-v3-project.csproj.txt",
+      "project_source_sha256": "86c5dfe675cf159cb7033450e3c938f883009fc798c743886248e71a42f7bc6a",
+      "driver_binary_sha256": "84a3d99c389a4780d5f0bcc9a05cb0a080eda08c88c54ec2be348ced2b851135",
+      "build_log_sha256": "75c51f5a34dbe4630cade181cab33c469d11350781c4c524595b1ab0e38af5fc",
+      "writer_policy_sha256": "740e8ab4046d61e1a46b2b2f9525ae03624e2eff18b520e1f61d30c9abd045ad"
+    }
+  ],
+  "negative_controls": [
+    {
+      "kind": "sidecar-queue-looks",
+      "status": "rejected-before-policy",
+      "input": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3-negative-queue-looks.sav",
+      "input_sha256": "727341ece5c7d2846956a9bcf28a6f23a8bc7281ba6c125aafaf6bd9325fcf36",
+      "metadata_sha256": "68a46d599f32b332e4f374f3d93010523efd71e70b770edfd5359ad26ad62a81",
+      "result": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3-negative-queue-looks.result.json",
+      "result_sha256": "652a045fc6bc3384b7134016d475fb9557b55d27a9ce694fca01e98cca4775ab",
+      "native_exit": 1,
+      "log_sha256": "4b68c81edc37ebbce26f220f6672dbca1877e82591b5a6e6993e7be2a2ce1152"
+    },
+    {
+      "kind": "sidecar-queue-cell",
+      "status": "rejected-before-policy",
+      "input": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3-negative-queue-cell.sav",
+      "input_sha256": "727341ece5c7d2846956a9bcf28a6f23a8bc7281ba6c125aafaf6bd9325fcf36",
+      "metadata_sha256": "b2215935181aac17293732493185bbff8911962260efa44822cd8c814f590e55",
+      "result": "tests/fixtures/save-compatibility/c165phases/1167-mill-v3-negative-queue-cell.result.json",
+      "result_sha256": "8ce3db0bfa5a1b39f9018f4bd3ae37bf9f9d87c496becf28f8fb458c5b07ecf1",
+      "native_exit": 1,
+      "log_sha256": "4b68c81edc37ebbce26f220f6672dbca1877e82591b5a6e6993e7be2a2ce1152"
+    }
+  ],
+  "historical_game_provenance": "tests/fixtures/save-compatibility/c1651137/writer-provenance.json",
+  "historical_game_provenance_sha256": "624c36407b45e23b3893406428e74c5620426382600a2a90af3c8ada0b0c63fe",
+  "published_utc": "2027-01-01T19:36:30.358756+00:00"
+}

@@ -10,6 +10,44 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_c165_two_real_mill_queues_and_sidecar_negative_controls(self):
+        proof = json.loads((ROOT / "c165-mill-two-writers.result.json").read_text())
+        repo = ROOT.parents[2]
+        self.assertTrue(proof["passed"])
+        self.assertEqual(proof["counts"], {"saves": 2, "strict_pass": 2, "rejected_negative_controls": 2})
+        self.assertEqual({r["case"] for r in proof["rows"]}, {"1137-mill-v3", "1167-mill-v3"})
+        for row in proof["rows"]:
+            source = repo / row["input"]
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
+            self.assertEqual(hashlib.sha256(Path(str(source) + ".json").read_bytes()).hexdigest(), row["metadata_sha256"])
+            result = repo / row["result"]
+            self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
+            self.assertEqual(hashlib.sha256((repo / row["source"]).read_bytes()).hexdigest(), row["source_sha256"])
+            metadata, data = json.loads(Path(str(source) + ".json").read_text()), json.loads(result.read_text())
+            self.assertEqual(metadata["phase"], "mill")
+            self.assertFalse(metadata["phase_evidence"]["test_mode"])
+            self.assertGreaterEqual(len(metadata["phase_evidence"]["workers"]), 2)
+            self.assertTrue(any(o.startswith("BuildMill:") for o in metadata["orders"]))
+            self.assertTrue(any(o.startswith("GatherTimber:") for o in metadata["orders"]))
+            for worker in metadata["phase_evidence"]["workers"]:
+                record = bytes.fromhex(worker["record"])
+                self.assertEqual((record[3], record[0x31], record[0x14] & 7, record[0x1b]), (0, 3, 4, 0))
+            self.assertTrue(data["passed"] and data["mill_phase_preserved"] and data["loaded_from_image"] and data["campaign_files_equal"])
+            self.assertEqual(data["continued_updates"], 6000)
+            self.assertEqual((data["initial_difference"], data["second_policy_difference"], data["roundtrip_difference"], data["roundtrip_after_100_difference"]), ("", "", "", ""))
+        self.assertEqual({r["kind"] for r in proof["negative_controls"]}, {"sidecar-queue-looks", "sidecar-queue-cell"})
+        for row in proof["negative_controls"]:
+            source, result = repo / row["input"], repo / row["result"]
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
+            self.assertEqual(hashlib.sha256(Path(str(source) + ".json").read_bytes()).hexdigest(), row["metadata_sha256"])
+            self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
+            data = json.loads(result.read_text())
+            self.assertFalse(data["passed"] or data["mill_phase_preserved"])
+            self.assertTrue(data["loaded_from_image"])
+            self.assertEqual(data["initial_difference"], "")
+            self.assertIn("Mill queue records/counters differ before policy", data["error"])
+            self.assertNotIn("continued_updates", data)
+
     def test_c165_all_nine_historical_images_migrate_eight_flags_without_ticking(self):
         proof = json.loads((ROOT / "c165-1137-policy9.result.json").read_text())
         self.assertTrue(proof["passed"])

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "input": "1167-mill-v3-negative-queue-looks.sav",
+  "passed": false,
+  "source_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "loader_revision": "main:9575cf81",
+  "input_sha256": "727341ece5c7d2846956a9bcf28a6f23a8bc7281ba6c125aafaf6bd9325fcf36",
+  "loaded_from_image": true,
+  "image_refused": "",
+  "map": 1,
+  "saved_tick": 2933,
+  "initial_difference": "",
+  "mill_phase_preserved": false,
+  "error": "Mill queue records/counters differ before policy"
+}
