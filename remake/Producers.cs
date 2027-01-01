@@ -35,7 +35,7 @@ public sealed class Producers(SkirmishMain game)
 
     public List<RemakeState.Row> Keep() { Forget(); return [.. _repeats.Select(r => new RemakeState.Row(r.Key, [.. r.Value]))]; }
     public void Restore(List<RemakeState.Row> kept) { Forget(); foreach (var r in kept) _repeats[r.Id] = [.. r.Items]; }
-    public const int MostWanted = 99;
+    public const int MostWanted = 999;   // 01.01.2027, Alexandr: «убери лимит в 99… поставь 999»
     public List<RemakeState.Stock> KeepStocks() { Forget(); return [.. _wanted.Select(w => new RemakeState.Stock(w.Key.Building, w.Key.Kind, w.Value))]; }
     public void RestoreStocks(List<RemakeState.Stock> kept) { Forget(); foreach (var w in kept) _wanted[(w.Id, w.Kind)] = w.Count; }
     /// <summary>The number the building keeps, 0: it does not.</summary>
@@ -44,6 +44,14 @@ public sealed class Producers(SkirmishMain game)
     public void Want(int kind, int change)
     {
         if (Team() is not [var lead, ..]) return; var key = (lead.Id, (byte)kind); int now = Math.Clamp(_wanted.GetValueOrDefault(key) + change, 0, MostWanted); if (now == 0) _wanted.Remove(key); else _wanted[key] = now;
+    }
+    /// <summary>Shift and a click on the picture of a unit (01.01.2027, Alexandr: «чтобы не скроллить… shift + клик — для максимального значения»): the building keeps
+    /// <see cref="MostWanted"/>; once more, and it keeps none. Returns the number kept now.</summary>
+    public int WantMost(int kind)
+    {
+        if (Team() is not [var lead, ..]) return 0; var key = (lead.Id, (byte)kind);
+        if (_wanted.GetValueOrDefault(key) >= MostWanted) { _wanted.Remove(key); return 0; }
+        _wanted[key] = MostWanted; return MostWanted;
     }
     /// <summary>The living units of the kind and those in the queues of all the buildings.</summary>
     public int Have(SkirmishActor producer, int kind)

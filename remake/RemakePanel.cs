@@ -216,7 +216,11 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (AlarmRect.HasPoint(p) && HasWorkers) { overlay.RingAlarm(); return; }
         if (TurncoatRect.HasPoint(p) && HasTurncoats) { overlay.PressTurncoats(); return; }
         if (IdleRect.HasPoint(p)) { overlay.NextIdleWorker(); return; }
-        if (Commands.Card().FirstOrDefault(c => CellRect(c.Cell).HasPoint(p)) is { } command) { Commands.Press(command, shift); return; }
+        if (Commands.Card().FirstOrDefault(c => CellRect(c.Cell).HasPoint(p)) is { } command)
+        {
+            if (shift && Commands.Keeps(command) && command.Enabled) { int kept = overlay.Producers.WantMost(command.Item!.TemplateIndex); overlay.Tell(kept > 0 ? $"Держать {kept}: {command.Label}" : $"Больше не держать: {command.Label}"); game.InterfaceSound(SkirmishMain.OrderSound); return; }   // 01.01.2027
+            Commands.Press(command, shift); return;
+        }
         var tabs = Tabs(); for (int k = 0; k < tabs.Count; k++) if (TabRect(k).HasPoint(p)) { overlay.UseGroup(tabs[k]); return; }
         var units = Selected();
         if (units.Count > 1)
@@ -638,7 +642,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         if (command.Upgrade is { } upgrade) { UpgradeHint(command, upgrade); return; }
         if (command.Grade != GradeAct.None) { GradeHint(command); return; } if (command.Lesson is { } lesson) { LessonHint(command, lesson); return; }
         var price = command.Item is not { } item ? default : command.Smithy ? Skirmish.SmithyPrice : command.Tower != TowerKind.Plain ? game.Battle.TowerPrice(command.Tower) : Skirmish.Price(item.Template); bool free = Commands.Keeps(command) && (game.Battle.Cheats & SkirmishCheats.FreeUnits) != 0; if (free) price = default; string missing = command.Why != "" ? command.Why : command.Item != null ? game.Battle.MissingResources(price) : "";
-        bool tip = missing == "" && Commands.Keeps(command); if (tip) missing = overlay.Producers.Wanted(game.Selection.Single(), command.Item!.TemplateIndex) is > 0 and var keep ? $"Держать {keep}, сейчас {overlay.Producers.Have(game.Battle.Find(game.Selection.Single())!, command.Item!.TemplateIndex)} (колесо мыши)" : "Колесо мыши: сколько держать всегда";
+        bool tip = missing == "" && Commands.Keeps(command); if (tip) missing = overlay.Producers.Wanted(game.Selection.Single(), command.Item!.TemplateIndex) is > 0 and var keep ? $"Держать {keep}, сейчас {overlay.Producers.Have(game.Battle.Find(game.Selection.Single())!, command.Item!.TemplateIndex)} (колесо мыши, Shift+щелчок: 999 или снять)" : "Колесо мыши: сколько держать всегда, Shift+щелчок: держать 999";
         bool priced = command.Item != null; float height = 40 + (priced ? 32 : 0) + (missing != "" ? 26 : 0), width = Math.Max(priced ? 352 : 300, Math.Max(TextWidth(_bold, command.Label, 21) + 80, TextWidth(_font, missing, 17) + 32));
         var r = new Rect2(Wide - 16 - width, 756 - height, width, height); Box(r, new Color("160a05f0"), Bronze, 2);
         Write(command.Label, r.Position + new Vector2(16, 7), 21, Ink, true); if (command.Key != "") Write($"[{command.Key}]", new(r.End.X - 16, r.Position.Y + 7), 21, Dim, false, true);
