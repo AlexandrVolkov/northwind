@@ -32,6 +32,31 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_pinned_map1_matrix_has_all_sixty_policy_pairs(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((repo / "tests/fixtures/remake-hostile-map1-complete.result.json").read_text())
+        self.assertEqual(proof["identity"]["cohort_id"], "25043e923262271367a3f203")
+        self.assertEqual(proof["counts"], dict(expected_cases=120, valid_closed=120, complete_budget=106,
+                         early_outcome=14, findings=37, paired_units=60, active=0, pending=0,
+                         native_invalid=0, failed_attempts=0))
+        cases = proof["cases"]
+        keys = {(c["map"], c["profile"], c["seed"], c["meet"], c["hostile"]) for c in cases}
+        self.assertEqual(len(cases), 120)
+        self.assertEqual(keys, {(1, profile, seed, meet, hostile) for profile in (0, 1, 2)
+                         for seed in range(1, 11) for meet in (-1, 120) for hostile in (False, True)})
+        self.assertEqual(sum(c["complete"] for c in cases), 106)
+        self.assertEqual(sum(bool(c["outcome"]) for c in cases), 14)
+        self.assertEqual(sum(bool(c["findings"]) for c in cases), 37)
+        for case in cases:
+            self.assertTrue(case["complete"] or case["outcome"])
+            self.assertRegex(case["raw_log_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(len(proof["comparisons"]), 6)
+        for comparison in proof["comparisons"]:
+            self.assertEqual(comparison["paired_seed_count"], 10)
+            for policy in comparison["paired_policy"].values():
+                self.assertEqual(policy["paired_seed_count"], 10)
+                self.assertEqual(policy["full_budget_without_outcome"] + policy["outcome_count"], 10)
+
     def test_budget_completion_does_not_prove_original_leader_survived(self):
         self.assertIsNone(observed_leader([]))
         text = leg(True)
