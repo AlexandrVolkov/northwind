@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "C89 verification follow-up",
+  "scope": "Nine tests skipped for missing local DUMPS/DISASM in the completed 875-test run; separate selective execution, not a rerun of all 875",
+  "source_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "passed": true,
+  "tests": 9,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 45.892,
+  "tests_passed": [
+    "test_ai_block_map.TestAiBlockMap.test_live_sabotage_remap_and_fog",
+    "test_effect_pool_real.EffectPoolRealAuditTests.test_real_binary_sabotage_in_unicorn",
+    "test_first_map_start.TestFirstMapStart.test_live_oracle_and_x86_sabotage",
+    "test_object_turns.ObjectTurnsTests.test_report_covers_all_79_templates_and_matches",
+    "test_object_turns.ObjectTurnsTests.test_sabotage_removing_manuscript_ah1_call_flags_missing",
+    "test_pool_without_actors.PoolWithoutActorsTests.test_the_conditions_are_in_the_loops",
+    "test_pool_without_actors.PoolWithoutActorsTests.test_the_list_of_walks_is_the_listing",
+    "test_record28_writers.Record28WritersTests.test_report_is_up_to_date_and_covers_all_known_and_candidate_writers",
+    "test_rng_19ed.TestRng19edAudit.test_live_unicorn_and_three_x86_sabotages"
+  ],
+  "log_sha256": "45c60b512e543fcb01f7a6cea550e7441eef30b7bfdfd60400d071ea3cff9f58",
+  "dump_provenance": [
+    {
+      "path": "v16/war1-300.json",
+      "git_blob": "1e02bab5a4a08848bde86774b31ac5a39d086ae6",
+      "compressed_sha256": "f2e0059a4f18ac306103245428d059f037bce928c394864d9304b66eed9ed609",
+      "sha256": "91eed86f90d557de400ddbd248eddfe93f35a72613844371abdc452d730925e3",
+      "bytes": 4115305
+    },
+    {
+      "path": "v16/war3-300.json",
+      "git_blob": "0048cc18220e9297cf3436419e662f34fa874746",
+      "compressed_sha256": "8be50619a8c13b2e82df6ffcb539bd21ef2646e04bffa7b3fcbf2a30ed6ad735",
+      "sha256": "243571f80fdb5abc7dbd6dc4d28191c6d700809827617f4a5a98ea70028edf6c",
+      "bytes": 15728428
+    },
+    {
+      "path": "v16/map9-9000.json",
+      "git_blob": "788d24137de3607d28a23431e9106afc31ac0569",
+      "compressed_sha256": "350d8a1ac2d944bca5335d685515058935876386d33b4851c1f738888e40567c",
+      "sha256": "a95417e5ba91553837049508c871470481c51b48234877f986b2828aeab1f715",
+      "bytes": 5502263
+    },
+    {
+      "path": "v17/map1-1.json",
+      "git_blob": "06ac6672072f4e643f30117248e529fdc2fafb77",
+      "compressed_sha256": "e31a7d7e1eac3f569c1ffa776bcbb774219c4da055bd552960cfea58c78c3f8f",
+      "sha256": "0f66656c315b71f3c485f36bbdc051817562b3bdf7bc53631d4821d292aa19d2",
+      "bytes": 3699712
+    }
+  ],
+  "disassembly_sha256": {
+    "ARMY__00.WRK.asm": "a7b448ff44d2af580648dab6961f74beb7e325a5408e9aff4da1849063d3967a",
+    "NORWIND.LE1.asm": "afc62bdf021486bba53f19ecddcb0047d272f4e500ff6873c2df3f7b4bfe13f9",
+    "ARMY__04.WRK.asm": "73e6f38cc0b27d4100b997848c865e303d1d86113fee3624e5b057474a5f276d",
+    "ARMY__05.WRK.asm": "d846c8ef767d75122cf841b2ab99012b869ca8707b221e3eeb8e16d9d7d365c1",
+    "ARMY__01.WRK.asm": "68cd4ca03c2a4e3a4cc448bff0606dcfe3bac95eedbfe5d537e5f4a0c10eed13",
+    "ARMY__02.WRK.asm": "041cc859c22c43415f19a848c6123985394f48885f1b344bec06cda4a0729651",
+    "ARMY__03.WRK.asm": "4b2fc9a94345294c61394fd7fd3b0ef66c2a2bc5cd8aa557fabb8d29d8143204"
+  },
+  "test_sources_sha256": {
+    "tests/test_ai_block_map.py": "fe8d7454595e26bc1ec074f5ea9802f33ce2a5eec55f6c133ec5402cb4bb90a2",
+    "tests/test_effect_pool_real.py": "2968597996e264fad5fbfd34238dea1d9bf5549c0c670c8ba23ddb121ecaf00d",
+    "tests/test_first_map_start.py": "e0b993dab40d7763f99874f06cf5416d1486ff1aa4f5944b58ed8e5eb0fefe9e",
+    "tests/test_object_turns.py": "e69ed8b019092ab494d65e128d2e1ad1238cb40a0fd2ec070561495cc32f303e",
+    "tests/test_pool_without_actors.py": "88496717f1a4761196c7f05787962160d459f70857260487c9a1ec07b65798e4",
+    "tests/test_record28_writers.py": "3791f135a56991257bcc7273175c7c499d81df7f3f060fded9b3e2634b8d221e",
+    "tests/test_rng_19ed.py": "51e6a3c27816fd955eb0b513312f8a6e73951c1b953dd1e5f67aafeb8962e20c"
+  },
+  "remaining_skip": "test_settlement_watch.SettlementWatchTests.test_replay: explicitly gated 400,000 original-world steps",
+  "published_utc": "2027-01-01T19:14:33.908223+00:00"
+}
