@@ -1,0 +1,77 @@
+{
+  "task": "C167",
+  "scope": "Original x86 terrain admission for the exact main1166 legend squares; empty local footprint only",
+  "game_base_revision": "66c0bb51",
+  "executed_original_routine": "LE:1 7C63",
+  "native_cases": 1312,
+  "zero_movement_negative_controls": 3,
+  "matches_csharp_answers_and_input_hashes": true,
+  "comparison_note": "Only the historical per-legend source annotation is excluded; all answer fields and inputs match exactly. Original C# fixture remains unchanged.",
+  "historical_annotations": {
+    "polevik": "Claude 31.12: square moved off the leader route; answers of the C# port OriginalMovementAdmission (ported 7C63), the x86 rerun with tools/legend_site_admission.py is pending (no game EXE in that session)"
+  },
+  "golden_fixture": "tests/fixtures/legend-sites-admission.json",
+  "golden_fixture_sha256": "b94ea16e45ea51d6da44121810163101652f6545221f2ed7fcf76189089c1ea0",
+  "native_result_sha256": "5c5f41eb6249570e9f84b984048e82d0aa9094841591fed1c2d9f1687ed13193",
+  "native_log_sha256": "068e46f059457d5fcd305dd84aacbd9fe9a8cc18800a865a769f5e1fcd2f66f4",
+  "tool_sha256": {
+    "tools/legend_site_admission.py": "8745d0afa5585c70991bbb7f2929cf0ecfb1785c978bb925c56cae559bdd6895",
+    "tools/verify_movement_admission.py": "b87a614166668d19f3ad457b02b40f5269908ed8be79f913529c25773456b83e"
+  },
+  "native_result": {
+    "format_version": 1,
+    "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "inputs_sha256": {
+      "map.json": "7ff0b4a058350b6e66bc9ee3f9b0d3dd3af6ad44754d148766f1487e14c7c1b4",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "remake_legends.json": "b7476d32097cef936adcbe4b34f55aae6777a093fe8455d5449faa64b0d34ba4"
+    },
+    "routine": "LE:1 7C63 (existing AdmissionOracle, empty footprint)",
+    "limitations": [
+      "No scenario or dynamic occupancy in this terrain check",
+      "Roads and AI routes are not verified"
+    ],
+    "legends": [
+      {
+        "id": "polevik",
+        "square": [
+          1,
+          60,
+          8
+        ],
+        "case_count": 512,
+        "blocked": [],
+        "answers_sha256": "fcb6db8248810e86dbd1c537f55b0d9200f229bf175e3c60a8b22f9e1aad0dc8",
+        "zero_movement_sabotage_rejected": true
+      },
+      {
+        "id": "svyatogor",
+        "square": [
+          61,
+          7,
+          8
+        ],
+        "case_count": 512,
+        "blocked": [],
+        "answers_sha256": "0d450b7ecc59b9de8bcfc70025c682d0050c710d41f6a58e5372e154f3f318b2",
+        "zero_movement_sabotage_rejected": true
+      },
+      {
+        "id": "leshy",
+        "square": [
+          110,
+          13,
+          6
+        ],
+        "case_count": 288,
+        "blocked": [],
+        "answers_sha256": "f169fe9843f12d83e0900549b3be5ce9130f91d8acde13d9170af5d4cf8659c3",
+        "zero_movement_sabotage_rejected": true
+      }
+    ]
+  },
+  "limitations": [
+    "No scenario or dynamic occupancy in this terrain check",
+    "Roads and AI routes are not verified"
+  ]
+}
