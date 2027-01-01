@@ -10,6 +10,42 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_full_policy_fixed36_has_complete_grid_and_real_no_peeking(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "full-policy-fixed36.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(fixed_cells=36, strict_pass=36, terminal_interrupted=0, failed=0))
+        self.assertEqual(proof["game_source_commit"], "f7221bdb33a8046e907df0a59bd6c4b18c08a35f")
+        provenance = proof["provenance"]
+        self.assertEqual(hashlib.sha256((repo / provenance["path"]).read_bytes()).hexdigest(), provenance["sha256"])
+        keys = set()
+        for row in proof["rows"]:
+            with self.subTest(case=row["case"]):
+                case, result_path = repo / row["input"], repo / row["result"]
+                metadata = json.loads(Path(str(case) + ".json").read_text())
+                result = json.loads(result_path.read_text())
+                self.assertEqual(hashlib.sha256(case.read_bytes()).hexdigest(), row["input_sha256"])
+                self.assertEqual(hashlib.sha256(result_path.read_bytes()).hexdigest(), row["result_sha256"])
+                self.assertEqual((row["native_exit"], row["native_errors"], row["status"]), (0, [], "PASS"))
+                self.assertEqual((result["source_revision"], result["map"], result["saved_tick"]),
+                                 (row["source_revision"], row["map"], row["saved_tick"]))
+                self.assertEqual((metadata["source_revision"], metadata["map"], metadata.get("saved_tick", metadata["state"]["tick"])),
+                                 (row["source_revision"], row["map"], row["saved_tick"]))
+                self.assertEqual(result["loader_revision"], "source:" + proof["game_source_fingerprint"])
+                for field in ("passed", "loaded_from_image", "no_peeking_after_policy", "roundtrip_loaded_from_image", "campaign_files_equal"):
+                    self.assertTrue(result[field], field)
+                self.assertEqual(result["overlay_policy_calls"].count("SetNoPeeking"), 1)
+                self.assertTrue({"TakeBigPools", "TakeLongRoutes"} <= set(result["overlay_policy_calls"]))
+                self.assertEqual("TryTakeLegends" in result["overlay_policy_calls"], row["map"] == 1)
+                self.assertEqual(result["continued_updates"], 6000)
+                self.assertEqual(result["second_policy_extra_orders"], 0)
+                for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                    self.assertEqual(result[field], "", field)
+                keys.add((row["source_revision"], row["map"], row["saved_tick"]))
+        sources = {key[0] for key in keys}
+        self.assertEqual(len(sources), 4)
+        self.assertEqual(len(proof["rows"]), 36)
+        self.assertEqual(keys, {(source, map_id, tick) for source in sources for map_id in (1, 3, 6) for tick in (500, 6000, 20000)})
+
     def test_authentic_combat_image_preserves_health_and_both_targets(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "combat1123-current.result.json").read_text())
