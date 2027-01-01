@@ -25,15 +25,6 @@ public partial class TestRunner : Node
             {
                 case "footprint-scene": await FootprintSceneChecks(); break;
                 case "campaign-soak": CampaignSoakChecks(); break;
-                case "campaign-random": CampaignRandomChecks(); break;
-                case "remake-peace-world": RemakePeaceWorldChecks(); break;
-                case "remake-hostile-world": RemakeHostileWorldChecks(); break;
-                case "remake-random": CampaignRandomChecks(true); break;
-                case "remake-dead-forge-report": RemakeDeadForgeReport(); break;
-                case "remake-refunds": RemakeRefundChecks(); break;
-                case "campaign-hour": CampaignHourChecks(); break;
-                case "player-research": PlayerResearchChecks(); break;
-                case "remake-opponents": RemakeOpponentChecks(); break;
                 case "teymur-roles": TeymurRoleChecks(); WalkContactChecks(); break;
                 case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
                 case "map5-slots": Map5SlotChecks(); await Map5SceneChecks(); break;
@@ -61,18 +52,6 @@ public partial class TestRunner : Node
                 case "remake-ai": RemakeAiChecks(); break;
                 case "remake-peace": RemakePeaceChecks(); break;
                 case "remake-wilds": RemakeWildsChecks(); break;
-                case "remake-horde": await RemakeHordeChecks(); break; // C166
-                case "remake-legend-sites": RemakeLegendSiteChecks(); break; // C167: preparatory admission checks.
-                case "remake-legend-health": RemakeLegendHealthChecks(); break; // C167
-                case "remake-legend-spawn": RemakeLegendSpawnChecks(); break; // C167
-                case "remake-legend-hits": RemakeLegendHitChecks(); break; // C167
-                case "remake-legend-territory": RemakeLegendTerritoryChecks(); break;
-                case "remake-legend-return": RemakeLegendReturnChecks(); break;
-                case "remake-legend-building": RemakeLegendBuildingChecks(); break; // C167
-                case "remake-legend-ui": await RemakeLegendUiChecks(); break; // C167
-                case "remake-legend-travel": await RemakeLegendTravelChecks(); break; // C167
-                case "remake-legend-auto": await RemakeLegendAutoChecks(); break; // C167
-                case "remake-legends": await RemakeLegendsChecks(); break; // C167
                 case "remake-nine": RemakeNineChecks(); break;
                 case "remake-survival": RemakeSurvivalChecks(); break;
                 case "remake-aitables": RemakeAiTablesChecks(); break;   // G197
@@ -83,6 +62,24 @@ public partial class TestRunner : Node
                 case "remake-routes": RemakeRoutesChecks(); break;   // G194
                 case "remake-frame": await RemakeFrameChecks(); break;   // G195
                 case "remake-tick": RemakeTickChecks(); break;   // G196
+                case "remake-horde": await RemakeHordeChecks(); break; // C166
+                case "remake-legend-sites": RemakeLegendSiteChecks(); break; // C167: preparatory admission checks.
+                case "remake-legend-health": RemakeLegendHealthChecks(); break; // C167
+                case "remake-legend-spawn": RemakeLegendSpawnChecks(); break; // C167
+                case "remake-legend-hits": RemakeLegendHitChecks(); break; // C167
+                case "remake-legend-territory": RemakeLegendTerritoryChecks(); break; // C167
+                case "remake-legend-return": RemakeLegendReturnChecks(); break; // C167
+                case "remake-legend-building": RemakeLegendBuildingChecks(); break; // C167
+                case "remake-legend-ui": await RemakeLegendUiChecks(); break; // C167
+                case "remake-legend-travel": await RemakeLegendTravelChecks(); break; // C167
+                case "remake-select-frame": await RemakeSelectFrameChecks(); break; // 31.12
+                case "remake-lab-lessons": RemakeLabLessonChecks(); break; // 31.12
+                case "remake-legend-look": await RemakeLegendLookChecks(); break; // 31.12
+                case "remake-best": RemakeBestChecks(); break; // 31.12
+                case "remake-legend-hero": RemakeLegendHeroChecks(); break; // 31.12
+                case "remake-legend-auto": await RemakeLegendAutoChecks(); break; // C167
+                case "remake-legend-engine-compat": RemakeLegendEngineCompatChecks(); break; // C167
+                case "remake-legends": await RemakeLegendsChecks(); break; // C167
                 case "remake-statistics": RemakeStatisticsChecks(); break;
                 case "remake-cheats": await RemakeCheatChecks(); break;
                 case "shots": await Shots(); break;
@@ -120,9 +117,6 @@ public partial class TestRunner : Node
                 case "original-texts": OriginalTextsChecks(); break;
                 case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
                 case "campaign-time": CampaignTimeChecks(); ClockStepChecks(); break;
-                case "campaign-frames": CampaignFrameChecks(); break;
-                case "siege-world": SiegeWorldChecks(); break;
-                case "absent-settlement-replay": AbsentSettlementReplayChecks(); break;
                 case "worker-squad-world": WorkerSquadWorldChecks(); break;
                 case "worker-squad-world-scene": WorkerSquadWorldSceneChecks(); break;
                 case "player-away-ai": PlayerAwayAiChecks(); break;

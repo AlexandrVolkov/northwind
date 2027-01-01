@@ -27,7 +27,6 @@ public sealed partial class Skirmish
         }
         _pickUpdate = UpdatesRun; _pickCount = Actors.Count;
     }
-    // C167: named animal legends share ordinary picking in both indexed and reference paths.
     public SkirmishActor? At(Vector2 point)
     {
         IndexPick();
@@ -35,7 +34,7 @@ public sealed partial class Skirmish
         void Consider(int i)
         {
             var a = Actors[i];
-            if (!a.Alive || (IsAnimal(a) && !IsLocalLegend(a)) || IsHidden(a) || !HitBounds(a).HasPoint(point)) return;
+            if (!a.Alive || IsAnimal(a) && !IsLocalLegend(a) || IsHidden(a) || !HitBounds(a).HasPoint(point)) return;   // C167: a named animal legend uses ordinary picking
             float d = (a.Position - new Vector2(0, 16)).DistanceSquaredTo(point);
             if (best == null || (a.Structure ? 1 : 0, d, i).CompareTo((best.Structure ? 1 : 0, bestDistance, bestIndex)) < 0) { best = a; bestDistance = d; bestIndex = i; }
         }

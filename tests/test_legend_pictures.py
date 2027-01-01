@@ -1,6 +1,9 @@
 """C167 visual aliases must resolve to existing native art in every direction."""
 import json
 import unittest
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from legend_pictures import ROOT, make
 
 class LegendPicturesTests(unittest.TestCase):

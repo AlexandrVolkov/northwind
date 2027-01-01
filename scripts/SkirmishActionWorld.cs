@@ -280,7 +280,6 @@ public sealed partial class Skirmish
 
     private sealed class SkirmishActionWorld(Skirmish battle, SkirmishActor actor, byte[] record) : IUnitActionWorld
     {
-        public bool Damage(byte[] target, int amount) => battle.ExtendedReceiver?.Invoke(target, amount) == true; // C167
         private static readonly bool BrainCallsEnv = System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1";   // G196
         private static readonly bool BrainCallsWorkersEnv = System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1";   // G196
         internal void Reset(SkirmishActor a, byte[] r)   // G196: reset all per-step state for reuse
@@ -291,6 +290,7 @@ public sealed partial class Skirmish
             Created = null; Boarded = null; Handed = null; _stats = null; _start = null; _part = null; _digging = false;
             _orderGlobals.G512 = 0; _orderGlobals.G516 = 0; _orderGlobals.G51A = 0; _orderGlobals.G51E = 0; _orderGlobals.G522 = 0;
         }
+        public bool Damage(byte[] target, int amount) => battle.ExtendedReceiver?.Invoke(target, amount) == true; // C167
         private static T No<T>(string what) => throw new ActionNotDriven(what);
         /// <summary>9727 (an effect at ECX, EDX: BL the type, AL the army, BH the layer) for the callers that make one; without it the call is not driven.</summary>
         public Action<ActionRegs>? Effect9727 { get; init; }

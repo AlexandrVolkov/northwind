@@ -10,7 +10,7 @@ public partial class TestRunner
     private async System.Threading.Tasks.Task RemakeCampaignChecks()
     {
         async System.Threading.Tasks.Task Frames(int count) { for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
-        DisplaySettings.UseStrongAi(); await Frames(2); var director = RemakeDirector.Install(GetTree()); string part = System.Environment.GetEnvironmentVariable("REMAKE_PART") ?? "";
+        DisplaySettings.UseStrongAi(); await Frames(2); RemakeOverlay.LegendsOn = System.Environment.GetEnvironmentVariable("REMAKE_LEGENDS") != "0"; var director = RemakeDirector.Install(GetTree()); string part = System.Environment.GetEnvironmentVariable("REMAKE_PART") ?? "";
         // On every map the hero comes to, the rules of the remake are on and its panel lies over the mission.
         var maps = new SortedSet<int>(); var wrong = new SortedSet<int>(); RemakeOverlay? seen = null;
         void Look()
@@ -21,7 +21,7 @@ public partial class TestRunner
         }
         GetTree().ProcessFrame += Look;
         try { if (part != "tour") await CampaignFinishChecks(); if (part != "finish") await CampaignTourChecks(); }
-        finally { GetTree().ProcessFrame -= Look; director.QueueFree(); await Frames(1); }
+        finally { GetTree().ProcessFrame -= Look; director.QueueFree(); await Frames(1); RemakeOverlay.LegendsOn = true; }
         Check(maps.Count >= 2 && wrong.Count == 0, $"The rules of the remake hold on the maps {string.Join(", ", maps)} (without them: {string.Join(", ", wrong)})");
     }
 }

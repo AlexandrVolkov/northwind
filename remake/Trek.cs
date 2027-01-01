@@ -45,6 +45,28 @@ public sealed class Trek(SkirmishMain game)
         for (int k = 0; k < order.Count; k++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) if (order[k] + new Vector2I(x, y) is var next && !seen.Contains(next) && Open(next)) { seen.Add(next); order.Add(next); }
         return order;
     }
+    /// <summary>The button «80 лучших» (31.12, Alexandr): the most experienced fighters of the whole army, half of them knights, the rest evenly by their kinds; the militia and the
+    /// swordsmen (template 0 of the armies, the weakest) only when the others and the knights are too few. The order is the order of the departure, so that the transfer record (103EC) takes the best first.</summary>
+    public const int BestCount = 80, KnightShare = BestCount / 2;
+    public static bool Knight(SkirmishActor a) => a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == 18;
+    public static bool Infantry(SkirmishActor a) => a.Source.TemplateIndex == 0 && a.Source.TemplateFile is "ARMY__01.DAT" or "ARMY__02.DAT";
+    public static int Experience(SkirmishActor a) => Math.Max(0, (int)(sbyte)a.Record[0x16]);
+    public static List<SkirmishActor> PickBest(IEnumerable<SkirmishActor> army, int count = BestCount)
+    {
+        static List<SkirmishActor> Best(IEnumerable<SkirmishActor> men) => [.. men.OrderByDescending(Experience).ThenByDescending(a => a.Health).ThenBy(a => a.Id)];
+        var men = army.Where(a => a is { Team: 0, Alive: true, Removed: false, Structure: false, Scenery: false, Worker: false, Hero: false, LegendName: null } && a.Source.TemplateName != "Забор").ToList();
+        var knights = Best(men.Where(Knight)); var picked = knights.Take(Math.Min(KnightShare, count)).ToList();
+        var others = men.Where(a => !Knight(a)).ToList();
+        var kinds = others.Where(a => !Infantry(a)).GroupBy(a => (a.Source.TemplateFile, a.Source.TemplateIndex)).Select(g => new Queue<SkirmishActor>(Best(g)))
+            .OrderByDescending(q => Experience(q.Peek())).ToList();
+        while (picked.Count < count && kinds.Exists(q => q.Count > 0))   // by turns: one of each kind, the most experienced first
+            foreach (var kind in kinds) if (picked.Count < count && kind.Count > 0) picked.Add(kind.Dequeue());
+        picked.AddRange(knights.Skip(picked.Count(Knight)).Take(count - picked.Count));   // too few others: more knights,
+        picked.AddRange(Best(others.Where(a => Infantry(a) && !picked.Contains(a))).Take(count - picked.Count));   // then the infantry left out
+        return picked;
+    }
+    public void TakeBest() { Men = PickBest(game.Battle.Actors); }
+
     /// <summary>The button «Выступить».</summary>
     public bool Start()
     {

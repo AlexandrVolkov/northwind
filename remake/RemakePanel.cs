@@ -104,6 +104,19 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         }
         return [.. Enumerable.Range(0, count).Select(k => new Rect2(room.Position + new Vector2(k % columns * 75, k / columns * 65) * scale, new Vector2(66, 56) * scale))];
     }
+    /// <summary>31.12 (Alexandr: «проседает фпс, когда выбираю всю армию»): the portraits that fit the box at a readable size; a bigger selection is shown by kinds,
+    /// one portrait for each with its count (a thousand portraits, most of them below the box, cost a tenth of a second a frame).</summary>
+    public int PortraitRoom
+    {
+        get
+        {
+            var room = InfoRect.GrowIndividual(-16, -14, -16, -14); const float scale = .45f;
+            return Math.Max(1, (int)((room.Size.X + 9) / (75 * scale))) * Math.Max(1, (int)((room.Size.Y + 9 * scale) / (65 * scale)));
+        }
+    }
+    /// <summary>The kinds of a big selection, in the order of its men (by kind, then by id); turncoats apart from the true men of a kind.</summary>
+    public static List<List<SkirmishActor>> SelectedKinds(List<SkirmishActor> units) =>
+        [.. units.GroupBy(a => (a.Source.TemplateFile, a.Source.TemplateIndex, a.Turncoat, a.Team)).Select(g => g.ToList())];
     /// <summary>A narrow window (4:3) has no room for the second portrait: the queue takes the whole box, the health goes under the name.</summary>
     private bool Narrow => InfoRect.Size.X < 560;
     private float TextLeft => Narrow ? 18 : 172;
@@ -208,6 +221,13 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         var units = Selected();
         if (units.Count > 1)
         {
+            if (units.Count > PortraitRoom)   // 31.12: by kinds; a click takes the kind, Shift takes it away
+            {
+                var kinds = SelectedKinds(units); int kind = UnitRects(kinds.Count).FindIndex(r => r.HasPoint(p)); if (kind < 0) return;
+                var ids = shift ? units.Except(kinds[kind]).Select(a => a.Id) : kinds[kind].Select(a => a.Id);
+                if (units.TrueForAll(a => a.Turncoat)) overlay.SelectTurncoats(ids); else ControlGroups.SelectUnits(game, [.. ids]);
+                return;
+            }
             var rects = UnitRects(units.Count); int hit = rects.FindIndex(r => r.HasPoint(p)); if (hit < 0) return;
             if (units.TrueForAll(a => a.Turncoat)) { overlay.SelectTurncoats(shift ? units.Where((_, k) => k != hit).Select(a => a.Id) : ctrl ? units.Where(a => a.Source.TemplateName == units[hit].Source.TemplateName).Select(a => a.Id) : [units[hit].Id]); return; }
             if (shift) ControlGroups.SelectUnits(game, [.. units.Where((_, k) => k != hit).Select(a => a.Id)]);
@@ -269,7 +289,13 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     private void Face(SkirmishActor unit, Rect2 layout, Color? light = null)
     {
         DrawRect(S(layout), CellBack);
-        if (game.Battle.IsLocalLegend(unit) && LegendPictures.Portrait(unit) is var (army, template)) // C167: the existing portrait of its visible guise.
+        if (game.Battle.IsLocalLegend(unit) && LegendModels.Portrait(unit) is { } look)   // 31.12: the legend's own model, the middle of its portrait
+        {
+            float shape = layout.Size.X / layout.Size.Y; var size = look.GetSize(); var whole = size;
+            if (size.X / size.Y > shape) size.X = size.Y * shape; else size.Y = size.X / shape;
+            DrawTextureRectRegion(look, S(layout), new Rect2((whole - size) / 2, size), light ?? Colors.White);
+        }
+        else if (game.Battle.IsLocalLegend(unit) && LegendPictures.Portrait(unit) is var (army, template)) // C167: the existing portrait of its visible guise.
             Cut($"army0{army}_portraits", _armies[army].Portraits.Region(_armies[army].Templates[template].Portrait), layout, .86f, light);
         else if (unit.Smithy) SmithyFace(layout, light);
         else if (game.Hud.Leader(unit) is { } leader) Cut("hero_portraits", _heroes.Region(leader.Sprite - _heroes.FirstSprite), layout, .92f, light);
@@ -430,14 +456,16 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         Write(who, WhoRect.Position + new Vector2(12, 136), Fit(_font, who, 17, Narrow && units.Count == 1 ? 180 - TextWidth(_font, HealthText(lead), 17) : 186), Dim);
         if (units.Count > 1)
         {
-            var rects = UnitRects(units.Count); (string Name, Rect2 At)? hovered = null;
+            (string Name, Rect2 At)? hovered = null;
+            if (units.Count > PortraitRoom) { DrawKinds(SelectedKinds(units), ref hovered); if (hovered is { } kind) Plate(kind.Name, kind.At); return; }
+            var rects = UnitRects(units.Count);
             for (int k = 0; k < units.Count; k++)
             {
                 float share = (float)units[k].Health / units[k].MaxHealth; var r = rects[k]; Face(units[k], r); string? named = overlay.Statistics.VeteranOf(units[k]); Box(r, Colors.Transparent, named != null || r.HasPoint(Mouse) ? Gold : Edge, named != null ? 3 : 2); if (named != null && r.HasPoint(Mouse)) hovered = (named, r);
                 Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), share, HealthColor(share)); if (RemakeSettings.On("ranks") && units[k].Team == 0 && !units[k].Worker) DrawRank(RemakeCommands.Rank(units[k]), r.Position + new Vector2(4, 4), Math.Clamp(r.Size.X * .2f, 8, 14));
                 if (RemakeSettings.On("kills") && overlay.Statistics.KillsOf(units[k]) is > 0 and var n) DrawKills(n, r.Position + new Vector2(r.Size.X - 3, 0), Math.Clamp(r.Size.Y * .3f, 11, 17));
             }
-            if (hovered is { } man) { float wide = TextWidth(_bold, man.Name, 19) + 20; var plate = new Rect2(Math.Clamp(man.At.GetCenter().X - wide / 2, InfoRect.Position.X + 6, InfoRect.End.X - 6 - wide), Math.Min(man.At.End.Y + 5, InfoRect.End.Y - 32), wide, 28); Box(plate, Well, Gold); Write(man.Name, plate.Position + new Vector2(10, 3), 19, Gold, true); }
+            if (hovered is { } man) Plate(man.Name, man.At);
             return;
         }
         float health = (float)lead.Health / lead.MaxHealth; var left = PortraitRect;
@@ -460,6 +488,26 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
         DrawBonuses(lead, raised ? at + new Vector2(Math.Min(room, TextWidth(_bold, name, 26)) + 16, 3) : at + new Vector2(0, under), room);
     }
     /// <summary>One to three chevrons, one under another; the point is their left upper corner.</summary>
+    private void Plate(string name, Rect2 at)
+    {
+        float wide = TextWidth(_bold, name, 19) + 20; var plate = new Rect2(Math.Clamp(at.GetCenter().X - wide / 2, InfoRect.Position.X + 6, InfoRect.End.X - 6 - wide), Math.Min(at.End.Y + 5, InfoRect.End.Y - 32), wide, 28);
+        Box(plate, Well, Gold); Write(name, plate.Position + new Vector2(10, 3), 19, Gold, true);
+    }
+    /// <summary>31.12: a big selection by kinds: the portrait of the kind, how many, their health together and the best rank among them.</summary>
+    private void DrawKinds(List<List<SkirmishActor>> kinds, ref (string Name, Rect2 At)? hovered)
+    {
+        var rects = UnitRects(kinds.Count);
+        for (int k = 0; k < kinds.Count; k++)
+        {
+            var men = kinds[k]; var lead = men[0]; var r = rects[k]; long health = 0, maximum = 0; int rank = 0;
+            foreach (var a in men) { health += Math.Max(0, a.Health); maximum += Math.Max(1, a.MaxHealth); if (a.Team == 0 && !a.Worker) rank = Math.Max(rank, RemakeCommands.Rank(a)); }
+            float share = (float)health / Math.Max(1, maximum); bool over = r.HasPoint(Mouse);
+            Face(lead, r); Box(r, Colors.Transparent, over ? Gold : Edge, 2); Bar(new Rect2(r.Position.X + 3, r.End.Y - 9, r.Size.X - 6, 6), share, HealthColor(share));
+            if (RemakeSettings.On("ranks")) DrawRank(rank, r.Position + new Vector2(4, 4), Math.Clamp(r.Size.X * .2f, 8, 14));
+            Write(men.Count.ToString(), r.Position + new Vector2(r.Size.X - 4, 1), Math.Clamp(r.Size.Y * .34f, 13, 20), Ink, true, true, true);
+            if (over) hovered = ($"{lead.Title}: {men.Count}", r);
+        }
+    }
     private void DrawRank(int rank, Vector2 at, float size)
     {
         for (int k = 0; k < rank; k++)

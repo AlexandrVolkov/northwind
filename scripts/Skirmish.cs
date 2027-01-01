@@ -821,6 +821,12 @@ public sealed partial class Skirmish : IDisposable
     private const ushort FlagWorkerPit = 1 << 0, FlagStructure = 1 << 1, FlagMageUnit = 1 << 2, FlagBewitched = 1 << 3,
         FlagInvincible = 1 << 4, FlagFauna0 = 1 << 5, FlagChained = 1 << 6, FlagBird = 1 << 7,
         FlagSiege = 1 << 8, FlagBrainLed = 1 << 9, FlagValid = 0x8000;
+    /// <summary>31.12: a world read from its image is made without its constructor (WorldImage), so the fields it does not keep lose their initial values: FastTick came back off,
+    /// and the loaded world searched its long routes by the slow branch while the journal of the same world ran the fast one (the tour of Олег 1→2→1 found them apart). Set them as a new world has them.</summary>
+    internal void TakeSkippedDefaults()
+    {
+        FastTick = true; _walkChainActorsCount = _walkChainScriptsCount = -1; _pickUpdate = -1; _pickCount = -1;
+    }
     private byte FastBrainModeBits() => (byte)((OriginalBrain ? 1 : 0) | (BirdBrain ? 2 : 0) | (FaunaBrain ? 4 : 0) | (MageBrain ? 8 : 0));
     internal ushort EnsureActorFastCache(SkirmishActor actor)   // G196: caches static per-actor predicates and BrainHandlers once per parameter/army version
     {
@@ -1445,7 +1451,7 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
-        Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepTurncoats(dt); });   // G196
+        Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepLabLessons(dt); StepTurncoats(dt); });   // G196
         Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.packs", StepPacks);   // G190, G196
         Prof("pass", () => WalkPool(dt));
         Prof("flow", () => { if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); }); _poolStep = 0;   // G196; 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
@@ -1664,7 +1670,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateUnitFast(SkirmishActor actor, double dt, ushort flags)   // G196
     {
         if (!actor.Alive || actor.Scenery) return;
-        if (LegendTurn(actor)) return; // C167: same site/chase/return turn as the generic unit path.
+        if (actor.LegendName != null && LegendTurn(actor)) return;   // C167, as UpdateUnit
         actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
         _returnTable = null;
         if (!Rules.OldFirstTurn && (actor.Record[0x14] & 0x80) != 0) FirstTurn(actor);
@@ -2582,8 +2588,9 @@ public sealed partial class Skirmish : IDisposable
         bool round = RoundShots && !gate;
         byte unitOwner = unit[3];
         byte visibility = unitOwner < 8 ? (byte)(1 << unitOwner) : (byte)0;
-        var effectiveSeeker = seeker ?? (_turn?.Record[3] == owner ? _turn : null); // C167: same local rules as SearchWorld.
-        uint hostile = LegendTacticalMask(owner, effectiveSeeker, owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0); // C167
+        uint hostile = owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0;
+        bool legends = LegendTracking; var legendSeeker = legends ? seeker ?? (_turn?.Record[3] == owner ? _turn : null) : null;   // C167 as SearchWorld
+        if (legends) hostile = LegendTacticalMask(owner, legendSeeker, hostile);
         uint unitX = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(4));
         uint unitY = BinaryPrimitives.ReadUInt32LittleEndian(unit.AsSpan(8));
         byte t74 = template[0x74];
@@ -2599,7 +2606,7 @@ public sealed partial class Skirmish : IDisposable
             byte[] targetTemplate;
             if (actorIndex.TryGetValue(reference, out var foundActor) && foundActor.Alive)
             {
-                if (!LegendSearchIgnores(effectiveSeeker, foundActor) && (all || !hasBribes || !Overlooked(owner, seeker, foundActor))) // C167
+                if ((!legends || !LegendSearchIgnores(legendSeeker, foundActor)) && (all || !hasBribes || !Overlooked(owner, seeker, foundActor)))   // C167 as SearchWorld.Resolve
                 {
                     record = foundActor.Record;
                     targetTemplate = foundActor.Parameters;
@@ -2637,7 +2644,7 @@ public sealed partial class Skirmish : IDisposable
             if ((sbyte)record[0x19] <= (sbyte)targetTemplate[0x46]) continue;
             uint flags = BinaryPrimitives.ReadUInt32LittleEndian(targetTemplate.AsSpan(0x40));
             uint bit = 1u << (recOwner & 31);
-            bool hasContact = LegendTracking && (owner == LegendOwner || recOwner == LegendOwner) || owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0; // C167: local hostility has no national encounter.
+            bool hasContact = legends && (owner == LegendOwner || recOwner == LegendOwner) || owner < Diplomacy.Count && recOwner < 16 && Diplomacy.Relations[owner, recOwner] != 0;   // C167
             if (!hasContact && (flags & 0x20) == 0)
             {
                 byte cx = (byte)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)) >> 5);
@@ -2689,7 +2696,7 @@ public sealed partial class Skirmish : IDisposable
         public (byte[] Record, byte[] Template) Resolve(uint reference)
         {
             // OBE[20] is the record's own visibility mask: creation (A855/8815) and every scenario object use FFh; hidden traps (DC91) differ.
-            if (battle.Find(reference) is { } actor) { if (!battle.LegendSearchIgnores(Seeker, actor) && (all || !battle.Overlooked(owner, seeker, actor))) return (actor.Record, actor.Parameters); return (EmptySearchRecord, EmptySearchTemplate); }
+            if (battle.Find(reference) is { } actor) { if (!battle.LegendSearchIgnores(Seeker, actor) && (all || !battle.Overlooked(owner, seeker, actor))) return (actor.Record, actor.Parameters); return (EmptySearchRecord, EmptySearchTemplate); }   // C167
             if (!battle.Rules.OldSiege)
             {
                 // The reference is an address of the pool: a dead object reads there with the health it died with, and the old record of one that was handed over with 0 (ForgetInRequests), not as the scenario made it.

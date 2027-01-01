@@ -88,7 +88,7 @@ public sealed partial class SkirmishMain
                 if (fillBridgesAndLayer) _frameBridges.Add(a);
                 continue;
             }
-            if ((alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))
+            if ((alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && (!Skirmish.IsHiddenAnimal(a) || Battle.IsLocalLegend(a)) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && (!Skirmish.UndrawnTemplate(a) || Battle.IsLocalLegend(a)) && !Skirmish.HiddenDragon(a))   // C167 as DrawnObjects
             {
                 _frameVisible.Add(a);
                 if (fillBridgesAndLayer) _frameLayer.Add((pos.Y, pos.X, seq++, a, null));
@@ -442,13 +442,14 @@ public sealed partial class SkirmishMain
                 if (Skirmish.IsHidden(actor)) continue;
                 Vector2 shift = driftFn != null ? driftFn(actor) : Vector2.Zero;
                 bool unseen = Battle.HiddenFrom(actor, playerSlot);
-                bool underTrees = unseen || Battle.UnderTrees(actor);
+                bool underTrees = (unseen || Battle.UnderTrees(actor)) && !OverTrees(actor);
                 bool selected = hasSel && Selection.Contains(actor.Id);
                 bool special = debug || underTrees || selected || actor.Smithy && SmithyLook != null || actor.Grade > 0 && GradeLook != null || actor.TowerKind != TowerKind.Plain && TowerLook != null;
                 if (!special)
                 {
                     int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : actor.Frame;
-                    var frame = LookupFrameFast(actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex, actor.Frame);
+                    var (lookFile, lookTemplate) = DrawnAs(actor);
+                    var frame = LookupFrameFast(lookFile, lookTemplate, frameIndex, actor.Frame) ?? (lookFile != actor.Source.TemplateFile || lookTemplate != actor.Source.TemplateIndex ? LookupFrameFast(actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex, actor.Frame) : null);
                     if (frame != null)
                     {
                         QueueFrameQuad(frame, OriginalAnchor(actor, frame.Width, frame.Height) + shift, actor.Record[3]);

@@ -16,6 +16,10 @@ public sealed class LocalLegend
     [ImageDefault] public long LastHitTick;
     [ImageDefault] public uint LastAttacker;
     [ImageDefault] public bool Returning, HealOnReturn;
+    /// <summary>What it lost since its last turn: the leader's healing (<see cref="Skirmish.LegendHeal"/>) takes from it.</summary>
+    [ImageDefault] public int Wound;
+    /// <summary>Its fall has been told (<see cref="Skirmish.LegendFell"/>).</summary>
+    [ImageDefault] public bool Fallen;
 }
 
 public sealed partial class SkirmishActor
@@ -51,10 +55,7 @@ public sealed partial class Skirmish
             || Actors.Any(a => a.Record[3] == LegendOwner) || ObjectPool.Length(LegendOwner) != 1)
             throw new InvalidOperationException("C167: the map-1 neutral chain is occupied");
         var baseline = root.GetProperty("baseline");
-        var knight = _templates.Armies[baseline.GetProperty("file").GetString()!].Templates[baseline.GetProperty("template").GetInt32()];
-        int maximum = checked(knight.InitialCondition * baseline.GetProperty("health_multiplier").GetInt32());
-        int attack = checked(OriginalCombatRules.StrikeAttack(baseline.GetProperty("experience").GetByte()) * baseline.GetProperty("attack_multiplier").GetInt32());
-        if (maximum <= 0 || attack is <= 0 or > 255) throw new InvalidDataException("C167: invalid legend strength");
+        var (maximum, attack, armour) = LegendStrength(baseline);   // 31.12: the leader at the top of his experience
         var sites = new List<LocalLegend>();
         foreach (var row in root.GetProperty("legends").EnumerateArray())
         {
@@ -73,7 +74,7 @@ public sealed partial class Skirmish
             sites.Add(site);
         }
         if (sites.Count == 0) throw new InvalidDataException("C167: no legend sites");
-        LogOrder("Legends", null); _legendMaximum = maximum; _legendAttack = attack; _legends = sites; Legends = true; BindLegendSources();
+        LogOrder("Legends", null); _legendMaximum = maximum; _legendAttack = attack; _legendArmour = armour; _legendHero = true; _legends = sites; Legends = true; BindLegendSources();
         PlaceLegends();
     }
     // A758's failed allocation has no script call. Allocate first, then initialize a successful
@@ -111,7 +112,7 @@ public sealed partial class Skirmish
                     r => { var obj = ResolveMovementObject(r); return (obj.Record, obj.Template); }).Status != BuilderProbe.Clear) continue;
                 var actor = NewLegendActor(site, cell);
                 if (actor == null) break;
-                actor.LegendName = site.Name; ExtendVitals(actor, _legendMaximum); Face(actor, 0);
+                actor.LegendName = site.Name; ExtendVitals(actor, _legendMaximum); if (_legendHero) MakeHeroLike(actor); Face(actor, 0);
                 actor.Route.Attach(_routes, actor.Record); Actors.Add(actor); _chainChanged = true; site.Actor = actor;
                 ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], (byte)site.Template);
                 Occupancy.WriteFootprint(parameters[3], parameters[4], 1, (uint)actor.Position.X, (uint)actor.Position.Y, actor.Id);

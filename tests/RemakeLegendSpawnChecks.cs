@@ -20,11 +20,12 @@ public partial class TestRunner
                 b.TakeLegends(); b.TakeLegends();
                 Check(b.Legends && b.LocalLegends.Count == 3 && b.Actors.Count == count + 3, "Exactly three once-only births on an already-started map 1");
                 Check(b.Journal.Count(e => e.Op == "Legends") == 1 && b.Resources == resources, "One journal order and no fictional debit from the player");
-                Check(b.LegendAttack == 150, "Configured attack is thirty ordinary unupgraded knight strikes");
+                Check(b.LegendAttack == 210 && b.LegendMaximum == 300 && b.LegendsHeroLike, "Configured strength is six times the leader's health and thirty times his strike at experience 127: 300 health, strike 210");
                 foreach (var site in b.LocalLegends)
                 {
                     var actor = site.Actor!;
                     Check(actor is { Alive: true, MaxHealth: 300, Health: 300 } && actor.Record[0x19] == 127, $"{site.Key} is born with the real wide counter");
+                    Check(actor.Record[0x16] == Skirmish.LegendExperience && b.LegendArmour == 2, $"{site.Key} has the leader's top experience and the armour 2");
                     Check(actor.Record[3] == Skirmish.LegendOwner && !actor.Structure && !actor.Hero && !actor.Worker, "The dedicated empty neutral chain has no settlement");
                     Check(actor.Source.TemplateFile == site.File && actor.Source.TemplateIndex == site.Template && actor.Title == site.Name, "Native visual/template identity and displayed folklore name are separate");
                     Check(site.Square.HasPoint(actor.Cell) && actor.PoolRecord >= 0 && b.Occupancy.Cells[b.Map.Width * b.Map.Height + actor.Cell.Y * b.Map.Width + actor.Cell.X] == actor.Id,
@@ -39,7 +40,7 @@ public partial class TestRunner
             }
             using (var b = StrongBattle(1, 1))
             {
-                var blocker = b.SpawnForTest(18, new(16, 64), 1); b.TakeLegends();
+                var blocker = b.SpawnForTest(18, new(5, 64), 1); b.TakeLegends();
                 var first = b.LocalLegends[0];
                 Check(first.Actor != null && first.Actor.Cell != blocker.Cell && first.Square.HasPoint(first.Actor.Cell), "An occupied home uses a free cell within the same square");
                 var victim = first.Actor!; b.StrikeForTest(victim); HordeSteps(b, 2);
@@ -50,7 +51,7 @@ public partial class TestRunner
             using (var b = StrongBattle(1, 1))
             {
                 // Team 15 maps back to owner 5 through the existing founded-team encoding.
-                var other = b.SpawnForTest(18, new(16, 64), 15); bool refused = false;
+                var other = b.SpawnForTest(18, new(5, 64), 15); bool refused = false;
                 try { b.TakeLegends(); } catch (InvalidOperationException) { refused = true; }
                 Check(other.Record[3] == Skirmish.LegendOwner && refused && !b.Legends && b.LocalLegends.Count == 0, "Never borrow an occupied owner chain");
             }

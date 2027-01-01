@@ -17,6 +17,7 @@ public sealed partial class Skirmish
     private bool LegendTurn(SkirmishActor actor)
     {
         var site = LegendSite(actor); if (site == null) return false;
+        HealLegend(site, actor);   // 31.12: the leader's 90E9 healing
         _returnTable = null;
         actor.Parameters[0x71] = checked((byte)_legendAttack); // The native reach gate sees the same strength as the strike.
         FirstTurn(actor); bool recent = LegendRecentHit(site);

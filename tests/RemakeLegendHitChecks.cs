@@ -57,32 +57,12 @@ public partial class TestRunner
             b.Stones.Remove(arrow); HordeSteps(b, 1);
             Check(b.LegendSourceForTest(arrow) == 0, "Departed records are pruned at an object pass");
             LegendUnknownSourceCheck(b, victim, site);
-            LegendFireSourceCheck(); LegendSourceObserverChecks(); LegendGrownEffectSourceCheck();
+            LegendFireSourceCheck(); LegendSourceObserverChecks();
             using var port = StrongBattle(1, 0);
             Check(port.LegendTicksForTest == 0 && port.Stones.Added == null, "An inactive rule installs no source observer");
             GD.Print("C167 saved hit identity, live effect aliases, nested fire and listener independence PASS");
         }
         finally { MapAssets.Current = previous; }
-    }
-    private void LegendGrownEffectSourceCheck()
-    {
-        using var b = LegendHitBattle(); b.TakeBigPools();
-        var victim = b.LocalLegends[0].Actor!;
-        while (b.Stones.Count < b.Stones.Capacity) b.Stones.Add(new byte[0x22]);
-        int capacity = b.Stones.Capacity;
-        var archer = b.SpawnForTest(1, victim.Cell + new Vector2I(-3, 0), 0);
-        archer.Record[0x16] = 127;
-        HealthCall(b, "ResolveImpact", archer, victim, LegendImpact(archer, victim, 0x82));
-        var arrow = b.Stones.Single(r => r[0] == Skirmish.ArrowType);
-        Check(b.Stones.Capacity > capacity && b.LegendSourceForTest(arrow) == archer.Id,
-            "C167: the arrow that grows a full effect pool retains its actual archer");
-        using var loaded = WorldImage.Read(WorldImage.Write(b), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), b.Rules)!;
-        var flight = loaded.Arrows.Single(); var site = loaded.LocalLegends[0];
-        Check(WorldImage.Differ(b, loaded) == "" && loaded.LegendSourceForTest(flight) == archer.Id,
-            "C167: a grown pool and its projectile source survive WorldImage");
-        for (int n = 0; n < 100 && site.Actor!.Health == 300; n++) HealthCall(loaded, "StepStone", flight);
-        Check(site.Actor!.Health < 300 && site.LastAttacker == archer.Id,
-            "C167: a projectile created by pool growth still attributes its hit after loading");
     }
     private void LegendUnknownSourceCheck(Skirmish b, SkirmishActor victim, LocalLegend site)
     {

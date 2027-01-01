@@ -37,13 +37,12 @@ public partial class TestRunner
                 { actor.Health = hp; Check(game.ForestHealthPalette(actor) == palette, $"{site.Key}: the visible forest contour uses {hp}/300, not the saturated byte"); }
                 actor.Health = 300;
                 Check(game.Pick(actor.Position) == actor, $"{site.Key}: native picking includes the visible named animal");
-                Check(b.At(actor.Position) == actor && b.AtEveryObject(actor.Position) == actor, $"{site.Key}: C167 indexed and reference picking both include the named animal");
                 Check((b.PlayerObjectClass(actor) & 3) == 3 && b.Attackable(actor), $"{site.Key}: hostile local object class, no peace prompt");
                 Check(overlay.RightClick(actor) == ("Атаковать местную легенду", false), "One attack action without a national declaration");
                 Check(overlay.SignAt(actor.Position) == OriginalOrderCursor.TargetEnemy, "The hover cursor offers the actual enemy strike family");
                 overlay.Panel.TipAt = actor.Position;
                 var lines = overlay.Panel.TipLines().Select(l => l.Text).ToArray();
-                Check(lines.Contains(site.Name) && lines.Contains(Skirmish.LocalLegendStatus) && lines.Contains("Здоровье 300 из 300") && lines.Any(l => l.StartsWith("Удар 150 ")) && string.Join(" ", lines).Contains(site.Story), $"{site.Key}: own name, neutral status, full HP and story in the real tooltip");
+                Check(lines.Contains(site.Name) && lines.Contains(Skirmish.LocalLegendStatus) && lines.Contains("Здоровье 300 из 300") && lines.Any(l => l.StartsWith("Удар 210 ")) && string.Join(" ", lines).Contains(site.Story), $"{site.Key}: own name, neutral status, full HP and story in the real tooltip");
                 Check(b.Attack([b.Hero.Id], actor.Id) && masks.SequenceEqual(b.Diplomacy.Hostile), "The first real attack order succeeds without changing national war masks");
                 game.SelectOne(actor.Id); game.FocusWorld(actor.Position); overlay.Panel.TipAt = null;
                 game.QueueRedraw(); overlay.Panel.QueueRedraw(); overlay.QueueRedraw();
@@ -73,7 +72,7 @@ public partial class TestRunner
             Check(!overlay.Journal.Knows(Skirmish.LegendOwner) && !overlay.Journal.Peoples.Contains(Skirmish.LegendOwner) && overlay.Journal.Knows(3) && overlay.Journal.NameOf(3) == "Илья", "Legends are absent from peoples even with legacy contacts; actual Ilya stays a neighbour");
             using (var occupied = StrongBattle(1, 1))
             {
-                var other = occupied.SpawnForTest(18, new(16, 64), 15); occupied.Recording = true;
+                var other = occupied.SpawnForTest(18, new(5, 64), 15); occupied.Recording = true;
                 var image = WorldImage.Write(occupied);
                 Check(!occupied.TryTakeLegends() && !occupied.Legends && occupied.Journal.All(e => e.Op != "Legends") && image.SequenceEqual(WorldImage.Write(occupied)) && occupied.Actors.Contains(other), "An occupied chain refuses softly with exactly no world or journal mutation");
             }

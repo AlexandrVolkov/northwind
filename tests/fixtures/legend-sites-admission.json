@@ -4,7 +4,7 @@
   "inputs_sha256": {
     "map.json": "7ff0b4a058350b6e66bc9ee3f9b0d3dd3af6ad44754d148766f1487e14c7c1b4",
     "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
-    "remake_legends.json": "3de8b0c2f3528eb93194cf61e8685c3516944250d741711a58ae48b0f14fd3e1"
+    "remake_legends.json": "b7476d32097cef936adcbe4b34f55aae6777a093fe8455d5449faa64b0d34ba4"
   },
   "routine": "LE:1 7C63 (existing AdmissionOracle, empty footprint)",
   "limitations": [
@@ -15,14 +15,15 @@
     {
       "id": "polevik",
       "square": [
-        12,
+        1,
         60,
         8
       ],
       "case_count": 512,
       "blocked": [],
-      "answers_sha256": "c0701ce8c11931e1325d781250c6a35613e006400d661408e3d0e06edf51cea0",
-      "zero_movement_sabotage_rejected": true
+      "answers_sha256": "fcb6db8248810e86dbd1c537f55b0d9200f229bf175e3c60a8b22f9e1aad0dc8",
+      "zero_movement_sabotage_rejected": true,
+      "source": "Claude 31.12: square moved off the leader route; answers of the C# port OriginalMovementAdmission (ported 7C63), the x86 rerun with tools/legend_site_admission.py is pending (no game EXE in that session)"
     },
     {
       "id": "svyatogor",

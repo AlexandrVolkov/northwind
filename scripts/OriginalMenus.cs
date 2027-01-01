@@ -114,7 +114,7 @@ public partial class OriginalMenus : Node2D
         var size = GetViewportRect().Size;
         Scale = Math.Max(.25f, Math.Min(size.X / Size.X, size.Y / Size.Y)); Origin = ((size - Size * Scale) / 2).Floor();
         double step = Math.Max(0, delta) * _data.IntroText.TimerHz;
-        _ticks += step; _screenTicks += step; StepLeaving(step); StepCredits(); StepVictoryFade();
+        _ticks += step; _screenTicks += step; StepOwl(); StepLeaving(step); StepCredits(); StepVictoryFade();
         _mouse = (GetViewport().GetMousePosition() - Origin) / Scale;
         if (Current == Screen.History && HistoryFinished()) Show(Screen.Main);
         if (Current == Screen.Loading && _screenTicks >= LoadingSeconds * _data.IntroText.TimerHz) StartMission();
@@ -126,8 +126,24 @@ public partial class OriginalMenus : Node2D
     /// <summary>1B1F3..1B242: the history ends once the last line is 30 px above the top.</summary>
     public bool HistoryFinished() => _data.IntroText.Lines[^1].Y - HistoryOffset() + 0x1e < 0;
 
+    /// <summary>The raven of the main menu (widget LE:3 AE7C, MENU.SPR 122..172, callback 190ED): it sits on frame 0 while the phase [A0AA] is 0. «Игра» (19279) sets the phase 1, where the raven
+    /// takes a frame every 3 ticks of the timer [19E4] (18ED4 with DL = 3); after the 51st frame 190ED sets the phase 2 and 192EA opens the chest of the saves.</summary>
+    public bool OwlFlying { get; private set; }
+    public int OwlFrame { get; private set; }
+    private byte _owlLast;
+    public const int OwlFirstSprite = 122, OwlFrames = 51;
+    private void StartOwl() { OwlFlying = true; OwlFrame = 0; _owlLast = unchecked((byte)(OwlTimer - 3)); }   // the record's last timer is stale from the phase 0: the first frame comes at once
+    private byte OwlTimer => unchecked((byte)(long)Math.Floor(_ticks));
+    private void StepOwl()
+    {
+        if (!OwlFlying || Current != Screen.Main) { OwlFlying = false; return; }
+        var tick = OriginalMenuWidgetRules.Tick(2, OwlFirstSprite, OwlFrames, (uint)(OwlFirstSprite + OwlFrame), _owlLast, OwlTimer, 1, true);
+        OwlFrame = (int)tick.Frame - OwlFirstSprite; _owlLast = tick.LastTimer;
+        if (tick.Phase == 2) { OwlFlying = false; OwlFrame = 0; Show(Screen.Slots); }
+    }
+
     /// <summary>Advance the timer by original ticks (tests).</summary>
-    public void AdvanceTicks(double ticks) { _ticks += ticks; _screenTicks += ticks; StepLeaving(ticks); StepCredits(); StepVictoryFade(); if (Current == Screen.History && HistoryFinished()) Show(Screen.Main); }
+    public void AdvanceTicks(double ticks) { _ticks += ticks; _screenTicks += ticks; StepOwl(); StepLeaving(ticks); StepCredits(); StepVictoryFade(); if (Current == Screen.History && HistoryFinished()) Show(Screen.Main); }
 
     public override void _Draw()
     {
@@ -158,11 +174,15 @@ public partial class OriginalMenus : Node2D
                 break;
             case Screen.Main:
                 DrawTexture(InterfaceData.Screen("main_menu"), Vector2.Zero);
+                // The widgets in the order of their list LE:3 ADBC..AF38 (1C42C..475): the three signs, the bush, then the raven over them (its frame covers the sign «Игра»).
+                if (!OwlFlying)
+                {
+                    if (SignGame.HasPoint(_mouse)) DrawGroup("menu_sign_game", 1);
+                    else if (SignExit.HasPoint(_mouse)) DrawGroup("menu_sign_exit", 1);
+                    else if (SignAuthors.HasPoint(_mouse)) DrawGroup("menu_sign_authors", 1);
+                }
                 DrawGroup("menu_bush", PingPong(_ticks / 3, Group("menu_bush").Frames));
-                DrawGroup("menu_owl", 0);
-                if (SignGame.HasPoint(_mouse)) DrawGroup("menu_sign_game", 1);
-                else if (SignExit.HasPoint(_mouse)) DrawGroup("menu_sign_exit", 1);
-                else if (SignAuthors.HasPoint(_mouse)) DrawGroup("menu_sign_authors", 1);
+                DrawGroup("menu_owl", OwlFrame);
                 DrawTexture(Tex("button_blank.png"), ScreenButton.Position);
                 _hudFont.Draw(this, new Vector2(ScreenButton.GetCenter().X - _hudFont.Width("Экран") / 2f, ScreenButton.Position.Y + 7), "Экран");
                 if (Message != "") _hudFont.Draw(this, new Vector2(12, 458), Message);
@@ -363,7 +383,8 @@ public partial class OriginalMenus : Node2D
             case Screen.History: Show(Screen.Main); break;
             case Screen.Defeat: LeaveDefeat(); break;
             case Screen.Main:
-                if (SignGame.HasPoint(p)) { PlayClick(); Show(Screen.Slots); }
+                if (OwlFlying) break;   // phase 1: the signs (flags 9) take no input until the raven has landed on the chest
+                if (SignGame.HasPoint(p)) { PlayClick(); StartOwl(); }   // 19279: [A0AA] = 1, MENU.FX 1 (1CC32)
                 else if (SignExit.HasPoint(p)) GetTree().Quit();
                 else if (SignAuthors.HasPoint(p)) { PlayClick(); Message = ""; FadeTo(Screen.Credits); }   // 193EB: the click, then 1C4B5
                 else if (ScreenButton.HasPoint(p)) DisplaySettings.Open();

@@ -397,10 +397,10 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
         if (_sign.Left > 0) _sign.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) game.Battle.TakeQuickLab(); game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); game.Battle.TakeBigPools(); game.Battle.TakeLongRoutes(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191, G193, G194
+        game.Battle.SetCheats(CheatSettings.Chosen); if (game.Battle.Outcome == "") { game.Battle.SetSlowMood(true); game.Battle.SetRoundShots(true); game.Battle.SetCarefulAim(true); game.Battle.SetLateRepair(true); game.Battle.SetLongPeace(true); game.Battle.SetWageMood(true); game.Battle.SetAlliesSpare(true); game.Battle.TakeGiftsInOrder(); game.Battle.TakeRichMines(); if (game.Battle.Rules.ChooseResearch) { game.Battle.TakeQuickLab(); game.Battle.TakeLabLessons(); } game.Battle.TakeHostile(); game.Battle.TakeHordeIncome(); game.Battle.TakeHordeForge(); game.Battle.TakeWildBeasts(); game.Battle.TakeEvenTax(); game.Battle.TakeCrowds(); game.Battle.TakeMillDetours(); game.Battle.TakeFeasts(); game.Battle.TakeTreaties(); game.Battle.TakeUnevenWaves(); game.Battle.TakePacks(); game.Battle.SetNoPeeking(RemakeSettings.On("peeking")); game.Battle.TakeMarchAlerts(); game.Battle.TakeWorkerPanel(); game.Battle.TakeBigPools(); game.Battle.TakeLongRoutes(); if (game.Battle.Rules.AiLevel > 0) { game.Battle.TakeOpenDoors(); game.Battle.TakeWarySites(); game.Battle.TakeTopAi(); game.Battle.TakeWideSites(); } game.Battle.SetAbsence(RemakeSettings.Absence); if (game.Battle.Rules.Grades) game.Battle.SetAutoGrades(RemakeSettings.AutoGrade); } TickOrders(); Journal.Tick(); Statistics.Tick(delta); Alerts.Tick(); Left.Tick();   // G190, G191, G193, G194
         TickLegends(); // C167: journaled campaign encounters, with a soft occupied-save refusal.
         TickGifts(); TickTreaties(); TickSurvival();
-        if (Alerts.PeaceBroken && game.Speed > 1) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }
+        if (Alerts.PeaceBroken && game.Speed > 1 && RemakeSettings.On("slowdown")) { SetSpeed(1); Tell("Вас атакуют: скорость ×1"); }   // 31.12, Alexandr: «ускорение может само выключаться» — only by his choice on the page «Помощь»
         if (_placeAgain is { } again)
         {   // the same tool once more, until the right button or Esc. A refused place and the first end of a line keep it by themselves.
             _placeAgain = null;
@@ -413,7 +413,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     /// <summary>The bar of health is shown for the hurt and the selected ones, with Alt for all the player sees.</summary>
     public bool ShowsHealth(SkirmishActor a, bool all) => a.Alive && a.MaxHealth > 0 && !Skirmish.IsHidden(a) && game.Explored(a.Cell)
-        && (a.Team == 0 || !game.Battle.HiddenFrom(a, game.Battle.Rules.PlayerSlot)) && (all || a.Health < a.MaxHealth || game.Selection.Contains(a.Id));
+        && (a.Team == 0 || !game.HiddenFromPlayer(a)) && (all || a.Health < a.MaxHealth || game.Selection.Contains(a.Id));
     public double DrawMs;   // G195
     public override void _Draw()
     {
@@ -444,7 +444,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             if (!all && a.Health >= a.MaxHealth && (sel.Count == 0 || !sel.Contains(a.Id))) continue;
             var pos = a.Position;
             if (pos.X < vMinX || pos.X > vMaxX || pos.Y < vMinY || pos.Y > vMaxY) continue;
-            if (Skirmish.IsHidden(a) || !game.Explored(a.Cell) || (a.Team != 0 && b.HiddenFrom(a, me))) continue;
+            if (Skirmish.IsHidden(a) || !game.Explored(a.Cell) || (a.Team != 0 && game.HiddenFromPlayer(a))) continue;
             float width = a.Structure ? 56 : 22, share = Mathf.Clamp((float)a.Health / a.MaxHealth, 0, 1);
             var top = a.Structure ? new Vector2(pos.X, b.Bounds(a).Position.Y - 6) : new Vector2(pos.X, pos.Y - 24);
             top += Motion.Of(a);
