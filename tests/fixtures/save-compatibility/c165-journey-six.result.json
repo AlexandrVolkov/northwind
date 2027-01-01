@@ -1,0 +1,114 @@
+{
+  "task": "C165",
+  "passed": true,
+  "scope": "Complete two-writer one-hop grid: real1->2 departure/arrival, ticks500/6000/20000, modern strict6000 continuation; no UI border walk",
+  "counts": {
+    "cases": 6,
+    "strict_pass": 6
+  },
+  "rows": [
+    {
+      "case": "1137-map2-500",
+      "map": 2,
+      "saved_tick": 500,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1137-map2-500.sav",
+      "input_sha256": "c017805b897b46643dec3dc568cf0456688e397a6e46f1d7f312ce2c3210ed0e",
+      "metadata_sha256": "cc4e42dfcb8575167ac3fc551413887a6685aa48ef8977d450c8a544721ce2df",
+      "result": "tests/fixtures/save-compatibility/c165journey/1137-map2-500-main1167.result.json",
+      "result_sha256": "95ab345ef41c18903b52f32a0f14d6b28f22dd44188eefd79f2d7561e215696b",
+      "writer_log_sha256": "d8c1da44603c9ae5aef370373e05db09e9badf234d1941d0554965b72faa29f6",
+      "loader_log_sha256": "ffedf8c14553dc75649baa87892d0794974e18f3c7a9d31ae729b8c97688c6dc",
+      "source_revision": "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8"
+    },
+    {
+      "case": "1167-map2-500",
+      "map": 2,
+      "saved_tick": 500,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1167-map2-500.sav",
+      "input_sha256": "80efb4d85458cde85565d5ea2e85ffdf49a3682ec1e6ee7b9f2f735fac17ddc2",
+      "metadata_sha256": "4f19de87151261fd96333b31666758bb24482fe3cfbc6d2f4572276b76afb7af",
+      "result": "tests/fixtures/save-compatibility/c165journey/1167-map2-500-main1167.result.json",
+      "result_sha256": "622eb51e6ebb4287a15c05b58bd3e549fda31c9b62ada4789917f3da48d4feee",
+      "writer_log_sha256": "abac7e0132c3993757d9ca09bf6b80752aa7e523d26015a9baee586a39631f4a",
+      "loader_log_sha256": "58149a2973b37fc25bc7b057c2fe0c260dbef4cc6f985a7f58cd796571fa5f68",
+      "source_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478"
+    },
+    {
+      "case": "1137-map2-6000",
+      "map": 2,
+      "phase": "",
+      "saved_tick": 6000,
+      "source_revision": "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8",
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1137-map2-6000.sav",
+      "input_sha256": "01f703c48fa71444e3fd05d351b38aafe2fbc8f007d4d33b0db889a846d3ac33",
+      "metadata_sha256": "f86d247343f91a54ab138303a2d442d6cbc1aab8533331ee33664bcea81b8db9",
+      "result": "tests/fixtures/save-compatibility/c165journey/1137-map2-6000-main1167.result.json",
+      "result_sha256": "c44f2a3f1abd62e9b6ebc2a3516b4febde6cd8cdcdab15408ed86f5619ae63de",
+      "writer_log_sha256": "795ab699b97c876f4b8c6fa9b7548df757cc389958feb8d3ad8a30d1a2865ccf",
+      "loader_log_sha256": "a2315a6b8cf8aced57b5b1da60f6d0ca566a86b6b396437f2528550e1a190795"
+    },
+    {
+      "case": "1137-map2-20000",
+      "map": 2,
+      "phase": "",
+      "saved_tick": 20000,
+      "source_revision": "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8",
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1137-map2-20000.sav",
+      "input_sha256": "20a9dbdbe90eb0653634b7d543349b9d77906d1888f351e3cbe82671b15fa2f5",
+      "metadata_sha256": "37717bf8c91ae6a6363b0747e099812d888caf894be19f6bcdc6430622fe6cf3",
+      "result": "tests/fixtures/save-compatibility/c165journey/1137-map2-20000-main1167.result.json",
+      "result_sha256": "a09ac581d23264b5f5b26118559193c66bf8412e1484265b3c1f6feb89fec525",
+      "writer_log_sha256": "742deb0d8effdec30220bc89ad77727e1f7f86a928c54e72aebfa07e7118fde9",
+      "loader_log_sha256": "0d07f58c71cfb37f69badde9312a2721b83f46463685717da75a48f521900fda"
+    },
+    {
+      "case": "1167-map2-6000",
+      "map": 2,
+      "phase": "",
+      "saved_tick": 6000,
+      "source_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1167-map2-6000.sav",
+      "input_sha256": "b26e0873199d75551983439fd0b7367ab6011cc870baade0cb6227a4dbcde598",
+      "metadata_sha256": "253d3add7c89e22a78c641ab69a82e06c77f7a25d274bc7bea7eccd6b4fb118b",
+      "result": "tests/fixtures/save-compatibility/c165journey/1167-map2-6000-main1167.result.json",
+      "result_sha256": "92b2a20b05828cb2f62e0de14f650b547af0e0cf2c2c95352b961fc8419ada1e",
+      "writer_log_sha256": "a6bdad14e52477a668742d28fe9691adb0effc21d45185617af8867f14745305",
+      "loader_log_sha256": "eab1d5872f2dd5bbcacbed8416701d1e59a9849da3fae85aa5fc6982534045a4"
+    },
+    {
+      "case": "1167-map2-20000",
+      "map": 2,
+      "phase": "",
+      "saved_tick": 20000,
+      "source_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1167-map2-20000.sav",
+      "input_sha256": "da769312571864fae95cd759ca9dc16572be5b95a90c9e3bc3b6be62620db16c",
+      "metadata_sha256": "e43ec67ee000ad197a7d30153584c956fe9765ea3172ff844b5728fb5076856b",
+      "result": "tests/fixtures/save-compatibility/c165journey/1167-map2-20000-main1167.result.json",
+      "result_sha256": "00fa792bdc62a9ca8405558dae8c3ac6c496638b0c37362122a7e1b4f522fc5a",
+      "writer_log_sha256": "b8de2bef673eede3e6aa012da4a72fa75cbd1f373d89304eec1051bd7a4eb970",
+      "loader_log_sha256": "816623710f816cc2aedcb792634e667b9039b9b802312ea0e3e2a5adde2bd028"
+    }
+  ],
+  "input_lock": {
+    "writer_binary": "daf6e8a5f36a819fb01a971c2774e4ae16ccb2a8969a7ff57c2edb1c41a17f91",
+    "writer_driver": "f080eace003cc34e68074fc82fb7ca046a8f28e070fa44a82493410c83025b7b",
+    "loader_binary": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+    "writer_data": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "loader_game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "published_utc": "2027-01-01T21:04:02.145718+00:00"
+}

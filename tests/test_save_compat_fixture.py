@@ -10,6 +10,26 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_c165_both_active_construction_images_preserve_work(self):
+        proof = json.loads((ROOT / "c165-construction-two.result.json").read_text())
+        repo = ROOT.parents[2]
+        self.assertTrue(proof["passed"])
+        self.assertEqual(proof["counts"], {"cases": 2, "strict_pass": 2})
+        self.assertEqual({r["case"] for r in proof["rows"]}, {"1137-construction", "1167-construction"})
+        for row in proof["rows"]:
+            source, result = repo / row["input"], repo / row["result"]
+            for path, expected in ((source, row["input_sha256"]), (Path(str(source) + ".json"), row["metadata_sha256"]), (result, row["result_sha256"])):
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
+            metadata, data = json.loads(Path(str(source) + ".json").read_text()), json.loads(result.read_text())
+            witness = metadata["phase_evidence"]
+            self.assertEqual(metadata["phase"], "construction")
+            self.assertGreater(witness["construction_before"], witness["construction"])
+            self.assertGreater(witness["construction"], 0)
+            actor = next(a for a in metadata["state"]["actors"] if a["id"] == witness["actor_id"])
+            self.assertEqual(actor["construction"], witness["construction"])
+            self.assertTrue(data["passed"] and data["loaded_from_image"] and data["no_peeking_after_policy"] and data["roundtrip_loaded_from_image"] and data["campaign_files_equal"])
+            self.assertEqual((data["continued_updates"], data["initial_difference"], data["second_policy_difference"], data["roundtrip_difference"], data["roundtrip_after_100_difference"]), (6000, "", "", "", ""))
+
     def test_c165_two_real_mill_queues_and_sidecar_negative_controls(self):
         proof = json.loads((ROOT / "c165-mill-two-writers.result.json").read_text())
         repo = ROOT.parents[2]
@@ -314,8 +334,9 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
                 for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
                     self.assertEqual(result[key], "")
 
-        c165 = json.loads((ROOT / "c165-journey-two.result.json").read_text())
-        self.assertEqual(c165["counts"], {"cases": 2, "strict_pass": 2})
+        c165 = json.loads((ROOT / "c165-journey-six.result.json").read_text())
+        self.assertEqual({(r["source_revision"], r["saved_tick"]) for r in c165["rows"]}, {(rev, tick) for rev in ("e3cb30aebb0dc61d096dfc6c87bad9afe07153b8", "9575cf8191733ab8b47c6a1af3d1ba48f65c9478") for tick in (500, 6000, 20000)})
+        self.assertEqual(c165["counts"], {"cases": 6, "strict_pass": 6})
         self.assertEqual({r["source_revision"] for r in c165["rows"]}, {"e3cb30aebb0dc61d096dfc6c87bad9afe07153b8", "9575cf8191733ab8b47c6a1af3d1ba48f65c9478"})
         for row in c165["rows"]:
             case, result_path = repo / row["input"], repo / row["result"]
@@ -324,7 +345,8 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
             metadata, result = json.loads(Path(str(case) + ".json").read_text()), json.loads(result_path.read_text())
             self.assertEqual(metadata["route"], [1, 2])
             self.assertTrue(metadata["single_transition"])
-            self.assertEqual((metadata["map"], metadata["saved_tick"]), (2, 500))
+            self.assertEqual(metadata["map"], 2)
+            self.assertIn(metadata["saved_tick"], (500, 6000, 20000))
             self.assertEqual(sum(o.startswith("DepartArrival:") for o in metadata["orders"]), 1)
             self.assertTrue(result["passed"] and result["loaded_from_image"] and result["roundtrip_loaded_from_image"] and result["campaign_files_equal"])
             self.assertEqual((result["continued_updates"], result["roundtrip_after_100_difference"], result["second_policy_extra_orders"]), (6000, "", 0))
