@@ -1,0 +1,30 @@
+{
+  "task": "C89",
+  "slice": "Private map-script verifier modules prevent foreign HermitOracle range pollution",
+  "original_full_run": {
+    "tests": 874,
+    "errors": 1,
+    "skipped": 10,
+    "seconds": 2706.558,
+    "source_game_revision": "66c0bb51",
+    "failure": "test_map_scripts/hermit: Combat escape 0x16877",
+    "log_sha256": "3af900e17ef4f60494cb1417b6f36a409eb3fa646b21100e959b08cf7e1fa9d8"
+  },
+  "cause": "G135 message_senders_audit final mage-blast probe leaves shared HermitOracle.RANGES narrowed; C89 generate reuses its CODE ranges. The x86 jump is legitimate 0x6877 with CODE base0x10000.",
+  "repair": "C89 loads private verifier module/class/presets per map-script; the original x86 code and guarded ranges are unchanged. Both fixture equality and changed-operand detection remain required.",
+  "regression": "Original G135 binary sabotage first, then C89 map scripts and explicit narrowed-global-range contamination test in the same Python process.",
+  "targeted": {
+    "tests": 3,
+    "passed": true,
+    "seconds": 60.228,
+    "log_sha256": "a17ab6f603d611fb3dabdc6dd0163d0a26f678f2157bc71a9e9dc456d161f30c"
+  },
+  "test_source_sha256": "415b585ae2daa65b4cb7f6aa8e5d91704ea261670013027e3c91bf5c4ea3b665",
+  "verifier_source_sha256": {
+    "tools/verify_hermit.py": "d67ecbdc2c3852225c4bd123763851c3d63abbe550b66c5b060b9de1f2a1786a",
+    "tools/verify_combat.py": "9ff6b84f571137778425ef42afbc869262152dc017883a6e6ca63d7821f608f7",
+    "tools/message_senders_audit.py": "194c56f711f9715a88b4ee790317735e638d6603edd949588cac1f38b86e0c34"
+  },
+  "game_source_edited": false,
+  "foreign_audit_edited": false
+}

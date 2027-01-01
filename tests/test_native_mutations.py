@@ -1,5 +1,6 @@
 """C89. Perturb operands in private Unicorn instances only."""
 import importlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -196,6 +197,14 @@ def fixture_output(module, *inputs):
     return json.loads(json.dumps(output))
 
 
+def private_verifier(name):
+    """Give each mutation test its own preset and oracle class boundaries."""
+    spec = importlib.util.spec_from_file_location("_c89_" + name, ROOT / "tools" / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
     def test_group_templates(self):
@@ -320,7 +329,7 @@ class NativeMutations(unittest.TestCase):
         game = Path(os.environ['NORTHWIND_GAME'])
         for name, fixture, site, before, after in MAP_SCRIPTS:
             with self.subTest(name=name):
-                mod = importlib.import_module('verify_'+name)
+                mod = private_verifier('verify_'+name)
                 cls = {"object_scripts": "ObjectOracle", "hermit": "HermitOracle", "rufin": "RufinOracle"}[name]
                 oracle_type = getattr(mod, cls)
                 start = oracle_type.run
@@ -348,6 +357,15 @@ class NativeMutations(unittest.TestCase):
                     result = replay()
                 self.assertEqual(result['source_sha256'], expected['source_sha256'])
                 self.assertNotEqual(result['results'], expected['results'])
+
+    def test_map_scripts_ignore_another_audits_hermit_boundary(self):
+        # G135's final mage-blast probe uses this narrower range on its shared
+        # HermitOracle. C89 must execute its original kernels independently.
+        shared = importlib.import_module("verify_hermit")
+        foreign = {"hermit": ([(0xee38, 0xee49)], [(0x2f75, 0x3010)])}
+        with patch.object(shared.HermitOracle, "RANGES", foreign):
+            self.test_map_scripts()
+            self.assertIs(shared.HermitOracle.RANGES, foreign)
 
     def test_snapshot_byte_routes(self):
         from tempfile import TemporaryDirectory
