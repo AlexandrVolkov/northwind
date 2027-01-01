@@ -32,6 +32,25 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_main1166_map2_smoke_is_a_separate_version_and_short_budget(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((repo / "tests/fixtures/remake-hostile-main1166-baseline.result.json").read_text())
+        provenance, smoke = proof["provenance"], proof["smoke"]
+        identity = hashlib.sha256((provenance["engine"] + provenance["binary_sha256"]
+                                  + provenance["runtime_data_sha256"]).encode()).hexdigest()[:24]
+        self.assertEqual(identity, provenance["cohort"])
+        self.assertNotEqual(identity, "25043e923262271367a3f203")
+        self.assertEqual(smoke["identity"]["cohort_id"], identity)
+        self.assertEqual((smoke["counts"]["valid_closed"], smoke["counts"]["paired_units"]), (2, 1))
+        self.assertEqual((smoke["counts"]["native_invalid"], smoke["counts"]["failed_attempts"]), (0, 0))
+        self.assertEqual({c["hostile"] for c in smoke["cases"]}, {False, True})
+        for case in smoke["cases"]:
+            self.assertEqual((case["map"], case["seconds"], case["profile"]), (2, 60, 0))
+            self.assertEqual(case["route"], [1, 2])
+            self.assertEqual(case["arrival_steps"], 5)
+            self.assertTrue(case["complete"])
+            self.assertIsNotNone(case["arrival_clock"])
+
     def test_pinned_map1_matrix_has_all_sixty_policy_pairs(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((repo / "tests/fixtures/remake-hostile-map1-complete.result.json").read_text())

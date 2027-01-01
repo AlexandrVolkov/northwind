@@ -25,6 +25,15 @@ public partial class TestRunner : Node
             {
                 case "footprint-scene": await FootprintSceneChecks(); break;
                 case "campaign-soak": CampaignSoakChecks(); break;
+                case "campaign-random": CampaignRandomChecks(); break;
+                case "remake-peace-world": RemakePeaceWorldChecks(); break;
+                case "remake-hostile-world": RemakeHostileWorldChecks(); break;
+                case "remake-random": CampaignRandomChecks(true); break;
+                case "remake-dead-forge-report": RemakeDeadForgeReport(); break;
+                case "remake-refunds": RemakeRefundChecks(); break;
+                case "campaign-hour": CampaignHourChecks(); break;
+                case "player-research": PlayerResearchChecks(); break;
+                case "remake-opponents": RemakeOpponentChecks(); break;
                 case "teymur-roles": TeymurRoleChecks(); WalkContactChecks(); break;
                 case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
                 case "map5-slots": Map5SlotChecks(); await Map5SceneChecks(); break;
