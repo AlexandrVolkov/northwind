@@ -1,0 +1,179 @@
+{
+  "task": "C157",
+  "passed": true,
+  "scope": "Completed first12 fixed cells only on modern main1167; exact full1101 grid9 plus1112 map1 ticks500/6000/20000; remaining24 not credited",
+  "counts": {
+    "expected_grid": 36,
+    "published_strict_pass": 12
+  },
+  "loader_game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "input_lock": {
+    "loader_binary": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "rows": [
+    {
+      "case": "1101-map1-500",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 1,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/1101-map1-500.sav",
+      "input_sha256": "3e4824aea9c6e305b97b756ba0bd0422fc69c01352f762956205aa8c50bbdf32",
+      "metadata_sha256": "0ab73b258ba841d192f817b3c66f8b1b809c3b23dd0792b54df16dbb3574a498",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map1-500-main1167.result.json",
+      "result_sha256": "06b699c589082321aaffc3532de77edb43edf8cff1cb9e30b11246cce8aeeb0f",
+      "native_log_sha256": "75d50cc1ed9d1e45ed263467ff1e720d1961e6d8df48498c4f5a60347b781a57"
+    },
+    {
+      "case": "1101-map1-6000",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 1,
+      "saved_tick": 6000,
+      "input": "tests/fixtures/save-compatibility/archive/1101-map1-6000.sav",
+      "input_sha256": "a2fa235bdc982e74ff3585b6bf5f7c4e74929ffaf659e3eb81b0d15e1b03bf67",
+      "metadata_sha256": "372a22df18d165e75c38294e64680f024c48c90c6a269404fc578c5ef80c945b",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map1-6000-main1167.result.json",
+      "result_sha256": "955df6c51753f4a12037367a8cc92f456a531dff184abdeb93893aaa0741d996",
+      "native_log_sha256": "191383d6e9f2138e15dbbc2b5a310f803954c5231c286a2366261f3cf079cbdd"
+    },
+    {
+      "case": "1101-map1-20000",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 1,
+      "saved_tick": 20000,
+      "input": "tests/fixtures/save-compatibility/archive/1101-map1-20000.sav",
+      "input_sha256": "da7c9f3f262cc7db52469f983e79d38f0d42021c3bb84f75a3e0d3c5510db544",
+      "metadata_sha256": "f61021824f08532e56308e6fcbd5ae727baa038f300af6fbaae16344d6aa8fc3",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map1-20000-main1167.result.json",
+      "result_sha256": "bf5a4b7ec8cbd7c7dbaf815488bf2eb02f5e85a41b6b03ae53766f779b7d7686",
+      "native_log_sha256": "39fdf24ef87ce66b37d7b5a145cf51ed6ef902c1ab7e903cc19207a9cf713bc8"
+    },
+    {
+      "case": "1101-arrival-map3-500",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 3,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/archive/1101-arrival-map3-500.sav",
+      "input_sha256": "0f4fe84243d6bfb58f7171f65e38222f81a7087f995ff1d233d7483cf75a817d",
+      "metadata_sha256": "589f1370ad6bbf413c3651d218d8acdd72522f335da30121d5c2c726e8b8043f",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-arrival-map3-500-main1167.result.json",
+      "result_sha256": "f59715cd510db3d9436d5e80f16815f0ec05b61887bd596d2fbdba96189f365e",
+      "native_log_sha256": "d9ab80ebd819843d5e6234ab6845eb5c43490ec1b68e9626b7387adc88e0f299"
+    },
+    {
+      "case": "1101-map3-6000",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 3,
+      "saved_tick": 6000,
+      "input": "tests/fixtures/save-compatibility/archive/1101-map3-6000.sav",
+      "input_sha256": "5dc8a64c4113de1c5645d8be764262ad4d879fa9749c1b50c25e3238ddd0e64b",
+      "metadata_sha256": "e80a2816ea7504024fcea5f8ae88486a8f6f9bfb28e2be69639e610204e4b3a9",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map3-6000-main1167.result.json",
+      "result_sha256": "d5de5e981fb10098062d7214e7edebf9f7a97945dca2882b5c6ebf43599e79a3",
+      "native_log_sha256": "2f38c864080e1f12ffe3a13552a9ea9b49ef76e8ff5737503186a7afa4fb4bd8"
+    },
+    {
+      "case": "1101-map3-20000",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 3,
+      "saved_tick": 20000,
+      "input": "tests/fixtures/save-compatibility/archive/1101-map3-20000.sav",
+      "input_sha256": "e96a95505f8a6919b3345dd795a448a3acf742c9185174981b85a2e1a57d5cfa",
+      "metadata_sha256": "78dfd46b723a77479f029164a84932653691f71c9bdf293790a5c893556c35da",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map3-20000-main1167.result.json",
+      "result_sha256": "8097a201b80972c096971def884a0736bb235f8d530494cb08c06503f39e3e9a",
+      "native_log_sha256": "ef26edb3ea19d467134b81ca30b0e925636870b0235fa98c08fbf0b35568252f"
+    },
+    {
+      "case": "1101-arrival-map6-500",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 6,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/archive/1101-arrival-map6-500.sav",
+      "input_sha256": "ff2abf83611d41a3793459593caae4315bcd7cb8be48d5983d21b36dd11a6aeb",
+      "metadata_sha256": "26ab2cba589fb4678b7ed97f43f706ea317774d24615fc4636896f9dd5a85361",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-arrival-map6-500-main1167.result.json",
+      "result_sha256": "97e7616aec73d65cff4bb89c9b84db420bcb48a53af5bd9a34b0628a435073f7",
+      "native_log_sha256": "5b91b04ca3e1d054f1475fbb7dded20343416a77f7c8b52f9b0d5ff73a0f114c"
+    },
+    {
+      "case": "1101-map6-6000",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 6,
+      "saved_tick": 6000,
+      "input": "tests/fixtures/save-compatibility/archive/1101-map6-6000.sav",
+      "input_sha256": "0259e290dce6343ab1f6fc22a5b5810b6b28ee27ed57c4a05f9e501d8c97f8f3",
+      "metadata_sha256": "07675a56d67ea1460212ed7704e9f950e66b2a76cb412462687a79f8e6aa96cd",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map6-6000-main1167.result.json",
+      "result_sha256": "13c99ff932e79b98945627f686bcd76712505405de1c913e244c171e9b4654e4",
+      "native_log_sha256": "a28840c9ecb49b363f7deed1c0fd1f9f11a699afce3bafae92542665b647aaed"
+    },
+    {
+      "case": "1101-map6-20000",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 6,
+      "saved_tick": 20000,
+      "input": "tests/fixtures/save-compatibility/archive/1101-map6-20000.sav",
+      "input_sha256": "0b964349495908607199284a8ed276a4227687b545e5b24775012a5980afbb91",
+      "metadata_sha256": "6363f12ea6f92a0dd8b3332588cb84b4f962e15cb69dc290df0db59f10930196",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map6-20000-main1167.result.json",
+      "result_sha256": "33173604d06e4f953832e4a6f3c21dee930ad16adb9bf296d42c8150345ee950",
+      "native_log_sha256": "b374212c37225b8ddd83f2363253a5d207092b41d6012a65f4f53700f97cea08"
+    },
+    {
+      "case": "1112-map1-500",
+      "status": "PASS",
+      "source_revision": "92886de2c8398a48479241fb03527c739ae2a749",
+      "map": 1,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/archive/1112-map1-500.sav",
+      "input_sha256": "3ac73393aecbaada5b05dc6934f738a38f60af2945e62befb77e031440e7a61f",
+      "metadata_sha256": "c08f55aa7226a40cd62c430bb141d60f9c4cdbaf8db7c30bc2fe37de5a25e9bf",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1112-map1-500-main1167.result.json",
+      "result_sha256": "ef8c4af8f1f2ec08554e7e35f627ccd9dffeb384dcab50db1d4d116b74cd20e6",
+      "native_log_sha256": "c4e4f39f32becbffed137054830de5ceb2542d3b31d06e3fdbae0138b4b4f6e7"
+    },
+    {
+      "case": "1112-map1-6000",
+      "status": "PASS",
+      "source_revision": "92886de2c8398a48479241fb03527c739ae2a749",
+      "map": 1,
+      "saved_tick": 6000,
+      "input": "tests/fixtures/save-compatibility/archive/1112-map1-6000.sav",
+      "input_sha256": "4c43b87f2553848e8749133e766b3bec4cc36f2fa79223d406ce68e58023f17e",
+      "metadata_sha256": "a2a54c99a8bb0a19139eb794334a00c3054a8ea4f878d196613528b659a1f1c2",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1112-map1-6000-main1167.result.json",
+      "result_sha256": "8a58d363059508f044aa38ddad011e55130345ee3f458bd3a960ec6189c01dbb",
+      "native_log_sha256": "883905cf8a3ae2d32bf5bbbc7249e304fce8360c3dcb4cda80920070516996ac"
+    },
+    {
+      "case": "1112-map1-20000",
+      "status": "PASS",
+      "source_revision": "92886de2c8398a48479241fb03527c739ae2a749",
+      "map": 1,
+      "saved_tick": 20000,
+      "input": "tests/fixtures/save-compatibility/archive/1112-map1-20000.sav",
+      "input_sha256": "a5f05e2c79a30d3ce8f08366d6c0222c2fc35b9e2e9a72fcdf2d80bb0e772ef6",
+      "metadata_sha256": "8bf4739d5a6a442e73d031d9ac9fcd085f6c474cb2c210dcc104f6f2b9549bb5",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1112-map1-20000-main1167.result.json",
+      "result_sha256": "d6d39def9c85bbe6538a95b3428f1cd65eb5f4c0e44a18121f3e474f4c9e8934",
+      "native_log_sha256": "af77643ce0df3c19645b528deac8684f729609007e5e561b73fc6972d5d80b49"
+    }
+  ],
+  "published_utc": "2027-01-01T21:33:27.457874+00:00"
+}
