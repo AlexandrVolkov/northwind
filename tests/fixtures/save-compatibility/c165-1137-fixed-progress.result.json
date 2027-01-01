@@ -1,0 +1,29 @@
+{
+  "task": "C165",
+  "scope": "Completed historical1137 fixed cells only; active and pending cases excluded, not the fresh-main-writer grid or journey/phases",
+  "expected_historical_fixed_cells": 9,
+  "strict_pass": 2,
+  "rows": [
+    {
+      "case": "1137-map1-500",
+      "status": "PASS",
+      "origin": "completed-first-cell",
+      "proof": "tests/fixtures/save-compatibility/c165-1137-first.result.json"
+    },
+    {
+      "case": "1137-map1-6000",
+      "map": 1,
+      "saved_tick": 6000,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map1-6000.sav",
+      "input_sha256": "ba9d01ad2dbafa70be46f9fd493c6bae4a78e681c58e615c566359dd93d50586",
+      "metadata_sha256": "6692f108a80ea4332e62dba7ef60a6a866acfe3399b2665dfa48498d1e6faeff",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map1-6000-main1167.result.json",
+      "result_sha256": "9343e6987a175b3b9ddeb3bbf937329b7e5b59261a1bc59279184dff5a2c64d0",
+      "writer_log_sha256": "50c387dc39eff52909dab59ca1a80114784556ddc2c2089b61627e3eda3acedd",
+      "loader_log_sha256": "23e8503afd2a1210c4e57cc81d7322bb9c1a8a2116f79f81d959bdd3ec496ea9"
+    }
+  ],
+  "input_lock": "tests/fixtures/save-compatibility/c1651137/collector-inputs.json",
+  "source_status": "work/c165-fixed1137-progress.json"
+}

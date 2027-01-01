@@ -1,0 +1,39 @@
+from pathlib import Path
+import datetime,hashlib,json,os,shutil,subprocess,sys
+repo=Path('/workspace/northwind');writer=Path('/workspace/work/c165-old1137');loader=Path('/workspace/work/c157-main1167-loader');sys.path.insert(0,str(repo/'tools'))
+import save_compat_project as historical
+from native_run import data_fingerprint
+historical.REVISIONS.add('e3cb30ae');sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+wp=json.loads((repo/'tests/fixtures/save-compatibility/c1651137/writer-provenance.json').read_text());root=repo/'tests/fixtures/save-compatibility/c1651137';out=repo/'build/save-compatibility/c1651137';out.mkdir(exist_ok=True)
+lock=dict(writer_binary=wp['writer_binary_sha256'],writer_driver=wp['driver_sha256'],loader_binary=sha(loader/'.godot/mono/temp/bin/Debug/ModernLoader.dll'),game_binary=sha(loader/'.godot/mono/temp/bin/Debug/Northwind.dll'),loader_source=sha(loader/'SaveCompatDriver.cs'),writer_data=data_fingerprint(writer),loader_data=data_fingerprint(loader),policy_sources={name:sha(loader/name) for name in ['remake/RemakeOverlay.cs','remake/Legends.cs']})
+Path('/workspace/work/c165-fixed1137-inputs.json').write_text(json.dumps(lock,indent=2)+'\n');rows=[];state=Path('/workspace/work/c165-fixed1137-progress.json')
+def status(value,**extra):
+ state.write_text(json.dumps(dict(task='C165',status=value,scope='Nine historical1137 fixed cells only; fresh-main writer/journey/active phases are separate',expected_cases=9,rows=rows,utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),**extra),indent=2)+'\n');print(value,extra,flush=True)
+def verify():
+ assert sha(writer/'.godot/mono/temp/bin/Debug/Northwind.dll')==lock['writer_binary']
+ assert sha(writer/'scratch/SaveCompatDriver.cs')==lock['writer_driver']
+ assert all(sha(writer/k)==v for k,v in wp['game_source_sha256'].items())
+ assert sha(loader/'.godot/mono/temp/bin/Debug/ModernLoader.dll')==lock['loader_binary'] and sha(loader/'.godot/mono/temp/bin/Debug/Northwind.dll')==lock['game_binary'] and sha(loader/'SaveCompatDriver.cs')==lock['loader_source']
+ assert all(sha(loader/k)==v for k,v in lock['policy_sources'].items())
+ assert data_fingerprint(writer)==lock['writer_data'] and data_fingerprint(loader)==lock['loader_data']
+ historical.verify_assets(repo,writer)
+ assert shutil.disk_usage(repo).free>64*1024*1024,'retain native-log headroom'
+def run(project,scene,tag,**values):
+ env=os.environ.copy();base=Path('/workspace/work')/('c165-fixed1137-'+tag);env.update(DOTNET_PROCESSOR_COUNT='1',XDG_CONFIG_HOME=str(base/'config'),XDG_DATA_HOME=str(base/'data'),XDG_CACHE_HOME=str(base/'cache'),**{k:str(v) for k,v in values.items()});log=Path('/workspace/work')/('c165-fixed1137-'+tag+'.log')
+ with log.open('w') as stream:code=subprocess.run(['/tmp/godot/godot-4.7.2-mono/godot.linuxbsd.editor.x86_64.mono','--headless','--path',str(project),scene],env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=1800).returncode
+ assert code==0 and not any(line.startswith('ERROR:') for line in log.read_text().splitlines()),'native failure '+tag
+ return sha(log)
+try:
+ for map_id in [1,3,6]:
+  for tick in [500,6000,20000]:
+   case=f'1137-map{map_id}-{tick}';verify();status('running',case=case)
+   if map_id==1 and tick==500:
+    proof=json.loads((repo/'tests/fixtures/save-compatibility/c165-1137-first.result.json').read_text());assert proof['passed'] and sha(repo/proof['input'])==proof['input_sha256'] and sha(repo/proof['result'])==proof['result_sha256'];rows.append(dict(case=case,status='PASS',origin='completed-first-cell',proof='tests/fixtures/save-compatibility/c165-1137-first.result.json'));status('case_closed',case=case);continue
+   save=root/(case+'.sav');write_log=run(writer,'scratch/SaveCompatDriver.tscn',case+'-write',C157_MODE='write',C157_REVISION=wp['commit'],C157_MAP=map_id,C157_TICKS=tick,C157_OUTPUT=save);verify()
+   dest=out/(case+'-main1167.result');load_log=run(loader,'SaveCompatDriver.tscn',case+'-load',C157_MODE='load',C157_REVISION='main:9575cf81',C157_INPUT=save,C157_OUTPUT=dest);verify();result=Path(str(dest)+'.json');r=json.loads(result.read_text())
+   assert all(r.get(k) is True for k in ['passed','loaded_from_image','no_peeking_after_policy','roundtrip_loaded_from_image','campaign_files_equal']) and r['continued_updates']==6000 and r['second_policy_extra_orders']==0
+   assert all(r[k]=='' for k in ['initial_difference','second_policy_difference','roundtrip_difference','roundtrip_after_100_difference'])
+   rows.append(dict(case=case,map=map_id,saved_tick=tick,status='PASS',input=str(save.relative_to(repo)),input_sha256=sha(save),metadata_sha256=sha(Path(str(save)+'.json')),result=str(result.relative_to(repo)),result_sha256=sha(result),writer_log_sha256=write_log,loader_log_sha256=load_log));status('case_closed',case=case)
+ status('complete')
+except Exception as error:
+ status('needs_review',error=str(error));raise

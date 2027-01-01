@@ -1,0 +1,13 @@
+{
+  "writer_binary": "daf6e8a5f36a819fb01a971c2774e4ae16ccb2a8969a7ff57c2edb1c41a17f91",
+  "writer_driver": "f080eace003cc34e68074fc82fb7ca046a8f28e070fa44a82493410c83025b7b",
+  "loader_binary": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+  "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+  "loader_source": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+  "writer_data": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+  "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+  "policy_sources": {
+    "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+    "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+  }
+}
