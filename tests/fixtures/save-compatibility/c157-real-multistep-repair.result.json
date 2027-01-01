@@ -79,5 +79,42 @@
   "loader_game_binary_sha256": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
   "loader_binary_sha256": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
   "intent_and_observation": "Scenario originally targeted a damaged castle; observed genuine own laboratory repair first. No claim of a nine-HP-damaged castle case.",
-  "published_utc": "2027-01-01T21:27:41.608460+00:00"
+  "published_utc": "2027-01-01T21:27:41.608460+00:00",
+  "automatic_repair_provenance": {
+    "saved_rules": [
+      {
+        "path": "tests/fixtures/save-compatibility/archive/1123-map1-20000.sav",
+        "sha256": "899ca489836559f077c72e51425863e72a96366c67f713b2c12a105983764b6f",
+        "version": 38,
+        "AutoRepair": true,
+        "HeroReturns": true,
+        "TestMode": false
+      },
+      {
+        "path": "tests/fixtures/save-compatibility/repair-more/1123-multistep.sav",
+        "sha256": "5d5134cc3dfac01c73352f7cffc32716cca8c79642d398ddf6eabe7297d3c44e",
+        "version": 38,
+        "AutoRepair": true,
+        "HeroReturns": true,
+        "TestMode": false
+      }
+    ],
+    "historical_sources": {
+      "scripts/SkirmishEconomy.cs": {
+        "git_blob": "8077ed39aa8b6bfb90f2a4fc546ec4fd06eae557",
+        "sha256": "1f7ea532f74807a404e0960dd44072cfad6171c4c51c82ba7c7bffc7445d5881"
+      },
+      "scripts/SkirmishExtraRules.cs": {
+        "git_blob": "56090dde375336845a58d0e73a7cfff187384059",
+        "sha256": "98f10b241117cfbd15d65e1a492630c4ab69d11e3d8c6bd5f2bd0fac3963dd3c"
+      },
+      "remake/RemakeDirector.cs": {
+        "git_blob": "fac5974b9a314c57eb8390140ca108e66f75c69c",
+        "sha256": "893560cf6ebeefaea80f969c7211a91b11d0280f172a481b2c96fd4418d48f90"
+      }
+    },
+    "native_path": "TickRepairs -> StartAutoRepairs -> StartRepair(byAi:true) -> StepMaintenance",
+    "controller_scope": "Manual StartRepair filter targeted castle; separate witness scan observed all own Repairing buildings. Native AutoRepair initiated laboratory work at half condition.",
+    "continuation_scope": "6000 simulation updates completed; HeroReturns=true is a normal saved rule, not a no-death guarantee"
+  }
 }
