@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "C165",
+  "loaded_from_image": true,
+  "input_sha256": "83467fd6e0aab5ccac866321d76609a299aa9ae305e7a0d96692e3c09c8b34f1",
+  "map": 6,
+  "tick_before": 500,
+  "tick_after": 500,
+  "elapsed_before": 27.46271935847094,
+  "elapsed_after": 27.46271935847094,
+  "resources_equal": true,
+  "resources_before": [
+    2125,
+    2125,
+    3375,
+    0
+  ],
+  "resources_after": [
+    2125,
+    2125,
+    3375,
+    0
+  ],
+  "participant_stores_equal": true,
+  "relations_equal": true,
+  "existing_actor_semantic_differences": [],
+  "existing_actor_record_changes": [],
+  "actors_before": 279,
+  "actors_after": 279,
+  "added_actors": [],
+  "scope": "Before/after complete current policy without native update; added animals/legends reported explicitly, never normalized away"
+}

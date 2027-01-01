@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.mono.custom_build.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ERROR: System.InvalidOperationException: No confirmed human-neighbor war in20000 updates; tick=40000,outcome=,hero_alive=True
+   at WarSaveDriver._Ready() in /workspace/work/c165-war-1167/WarSaveDriver.cs:line 53
+   at: void WarSaveDriver._Ready() (res://WarSaveDriver.cs:53)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void WarSaveDriver._Ready() (/workspace/work/c165-war-1167/WarSaveDriver.cs:53)
+       [2] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2660)
+       [3] bool WarSaveDriver.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/work/c165-war-1167/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/WarSaveDriver_ScriptMethods.generated.cs:38)
+       [4] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)

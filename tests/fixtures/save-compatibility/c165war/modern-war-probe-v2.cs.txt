@@ -1,0 +1,71 @@
+using Godot;
+using Northwind;
+using Driver = SaveCompatDriver;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+public partial class WarSaveDriver : Node
+{
+ private static readonly Func<Skirmish,Vector2I,byte> Terrain=typeof(Skirmish).GetMethod("TerrainByte",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public)!.CreateDelegate<Func<Skirmish,Vector2I,byte>>();
+ private static readonly JsonSerializerOptions Options=new(){WriteIndented=true};
+ public override void _Ready()
+ {
+  string? temporary=null;Driver? driver=null;
+  try
+  {
+   string input=System.Environment.GetEnvironmentVariable("C165_INPUT")!,output=System.Environment.GetEnvironmentVariable("C165_OUTPUT")!;
+   bool inspect=System.Environment.GetEnvironmentVariable("C165_WAR_MODE")=="inspect";
+   var bytes=File.ReadAllBytes(input);var data=SkirmishSave.Unpack(bytes);MapAssets.Current=data.MapNumber;
+   var start=typeof(SkirmishMain).GetMethod("StartTweaks",BindingFlags.NonPublic|BindingFlags.Static)!.CreateDelegate<Action<Skirmish>>();
+   using var b=SkirmishSave.Restore(data,GameData.Read<MapData>(MapAssets.Path("map.json")),GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),GameData.Read<TemplatesData>("res://assets/imported/templates.json"),start);
+   if(!b.LoadedFromImage||data.MapNumber!=1||b.Rules.TestMode)throw new InvalidOperationException("Real map1 non-test image required");
+   var metadata=JsonNode.Parse(File.ReadAllText(input+".json"))!;
+   if(!JsonNode.DeepEquals(metadata["state"],JsonSerializer.SerializeToNode(Driver.State(b,1))))throw new InvalidOperationException("Initial writer/inspect state differs");
+   if(data.Campaign!=null){temporary=typeof(Skirmish).GetMethod("TempFile",BindingFlags.NonPublic|BindingFlags.Static)!.CreateDelegate<Func<string>>()();File.WriteAllBytes(temporary,data.Campaign);b.CampaignFile=temporary;}
+   Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+   if(inspect)
+   {
+    var w=metadata["phase_evidence"]!;var hero=b.Find(w["hero_id"]!.GetValue<uint>())!;var foe=b.Find(w["foe_id"]!.GetValue<uint>())!;
+    bool atWar=b.AtWar(hero,foe);
+    bool passed=atWar && hero.Alive && foe.Alive && foe.Record[3]==3 && hero.Target==w["hero_target"]!.GetValue<uint>() && BitConverter.ToUInt32(hero.Record,0x1c)==w["hero_record_target"]!.GetValue<uint>();
+    File.WriteAllText(output+".json",JsonSerializer.Serialize(new{task="C165",passed,loaded_from_image=b.LoadedFromImage,input_sha256=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)),initial_state_equal=true,at_war_before_policy=atWar,hero_id=hero.Id,foe_id=foe.Id,foe_owner=foe.Record[3],foe_file=foe.Source.TemplateFile,hero_target=hero.Target,hero_record_target=BitConverter.ToUInt32(hero.Record,0x1c),tick=b.UpdatesRun,test_mode=b.Rules.TestMode},Options));
+    if(!passed)throw new InvalidOperationException("Human-neighbor war witness did not survive modern restore");
+   }
+   else
+   {
+    b.FrameBudgetMs=0;b.SearchTimeLimitMs=0;driver=new Driver();var apply=typeof(Driver).GetMethod("ApplyLiveOverlayPolicy",BindingFlags.Instance|BindingFlags.NonPublic)!.CreateDelegate<Action<Skirmish>>(driver);
+    var hero=b.Hero;var orders=new List<string>();if(b.Move([hero.Id],new Vector2I(56,60))<=0)throw new InvalidOperationException("Ordinary exploration Move refused");orders.Add($"ExploreMove:{hero.Id}:56,60");
+    long startTick=b.UpdatesRun,limit=startTick+int.Parse(System.Environment.GetEnvironmentVariable("C165_SCENARIO_LIMIT")??"20000");SkirmishActor? confirmed=null;bool firstAccepted=false,secondAccepted=false;
+    while(b.UpdatesRun<limit&&b.Outcome==""&&hero.Alive)
+    {
+     apply(b);
+     if((b.UpdatesRun-startTick)%100==0) GD.Print("C165_WAR_PROGRESS "+JsonSerializer.Serialize(new {tick=b.UpdatesRun,hero_id=hero.Id,cell=new[]{hero.Cell.X,hero.Cell.Y},hp=hero.Health,target=hero.Target,goal=hero.Goal is Vector2I g?new[]{g.X,g.Y}:null,relation=b.Diplomacy.Relations[b.Rules.PlayerSlot,3],hostile=b.Diplomacy.Hostile[b.Rules.PlayerSlot],foes=b.Actors.Where(a=>a.Alive&&!a.Removed&&a.Structure&&a.Record[3]==3).Select(a=>new{id=a.Id,cell=new[]{a.Cell.X,a.Cell.Y},visible=Visible(b,a),visible_to=a.VisibleTo,fog=b.FogMap[a.Cell.Y*b.Map.Width+a.Cell.X],terrain=Terrain(b,a.Cell)})}));
+     if(b.UpdatesRun%10==0)
+     {
+      var foe=b.Actors.Where(a=>a.Alive&&!a.Removed&&a.Structure&&a.Record[3]==3&&Visible(b,a)).OrderBy(a=>a.Position.DistanceSquaredTo(hero.Position)).FirstOrDefault();
+      if(foe!=null)
+      {
+       firstAccepted=b.Attack([hero.Id],foe.Id);secondAccepted=b.Attack([hero.Id],foe.Id);
+       if(secondAccepted&&b.AtWar(hero,foe)){confirmed=foe;orders.Add($"ConfirmedVisibleAttack:{hero.Id}:{foe.Id}");break;}
+      }
+     }
+     b.Advance(1/b.Rules.TicksPerSecond);
+    }
+    if(confirmed==null)throw new InvalidOperationException($"No confirmed human-neighbor war in20000 updates; tick={b.UpdatesRun},outcome={b.Outcome},hero_alive={hero.Alive}");
+    var home=b.PlayerCastle.Cell;if(b.Move([hero.Id],home)<=0)throw new InvalidOperationException("Ordinary move home after war declaration refused");orders.Add($"MoveHome:{hero.Id}:{home.X},{home.Y}");
+    var save=SkirmishSave.Capture(b,"C165 real neighbor war",1,image:true)with{Campaign=temporary==null?data.Campaign:File.ReadAllBytes(temporary),Hero=data.Hero,HeroRecord=data.HeroRecord,Left=data.Left};var packed=SkirmishSave.Pack(save);File.WriteAllBytes(output,packed);
+    var witness=new{kind="war",hero_id=hero.Id,foe_id=confirmed.Id,foe_owner=confirmed.Record[3],foe_file=confirmed.Source.TemplateFile,foe_template=confirmed.Source.TemplateIndex,foe_visible=Visible(b,confirmed),at_war=b.AtWar(hero,confirmed),first_attack_accepted=firstAccepted,second_attack_accepted=secondAccepted,hero_target=hero.Target,hero_record_target=BitConverter.ToUInt32(hero.Record,0x1c),test_mode=b.Rules.TestMode};
+    File.WriteAllText(output+".json",JsonSerializer.Serialize(new{schema=1,source_revision=System.Environment.GetEnvironmentVariable("C165_REVISION"),map=1,saved_tick=b.UpdatesRun,phase="war",phase_evidence=witness,state=Driver.State(b,1),orders,parent_sha256=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)),parent_source_revision=metadata["source_revision"],route=metadata["route"],single_transition=false,war_start_tick=startTick,limit_updates=20000,image_bytes=save.Image!.Length,packed_bytes=packed.Length,scope="Ordinary visible attack confirmation declares actual war with human owner3; no damage/owner/resource injection; not an assertion of an ongoing landed strike"},Options));
+    GD.Print("C165 real war saved "+output+" tick="+b.UpdatesRun+" "+JsonSerializer.Serialize(witness));
+   }
+   GetTree().Quit();
+  }
+  catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+  finally{if(driver!=null)driver.Free();if(temporary!=null)File.Delete(temporary);}
+ }
+ private static bool Visible(Skirmish b,SkirmishActor a)
+ {
+  var c=a.Cell;if(!b.Inside(c))return false;int i=c.Y*b.Map.Width+c.X;
+  return !OriginalFogReaders.Hidden(b.FogMap[i],(byte)b.Rules.PlayerSlot)&&(a.VisibleTo&(1<<(b.Rules.PlayerSlot&7)))!=0&&((Terrain(b,c)&7)!=1||b.Scouted(c,b.Rules.PlayerSlot));
+ }
+}

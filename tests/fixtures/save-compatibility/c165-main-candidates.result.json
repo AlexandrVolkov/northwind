@@ -1,0 +1,26 @@
+{
+  "task": "C165",
+  "selection_limit": 3,
+  "selected": [
+    {
+      "role": "fixed legacy migration",
+      "path": "tests/fixtures/save-compatibility/c1651137/1137-map1-500.sav",
+      "bytes": 99636,
+      "sha256": "2fad22496b8f1bcd9b1ec20faf372210e7561e4c8de4ff4fa3e670247fc826eb"
+    },
+    {
+      "role": "real one-hop campaign",
+      "path": "tests/fixtures/save-compatibility/c165journey/1137-map2-500.sav",
+      "bytes": 211850,
+      "sha256": "c017805b897b46643dec3dc568cf0456688e397a6e46f1d7f312ce2c3210ed0e"
+    },
+    {
+      "role": "actual sawmill queue",
+      "path": "tests/fixtures/save-compatibility/c165phases/1137-mill-v3.sav",
+      "bytes": 110209,
+      "sha256": "b2ba5f9d7d19f67a8e8fb35a2ba7b1893d761fa1f76415ff2a3128530e4358d5"
+    }
+  ],
+  "total_bytes": 421695,
+  "scope": "Proposal for Claude only; no main edits, merge, or publication performed"
+}

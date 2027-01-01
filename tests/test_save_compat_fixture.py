@@ -10,6 +10,50 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_c165_real_national_wars_use_required2000_and_retain_6000_defeat(self):
+        proof = json.loads((ROOT / "c165-war-two-writers.result.json").read_text())
+        repo = ROOT.parents[2]
+        self.assertTrue(proof["passed"] and proof["budget_derivation_verified"])
+        self.assertEqual(proof["counts"], {"cases": 2, "strict2000_pass": 2, "strict6000_pass": 0, "strict6000_early_outcome": 1, "negative_controls": 1})
+        self.assertEqual({r["source_revision"] for r in proof["rows"]}, {"e3cb30aebb0dc61d096dfc6c87bad9afe07153b8", "9575cf8191733ab8b47c6a1af3d1ba48f65c9478"})
+        for row in proof["rows"]:
+            source = repo / row["input"]
+            for path, digest in ((source, row["input_sha256"]), (Path(str(source) + ".json"), row["metadata_sha256"]), (repo / row["result"], row["result_sha256"]), (repo / row["national_inspect"], row["national_inspect_sha256"]), (repo / row["writer_source"], row["writer_source_sha256"])):
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+            metadata = json.loads(Path(str(source) + ".json").read_text())
+            self.assertEqual(metadata["phase"], "war")
+            self.assertTrue(metadata["phase_evidence"]["at_war"] and metadata["phase_evidence"]["foe_visible"])
+            self.assertFalse(metadata["phase_evidence"]["test_mode"])
+            self.assertTrue(any(o.startswith("ConfirmedVisibleAttack:") for o in metadata["orders"]))
+            self.assertTrue(any(o.startswith("MoveHome:") for o in metadata["orders"]))
+            inspect = json.loads((repo / row["national_inspect"]).read_text())
+            self.assertTrue(inspect["passed"] and inspect["loaded_from_image"] and inspect["national_at_war_before_policy"] and inspect["initial_state_equal"])
+            self.assertEqual(inspect["foe_owner"], 3)
+            self.assertNotEqual(inspect["player_war_mask"] & (1 << 3), 0)
+            self.assertNotEqual(inspect["foe_war_mask"] & 1, 0)
+            result = json.loads((repo / row["result"]).read_text())
+            self.assertTrue(result["passed"] and result["loaded_from_image"] and result["no_peeking_after_policy"] and result["roundtrip_loaded_from_image"] and result["campaign_files_equal"])
+            self.assertEqual((result["mode"], result["continuation_budget"], result["continued_updates"]), ("C165-strict-2000", 2000, 2000))
+            for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                self.assertEqual(result[key], "")
+        for entry in proof["sources"].values():
+            self.assertEqual(hashlib.sha256((repo / entry["path"]).read_bytes()).hexdigest(), entry["sha256"])
+        retained = proof["retained_strict6000"]
+        self.assertEqual(hashlib.sha256((repo / retained["result"]).read_bytes()).hexdigest(), retained["result_sha256"])
+        result = json.loads((repo / retained["result"]).read_text())
+        self.assertFalse(result["passed"])
+        self.assertIn("5712/6000", result["error"])
+        self.assertEqual((retained["updates_before_outcome"], retained["budget"]), (5712, 6000))
+        negative = proof["negative_control"]
+        self.assertEqual(hashlib.sha256((repo / negative["input"]).read_bytes()).hexdigest(), negative["input_sha256"])
+        self.assertEqual(hashlib.sha256(Path(str(repo / negative["input"]) + ".json").read_bytes()).hexdigest(), negative["metadata_sha256"])
+        self.assertEqual(hashlib.sha256((repo / negative["result"]).read_bytes()).hexdigest(), negative["result_sha256"])
+        self.assertEqual(negative["input_sha256"], proof["rows"][0]["input_sha256"])
+        result = json.loads((repo / negative["result"]).read_text())
+        self.assertFalse(result["passed"] or result["national_at_war_before_policy"])
+        self.assertTrue(result["loaded_from_image"] and result["initial_state_equal"])
+        self.assertEqual(result["foe_owner"], 0)
+
     def test_c165_both_active_construction_images_preserve_work(self):
         proof = json.loads((ROOT / "c165-construction-two.result.json").read_text())
         repo = ROOT.parents[2]
@@ -68,45 +112,52 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
             self.assertIn("Mill queue records/counters differ before policy", data["error"])
             self.assertNotIn("continued_updates", data)
 
-    def test_c165_all_nine_historical_images_migrate_eight_flags_without_ticking(self):
-        proof = json.loads((ROOT / "c165-1137-policy9.result.json").read_text())
-        self.assertTrue(proof["passed"])
-        self.assertEqual((proof["cases"], len(proof["rows"])), (9, 9))
+    def test_c165_all_historical_images_migrate_eight_flags_without_ticking(self):
         names = {"Hostile", "TopAi", "WideSites", "HordeIncome", "WildBeasts", "MillDetours", "EvenTax", "Crowds"}
         expected = {f"1137-map{m}-{t}" for m in (1, 3, 6) for t in (500, 6000, 20000)}
-        self.assertEqual({r["case"] for r in proof["rows"]}, expected)
         repo = ROOT.parents[2]
-        for row in proof["rows"]:
-            source, result = repo / row["input"], repo / row["result"]
-            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
-            self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
-            data = json.loads(result.read_text())
-            self.assertTrue(data["passed"] and data["loaded_from_image"])
-            self.assertEqual(data["flags_before"], dict.fromkeys(names, False))
-            self.assertEqual(data["flags_after"], dict.fromkeys(names, True))
-            self.assertEqual({n: data["orders_after"][n] - data["orders_before"][n] for n in names}, dict.fromkeys(names, 1))
-            self.assertEqual(data["updates_before"], data["updates_after"])
-            self.assertEqual(data["time_before"], data["time_after"])
-            self.assertEqual(data["initial_difference"], "")
-            self.assertEqual((data["second_policy_difference"], data["second_policy_extra_orders"]), ("", 0))
+        for name, count in (("c165-1137-policy9.result.json", 9), ("c165-policy15.result.json", 15)):
+            proof = json.loads((ROOT / name).read_text())
+            self.assertTrue(proof["passed"])
+            self.assertEqual((proof["cases"], len(proof["rows"])), (count, count))
+            self.assertEqual(len({r["input"] for r in proof["rows"]}), count)
+            if count == 9:
+                self.assertEqual({r["case"] for r in proof["rows"]}, expected)
+            for row in proof["rows"]:
+                source, result = repo / row["input"], repo / row["result"]
+                self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
+                self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
+                data = json.loads(result.read_text())
+                self.assertTrue(data["passed"] and data["loaded_from_image"])
+                self.assertEqual(data["flags_before"], dict.fromkeys(names, False))
+                self.assertEqual(data["flags_after"], dict.fromkeys(names, True))
+                self.assertEqual({n: data["orders_after"][n] - data["orders_before"][n] for n in names}, dict.fromkeys(names, 1))
+                self.assertEqual(data["updates_before"], data["updates_after"])
+                self.assertEqual(data["time_before"], data["time_after"])
+                self.assertEqual(data["initial_difference"], "")
+                self.assertEqual((data["second_policy_difference"], data["second_policy_extra_orders"]), ("", 0))
 
-        invariants = json.loads((ROOT / "c165-1137-policy-invariants9.result.json").read_text())
-        self.assertTrue(invariants["passed"])
-        self.assertEqual((invariants["cases"], len(invariants["rows"])), (9, 9))
-        self.assertEqual({r["case"] for r in invariants["rows"]}, expected)
-        self.assertEqual(hashlib.sha256((repo / invariants["inspector_source"]).read_bytes()).hexdigest(), invariants["inspector_source_sha256"])
-        for row in invariants["rows"]:
-            source, result = repo / row["input"], repo / row["result"]
-            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
-            self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
-            data = json.loads(result.read_text())
-            self.assertTrue(data["loaded_from_image"] and data["resources_equal"] and data["participant_stores_equal"] and data["relations_equal"])
-            self.assertEqual(data["resources_before"], data["resources_after"])
-            self.assertEqual((data["tick_before"], data["elapsed_before"]), (data["tick_after"], data["elapsed_after"]))
-            self.assertEqual(data["existing_actor_semantic_differences"], [])
-            self.assertEqual(data["existing_actor_record_changes"], [])
-            self.assertEqual(data["actors_after"] - data["actors_before"], len(data["added_actors"]))
-            self.assertEqual(sum(row["added_by_template"].values()), len(data["added_actors"]))
+        for name, count in (("c165-1137-policy-invariants9.result.json", 9), ("c165-migration30.result.json", 30)):
+            invariants = json.loads((ROOT / name).read_text())
+            self.assertTrue(invariants["passed"])
+            self.assertEqual((invariants["cases"], len(invariants["rows"])), (count, count))
+            if count == 9:
+                self.assertEqual({r["case"] for r in invariants["rows"]}, expected)
+            self.assertEqual(len({r["input"] for r in invariants["rows"]}), count)
+            self.assertEqual(hashlib.sha256((repo / invariants["inspector_source"]).read_bytes()).hexdigest(), invariants["inspector_source_sha256"])
+            for row in invariants["rows"]:
+                source, result = repo / row["input"], repo / row["result"]
+                self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
+                self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
+                data = json.loads(result.read_text())
+                self.assertTrue(data["loaded_from_image"] and data["resources_equal"] and data["participant_stores_equal"] and data["relations_equal"])
+                self.assertEqual(data["resources_before"], data["resources_after"])
+                self.assertEqual((data["tick_before"], data["elapsed_before"]), (data["tick_after"], data["elapsed_after"]))
+                self.assertEqual(data["existing_actor_semantic_differences"], [])
+                self.assertEqual(data["existing_actor_record_changes"], [])
+                self.assertEqual(data["actors_after"] - data["actors_before"], len(data["added_actors"]))
+                self.assertEqual(sum(row["added_by_template"].values()), len(data["added_actors"]))
+
 
     def test_c165_both_fixed_grids_are_complete_and_strict(self):
         repo = Path(__file__).resolve().parents[1]

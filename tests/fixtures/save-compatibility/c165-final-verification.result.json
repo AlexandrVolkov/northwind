@@ -1,0 +1,23 @@
+{
+  "task": "C165",
+  "passed": true,
+  "scope": "Full Python without original env after final C165 tests, plus separately recorded native evidence",
+  "python": {
+    "tests": 881,
+    "skipped": 254,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 59.708,
+    "log_sha256": "8718ff2f5ec656dc2616e1a55c5d7357cb64c8f4d0a62d9c573dce9e4c4d048d"
+  },
+  "targeted_save_tests": 20,
+  "positive_save_images": 30,
+  "continued6000_images": 28,
+  "continued2000_images": 2,
+  "historical_eight_flag_audits": 15,
+  "migration_invariant_audits": 30,
+  "negative_metadata_controls": 3,
+  "original_attack_tests": 2,
+  "original_byte_patch_controls": 13,
+  "game_source_changed": false
+}

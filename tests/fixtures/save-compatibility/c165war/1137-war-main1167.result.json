@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "input": "1137-war.sav",
+  "passed": false,
+  "source_revision": "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8",
+  "loader_revision": "main:9575cf81",
+  "input_sha256": "3921522480453ef2fc478ce83e95cfd39af0996a942727c92247c45c4a18c938",
+  "loaded_from_image": true,
+  "image_refused": "",
+  "map": 1,
+  "saved_tick": 20400,
+  "initial_difference": "",
+  "legends_before_policy": false,
+  "legends_hero_like_before_policy": false,
+  "hero_migration_orders_before_policy": 0,
+  "legend_stats_before_policy": {
+    "attack": 0,
+    "armour": 0,
+    "actors": []
+  },
+  "legends_after_policy": true,
+  "legends_hero_like_after_policy": true,
+  "hero_migration_orders_after_policy": 0,
+  "legend_stats_after_policy": {
+    "attack": 210,
+    "armour": 2,
+    "actors": [
+      {
+        "id": "polevik",
+        "health": 300,
+        "max": 300,
+        "experience": 127
+      },
+      {
+        "id": "svyatogor",
+        "health": 300,
+        "max": 300,
+        "experience": 127
+      },
+      {
+        "id": "leshy",
+        "health": 300,
+        "max": 300,
+        "experience": 127
+      }
+    ]
+  },
+  "no_peeking_after_policy": true,
+  "second_policy_difference": "",
+  "second_policy_extra_orders": 0,
+  "overlay_policy_calls": [
+    "SetCheats",
+    "SetSlowMood",
+    "SetRoundShots",
+    "SetCarefulAim",
+    "SetLateRepair",
+    "SetLongPeace",
+    "SetWageMood",
+    "SetAlliesSpare",
+    "TakeGiftsInOrder",
+    "TakeRichMines",
+    "TakeQuickLab",
+    "TakeLabLessons",
+    "TakeHostile",
+    "TakeHordeIncome",
+    "TakeHordeForge",
+    "TakeWildBeasts",
+    "TakeEvenTax",
+    "TakeCrowds",
+    "TakeMillDetours",
+    "TakeFeasts",
+    "TakeTreaties",
+    "TakeUnevenWaves",
+    "TakePacks",
+    "SetNoPeeking",
+    "TakeMarchAlerts",
+    "TakeWorkerPanel",
+    "TakeBigPools",
+    "TakeLongRoutes",
+    "TakeOpenDoors",
+    "TakeWarySites",
+    "TakeTopAi",
+    "TakeWideSites",
+    "SetAbsence",
+    "SetAutoGrades",
+    "TryTakeLegends"
+  ],
+  "error": "Outcome after 5712/6000 updates: \u041F\u043E\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u2014 \u043F\u0440\u0435\u0434\u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C \u043F\u043E\u0433\u0438\u0431"
+}

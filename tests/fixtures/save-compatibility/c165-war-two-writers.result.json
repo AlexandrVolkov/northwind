@@ -1,0 +1,118 @@
+{
+  "task": "C165",
+  "passed": true,
+  "scope": "Two real national human-owner3 wars; required2000 continuation plus roundtrip100; stricter6000 old early defeat retained separately",
+  "counts": {
+    "cases": 2,
+    "strict2000_pass": 2,
+    "strict6000_pass": 0,
+    "strict6000_early_outcome": 1,
+    "negative_controls": 1
+  },
+  "rows": [
+    {
+      "case": "1137-war",
+      "source_revision": "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8",
+      "saved_tick": 20400,
+      "input": "tests/fixtures/save-compatibility/c165war/1137-war.sav",
+      "input_sha256": "3921522480453ef2fc478ce83e95cfd39af0996a942727c92247c45c4a18c938",
+      "metadata_sha256": "92dc3055e6979e436b09486a6a835ce8b4d2fd6b590fd1329ea323822e1dae14",
+      "result": "tests/fixtures/save-compatibility/c165war/1137-war-main1167-2000.result.json",
+      "result_sha256": "89069dd9d46151976e138fb3a4189530d08c0aa7913777633e05e3f1fade6171",
+      "national_inspect": "tests/fixtures/save-compatibility/c165war/1137-war-national-inspect.json",
+      "national_inspect_sha256": "5c37972bab2e1c3004046d42065e61ab8f556f27495ea42b4c25d5a1bf12542a",
+      "writer_source": "tests/fixtures/save-compatibility/c165war/1137-war-writer.cs.txt",
+      "writer_source_sha256": "f893ee7da96b5d075c481034c6a2d221f7af1af5c0f9378a21e22a0c18653173",
+      "writer_binary_sha256": "ce23f4bce17f1f4f184b4d316280701ef1bb60c977aa45a2ec2a396de1aa41f2",
+      "continuation_budget": 2000
+    },
+    {
+      "case": "1167-war-v3",
+      "source_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+      "saved_tick": 21990,
+      "input": "tests/fixtures/save-compatibility/c165war/1167-war-v3.sav",
+      "input_sha256": "1ac3f8feb5a694d6833a9b1910df4fd581b2ca83738397e02912cfa5be9dd420",
+      "metadata_sha256": "2a11927f676ee04671d8e0947bebf9702893702108cb2824b1524afaa4cb4d80",
+      "result": "tests/fixtures/save-compatibility/c165war/1167-war-v3-main1167-2000.result.json",
+      "result_sha256": "7561637f97da85579df725f331de7a65fc8efe73f0cdf71f10cba36aac4a1c70",
+      "national_inspect": "tests/fixtures/save-compatibility/c165war/1167-war-v3-national-inspect.json",
+      "national_inspect_sha256": "ba162b0dd2f1f3486fa51e6c83864c013559b2bbbba7926808685a86accad0dd",
+      "writer_source": "tests/fixtures/save-compatibility/c165war/1167-war-v3-writer.cs.txt",
+      "writer_source_sha256": "38c5fc3a1737547e0debff52ebb795241730f69b84ff3696949adbb01388cf5a",
+      "writer_binary_sha256": "7712dcfe326597bfb7a0b091719674bbfcd797ceeaad14bdc242131677aa45b6",
+      "continuation_budget": 2000
+    }
+  ],
+  "loader_game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "loader_game_binary_sha256": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+  "budget_loader_binary_sha256": "c2bbf67ee103504da237dc61877fc74c10f2874106f430bfdaa7062f439ce201",
+  "budget_derived_from_source_sha256": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+  "budget_derivation_verified": true,
+  "sources": {
+    "national-inspector-v4.cs.txt": {
+      "path": "tests/fixtures/save-compatibility/c165war/national-inspector-v4.cs.txt",
+      "sha256": "a6080573a542dc88d725a0775ee8d68946da68de62e9a59a415b608dd63f1ebf"
+    },
+    "national-inspector-v4.csproj.txt": {
+      "path": "tests/fixtures/save-compatibility/c165war/national-inspector-v4.csproj.txt",
+      "sha256": "6d3620017e51080e7b4be8b21ffec77111e2ffc7bc5a6a4a80ccfcbc00837dd6"
+    },
+    "budget2000-loader.cs.txt": {
+      "path": "tests/fixtures/save-compatibility/c165war/budget2000-loader.cs.txt",
+      "sha256": "bf2388617934efdbfadb55395d9ea1e6327da520a3c64f703648f7c6511b38dc"
+    },
+    "budget2000-loader.csproj.txt": {
+      "path": "tests/fixtures/save-compatibility/c165war/budget2000-loader.csproj.txt",
+      "sha256": "2f37d16b07dbbf3c5f6ec96329871e4b7f61c6e5d9aa552bad68614d7b5e6cd8"
+    },
+    "modern-war-unreached-v1.cs.txt": {
+      "path": "tests/fixtures/save-compatibility/c165war/modern-war-unreached-v1.cs.txt",
+      "sha256": "b49aeb079d899ab27d1bf571e81d2e6742baad962d5606be5650f9253865badb"
+    },
+    "modern-war-unreached-v1.log": {
+      "path": "tests/fixtures/save-compatibility/c165war/modern-war-unreached-v1.log",
+      "sha256": "2f929583b434082b7ac6de35ffa68584476325a2eaf81ff5b3ffd51379d9f5c9"
+    },
+    "modern-war-probe-v2.cs.txt": {
+      "path": "tests/fixtures/save-compatibility/c165war/modern-war-probe-v2.cs.txt",
+      "sha256": "3a7826d31b838188dd6c25c7eb45ef95f5d9902f3425bff1c4f6ff228be0bf85"
+    },
+    "modern-war-probe500.log": {
+      "path": "tests/fixtures/save-compatibility/c165war/modern-war-probe500.log",
+      "sha256": "015a83a1701bef4bc742b84ea10eaaa6da0269643da238c5df64958ff3e0fb93"
+    }
+  },
+  "retained_strict6000": {
+    "passed": false,
+    "input": "tests/fixtures/save-compatibility/c165war/1137-war.sav",
+    "input_sha256": "3921522480453ef2fc478ce83e95cfd39af0996a942727c92247c45c4a18c938",
+    "result": "tests/fixtures/save-compatibility/c165war/1137-war-main1167.result.json",
+    "result_sha256": "8011c2c05a186c316f1a63b90c0892b17e97b0bdd854335a3d44eb45767de80c",
+    "classification": "early-game-defeat",
+    "updates_before_outcome": 5712,
+    "budget": 6000,
+    "error": "Outcome after 5712/6000 updates: \u041f\u043e\u0440\u0430\u0436\u0435\u043d\u0438\u0435 \u2014 \u043f\u0440\u0435\u0434\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c \u043f\u043e\u0433\u0438\u0431"
+  },
+  "negative_control": {
+    "input": "tests/fixtures/save-compatibility/c165war/1137-war-negative-friendly-target.sav",
+    "input_sha256": "3921522480453ef2fc478ce83e95cfd39af0996a942727c92247c45c4a18c938",
+    "metadata_sha256": "b4e6d472d0e8f3a0777e3497a0d8d78a6188cc2a6341949fdfcdfd7edfed9c47",
+    "result": "tests/fixtures/save-compatibility/c165war/1137-war-negative-friendly-target-national-inspect.json",
+    "result_sha256": "4f8bbbb2da3b467966b825ef88edfa9d246a2aeb9ee414992c543d3dc6f54bdc",
+    "status": "actual-national-war-false-before-policy"
+  },
+  "unreached_modern_attempt": {
+    "scenario_limit": 20000,
+    "ended_tick": 40000,
+    "hero_alive": true,
+    "save_produced": false
+  },
+  "probe": {
+    "actual_limit": 500,
+    "started_tick": 20000,
+    "ended_tick": 20500,
+    "note": "Original failure message still said20000; the actual diagnostic bound was500",
+    "observed": "Wolf encounter cleared movement goal; ordinary exploration Move resumed in final v3 controller"
+  },
+  "published_utc": "2027-01-01T21:10:39.094344+00:00"
+}

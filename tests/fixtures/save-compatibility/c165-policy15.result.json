@@ -1,0 +1,142 @@
+{
+  "task": "C165",
+  "scope": "All15 historical1137 C165 inputs: fixed9, one-hop3, construction, mill queue, national war",
+  "passed": true,
+  "cases": 15,
+  "rows": [
+    {
+      "case": "1137-map1-500",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map1-500.sav",
+      "input_sha256": "2fad22496b8f1bcd9b1ec20faf372210e7561e4c8de4ff4fa3e670247fc826eb",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map1-500-policy8.result.json",
+      "result_sha256": "d0643ce039c78a613a5973aa388f6108960670da3efbbaf3dd638a73960d55fb",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map1-6000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map1-6000.sav",
+      "input_sha256": "ba9d01ad2dbafa70be46f9fd493c6bae4a78e681c58e615c566359dd93d50586",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map1-6000-policy8.result.json",
+      "result_sha256": "a53eb70c5c5a7e1fe24de0fd0bafc8c22df78c63f4eb32866a795ffb413813a6",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map1-20000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map1-20000.sav",
+      "input_sha256": "e9ff205c5cef0667a47ec72033b1cdf9106265fad80097c611401909d8774241",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map1-20000-policy8.result.json",
+      "result_sha256": "47190714aa62cfdd0eff6bd96c23db20e63584655272506ed60a632b0d5f8a71",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map3-500",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map3-500.sav",
+      "input_sha256": "f09f7f1a02ee3594d13f0d106895b991bf7d713fe8e8531458af55f9c438795d",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map3-500-policy8.result.json",
+      "result_sha256": "ac6d9e3207f0d3bfc22188b540a29f423b7bb63da19b2edab82748784d622931",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map3-6000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map3-6000.sav",
+      "input_sha256": "7f076714712eba2949e4689daf06cc5c9f7660bbf471f98e4d15e4e0405faf36",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map3-6000-policy8.result.json",
+      "result_sha256": "b8e0298ca5a64f672d785fbb0246292b3bdb16c1da204ed5826e7a28fdf880fd",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map3-20000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map3-20000.sav",
+      "input_sha256": "a1249046ea1b5b36bfa81ab86bff5ad102e9315cb08824cd5a258419727f47d6",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map3-20000-policy8.result.json",
+      "result_sha256": "4b5826fd40411951cfe9335bef0756494a29f07bea56d09c3e14889d90c8ec55",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map6-500",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map6-500.sav",
+      "input_sha256": "11908b82bce39b2b31a963e73c33c130fcf193031129b7d9177fc674a9d2eaa2",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map6-500-policy8.result.json",
+      "result_sha256": "ac6d9e3207f0d3bfc22188b540a29f423b7bb63da19b2edab82748784d622931",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map6-6000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map6-6000.sav",
+      "input_sha256": "4b7fbfed3031f432a8520c736ef9a0e6b1925cc298b3dfc5f11293a9e0c8a88c",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map6-6000-policy8.result.json",
+      "result_sha256": "b8e0298ca5a64f672d785fbb0246292b3bdb16c1da204ed5826e7a28fdf880fd",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map6-20000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map6-20000.sav",
+      "input_sha256": "90691fed8e5c1829e1e497a20d4b31eeaa2a3ba0b41b30f60bbe871ff8b480b6",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map6-20000-policy8.result.json",
+      "result_sha256": "4b5826fd40411951cfe9335bef0756494a29f07bea56d09c3e14889d90c8ec55",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map2-500",
+      "input": "tests/fixtures/save-compatibility/c165journey/1137-map2-500.sav",
+      "input_sha256": "c017805b897b46643dec3dc568cf0456688e397a6e46f1d7f312ce2c3210ed0e",
+      "result": "tests/fixtures/save-compatibility/c165journey/1137-map2-500-policy8.result.json",
+      "result_sha256": "ac6d9e3207f0d3bfc22188b540a29f423b7bb63da19b2edab82748784d622931",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map2-6000",
+      "input": "tests/fixtures/save-compatibility/c165journey/1137-map2-6000.sav",
+      "input_sha256": "01f703c48fa71444e3fd05d351b38aafe2fbc8f007d4d33b0db889a846d3ac33",
+      "result": "tests/fixtures/save-compatibility/c165journey/1137-map2-6000-policy8.result.json",
+      "result_sha256": "b8e0298ca5a64f672d785fbb0246292b3bdb16c1da204ed5826e7a28fdf880fd",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-map2-20000",
+      "input": "tests/fixtures/save-compatibility/c165journey/1137-map2-20000.sav",
+      "input_sha256": "20a9dbdbe90eb0653634b7d543349b9d77906d1888f351e3cbe82671b15fa2f5",
+      "result": "tests/fixtures/save-compatibility/c165journey/1137-map2-20000-policy8.result.json",
+      "result_sha256": "4b5826fd40411951cfe9335bef0756494a29f07bea56d09c3e14889d90c8ec55",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-construction",
+      "input": "tests/fixtures/save-compatibility/c165phases/1137-construction.sav",
+      "input_sha256": "5ea6bf6719aeb8a75db15f8904d4fe77015f98eb9843f55e8772cbcd1ce4fd96",
+      "result": "tests/fixtures/save-compatibility/c165phases/1137-construction-policy8.result.json",
+      "result_sha256": "0d09c10fa62a6fef073293c15b7d19457c01209573a5a7258fc43e5c274dd690",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-mill-v3",
+      "input": "tests/fixtures/save-compatibility/c165phases/1137-mill-v3.sav",
+      "input_sha256": "b2ba5f9d7d19f67a8e8fb35a2ba7b1893d761fa1f76415ff2a3128530e4358d5",
+      "result": "tests/fixtures/save-compatibility/c165phases/1137-mill-v3-policy8.result.json",
+      "result_sha256": "36a2eff760bb9f83c3d03ae4ee0f8bb259f4e24fb80016e42f4a814d213a9da2",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    },
+    {
+      "case": "1137-war",
+      "input": "tests/fixtures/save-compatibility/c165war/1137-war.sav",
+      "input_sha256": "3921522480453ef2fc478ce83e95cfd39af0996a942727c92247c45c4a18c938",
+      "result": "tests/fixtures/save-compatibility/c165war/1137-war-policy8.result.json",
+      "result_sha256": "35dbce6556a7ab90913946d303201e238384aea991f5259744676383ddcfb392",
+      "log_sha256": "5fa04e63277f3aa85960615e93724e0a140c8e924125be8bc58ad63f6869e124"
+    }
+  ],
+  "input_lock": {
+    "writer_binary": "daf6e8a5f36a819fb01a971c2774e4ae16ccb2a8969a7ff57c2edb1c41a17f91",
+    "writer_driver": "f080eace003cc34e68074fc82fb7ca046a8f28e070fa44a82493410c83025b7b",
+    "loader_binary": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+    "writer_data": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "published_utc": "2027-01-01T21:13:38.356239+00:00"
+}

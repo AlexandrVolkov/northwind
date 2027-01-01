@@ -1,0 +1,19 @@
+{
+  "task": "C165",
+  "passed": true,
+  "loaded_from_image": true,
+  "input_sha256": "3921522480453ef2fc478ce83e95cfd39af0996a942727c92247c45c4a18c938",
+  "initial_state_equal": true,
+  "at_war_before_policy": true,
+  "national_at_war_before_policy": true,
+  "player_war_mask": 8,
+  "foe_war_mask": 17,
+  "hero_id": 99,
+  "foe_id": 1048634,
+  "foe_owner": 3,
+  "foe_file": "ARMY__02.DAT",
+  "hero_target": 1048634,
+  "hero_record_target": 1048634,
+  "tick": 20400,
+  "test_mode": false
+}
