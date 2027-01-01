@@ -1,0 +1,38 @@
+{
+  "task": "C157",
+  "passed": true,
+  "scope": "First newly completed main1167 full-policy fixed cell only; all36 modern continuation cases not yet complete",
+  "counts": {
+    "expected_grid": 36,
+    "published_strict_pass": 1
+  },
+  "loader_game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "input_lock": {
+    "loader_binary": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "rows": [
+    {
+      "case": "1101-map1-500",
+      "status": "PASS",
+      "source_revision": "329d3522ea40ea630f0e2617da86b6aa7deab6cb",
+      "map": 1,
+      "saved_tick": 500,
+      "input": "tests/fixtures/save-compatibility/1101-map1-500.sav",
+      "input_sha256": "3e4824aea9c6e305b97b756ba0bd0422fc69c01352f762956205aa8c50bbdf32",
+      "metadata_sha256": "0ab73b258ba841d192f817b3c66f8b1b809c3b23dd0792b54df16dbb3574a498",
+      "result": "tests/fixtures/save-compatibility/c157main1167/1101-map1-500-main1167.result.json",
+      "result_sha256": "06b699c589082321aaffc3532de77edb43edf8cff1cb9e30b11246cce8aeeb0f",
+      "native_log_sha256": "75d50cc1ed9d1e45ed263467ff1e720d1961e6d8df48498c4f5a60347b781a57"
+    }
+  ],
+  "collector": "tests/fixtures/save-compatibility/c157main1167/grid36-series.py.txt",
+  "collector_sha256": "b7fcd8de87276ab13ccf382f19db3c27b61efe3a72e942c11b94404f8bd4971f",
+  "published_utc": "2027-01-01T21:19:22.736285+00:00"
+}
