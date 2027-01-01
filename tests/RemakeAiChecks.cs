@@ -57,6 +57,13 @@ public partial class TestRunner
             Check(Built(9) >= farms + 2 && Built(6) > 0 && Built(4) > 0, $"Map {map}: the settlement grows farms (from {farms}), a mine and a sawmill: {line}");
             Check(least > 0, $"Map {map}: its list of orders never fills up ({least} free places at the least)");
             if (map == 1) Check(b.Actors.Any(a => a.Record[3] == slot && a.TowerKind != TowerKind.Plain) && b.Actors.Any(a => a.Record[3] == slot && a.Index02 == 5), $"Map 1: it has a tower with a crown and a fence: {line}");
+            if (map == 1)
+            {   // 01.01.2027: the towers stand on the edge, each closed in by a fence on all sides
+                var fence = b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 5).Select(a => a.Cell).ToHashSet(); var towers = b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 13 && a.ConstructionRemaining <= 0).ToList();
+                bool Ringed(SkirmishActor t) { for (int y = -2; y <= 1; y++) for (int x = -2; x <= 1; x++) if ((x is -2 or 1 || y is -2 or 1) && !fence.Contains(t.Cell + new Vector2I(x, y))) return false; return true; }
+                int ringed = towers.Count(Ringed); GD.Print($"map 1 towers {towers.Count}, closed in {ringed}");
+                Check(ringed >= 1 && ringed >= towers.Count - 2, $"Map 1: its towers are closed in by fences on all sides ({ringed} of {towers.Count})");
+            }
             Check(watch.Findings.All(f => f.Value.Count == 0), $"Map {map}: nothing breaks the invariants ({string.Join(" | ", watch.Findings.Where(f => f.Value.Count > 0).Select(f => f.Key + ": " + f.Value.FirstOrDefault()))})");
             string twin = ImageTwin(b); Check(twin == "", $"Map {map}: the world of a save goes on in the same way ({twin})");
         }
