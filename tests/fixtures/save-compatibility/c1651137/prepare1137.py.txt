@@ -1,0 +1,10 @@
+from pathlib import Path
+import save_compat_project as historical
+# C165 explicitly requests PR1137; keep this authorization scoped to this preparation process.
+historical.REVISIONS.add("e3cb30ae")
+repo = Path("/workspace/northwind")
+project = Path("/workspace/work/c165-old1137")
+historical.prepare(repo, "e3cb30ae", project, with_driver=True)
+historical.verify_assets(repo, project)
+# Existing runs share only byte-identical immutable prior files to reduce disk use.
+# Verify all resulting assets and game sources against Git before executing the writer.
