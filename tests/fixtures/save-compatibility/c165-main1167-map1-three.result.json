@@ -1,0 +1,67 @@
+{
+  "task": "C165",
+  "scope": "Completed fresh main1167 map1 triple only; maps3/6 pending in independent bounded collector; journey and active phases separate",
+  "writer_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "loader_game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "input_lock": {
+    "writer_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "writer_driver": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+    "loader_binary": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+    "writer_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "counts": {
+    "fixed_cells": 3,
+    "strict_pass": 3,
+    "failed": 0,
+    "terminal_interrupted": 0
+  },
+  "rows": [
+    {
+      "case": "1167-map1-500",
+      "map": 1,
+      "saved_tick": 500,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165main1167/1167-map1-500.sav",
+      "input_sha256": "0f34105a9e6c9584345a1169eac9ccdc2cdcacef6b262e00dbd27d63515c6413",
+      "metadata_sha256": "bbcca6e13357f7b4325f52be60dea189adf30cc3d55721bbe2a628b2e834a268",
+      "result": "tests/fixtures/save-compatibility/c165main1167/1167-map1-500-main1167.result.json",
+      "result_sha256": "c20946ab997a7bbe120e8503bccbc78a5b789bca75c149793510310f80f0fb5f",
+      "writer_log_sha256": "3007959c487853e4597a6bcb9ee7b5d1856e5ef572feb18be34fc83a3b9022e3",
+      "loader_log_sha256": "fe428790f8c6a2dea95cf36aa3076c5bd5bb7719feff77b541d9581152bdb5a1"
+    },
+    {
+      "case": "1167-map1-6000",
+      "map": 1,
+      "saved_tick": 6000,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165main1167/1167-map1-6000.sav",
+      "input_sha256": "59b99c358dbe88b583afca070c475f635517336bdf615767cac9274e3babdc29",
+      "metadata_sha256": "112467e012f1c548d8abb694dd32292418bafdacc1c0ad77f4e2eb5d9788a455",
+      "result": "tests/fixtures/save-compatibility/c165main1167/1167-map1-6000-main1167.result.json",
+      "result_sha256": "ae0197e95e132670207da6bb660bbb18ed64539dcbd91a8f08ec337ad4af55cf",
+      "writer_log_sha256": "91a3544dcf21ca161ab73ffba6d7a4e65515cda9348ebe6131b29dcf9198cf01",
+      "loader_log_sha256": "878447428e7f481b99c4b5220b4734418a49da6d4153928531bb700d7e752644"
+    },
+    {
+      "case": "1167-map1-20000",
+      "map": 1,
+      "saved_tick": 20000,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165main1167/1167-map1-20000.sav",
+      "input_sha256": "6aba261517998b55ecc32d69ca4b10eb70a04af94518fdefa6eaef1134fe2c2f",
+      "metadata_sha256": "85c5b7f46e84223c433787cf94bec6f6dfa6f34f6d3af8777b88e33dc5d73dc7",
+      "result": "tests/fixtures/save-compatibility/c165main1167/1167-map1-20000-main1167.result.json",
+      "result_sha256": "99f1eeb40309b2b0b7a1a40daa9686f74ff847276b4d21e51c7963d4ca12e7f6",
+      "writer_log_sha256": "a76809199ac036b4a8c06fa41830151a9796dda52e4f38347ceea833066ea359",
+      "loader_log_sha256": "f1ed38497a7e7e757a3eeffde65dfb982d18378ddf666bf57f9fc8e13baafb9b"
+    }
+  ],
+  "published_utc": "2027-01-01T19:21:18.763785+00:00"
+}
