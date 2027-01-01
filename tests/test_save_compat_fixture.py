@@ -10,6 +10,28 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_c165_all_nine_historical_images_migrate_eight_flags_without_ticking(self):
+        proof = json.loads((ROOT / "c165-1137-policy9.result.json").read_text())
+        self.assertTrue(proof["passed"])
+        self.assertEqual((proof["cases"], len(proof["rows"])), (9, 9))
+        names = {"Hostile", "TopAi", "WideSites", "HordeIncome", "WildBeasts", "MillDetours", "EvenTax", "Crowds"}
+        expected = {f"1137-map{m}-{t}" for m in (1, 3, 6) for t in (500, 6000, 20000)}
+        self.assertEqual({r["case"] for r in proof["rows"]}, expected)
+        repo = ROOT.parents[2]
+        for row in proof["rows"]:
+            source, result = repo / row["input"], repo / row["result"]
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
+            self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
+            data = json.loads(result.read_text())
+            self.assertTrue(data["passed"] and data["loaded_from_image"])
+            self.assertEqual(data["flags_before"], dict.fromkeys(names, False))
+            self.assertEqual(data["flags_after"], dict.fromkeys(names, True))
+            self.assertEqual({n: data["orders_after"][n] - data["orders_before"][n] for n in names}, dict.fromkeys(names, 1))
+            self.assertEqual(data["updates_before"], data["updates_after"])
+            self.assertEqual(data["time_before"], data["time_after"])
+            self.assertEqual(data["initial_difference"], "")
+            self.assertEqual((data["second_policy_difference"], data["second_policy_extra_orders"]), ("", 0))
+
     def test_c165_historical1137_fixed_grid_is_complete_and_strict(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "c165-1137-fixed9.result.json").read_text())

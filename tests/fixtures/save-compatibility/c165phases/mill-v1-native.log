@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.mono.custom_build.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ERROR: C157 driver: System.InvalidOperationException: phase mill not reached by 20000
+   at SaveCompatDriver.WriteSave() in /workspace/work/c165-mill-modern/SaveCompatDriver.cs:line 122
+   at SaveCompatDriver._Ready() in /workspace/work/c165-mill-modern/SaveCompatDriver.cs:line 39
+   at: void SaveCompatDriver._Ready() (res://SaveCompatDriver.cs:39)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void SaveCompatDriver._Ready() (/workspace/work/c165-mill-modern/SaveCompatDriver.cs:39)
+       [2] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2660)
+       [3] bool SaveCompatDriver.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/work/c165-mill-modern/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/SaveCompatDriver_ScriptMethods.generated.cs:78)
+       [4] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)

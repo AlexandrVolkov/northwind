@@ -1,0 +1,31 @@
+{
+  "task": "C165",
+  "passed": false,
+  "classification": "scenario-not-reached",
+  "scope": "Bounded modern sawmill queue attempt; no save or load claimed",
+  "game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "input_lock": {
+    "writer_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "writer_driver": "784a8e4d250f59479b617ba547e2bec3eefc4799c0ef2158de82a4af3318ae79",
+    "loader_binary": "e9fecd750cbb3365588086a56a41e4cba7bdcde2c66388afabbef8e966f6f381",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "784a8e4d250f59479b617ba547e2bec3eefc4799c0ef2158de82a4af3318ae79",
+    "writer_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "source": "tests/fixtures/save-compatibility/c165phases/mill-v1-driver.cs.txt",
+  "source_sha256": "784a8e4d250f59479b617ba547e2bec3eefc4799c0ef2158de82a4af3318ae79",
+  "native_log": "tests/fixtures/save-compatibility/c165phases/mill-v1-native.log",
+  "native_log_sha256": "c57a1f28cf1be3fc74f1f92d21dcbfcd7a9919edf551490b5b39257255475f52",
+  "native_exit": 1,
+  "limit_updates": 20000,
+  "worker_target": 8,
+  "required_witness": "At least two live player wood carriers in state4, not stepping/holding, within actual mill DoorGround.Grow(2)",
+  "result": "Required queue did not occur; hypothetical state was not saved or credited",
+  "dependent_historical_attempt": "Stopped before native start",
+  "published_utc": "2027-01-01T19:26:17.850651+00:00"
+}
