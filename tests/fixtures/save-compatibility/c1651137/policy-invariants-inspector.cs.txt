@@ -1,0 +1,32 @@
+using Godot;
+using Northwind;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+public partial class PolicyInspector : Node
+{
+ public override void _Ready()
+ {
+  string? temporary=null;
+  try
+  {
+   string input=System.Environment.GetEnvironmentVariable("C165_INPUT")!,output=System.Environment.GetEnvironmentVariable("C165_OUTPUT")!;
+   var data=SkirmishSave.Unpack(File.ReadAllBytes(input));MapAssets.Current=data.MapNumber;
+   var start=typeof(SkirmishMain).GetMethod("StartTweaks",BindingFlags.NonPublic|BindingFlags.Static)!.CreateDelegate<Action<Skirmish>>();
+   using var b=SkirmishSave.Restore(data,GameData.Read<MapData>(MapAssets.Path("map.json")),GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),GameData.Read<TemplatesData>("res://assets/imported/templates.json"),start);
+   if(!b.LoadedFromImage||b.Rules.TestMode)throw new InvalidOperationException("Real non-test image required");
+   if(data.Campaign!=null){temporary=typeof(Skirmish).GetMethod("TempFile",BindingFlags.NonPublic|BindingFlags.Static)!.CreateDelegate<Func<string>>()();File.WriteAllBytes(temporary,data.Campaign);b.CampaignFile=temporary;}
+   JsonNode Snapshot()=>JsonSerializer.SerializeToNode(SaveCompatDriver.State(b,data.MapNumber))!;
+   var before=Snapshot();var driver=new SaveCompatDriver();var apply=typeof(SaveCompatDriver).GetMethod("ApplyLiveOverlayPolicy",BindingFlags.NonPublic|BindingFlags.Instance)!.CreateDelegate<Action<Skirmish>>(driver);try { apply(b); } finally { driver.Free(); } var after=Snapshot();
+   var left=before["actors"]!.AsArray().ToDictionary(a=>a!["id"]!.GetValue<uint>(),a=>a!);var right=after["actors"]!.AsArray().ToDictionary(a=>a!["id"]!.GetValue<uint>(),a=>a!);
+   string[] semantic={"owner","team","file","template","name","alive","removed","cell","hp","construction","unit_queue","forge_queue","forge_work","grade","grade_work","lesson","lesson_work","research_id","researching","research_remaining"};
+   var differences=left.SelectMany(pair=>!right.TryGetValue(pair.Key,out var a)?new[]{new {id=pair.Key,field="missing",before=pair.Value.ToJsonString(),after="null"}}:semantic.Where(k=>!JsonNode.DeepEquals(pair.Value[k],a[k])).Select(k=>new {id=pair.Key,field=k,before=pair.Value[k]?.ToJsonString()??"null",after=a[k]?.ToJsonString()??"null"})).ToArray();
+   var records=left.Where(p=>right.ContainsKey(p.Key)&&p.Value["record"]!.GetValue<string>()!=right[p.Key]["record"]!.GetValue<string>()).Select(p=>new {id=p.Key,before=p.Value["record"]!.GetValue<string>(),after=right[p.Key]["record"]!.GetValue<string>()}).ToArray();
+   bool same(string name)=>JsonNode.DeepEquals(before[name],after[name]);
+   Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllText(output,JsonSerializer.Serialize(new {schema=1,task="C165",loaded_from_image=b.LoadedFromImage,input_sha256=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(input))),map=data.MapNumber,tick_before=before["tick"],tick_after=after["tick"],elapsed_before=before["elapsed"],elapsed_after=after["elapsed"],resources_equal=same("resources"),resources_before=before["resources"],resources_after=after["resources"],participant_stores_equal=same("participant_stores"),relations_equal=same("relations"),existing_actor_semantic_differences=differences,existing_actor_record_changes=records,actors_before=left.Count,actors_after=right.Count,added_actors=right.Where(p=>!left.ContainsKey(p.Key)).Select(p=>p.Value).ToArray(),scope="Before/after complete current policy without native update; added animals/legends reported explicitly, never normalized away"},new JsonSerializerOptions{WriteIndented=true}));
+   GD.Print("C165 policy observation written "+output);GetTree().Quit();
+  }
+  catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+  finally{if(temporary!=null)File.Delete(temporary);}
+ }
+}

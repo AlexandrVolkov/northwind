@@ -1,0 +1,55 @@
+{
+  "task": "C165",
+  "passed": true,
+  "scope": "Two real Depart/FirstArrival 1->2 transition cells at tick500: historical1137 and modern1167; no on-foot UI border coverage",
+  "writer_revision": "two actual writers e3cb30ae and 9575cf81",
+  "loader_game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "input_lock": {
+    "writer_binary": "daf6e8a5f36a819fb01a971c2774e4ae16ccb2a8969a7ff57c2edb1c41a17f91",
+    "writer_driver": "f080eace003cc34e68074fc82fb7ca046a8f28e070fa44a82493410c83025b7b",
+    "loader_binary": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+    "writer_data": "27bcd527ea8f2a34f53f78a477e32ae8b38624bb8172e780b5048abcabbb32d5",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "counts": {
+    "cases": 2,
+    "strict_pass": 2
+  },
+  "rows": [
+    {
+      "case": "1137-map2-500",
+      "map": 2,
+      "saved_tick": 500,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1137-map2-500.sav",
+      "input_sha256": "c017805b897b46643dec3dc568cf0456688e397a6e46f1d7f312ce2c3210ed0e",
+      "metadata_sha256": "cc4e42dfcb8575167ac3fc551413887a6685aa48ef8977d450c8a544721ce2df",
+      "result": "tests/fixtures/save-compatibility/c165journey/1137-map2-500-main1167.result.json",
+      "result_sha256": "95ab345ef41c18903b52f32a0f14d6b28f22dd44188eefd79f2d7561e215696b",
+      "writer_log_sha256": "d8c1da44603c9ae5aef370373e05db09e9badf234d1941d0554965b72faa29f6",
+      "loader_log_sha256": "ffedf8c14553dc75649baa87892d0794974e18f3c7a9d31ae729b8c97688c6dc",
+      "source_revision": "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8"
+    },
+    {
+      "case": "1167-map2-500",
+      "map": 2,
+      "saved_tick": 500,
+      "status": "PASS",
+      "input": "tests/fixtures/save-compatibility/c165journey/1167-map2-500.sav",
+      "input_sha256": "80efb4d85458cde85565d5ea2e85ffdf49a3682ec1e6ee7b9f2f735fac17ddc2",
+      "metadata_sha256": "4f19de87151261fd96333b31666758bb24482fe3cfbc6d2f4572276b76afb7af",
+      "result": "tests/fixtures/save-compatibility/c165journey/1167-map2-500-main1167.result.json",
+      "result_sha256": "622eb51e6ebb4287a15c05b58bd3e549fda31c9b62ada4789917f3da48d4feee",
+      "writer_log_sha256": "abac7e0132c3993757d9ca09bf6b80752aa7e523d26015a9baee586a39631f4a",
+      "loader_log_sha256": "58149a2973b37fc25bc7b057c2fe0c260dbef4cc6f985a7f58cd796571fa5f68",
+      "source_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478"
+    }
+  ],
+  "published_utc": "2027-01-01T20:34:44.706581+00:00"
+}

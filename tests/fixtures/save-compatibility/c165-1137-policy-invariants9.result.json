@@ -1,0 +1,147 @@
+{
+  "task": "C165",
+  "passed": true,
+  "scope": "All nine historical images, immediately before/after full modern policy without a native update; existing resources/people/participants/relations/actor records unchanged, new animals and actors explicitly counted",
+  "cases": 9,
+  "rows": [
+    {
+      "case": "1137-map1-500",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map1-500.sav",
+      "input_sha256": "2fad22496b8f1bcd9b1ec20faf372210e7561e4c8de4ff4fa3e670247fc826eb",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map1-500-policy-invariants.result.json",
+      "result_sha256": "67b87c4a77fb9cbcff593f9ec5704c16654acc9db4250650c17ac3e57199311b",
+      "native_log_sha256": "6d43534f654f4dcf1bfcefca1222ed40daed41c94d114d790a242a73013f2bd5",
+      "actors_before": 81,
+      "actors_after": 122,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 31,
+        "ARMY__05.DAT:3:Медведь": 8,
+        "ARMY__01.DAT:0:Мечник": 1,
+        "ARMY__02.DAT:18:Рыцарь": 1
+      }
+    },
+    {
+      "case": "1137-map1-6000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map1-6000.sav",
+      "input_sha256": "ba9d01ad2dbafa70be46f9fd493c6bae4a78e681c58e615c566359dd93d50586",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map1-6000-policy-invariants.result.json",
+      "result_sha256": "feb9529d1be60c04baa214f628af41a6432f8b2afcd781721fb07afd88dc1ebe",
+      "native_log_sha256": "9b29ca6eeaffad20e12de6542da9570d1030396f9e4d6ae50f03de2eb9854464",
+      "actors_before": 156,
+      "actors_after": 196,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 30,
+        "ARMY__05.DAT:3:Медведь": 8,
+        "ARMY__01.DAT:0:Мечник": 1,
+        "ARMY__02.DAT:18:Рыцарь": 1
+      }
+    },
+    {
+      "case": "1137-map1-20000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map1-20000.sav",
+      "input_sha256": "e9ff205c5cef0667a47ec72033b1cdf9106265fad80097c611401909d8774241",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map1-20000-policy-invariants.result.json",
+      "result_sha256": "e5f6fd108e6f0187e76ad98891fae373263b7d38a6bf6043051d571bd43a9670",
+      "native_log_sha256": "e1f1ea96d28ece1633ef681289ce45fe2960213542c321650d5dfddf90becbf8",
+      "actors_before": 236,
+      "actors_after": 268,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 23,
+        "ARMY__05.DAT:3:Медведь": 7,
+        "ARMY__01.DAT:0:Мечник": 1,
+        "ARMY__02.DAT:18:Рыцарь": 1
+      }
+    },
+    {
+      "case": "1137-map3-500",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map3-500.sav",
+      "input_sha256": "f09f7f1a02ee3594d13f0d106895b991bf7d713fe8e8531458af55f9c438795d",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map3-500-policy-invariants.result.json",
+      "result_sha256": "f9c8cb144deeb288f15fc1fff1a0bea1af8d64308bf00401ffd8e1ad73dd1296",
+      "native_log_sha256": "1e99b52aee1ce291fbd615350ed08e8648d63b55727a9e95dbe80d94dd07e70d",
+      "actors_before": 444,
+      "actors_after": 477,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 26,
+        "ARMY__05.DAT:3:Медведь": 7
+      }
+    },
+    {
+      "case": "1137-map3-6000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map3-6000.sav",
+      "input_sha256": "7f076714712eba2949e4689daf06cc5c9f7660bbf471f98e4d15e4e0405faf36",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map3-6000-policy-invariants.result.json",
+      "result_sha256": "7b04c29bcb477fa61208e63a53b9bdba49b9d1997f1271297055cd1422dc9531",
+      "native_log_sha256": "9a1ca30624d5c77843662486811802d9061b874b19be9115b2c94783b600fe2c",
+      "actors_before": 569,
+      "actors_after": 597,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 23,
+        "ARMY__05.DAT:3:Медведь": 5
+      }
+    },
+    {
+      "case": "1137-map3-20000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map3-20000.sav",
+      "input_sha256": "a1249046ea1b5b36bfa81ab86bff5ad102e9315cb08824cd5a258419727f47d6",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map3-20000-policy-invariants.result.json",
+      "result_sha256": "4962f4890c1ffa940e20c19a90cbc0140a88748ec7f6d2ad062b8762f7d097b4",
+      "native_log_sha256": "c233a3c52efd6644e2c4d853766c25c7330a9d37e6dfb7164021cb31db00d3be",
+      "actors_before": 653,
+      "actors_after": 675,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 18,
+        "ARMY__05.DAT:3:Медведь": 4
+      }
+    },
+    {
+      "case": "1137-map6-500",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map6-500.sav",
+      "input_sha256": "11908b82bce39b2b31a963e73c33c130fcf193031129b7d9177fc674a9d2eaa2",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map6-500-policy-invariants.result.json",
+      "result_sha256": "3ce54b5e904d695a171c2b7a4163a882945fac3ebc5658ad00a7d73bb403de92",
+      "native_log_sha256": "cc75cf36c364f1467eec8e7f8d48bee348b1ef26e05e7fad8fdd735b8cce7717",
+      "actors_before": 235,
+      "actors_after": 276,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 35,
+        "ARMY__05.DAT:3:Медведь": 6
+      }
+    },
+    {
+      "case": "1137-map6-6000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map6-6000.sav",
+      "input_sha256": "4b7fbfed3031f432a8520c736ef9a0e6b1925cc298b3dfc5f11293a9e0c8a88c",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map6-6000-policy-invariants.result.json",
+      "result_sha256": "41b790cf0bd122537fbda4ba97a4f31ef8d34060d2a3e9acd752ce654978880b",
+      "native_log_sha256": "54c186c2b3d935118e87a5affcbb0f90627dbff8957415e89cb55debdac0cf25",
+      "actors_before": 306,
+      "actors_after": 347,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 35,
+        "ARMY__05.DAT:3:Медведь": 6
+      }
+    },
+    {
+      "case": "1137-map6-20000",
+      "input": "tests/fixtures/save-compatibility/c1651137/1137-map6-20000.sav",
+      "input_sha256": "90691fed8e5c1829e1e497a20d4b31eeaa2a3ba0b41b30f60bbe871ff8b480b6",
+      "result": "tests/fixtures/save-compatibility/c1651137/1137-map6-20000-policy-invariants.result.json",
+      "result_sha256": "4ef03ffc14a3c4c90336f0eadb7cd2c46580fe192ab701567ded952c6f2d3b62",
+      "native_log_sha256": "4c55da8afe47ea67dd861770733620bc910191e13bafe548587f3b7e4039275a",
+      "actors_before": 388,
+      "actors_after": 425,
+      "added_by_template": {
+        "ARMY__05.DAT:2:Волк": 32,
+        "ARMY__05.DAT:3:Медведь": 5
+      }
+    }
+  ],
+  "inspector_source": "tests/fixtures/save-compatibility/c1651137/policy-invariants-inspector.cs.txt",
+  "inspector_source_sha256": "64f609fbd9c84b1612ae1b988ff1e6c5baae5e4302e68da419e5dfadd82769b3",
+  "inspector_binary_sha256": "48ffdaa08f47de09c380f6328d3977e80deb3904e64b5460ca191b6c3c88b8e5",
+  "policy_helper_source_sha256": "44525b1fef8fdb1b078c4ec9809355046f7acd8225c9f659c0da8fb4e1a659cb",
+  "policy_helper_binary_sha256": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+  "game_binary_sha256": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+  "published_utc": "2027-01-01T19:40:07.778539+00:00"
+}

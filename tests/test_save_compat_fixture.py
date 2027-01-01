@@ -70,32 +70,52 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
             self.assertEqual(data["initial_difference"], "")
             self.assertEqual((data["second_policy_difference"], data["second_policy_extra_orders"]), ("", 0))
 
-    def test_c165_historical1137_fixed_grid_is_complete_and_strict(self):
+        invariants = json.loads((ROOT / "c165-1137-policy-invariants9.result.json").read_text())
+        self.assertTrue(invariants["passed"])
+        self.assertEqual((invariants["cases"], len(invariants["rows"])), (9, 9))
+        self.assertEqual({r["case"] for r in invariants["rows"]}, expected)
+        self.assertEqual(hashlib.sha256((repo / invariants["inspector_source"]).read_bytes()).hexdigest(), invariants["inspector_source_sha256"])
+        for row in invariants["rows"]:
+            source, result = repo / row["input"], repo / row["result"]
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), row["input_sha256"])
+            self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), row["result_sha256"])
+            data = json.loads(result.read_text())
+            self.assertTrue(data["loaded_from_image"] and data["resources_equal"] and data["participant_stores_equal"] and data["relations_equal"])
+            self.assertEqual(data["resources_before"], data["resources_after"])
+            self.assertEqual((data["tick_before"], data["elapsed_before"]), (data["tick_after"], data["elapsed_after"]))
+            self.assertEqual(data["existing_actor_semantic_differences"], [])
+            self.assertEqual(data["existing_actor_record_changes"], [])
+            self.assertEqual(data["actors_after"] - data["actors_before"], len(data["added_actors"]))
+            self.assertEqual(sum(row["added_by_template"].values()), len(data["added_actors"]))
+
+    def test_c165_both_fixed_grids_are_complete_and_strict(self):
         repo = Path(__file__).resolve().parents[1]
-        proof = json.loads((ROOT / "c165-1137-fixed9.result.json").read_text())
-        self.assertEqual(proof["counts"], dict(fixed_cells=9, strict_pass=9, failed=0, terminal_interrupted=0))
-        self.assertEqual(proof["writer_revision"], "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8")
-        self.assertEqual(len(proof["rows"]), 9)
-        self.assertEqual({(r["map"], r["saved_tick"]) for r in proof["rows"]},
-                         {(m, t) for m in (1, 3, 6) for t in (500, 6000, 20000)})
-        for row in proof["rows"]:
-            with self.subTest(case=row["case"]):
-                case = repo / row["input"]
-                sidecar = Path(str(case) + ".json")
-                result_path = repo / row["result"]
-                metadata = json.loads(sidecar.read_text())
-                result = json.loads(result_path.read_text())
-                for path, expected in ((case, row["input_sha256"]), (sidecar, row["metadata_sha256"]),
-                                       (result_path, row["result_sha256"])):
-                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
-                self.assertEqual((metadata["source_revision"], metadata["map"], metadata["saved_tick"]),
-                                 (proof["writer_revision"], row["map"], row["saved_tick"]))
-                for field in ("passed", "loaded_from_image", "no_peeking_after_policy", "roundtrip_loaded_from_image", "campaign_files_equal"):
-                    self.assertTrue(result[field], field)
-                self.assertEqual(result["continued_updates"], 6000)
-                self.assertEqual(result["second_policy_extra_orders"], 0)
-                for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
-                    self.assertEqual(result[field], "", field)
+        for name, revision in (("c165-1137-fixed9.result.json", "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8"),
+                               ("c165-main1167-fixed9.result.json", "9575cf8191733ab8b47c6a1af3d1ba48f65c9478")):
+            proof = json.loads((ROOT / name).read_text())
+            self.assertEqual(proof["counts"], dict(fixed_cells=9, strict_pass=9, failed=0, terminal_interrupted=0))
+            self.assertEqual(proof["writer_revision"], revision)
+            self.assertEqual(len(proof["rows"]), 9)
+            self.assertEqual({(r["map"], r["saved_tick"]) for r in proof["rows"]},
+                             {(m, t) for m in (1, 3, 6) for t in (500, 6000, 20000)})
+            for row in proof["rows"]:
+                with self.subTest(case=row["case"]):
+                    case = repo / row["input"]
+                    sidecar = Path(str(case) + ".json")
+                    result_path = repo / row["result"]
+                    metadata = json.loads(sidecar.read_text())
+                    result = json.loads(result_path.read_text())
+                    for path, expected in ((case, row["input_sha256"]), (sidecar, row["metadata_sha256"]),
+                                           (result_path, row["result_sha256"])):
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
+                    self.assertEqual((metadata["source_revision"], metadata["map"], metadata["saved_tick"]),
+                                     (proof["writer_revision"], row["map"], row["saved_tick"]))
+                    for field in ("passed", "loaded_from_image", "no_peeking_after_policy", "roundtrip_loaded_from_image", "campaign_files_equal"):
+                        self.assertTrue(result[field], field)
+                    self.assertEqual(result["continued_updates"], 6000)
+                    self.assertEqual(result["second_policy_extra_orders"], 0)
+                    for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                        self.assertEqual(result[field], "", field)
 
     def test_authentic_repair_is_preserved_without_counting_terminal_as_full_continuation(self):
         repo = Path(__file__).resolve().parents[1]
@@ -293,6 +313,21 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
                 self.assertFalse(result["legends_after_policy"])
                 for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
                     self.assertEqual(result[key], "")
+
+        c165 = json.loads((ROOT / "c165-journey-two.result.json").read_text())
+        self.assertEqual(c165["counts"], {"cases": 2, "strict_pass": 2})
+        self.assertEqual({r["source_revision"] for r in c165["rows"]}, {"e3cb30aebb0dc61d096dfc6c87bad9afe07153b8", "9575cf8191733ab8b47c6a1af3d1ba48f65c9478"})
+        for row in c165["rows"]:
+            case, result_path = repo / row["input"], repo / row["result"]
+            for path, expected in ((case, row["input_sha256"]), (Path(str(case) + ".json"), row["metadata_sha256"]), (result_path, row["result_sha256"])):
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
+            metadata, result = json.loads(Path(str(case) + ".json").read_text()), json.loads(result_path.read_text())
+            self.assertEqual(metadata["route"], [1, 2])
+            self.assertTrue(metadata["single_transition"])
+            self.assertEqual((metadata["map"], metadata["saved_tick"]), (2, 500))
+            self.assertEqual(sum(o.startswith("DepartArrival:") for o in metadata["orders"]), 1)
+            self.assertTrue(result["passed"] and result["loaded_from_image"] and result["roundtrip_loaded_from_image"] and result["campaign_files_equal"])
+            self.assertEqual((result["continued_updates"], result["roundtrip_after_100_difference"], result["second_policy_extra_orders"]), (6000, "", 0))
 
     def test_current_loader_preserves_three_active_phase_images(self):
         repo = Path(__file__).resolve().parents[1]
