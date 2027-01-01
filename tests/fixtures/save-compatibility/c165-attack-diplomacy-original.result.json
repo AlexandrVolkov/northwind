@@ -1,0 +1,21 @@
+{
+  "task": "C165 / C98 regression",
+  "scope": "Original x86 attack-order and reaction fixture generation plus real byte-patch negative controls in Unicorn",
+  "passed": true,
+  "tests": 2,
+  "seconds": 5.572,
+  "negative_controls": {
+    "orders": 8,
+    "reactions": 5,
+    "total": 13
+  },
+  "test_sha256": "a91cca19b3915c018d3bd0ef0a9b9a78cd26257026eaacce65921091384850f9",
+  "tool_sha256": "c8650b33abb743827fff3cc4a72828432f8401d9496231b9d41e9e99410c3482",
+  "fixtures_sha256": {
+    "attack-diplomacy.json": "387d9bcd8ff4501d969cb7eb726196b2e9e392b88ab1538817a5162b62ba28a4",
+    "attack-reactions.json": "df3fe49e2da9615bffdc221261e26b1fd46deae04dc80de6a558b92431fa754f"
+  },
+  "original_executable_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "log_sha256": "fc678446c357ef3f05252306ca5af2459109c3c81b14dfca5a36e43935b7da85",
+  "published_utc": "2027-01-01T20:56:26.538442+00:00"
+}
