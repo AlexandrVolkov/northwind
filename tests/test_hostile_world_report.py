@@ -32,6 +32,29 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_map2_development_controlled_contact_has_ten_complete_pairs(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((repo / "tests/fixtures/remake-hostile-map2-profile1-tenpairs.result.json").read_text())
+        self.assertEqual(proof["identity"]["cohort_id"], "03148d817afadcb091fe7639")
+        self.assertEqual(proof["counts"], dict(expected_cases=20, valid_closed=20, complete_budget=14,
+                         early_outcome=6, findings=4, paired_units=10, active=0, pending=0,
+                         native_invalid=0, failed_attempts=0))
+        self.assertEqual(len(proof["cases"]), 20)
+        self.assertEqual({(c["map"], c["profile"], c["seed"], c["meet"], c["hostile"]) for c in proof["cases"]},
+                         {(2, 1, seed, 120, hostile) for seed in range(1, 11) for hostile in (False, True)})
+        self.assertEqual(sum(c["complete"] for c in proof["cases"]), 14)
+        self.assertEqual(sum(bool(c["outcome"]) for c in proof["cases"]), 6)
+        for case in proof["cases"]:
+            self.assertEqual(case["seconds"], 5400)
+            self.assertEqual(case["route"], [1, 2])
+            self.assertTrue(case["complete"] or case["outcome"])
+            self.assertRegex(case["raw_log_sha256"], r"^[0-9a-f]{64}$")
+        comparison, = proof["comparisons"]
+        self.assertEqual(comparison["paired_seed_count"], 10)
+        self.assertEqual(comparison["unpaired_valid_count"], 0)
+        for policy in comparison["paired_policy"].values():
+            self.assertEqual((policy["full_budget_without_outcome"], policy["outcome_count"]), (7, 3))
+
     def test_main1166_map2_smoke_is_a_separate_version_and_short_budget(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((repo / "tests/fixtures/remake-hostile-main1166-baseline.result.json").read_text())
