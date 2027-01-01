@@ -1,0 +1,8 @@
+config_version=5
+[application]
+config/name="C157 isolated modern loader"
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+[dotnet]
+project/assembly_name="ModernLoader"
+[rendering]
+renderer/rendering_method="gl_compatibility"

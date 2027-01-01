@@ -1,0 +1,23 @@
+using Godot;
+using Northwind;
+using System.Text.Json;
+using System.Reflection;
+using System.Security.Cryptography;
+public partial class LegacyMetadata : Node
+{
+    public override void _Ready()
+    {
+        string? temp=null;
+        try {
+            string input=System.Environment.GetEnvironmentVariable("LEGACY_INPUT")!,output=System.Environment.GetEnvironmentVariable("LEGACY_OUTPUT")!;
+            var bytes=File.ReadAllBytes(input);var data=SkirmishSave.Unpack(bytes);MapAssets.Current=data.MapNumber;
+            using var b=SkirmishSave.Restore(data,GameData.Read<MapData>(MapAssets.Path("map.json")),GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),GameData.Read<TemplatesData>("res://assets/imported/templates.json"));
+            if(!b.LoadedFromImage || !b.Legends || b.Rules.TestMode) throw new InvalidOperationException("A real f722 legend image is required");
+            if(data.Campaign!=null) { temp=Path.Combine(ProjectSettings.GlobalizePath("user://"),"legacy.campaign");Directory.CreateDirectory(Path.GetDirectoryName(temp)!);File.WriteAllBytes(temp,data.Campaign);b.CampaignFile=temp; }
+            Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllBytes(output,bytes);
+            var meta=new { schema=1,source_revision="f7221bdb33a8046e907df0a59bd6c4b18c08a35f",map=data.MapNumber,requested_ticks=b.UpdatesRun,saved_tick=b.UpdatesRun,phase="",legends_before_new_migration=b.Legends,legacy_hero_like_property_exists=typeof(Skirmish).GetProperty("LegendsHeroLike")!=null,orders=new[]{"DescribeExistingImage:NoNewOrders"},state=SaveCompatDriver.State(b,data.MapNumber),parent_image_sha256=Convert.ToHexStringLower(SHA256.HashData(bytes)) };
+            File.WriteAllText(output+".json",JsonSerializer.Serialize(meta,new JsonSerializerOptions {WriteIndented=true}));
+            GD.Print($"C157 existing f722 image: tick={b.UpdatesRun}, legends={b.Legends}, image bytes unchanged");GetTree().Quit();
+        } catch(Exception e) {GD.PushError(e.ToString());GetTree().Quit(1);}finally{if(temp!=null)File.Delete(temp);}
+    }
+}
