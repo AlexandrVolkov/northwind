@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.mono.custom_build.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+REPAIR_SCENARIO war tick=21880 scout=(38, 85) foe=1048738/(44, 82)
+REPAIR_SCENARIO tick=22000 war=True hero=(41, 77)/50 castle=127 repairing=0
+REPAIR_SCENARIO tick=24000 war=True hero=(22, 22)/50 castle=127 repairing=1
+REPAIR_SCENARIO tick=26000 war=True hero=(20, 29)/5 castle=127 repairing=0
+REPAIR_SCENARIO saved /workspace/northwind/tests/fixtures/save-compatibility/repair-more/1123-multistep.sav {"kind":"repair","actor_id":1048627,"owner":0,"file":"ARMY__02.DAT","template":12,"health_before":30,"health_after":31,"repairing":true,"repair_flags":38,"counter_before":3,"counter_after":0,"test_mode":false}

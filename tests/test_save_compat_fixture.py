@@ -188,6 +188,32 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
                     for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
                         self.assertEqual(result[field], "", field)
 
+    def test_real_unfinished_lab_repair_survives_full_modern6000(self):
+        proof = json.loads((ROOT / "c157-real-multistep-repair.result.json").read_text())
+        repo = ROOT.parents[2]
+        self.assertTrue(proof["passed"])
+        self.assertEqual(proof["counts"], {"real_unfinished_images": 1, "strict6000_pass": 1, "negative_controls": 1})
+        for entry in proof["files"].values():
+            self.assertEqual(hashlib.sha256((repo / entry["path"]).read_bytes()).hexdigest(), entry["sha256"])
+        folder = ROOT / "repair-more"
+        metadata = json.loads((folder / "1123-multistep.sav.json").read_text())
+        witness = metadata["phase_evidence"]
+        self.assertEqual((metadata["saved_tick"], metadata["phase"]), (26355, "repair"))
+        self.assertEqual((witness["actor_id"], witness["template"], witness["health_before"], witness["health_after"]), (1048627, 12, 30, 31))
+        self.assertLess(witness["health_after"], proof["base_initial_condition"])
+        self.assertTrue(witness["repairing"])
+        self.assertFalse(witness["test_mode"])
+        result = json.loads((folder / "1123-multistep-main1167.result.json").read_text())
+        self.assertTrue(result["passed"] and result["loaded_from_image"] and result["repair_phase_preserved"] and result["no_peeking_after_policy"] and result["roundtrip_loaded_from_image"] and result["campaign_files_equal"])
+        self.assertEqual(result["continued_updates"], 6000)
+        for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+            self.assertEqual(result[key], "")
+        negative = json.loads((folder / "1123-multistep-negative.result.json").read_text())
+        self.assertFalse(negative["passed"] or negative["repair_phase_preserved"])
+        self.assertTrue(negative["loaded_from_image"])
+        self.assertEqual(negative["initial_difference"], "")
+        self.assertEqual((folder / "1123-multistep.sav").read_bytes(), (folder / "1123-multistep-negative.sav").read_bytes())
+
     def test_authentic_repair_is_preserved_without_counting_terminal_as_full_continuation(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "repair1123-terminal.result.json").read_text())

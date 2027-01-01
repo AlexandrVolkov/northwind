@@ -1,0 +1,65 @@
+using Godot;
+using Northwind;
+using System.Text.Json;
+using System.Reflection;
+public partial class MultiRepairScenario : Node
+{
+    private static readonly Func<Skirmish,Vector2I,byte> Terrain = (Func<Skirmish,Vector2I,byte>)typeof(Skirmish).GetMethod("TerrainByte",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public)!.CreateDelegate(typeof(Func<Skirmish,Vector2I,byte>));
+    public override void _Ready()
+    {
+        string? campaign = null;
+        try
+        {
+            string input = System.Environment.GetEnvironmentVariable("REPAIR_INPUT")!;
+            string output = System.Environment.GetEnvironmentVariable("REPAIR_OUTPUT")!;
+            var data = SkirmishSave.Unpack(File.ReadAllBytes(input)); MapAssets.Current = 1;
+            using var b = SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")), GameData.Read<TemplatesData>("res://assets/imported/templates.json"));
+            if (!b.LoadedFromImage || data.MapNumber != 1 || b.Rules.TestMode) throw new InvalidOperationException("Authentic map1 image and TestMode=false required");
+            if (data.Campaign != null) { campaign = ProjectSettings.GlobalizePath("user://repair-scenario.campaign"); Directory.CreateDirectory(Path.GetDirectoryName(campaign)!); File.WriteAllBytes(campaign, data.Campaign); b.CampaignFile = campaign; }
+            b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0;
+            var orders = new List<string>(); var scout = b.Hero; var home = b.PlayerCastle.Cell;
+            if (b.Move([scout.Id], new Vector2I(56, 60)) <= 0) throw new InvalidOperationException("Exploration Move refused");
+            orders.Add($"Move:{scout.Id}:56,60"); bool war = false; object? witness = null;
+            long limit = b.UpdatesRun + 40000;
+            for (; b.UpdatesRun < limit && b.Outcome == ""; )
+            {
+                if (!war && scout.Alive && b.UpdatesRun % 10 == 0)
+                {
+                    var foe = b.Actors.Where(a => a.Alive && !a.Removed && a.Structure && a.Record[3] == 3 && Visible(b,a)).OrderBy(a => a.Position.DistanceSquaredTo(scout.Position)).FirstOrDefault();
+                    if (foe != null)
+                    {
+                        b.Attack([scout.Id], foe.Id); bool accepted = b.Attack([scout.Id], foe.Id);
+                        if (accepted && b.AtWar(scout,foe)) { war=true; orders.Add($"ConfirmedVisibleAttack:{scout.Id}:{foe.Id}"); b.Move([scout.Id],new Vector2I(2,28)); orders.Add($"MoveRetreat:{scout.Id}:2,28"); GD.Print($"REPAIR_SCENARIO war tick={b.UpdatesRun} scout={scout.Cell} foe={foe.Id}/{foe.Cell}"); }
+                    }
+                }
+                if (scout.Alive && scout.Target==0 && scout.Goal==null && b.UpdatesRun%100==0)
+                {
+                    var goal=war?new Vector2I(2,28):new Vector2I(56,60);
+                    if(scout.Cell!=goal && b.Move([scout.Id],goal)>0)orders.Add($"ResumeMove:{scout.Id}:{goal.X},{goal.Y}");
+                }
+                foreach (var a in b.Actors.Where(a => a.Team==0 && a.Structure && a.Alive && !a.Removed && a.ConstructionRemaining<=0 && !a.Repairing && a.Id==b.PlayerCastle.Id && a.Health<a.Template.InitialCondition-8).ToArray())
+                    if (b.StartRepair(a)) { orders.Add($"Repair:{a.Id}"); GD.Print($"REPAIR_SCENARIO ordered tick={b.UpdatesRun} actor={a.Id} hp={a.Health} repairing={a.Repairing} state={a.Record[0x14]}"); }
+                var work = b.Actors.Where(a => a.Team==0 && a.Structure && a.Alive && a.Repairing && a.ConstructionRemaining<=0).ToDictionary(a=>a.Id,a=>(Health:a.Health,Counter:a.Record[0x16]));
+                b.Advance(1/b.Rules.TicksPerSecond);
+                foreach (var (id,was) in work)
+                    if (b.Find(id) is { Alive:true, Repairing:true } a && a.Health>was.Health && a.Health<a.Template.InitialCondition)
+                    { witness=new { kind="repair",actor_id=id,owner=a.Record[3],file=a.Source.TemplateFile,template=a.Source.TemplateIndex,health_before=was.Health,health_after=a.Health,repairing=a.Repairing,repair_flags=a.RepairFlags,counter_before=was.Counter,counter_after=a.Record[0x16],test_mode=b.Rules.TestMode };break; }
+                if (witness!=null) break;
+                if (b.UpdatesRun%2000==0) foreach(var a in b.Actors.Where(a=>a.Team==0 && a.Repairing)) GD.Print($"REPAIR_SCENARIO active tick={b.UpdatesRun} actor={a.Id} hp={a.Health} counter={a.Record[0x16]} flags={a.Record[0x0f]}");
+                if (b.UpdatesRun%2000==0) GD.Print($"REPAIR_SCENARIO tick={b.UpdatesRun} war={war} hero={b.Hero.Cell}/{b.Hero.Health} castle={b.PlayerCastle.Health} repairing={b.Actors.Count(a=>a.Repairing)}");
+            }
+            if (witness==null) throw new InvalidOperationException($"No active repair progress by {b.UpdatesRun}; outcome={b.Outcome}; war={war}");
+            var save=SkirmishSave.Capture(b,"C157 unfinished multi-step repair",1,image:true) with { Campaign=campaign==null?null:File.ReadAllBytes(campaign),Hero=data.Hero,HeroRecord=data.HeroRecord,Left=data.Left };
+            Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllBytes(output,SkirmishSave.Pack(save));
+            File.WriteAllText(output+".json",JsonSerializer.Serialize(new { schema=1,source_revision="9c3a1b7367195a89a6204f533396ce5e713c6a55",map=1,requested_ticks=limit,saved_tick=b.UpdatesRun,phase="repair",phase_evidence=witness,state=SaveCompatDriver.State(b,1),orders=orders },new JsonSerializerOptions { WriteIndented=true }));
+            GD.Print("REPAIR_SCENARIO saved "+output+" "+JsonSerializer.Serialize(witness));GetTree().Quit();
+        }
+        catch(Exception e) { GD.PushError(e.ToString());GetTree().Quit(1); }
+        finally { if(campaign!=null)File.Delete(campaign); }
+    }
+    private static bool Visible(Skirmish b,SkirmishActor a)
+    {
+        var c=a.Cell;int i=c.Y*b.Map.Width+c.X;
+        return b.Inside(c) && !OriginalFogReaders.Hidden(b.FogMap[i],(byte)b.Rules.PlayerSlot) && (a.VisibleTo&(1<<(b.Rules.PlayerSlot&7)))!=0 && ((Terrain(b,c)&7)!=1||b.Scouted(c,b.Rules.PlayerSlot));
+    }
+}

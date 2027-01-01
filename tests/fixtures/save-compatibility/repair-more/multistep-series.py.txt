@@ -1,0 +1,18 @@
+from pathlib import Path
+import json,hashlib,subprocess,os,shutil,datetime,sys
+repo=Path('/workspace/northwind');work=Path('/workspace/work');project=work/'c157-multi-repair';loader=work/'c157-main1167-loader';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();lock=json.loads((work/'c157-multi-repair-source-lock.json').read_text());state=work/'c157-multi-repair-progress.json';output=repo/'tests/fixtures/save-compatibility/repair-more/1123-multistep.sav';out=repo/'build/save-compatibility/repair-more';out.mkdir(exist_ok=True)
+def status(value,**extra):
+ state.write_text(json.dumps(dict(task='C157',status=value,scope='Real own-castle repair: wait for at least9HP damage, ordinary StartRepair, save after native HP progress while still below full; modern strict6000 required',utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),**extra),indent=2)+'\n');print(value,extra,flush=True)
+def run(project,scene,tag,**values):
+ env=os.environ.copy();base=work/('c157-multistep-'+tag);env.update(DOTNET_PROCESSOR_COUNT='1',XDG_CONFIG_HOME=str(base/'config'),XDG_DATA_HOME=str(base/'data'),XDG_CACHE_HOME=str(base/'cache'),**{k:str(v) for k,v in values.items()});log=work/('c157-multistep-'+tag+'.log')
+ with log.open('w') as f:code=subprocess.run(['/tmp/godot/godot-4.7.2-mono/godot.linuxbsd.editor.x86_64.mono','--headless','--path',str(project),scene],stdout=f,stderr=subprocess.STDOUT,env=env,timeout=1800).returncode
+ return code,log
+try:
+ assert sha(project/'MultiRepairScenario.cs')==lock['source_sha256'] and sha(project/'.godot/mono/temp/bin/Debug/Northwind.dll')==lock['game_binary_sha256'] and sha(repo/lock['input'])==lock['input_sha256'];assert shutil.disk_usage(repo).free>64*1024*1024
+ status('writing_real_repair');code,write_log=run(project,'MultiRepairScenario.tscn','write',REPAIR_INPUT=repo/lock['input'],REPAIR_OUTPUT=output);assert code==0,'repair scenario did not reach required unfinished native progress'
+ m=json.loads(Path(str(output)+'.json').read_text());w=m['phase_evidence'];actor=next(a for a in m['state']['actors'] if a['id']==w['actor_id']);assert m['phase']=='repair' and w['repairing'] and not w['test_mode'] and w['health_before']<w['health_after']<127 and actor['construction']==0;status('loading_modern',input=str(output.relative_to(repo)),input_sha256=sha(output),saved_tick=m['saved_tick'],witness=w)
+ dest=out/'1123-multistep-main1167.result';code,load_log=run(loader,'SaveCompatDriver.tscn','load',C157_MODE='load',C157_REVISION='main:9575cf81',C157_INPUT=output,C157_OUTPUT=dest);r=json.loads(Path(str(dest)+'.json').read_text());assert code==0,str(r.get('error','native failure'))
+ assert r['passed'] and r['repair_phase_preserved'] and r['continued_updates']==6000 and r['no_peeking_after_policy'] and r['campaign_files_equal'] and r['roundtrip_after_100_difference']==''
+ status('complete',input=str(output.relative_to(repo)),input_sha256=sha(output),metadata_sha256=sha(Path(str(output)+'.json')),result=str(Path(str(dest)+'.json').relative_to(repo)),result_sha256=sha(Path(str(dest)+'.json')),writer_log_sha256=sha(write_log),loader_log_sha256=sha(load_log))
+except Exception as error:
+ status('needs_review',error=str(error));raise

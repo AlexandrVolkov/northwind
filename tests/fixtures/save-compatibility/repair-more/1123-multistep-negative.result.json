@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "input": "1123-multistep-negative.sav",
+  "passed": false,
+  "source_revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+  "loader_revision": "main:9575cf81",
+  "input_sha256": "5d5134cc3dfac01c73352f7cffc32716cca8c79642d398ddf6eabe7297d3c44e",
+  "loaded_from_image": true,
+  "image_refused": "",
+  "map": 1,
+  "saved_tick": 26355,
+  "initial_difference": "",
+  "repair_phase_preserved": false,
+  "repair_phase_witness": {
+    "actor_id": 1048627,
+    "health": 31,
+    "repairing": true,
+    "repair_flags": 38,
+    "counter": 0,
+    "owner": 0
+  },
+  "error": "Historical active repair phase was not preserved"
+}

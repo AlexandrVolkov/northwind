@@ -1,0 +1,83 @@
+{
+  "task": "C157",
+  "passed": true,
+  "scope": "One real unfinished owned laboratory repair from1123, native30->31 below base full60; modern main1167 strict6000, not a completed castle repair and not full C157 closure",
+  "source_revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+  "loader_game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "saved_tick": 26355,
+  "actor_id": 1048627,
+  "actor_template": 12,
+  "base_initial_condition": 60,
+  "repair_witness": {
+    "kind": "repair",
+    "actor_id": 1048627,
+    "owner": 0,
+    "file": "ARMY__02.DAT",
+    "template": 12,
+    "health_before": 30,
+    "health_after": 31,
+    "repairing": true,
+    "repair_flags": 38,
+    "counter_before": 3,
+    "counter_after": 0,
+    "test_mode": false
+  },
+  "counts": {
+    "real_unfinished_images": 1,
+    "strict6000_pass": 1,
+    "negative_controls": 1
+  },
+  "files": {
+    "1123-multistep.sav": {
+      "path": "tests/fixtures/save-compatibility/repair-more/1123-multistep.sav",
+      "sha256": "5d5134cc3dfac01c73352f7cffc32716cca8c79642d398ddf6eabe7297d3c44e"
+    },
+    "1123-multistep.sav.json": {
+      "path": "tests/fixtures/save-compatibility/repair-more/1123-multistep.sav.json",
+      "sha256": "0daf0f99d9d292fc7fc451cae67b668e12abf8b87c919faa4b7954101445ab8c"
+    },
+    "1123-multistep-main1167.result.json": {
+      "path": "tests/fixtures/save-compatibility/repair-more/1123-multistep-main1167.result.json",
+      "sha256": "9f12849790b247cebbf834781a68a9a0d1f72533a421a4249d52d687839ae425"
+    },
+    "1123-multistep-negative.sav": {
+      "path": "tests/fixtures/save-compatibility/repair-more/1123-multistep-negative.sav",
+      "sha256": "5d5134cc3dfac01c73352f7cffc32716cca8c79642d398ddf6eabe7297d3c44e"
+    },
+    "1123-multistep-negative.sav.json": {
+      "path": "tests/fixtures/save-compatibility/repair-more/1123-multistep-negative.sav.json",
+      "sha256": "b4715923bfad00a906f8f490362f151984e2e8711746ee166ea8104196fd4345"
+    },
+    "1123-multistep-negative.result.json": {
+      "path": "tests/fixtures/save-compatibility/repair-more/1123-multistep-negative.result.json",
+      "sha256": "e815a1bf68ab1164aa076661a5e5a068c72d4901e0b457008e7b6ef745aa0bec"
+    },
+    "multistep-driver.cs.txt": {
+      "path": "tests/fixtures/save-compatibility/repair-more/multistep-driver.cs.txt",
+      "sha256": "4f239e0965521875877c3fd6dad55e406dea035d4f5ad1529ef7024a49691514"
+    },
+    "multistep-driver.csproj.txt": {
+      "path": "tests/fixtures/save-compatibility/repair-more/multistep-driver.csproj.txt",
+      "sha256": "ba516940ed4515e0ceb48e2cb3dd49569b3edf8887216e8041f213dfb4548971"
+    },
+    "multistep-series.py.txt": {
+      "path": "tests/fixtures/save-compatibility/repair-more/multistep-series.py.txt",
+      "sha256": "5ef7bdd44b08d7537ec93ed0a32a54c7da70ad9a4c5ba01969afc7c9b1b1d934"
+    },
+    "multistep-native-write.log": {
+      "path": "tests/fixtures/save-compatibility/repair-more/multistep-native-write.log",
+      "sha256": "064b4cc96c1620f11dfae40510f5037affdd3c6aa7aa0d91ddaed590902ba234"
+    }
+  },
+  "input_lock": {
+    "game_binary_sha256": "3971fd80b88ed35d16de38c7a6cfc3c6e209afcc2d45cc63944f80039025a64e",
+    "source_sha256": "4f239e0965521875877c3fd6dad55e406dea035d4f5ad1529ef7024a49691514",
+    "input": "tests/fixtures/save-compatibility/archive/1123-map1-20000.sav",
+    "input_sha256": "899ca489836559f077c72e51425863e72a96366c67f713b2c12a105983764b6f"
+  },
+  "writer_source_binary_sha256": "daa21a7e211171a07bd5dd2d1ecc5be5a134459adfdad8c10b754ad0bcf30019",
+  "loader_game_binary_sha256": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+  "loader_binary_sha256": "6efaed73c1ced1c541646528a557dc446596a041f19f2aba65f08feaa7fed9f2",
+  "intent_and_observation": "Scenario originally targeted a damaged castle; observed genuine own laboratory repair first. No claim of a nine-HP-damaged castle case.",
+  "published_utc": "2027-01-01T21:27:41.608460+00:00"
+}
