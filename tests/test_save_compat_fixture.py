@@ -10,6 +10,33 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_c165_historical1137_fixed_grid_is_complete_and_strict(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "c165-1137-fixed9.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(fixed_cells=9, strict_pass=9, failed=0, terminal_interrupted=0))
+        self.assertEqual(proof["writer_revision"], "e3cb30aebb0dc61d096dfc6c87bad9afe07153b8")
+        self.assertEqual(len(proof["rows"]), 9)
+        self.assertEqual({(r["map"], r["saved_tick"]) for r in proof["rows"]},
+                         {(m, t) for m in (1, 3, 6) for t in (500, 6000, 20000)})
+        for row in proof["rows"]:
+            with self.subTest(case=row["case"]):
+                case = repo / row["input"]
+                sidecar = Path(str(case) + ".json")
+                result_path = repo / row["result"]
+                metadata = json.loads(sidecar.read_text())
+                result = json.loads(result_path.read_text())
+                for path, expected in ((case, row["input_sha256"]), (sidecar, row["metadata_sha256"]),
+                                       (result_path, row["result_sha256"])):
+                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
+                self.assertEqual((metadata["source_revision"], metadata["map"], metadata["saved_tick"]),
+                                 (proof["writer_revision"], row["map"], row["saved_tick"]))
+                for field in ("passed", "loaded_from_image", "no_peeking_after_policy", "roundtrip_loaded_from_image", "campaign_files_equal"):
+                    self.assertTrue(result[field], field)
+                self.assertEqual(result["continued_updates"], 6000)
+                self.assertEqual(result["second_policy_extra_orders"], 0)
+                for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                    self.assertEqual(result[field], "", field)
+
     def test_authentic_repair_is_preserved_without_counting_terminal_as_full_continuation(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "repair1123-terminal.result.json").read_text())

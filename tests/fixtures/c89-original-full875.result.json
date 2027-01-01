@@ -1,0 +1,26 @@
+{
+  "task": "C89",
+  "scope": "Completed full875-test run with original game after private-oracle isolation; later fixture-integrity additions are validated separately",
+  "game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "tests": 875,
+  "skipped": 10,
+  "errors": 0,
+  "failures": 0,
+  "seconds": 4361.822,
+  "passed": true,
+  "log_sha256": "77b92533cbd1417ff28183981e1816f11aadda43efa65e8aad7f4bbdde00ef01",
+  "native_mutation_test_sha256": "415b585ae2daa65b4cb7f6aa8e5d91704ea261670013027e3c91bf5c4ea3b665",
+  "skipped_tests": [
+    "test_live_sabotage_remap_and_fog (test_ai_block_map.TestAiBlockMap.test_live_sabotage_remap_and_fog) ... skipped 'NORTHWIND_GAME or NORTHWIND_DUMPS not set'",
+    "test_real_binary_sabotage_in_unicorn (test_effect_pool_real.EffectPoolRealAuditTests.test_real_binary_sabotage_in_unicorn) ... skipped 'NORTHWIND_GAME and NORTHWIND_DUMPS required for live Unicorn sabotage'",
+    "test_live_oracle_and_x86_sabotage (test_first_map_start.TestFirstMapStart.test_live_oracle_and_x86_sabotage) ... skipped 'NORTHWIND_GAME or NORTHWIND_DUMPS not set'",
+    "test_report_covers_all_79_templates_and_matches (test_object_turns.ObjectTurnsTests.test_report_covers_all_79_templates_and_matches) ... skipped 'needs NORTHWIND_GAME and NORTHWIND_DISASM (branch game-files)'",
+    "test_sabotage_removing_manuscript_ah1_call_flags_missing (test_object_turns.ObjectTurnsTests.test_sabotage_removing_manuscript_ah1_call_flags_missing) ... skipped 'needs NORTHWIND_GAME and NORTHWIND_DISASM (branch game-files)'",
+    "test_the_conditions_are_in_the_loops (test_pool_without_actors.PoolWithoutActorsTests.test_the_conditions_are_in_the_loops) ... skipped 'no disassembly (branch game-files)'",
+    "test_the_list_of_walks_is_the_listing (test_pool_without_actors.PoolWithoutActorsTests.test_the_list_of_walks_is_the_listing) ... skipped 'no disassembly (branch game-files)'",
+    "test_report_is_up_to_date_and_covers_all_known_and_candidate_writers (test_record28_writers.Record28WritersTests.test_report_is_up_to_date_and_covers_all_known_and_candidate_writers) ... skipped 'disassembly directory not available'",
+    "test_live_unicorn_and_three_x86_sabotages (test_rng_19ed.TestRng19edAudit.test_live_unicorn_and_three_x86_sabotages) ... skipped 'NORTHWIND_GAME / NORTHWIND_DUMPS not set'",
+    "test_replay (test_settlement_watch.SettlementWatchTests.test_replay) ... skipped '400,000 original world steps'"
+  ],
+  "old_full_failure": "tests/fixtures/c89-hermit-order-isolation.result.json"
+}
