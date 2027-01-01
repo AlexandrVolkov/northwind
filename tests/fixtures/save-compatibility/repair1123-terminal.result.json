@@ -1,0 +1,91 @@
+{
+  "task": "C157",
+  "slice": "Authentic own-castle repair at its final health increment; preserved before policy, strict continuation ends naturally",
+  "game_source_commit": "f7221bdb33a8046e907df0a59bd6c4b18c08a35f",
+  "game_source_fingerprint": "0a11746931ebf14bc57b8825c7c21d4e4cd6c3963eec796ea41e12150fc3b841",
+  "loader_binary_sha256": "0a2a6fa65c453cef13561596d1e6fa51683e41e0bccb1be77a2ee130b5c6fc8e",
+  "loader_driver_sha256": "f080eace003cc34e68074fc82fb7ca046a8f28e070fa44a82493410c83025b7b",
+  "saved_tick": 37275,
+  "counts": {
+    "authentic_repair_images": 1,
+    "strict_6000_pass": 0,
+    "terminal_equivalent": 1,
+    "negative_controls": 2,
+    "retreat_strict_pass": 0
+  },
+  "files": {
+    "1123-map1-repair-negative.result.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair-negative.result.json",
+      "sha256": "5acb9b03053f4bdcb375c1928ecffe48ecf22241bcc0259db905385cdab9305a"
+    },
+    "1123-map1-repair-negative.sav.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair-negative.sav.json",
+      "sha256": "ded0a5d5f106768daadc19f724d45a8e3439ef44994982567b86764b34a1b0d4"
+    },
+    "1123-map1-repair-retreat.result.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair-retreat.result.json",
+      "sha256": "3507001859d361d02788e388708cb2cf35ca4d8bced8101fe44f0dba61f4943e"
+    },
+    "1123-map1-repair-retreat.sav": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair-retreat.sav",
+      "sha256": "38f5ab8c9916b2282cc226a9e7db7720dc90235e8d7a86e558def725284e1f0b"
+    },
+    "1123-map1-repair-retreat.sav.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair-retreat.sav.json",
+      "sha256": "742794d3bd9e63d1b25cec8ae0d664b595c6d64181aeb5d4130f5581f4911278"
+    },
+    "1123-map1-repair-terminal.result.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair-terminal.result.json",
+      "sha256": "17085858e320e46ee5431f6eaae2dfd9cb44aa7411a6205b84c29f38514965ee"
+    },
+    "1123-map1-repair.result.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair.result.json",
+      "sha256": "06ef2340f7279b692f4a20498d08e6419979871e16e889707aa2eda7fcee1cda"
+    },
+    "1123-map1-repair.sav": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair.sav",
+      "sha256": "3885cc404aa7b7abd9ab9021515e8e6530dc6d263eb238f6915ea77b917b5c1f"
+    },
+    "1123-map1-repair.sav.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-map1-repair.sav.json",
+      "sha256": "ac696f99318e693717c86db5082328a6653ef08ffeeef0b412aa5295bea2ebe5"
+    },
+    "1123-repair-retreat-writer.cs.txt": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-repair-retreat-writer.cs.txt",
+      "sha256": "682a5987823715444b4072c1881ee3f97a53966c24d43896ddf4379f1c9623d9"
+    },
+    "1123-repair-writer.cs.txt": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-repair-writer.cs.txt",
+      "sha256": "73d6e9d53b374799ec8ba56b5e869096912d406528636431820f91386f6e0600"
+    },
+    "1123-repair-writer.json": {
+      "path": "tests/fixtures/save-compatibility/repair/1123-repair-writer.json",
+      "sha256": "79d14d2235d8808f0567a20af75a68e9f74ec8cb1dc92f7af9dc363d6e84e225"
+    },
+    "repair-final-loader.json": {
+      "path": "tests/fixtures/save-compatibility/repair/repair-final-loader.json",
+      "sha256": "ee9472e441879bea95394c7aeebebd1c8411728f2cc7f606b2d2bfc3360763b6"
+    },
+    "unknown-legend-policy.result.json": {
+      "path": "tests/fixtures/save-compatibility/repair/unknown-legend-policy.result.json",
+      "sha256": "d328501177803b52a441d63829337ed98924396986f829bb345a441e403977c9"
+    }
+  },
+  "native_exits": {
+    "strict": 1,
+    "terminal": 0,
+    "negative_flags": 1,
+    "retreat_strict": 1,
+    "unknown_legend_policy": 1
+  },
+  "native_log_sha256": {
+    "c157-repair-final-native.log": "7c94290460395b374bc7585a3cbcd413bd3d4e558c8ae4dae31ab85a7b3dd687",
+    "c157-repair-terminal-native.log": "a81ba2d966df4d6725cc36e637a3f28d3f9e41978086f8a9e00351fee61958fa",
+    "c157-repair-negative-native.log": "6b5e172852669143698d3bc1df57435e30ba446db6fb20f42030386abdee94f7",
+    "c157-repair-retreat-load-native.log": "bfa88a6720d43cd3baa4070db49073eecfdac758cb64d53a3c1bf91fce602907",
+    "c157-repair-retreat-native.log": "c0afe16318d7ad20189908fe40b8eec544e3e4c2031d87eb92e6374f3df95cfa",
+    "c157-repair-unknown-legend-policy.log": "f15a5b2baa5bacfc2f46e4205749f5e05f391dc248dbb803e887cc5b246b4899"
+  },
+  "scope": "Only #1123/map1, finishing repair tick: 126->127 HP, Repairing still true, counter3->0. Does not close an unfinished multi-step repair, the full6000 requirement, other builds/maps or UI. Original strict failure and ordinary-retreat failure retained; terminal diagnostic is not a strict PASS. Modern main#1166 is outside this pinned f7221bdb game proof.",
+  "unknown_policy_control": "Runtime policy description injected with UnexpectedPolicy(), native image/repair first accepted then rejected; private frozen source restored to exact original bytes after control."
+}

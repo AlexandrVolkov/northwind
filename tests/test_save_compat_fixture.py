@@ -10,6 +10,52 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_authentic_repair_is_preserved_without_counting_terminal_as_full_continuation(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((ROOT / "repair1123-terminal.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(authentic_repair_images=1, strict_6000_pass=0,
+                         terminal_equivalent=1, negative_controls=2, retreat_strict_pass=0))
+        for entry in proof["files"].values():
+            self.assertEqual(hashlib.sha256((repo / entry["path"]).read_bytes()).hexdigest(), entry["sha256"])
+        folder = ROOT / "repair"
+        metadata = json.loads((folder / "1123-map1-repair.sav.json").read_text())
+        witness = metadata["phase_evidence"]
+        actor = next(a for a in metadata["state"]["actors"] if a["id"] == witness["actor_id"])
+        self.assertEqual((metadata["saved_tick"], metadata["phase"]), (37275, "repair"))
+        self.assertEqual((witness["owner"], witness["health_before"], witness["health_after"]), (0, 126, 127))
+        self.assertEqual((witness["counter_before"], witness["counter_after"], witness["repair_flags"]), (3, 0, 36))
+        self.assertTrue(witness["repairing"])
+        self.assertFalse(witness["test_mode"])
+        self.assertEqual((actor["hp"], bytes.fromhex(actor["record"])[0x16]), (127, 0))
+        self.assertTrue(any(order.startswith("Repair:1") for order in metadata["orders"]))
+        strict = json.loads((folder / "1123-map1-repair.result.json").read_text())
+        terminal = json.loads((folder / "1123-map1-repair-terminal.result.json").read_text())
+        negative = json.loads((folder / "1123-map1-repair-negative.result.json").read_text())
+        for result in (strict, terminal):
+            self.assertFalse(result["passed"])
+            self.assertTrue(result["loaded_from_image"] and result["repair_phase_preserved"] and result["no_peeking_after_policy"])
+            self.assertEqual(result["initial_difference"], "")
+            self.assertEqual(result["repair_phase_witness"], dict(actor_id=1, health=127, repairing=True, repair_flags=36, counter=0, owner=0))
+        self.assertIn("4197/6000", strict["error"])
+        self.assertEqual(terminal["terminal_updates"], 4197)
+        self.assertTrue(terminal["diagnostic_passed"] and terminal["terminal_roundtrip_loaded_from_image"] and terminal["campaign_files_equal"])
+        self.assertEqual((terminal["terminal_pair_difference"], terminal["terminal_roundtrip_difference"]), ("", ""))
+        self.assertTrue(terminal["terminal_outcome"])
+        self.assertTrue(negative["loaded_from_image"])
+        self.assertEqual(negative["initial_difference"], "")
+        self.assertFalse(negative["passed"] or negative["repair_phase_preserved"])
+        broken = json.loads((folder / "1123-map1-repair-negative.sav.json").read_text())
+        self.assertEqual(broken["state"], metadata["state"])
+        self.assertEqual(broken["phase_evidence"]["repair_flags"], witness["repair_flags"] ^ 1)
+        retreat = json.loads((folder / "1123-map1-repair-retreat.result.json").read_text())
+        self.assertFalse(retreat["passed"])
+        self.assertIn("4965/6000", retreat["error"])
+        unknown = json.loads((folder / "unknown-legend-policy.result.json").read_text())
+        self.assertTrue(unknown["loaded_from_image"] and unknown["repair_phase_preserved"])
+        self.assertEqual(unknown["initial_difference"], "")
+        self.assertFalse(unknown["passed"])
+        self.assertIn("Unknown TickLegends call", unknown["error"])
+
     def test_full_policy_fixed36_has_complete_grid_and_real_no_peeking(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((ROOT / "full-policy-fixed36.result.json").read_text())

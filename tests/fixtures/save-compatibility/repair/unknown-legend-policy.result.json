@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "input": "1123-map1-repair.sav",
+  "passed": false,
+  "source_revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+  "loader_revision": "unknown",
+  "input_sha256": "3885cc404aa7b7abd9ab9021515e8e6530dc6d263eb238f6915ea77b917b5c1f",
+  "loaded_from_image": true,
+  "image_refused": "",
+  "map": 1,
+  "saved_tick": 37275,
+  "initial_difference": "",
+  "repair_phase_preserved": true,
+  "repair_phase_witness": {
+    "actor_id": 1,
+    "health": 127,
+    "repairing": true,
+    "repair_flags": 36,
+    "counter": 0,
+    "owner": 0
+  },
+  "legends_before_policy": false,
+  "error": "Unknown TickLegends call; update the isolated driver before claiming current parity"
+}

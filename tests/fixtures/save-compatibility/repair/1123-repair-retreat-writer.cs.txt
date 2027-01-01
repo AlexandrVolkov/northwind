@@ -1,0 +1,27 @@
+using Godot;
+using Northwind;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Security.Cryptography;
+public partial class RepairRetreat : Node
+{
+    public override void _Ready()
+    {
+        try
+        {
+            string input=System.Environment.GetEnvironmentVariable("REPAIR_INPUT")!, output=System.Environment.GetEnvironmentVariable("REPAIR_OUTPUT")!;
+            var packed=File.ReadAllBytes(input);var data=SkirmishSave.Unpack(packed);MapAssets.Current=1;
+            using var b=SkirmishSave.Restore(data,GameData.Read<MapData>(MapAssets.Path("map.json")),GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),GameData.Read<TemplatesData>("res://assets/imported/templates.json"));
+            var meta=JsonNode.Parse(File.ReadAllText(input+".json"))!;var witness=meta["phase_evidence"]!;uint id=witness["actor_id"]!.GetValue<uint>();var a=b.Find(id)!;
+            if(!b.LoadedFromImage || b.Rules.TestMode || !a.Repairing || a.Health!=witness["health_after"]!.GetValue<int>() || a.Record[0x16]!=witness["counter_after"]!.GetValue<byte>()) throw new InvalidOperationException("Authentic active repair image required");
+            if(b.Move([b.Hero.Id],new Vector2I(2,28))<=0)throw new InvalidOperationException("Normal retreat Move refused");
+            ((JsonArray)meta["orders"]!).Add($"RepairRetreatMove:{b.Hero.Id}:2,28");
+            meta["parent_repair_input_sha256"]=Convert.ToHexStringLower(SHA256.HashData(packed));
+            meta["state"]=JsonSerializer.SerializeToNode(SaveCompatDriver.State(b,1));
+            var save=SkirmishSave.Capture(b,"C157 active repair and ordinary retreat",1,image:true) with { Campaign=data.Campaign,Hero=data.Hero,HeroRecord=data.HeroRecord,Left=data.Left };
+            File.WriteAllBytes(output,SkirmishSave.Pack(save));File.WriteAllText(output+".json",meta.ToJsonString(new JsonSerializerOptions { WriteIndented=true }));
+            GD.Print($"REPAIR_RETREAT saved tick={b.UpdatesRun} actor={id} health={a.Health} repairing={a.Repairing} hero={b.Hero.Id} destination=2,28");GetTree().Quit();
+        }
+        catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
+    }
+}

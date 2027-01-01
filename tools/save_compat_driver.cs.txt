@@ -18,6 +18,7 @@ public partial class SaveCompatDriver : Node
     private readonly List<string> _orders = [];
     private string? _policyStatements;
     private bool _legendPolicy;
+    private bool _legendHeroPolicy;
     private Vector2I? _farmSite, _barracksSite, _smithySite;
     private bool _searchedFarm, _searchedBarracks, _searchedSmithy;
     private string? _campaignPath;
@@ -309,6 +310,27 @@ public partial class SaveCompatDriver : Node
                 if (!kept) throw new InvalidOperationException("Combat health/targets differ before live policy");
             }
 
+            if (expected.RootElement.TryGetProperty("phase", out var repairPhase) && repairPhase.GetString() == "repair")
+            {
+                var witness = expected.RootElement.GetProperty("phase_evidence");
+                uint id = witness.GetProperty("actor_id").GetUInt32();
+                var actor = loaded.Find(id);
+                bool kept = actor is { Alive: true, Removed: false, Structure: true, Repairing: true }
+                    && actor.ConstructionRemaining <= 0 && !loaded.Rules.TestMode
+                    && witness.GetProperty("repairing").GetBoolean() && !witness.GetProperty("test_mode").GetBoolean()
+                    && actor.Record[3] == witness.GetProperty("owner").GetInt32()
+                    && actor.Source.TemplateFile == witness.GetProperty("file").GetString()
+                    && actor.Source.TemplateIndex == witness.GetProperty("template").GetInt32()
+                    && actor.Health == witness.GetProperty("health_after").GetInt32()
+                    && witness.GetProperty("health_before").GetInt32() < actor.Health
+                    && actor.RepairFlags == witness.GetProperty("repair_flags").GetInt32()
+                    && actor.Record[0x16] == witness.GetProperty("counter_after").GetInt32();
+                report["repair_phase_preserved"] = kept;
+                report["repair_phase_witness"] = new { actor_id = id, health = actor?.Health, repairing = actor?.Repairing,
+                    repair_flags = actor?.RepairFlags, counter = actor?.Record[0x16], owner = actor?.Record[3] };
+                if (!kept) throw new InvalidOperationException("Historical active repair phase was not preserved");
+            }
+
             report["legends_before_policy"] = ReadProperty(loaded, "Legends");
             ApplyLiveOverlayPolicy(loaded);
             report["legends_after_policy"] = ReadProperty(loaded, "Legends");
@@ -456,10 +478,18 @@ public partial class SaveCompatDriver : Node
                 const string guard = "if (battle.Map.MapNumber != 1 || battle.Survival || battle.Legends || battle.Outcome != \"\") return;";
                 if (!partial.Contains(guard, StringComparison.Ordinal) || !partial.Contains("battle.TryTakeLegends()", StringComparison.Ordinal))
                     throw new InvalidDataException("Unknown TickLegends policy; update the isolated driver before claiming current parity");
+                var calls = Regex.Matches(partial, @"battle\.(\w+)\(").Select(m => m.Groups[1].Value).ToHashSet();
+                if (calls.Any(name => name is not ("TryTakeLegends" or "TakeHeroLegends")))
+                    throw new InvalidDataException("Unknown TickLegends call; update the isolated driver before claiming current parity");
+                _legendHeroPolicy = calls.Contains("TakeHeroLegends");
+                if (_legendHeroPolicy && !partial.Contains("if (battle.Legends && !battle.LegendsHeroLike && battle.Outcome == \"\") battle.TakeHeroLegends();", StringComparison.Ordinal))
+                    throw new InvalidDataException("Unknown TakeHeroLegends guard; update the isolated driver before claiming current parity");
             }
         }
         RunPolicyStatements(_policyStatements, battle);
         // The standalone core world is ready; MapActive/notice handling belongs to the UI.
+        if (_legendHeroPolicy && ReadProperty(battle, "Legends") is true && ReadProperty(battle, "LegendsHeroLike") is not true && battle.Outcome == "")
+            InvokePolicyCalls("game.Battle.TakeHeroLegends()", battle);
         if (_legendPolicy && Convert.ToInt32(ReadProperty(battle.Map, "MapNumber"), CultureInfo.InvariantCulture) == 1 &&
             ReadProperty(battle, "Survival") is not true && ReadProperty(battle, "Legends") is not true && battle.Outcome == "")
             InvokePolicyCalls("game.Battle.TryTakeLegends()", battle);
