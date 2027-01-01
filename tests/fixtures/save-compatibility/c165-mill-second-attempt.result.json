@@ -1,0 +1,92 @@
+{
+  "task": "C165",
+  "passed": false,
+  "classification": "scenario-not-reached",
+  "scope": "24-worker recruitment target with close mill and standard construction orders; no queue save/load claimed",
+  "game_revision": "9575cf8191733ab8b47c6a1af3d1ba48f65c9478",
+  "input_lock": {
+    "writer_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "writer_driver": "099ca770e1d86d43cf1c2adbe6f7e38fd0f3b4b7740f1d21d7297cbf82f17bac",
+    "loader_binary": "4a48e2d8480e18571c56ce91debce0685b3bddee93192b6f3534e72886c4840b",
+    "game_binary": "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605",
+    "loader_source": "099ca770e1d86d43cf1c2adbe6f7e38fd0f3b4b7740f1d21d7297cbf82f17bac",
+    "writer_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "loader_data": "d39fb6d16ce5d47ce64ff8e075482579b3ec9b0afe3b2a4a6fe4ff24bca57a45",
+    "policy_sources": {
+      "remake/RemakeOverlay.cs": "e49e4c56582c50d1090ad0698b7f01a6e838b9b92bb1871acd80d7067b751d34",
+      "remake/Legends.cs": "bb220415b3d06c8426296555d9d86d428808950c2c7f75163bffdf363b045ad8"
+    }
+  },
+  "source": "tests/fixtures/save-compatibility/c165phases/mill-v2-driver.cs.txt",
+  "source_sha256": "099ca770e1d86d43cf1c2adbe6f7e38fd0f3b4b7740f1d21d7297cbf82f17bac",
+  "native_log": "tests/fixtures/save-compatibility/c165phases/mill-v2-native.log",
+  "native_log_sha256": "9d256f0811a3a4fb0b1f7028eff4abfb53808639fe0f00569e4bf1ef67c54e46",
+  "native_exit": 1,
+  "limit_updates": 20000,
+  "worker_target": 24,
+  "observations": [
+    {
+      "tick": 0,
+      "live_workers": 0,
+      "accepted_queue_orders": 2,
+      "mills": 1
+    },
+    {
+      "tick": 2000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 4000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 6000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 8000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 10000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 12000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 14000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 16000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    },
+    {
+      "tick": 18000,
+      "live_workers": 1,
+      "accepted_queue_orders": 6,
+      "mills": 1
+    }
+  ],
+  "result": "Only one worker observed at each sampled tick2000..18000; six accepted queue orders; no required two-carrier queue. Cause not established by these observations.",
+  "dependent_historical_attempt": "Stopped before native start",
+  "published_utc": "2027-01-01T19:32:05.832456+00:00"
+}
