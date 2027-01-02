@@ -1,0 +1,26 @@
+{
+  "task": "C157",
+  "passed": true,
+  "scope": "Full Python regression after pinned1168 migration evidence and first real map3 construction, with installed Unicorn/Capstone imports; original-input gated254 tests not rerun here.",
+  "source_head": "89a7017976ff7ec22b6e16bcfffd440b4ec95dec",
+  "python": {
+    "tests": 886,
+    "skipped": 254,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 80.738,
+    "log_sha256": "468ef3c36793c05658d6c71b683fd275bac675258cbfa88470cdfd3ed59296e1",
+    "dependency_path": "/workspace/work/northwind-deps",
+    "original_game_env": "NORTHWIND_GAME unset; original-input gated tests skipped"
+  },
+  "prior_native_checks": {
+    "path": "tests/fixtures/remake-hostile-main1168-policy-sync.result.json",
+    "sha256": "3da204da1858110faff5a37b3665b4d3acf720c6214d807be53edf3a22cf693f"
+  },
+  "read_only_evidence_audit": {
+    "model": "gpt-6-luna",
+    "status": "no findings",
+    "scope": "c157-main1168-first-migrations and c157-1123-map36-first1 input/result/source SHA, native claims and related docs; no native jobs or edits by auditor"
+  },
+  "published_utc": "2027-01-02T08:34:55.352054+00:00"
+}
