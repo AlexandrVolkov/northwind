@@ -1,0 +1,23 @@
+from pathlib import Path
+import json,hashlib,subprocess,os,shutil,sys,datetime
+repo=Path('/workspace/northwind');work=Path('/workspace/work');writer=work/'c157-1123-phase-writer';loader=work/'c157-main1168-loader';sys.path.insert(0,str(repo/'tools'));from native_run import data_fingerprint
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();wl=json.loads((writer/'input-provenance.json').read_text());wl['driver_binary_sha256']=sha(writer/'.godot/mono/temp/bin/Debug/HistoricalPhaseWriter.dll');ll=json.loads((work/'c157-main1168-input-lock.json').read_text());rows=[];out=repo/'build/save-compatibility/c157-1123-map36-phases';out.mkdir(exist_ok=True);state=work/'c157-1123-map36-phases-progress.json'
+def status(name,**extra):
+ state.write_text(json.dumps(dict(task='C157',status=name,scope='Actual historical1123 construction/forge/lesson after real campaign arrivals on maps3/6; immutable main1168 strict6000 loader; six requested cases, only closed cases counted',expected_cases=6,writer_lock=wl,loader_lock=ll,rows=rows,utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),**extra),indent=2)+'\n');print(name,extra,flush=True)
+def verify():
+ assert sha(writer/'HistoricalPhaseWriter.cs')==wl['driver_source_sha256'] and sha(writer/'.godot/mono/temp/bin/Debug/HistoricalPhaseWriter.dll')==wl['driver_binary_sha256'];assert sha(writer/'.godot/mono/temp/bin/Debug/Northwind.dll')==wl['game_binary_sha256'];assert data_fingerprint(writer)==wl['runtime_data_sha256'];assert all(sha(writer/k)==v for k,v in wl['policy_sources'].items())
+ assert sha(loader/'SaveCompatDriver.cs')==ll['loader_source_sha256'] and sha(loader/'.godot/mono/temp/bin/Debug/ModernLoader.dll')==ll['driver_binary_sha256'] and sha(loader/'.godot/mono/temp/bin/Debug/Northwind.dll')==ll['game_binary_sha256'];assert data_fingerprint(loader)==ll['runtime_data_sha256'];assert all(sha(loader/k)==v for k,v in ll['policy_sources'].items());assert shutil.disk_usage(repo).free>80*1024*1024
+
+def run(project,scene,mode,case,input,output,**variables):
+ log=work/(case+'-'+mode+'-phase36.log');base=work/(case+'-'+mode+'-phase36-runtime');env=os.environ.copy();env.update(C157_MODE=mode,C157_REVISION=wl['game_revision'] if mode=='write' else 'main:35f0510a',C157_INPUT=str(input),C157_OUTPUT=str(output),DOTNET_PROCESSOR_COUNT='1',XDG_CONFIG_HOME=str(base/'config'),XDG_DATA_HOME=str(base/'data'),XDG_CACHE_HOME=str(base/'cache'),**variables)
+ with log.open('w') as f:code=subprocess.run(['/tmp/godot/godot-4.7.2-mono/godot.linuxbsd.editor.x86_64.mono','--headless','--path',str(project),scene],stdout=f,stderr=subprocess.STDOUT,env=env,timeout=1800).returncode
+ assert code==0 and not any(l.startswith('ERROR:') for l in log.read_text().splitlines()),log.read_text()[-2500:];return log
+try:
+ for map in [3,6]:
+  for phase in ['construction','forge','lesson']:
+   verify();case=f'1123-map{map}-{phase}';status('writing',case=case);sav=out/(case+'.sav');write_log=run(writer,'HistoricalPhaseWriter.tscn','write',case,'',sav,C157_MAP=str(map),C157_PHASE=phase,C157_TICKS='20000');verify();metadata=Path(str(sav)+'.json');meta=json.loads(metadata.read_text());assert meta['source_revision']==wl['game_revision'] and meta['phase']==phase and meta['map']==map and meta['phase_evidence']['kind']==phase
+   before=sha(sav);status('loading',case=case,saved_tick=meta['saved_tick']);result=out/(case+'-main1168.result');load_log=run(loader,'SaveCompatDriver.tscn','load',case,sav,result);verify();result=Path(str(result)+'.json');r=json.loads(result.read_text());assert r['passed'] and r['continued_updates']==6000 and r['loaded_from_image'] and r['no_peeking_after_policy'] and r['roundtrip_loaded_from_image'] and r['campaign_files_equal'];assert r['second_policy_extra_orders']==0 and all(r[k]=='' for k in ['initial_difference','second_policy_difference','roundtrip_difference','roundtrip_after_100_difference']);assert before==sha(sav)
+   rows.append(dict(case=case,status='PASS',source_revision=wl['game_revision'],map=map,phase=phase,saved_tick=meta['saved_tick'],route=meta['route'],input=str(sav.relative_to(repo)),input_sha256=sha(sav),metadata_sha256=sha(metadata),result=str(result.relative_to(repo)),result_sha256=sha(result),writer_log_sha256=sha(write_log),loader_log_sha256=sha(load_log)));status('case_closed',case=case)
+ status('complete')
+except Exception as error:
+ status('needs_review',error=str(error));raise

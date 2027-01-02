@@ -12,6 +12,36 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_historical1123_map3_castle_construction_survives_current1168(self):
+        repo = ROOT.parents[2]
+        proof = json.loads((ROOT / "c157-1123-map36-first1.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(requested_cases=6, strict_pass=1))
+        self.assertEqual(proof["status"], "partial")
+        self.assertEqual(proof["writer_lock"]["game_revision"], "9c3a1b7367195a89a6204f533396ce5e713c6a55")
+        self.assertEqual(proof["loader_lock"]["game_revision"], "35f0510a952e32585a6c795d3cbf8c39784b5efa")
+        for item in proof["sources"]:
+            self.assertEqual(hashlib.sha256((repo / item["path"]).read_bytes()).hexdigest(), item["sha256"])
+        row, = proof["rows"]
+        self.assertEqual((row["map"], row["phase"], row["saved_tick"]), (3, "construction", 53))
+        for field in ("input", "result"):
+            self.assertEqual(hashlib.sha256((repo / row[field]).read_bytes()).hexdigest(), row[field + "_sha256"])
+        sidecar = Path(str(repo / row["input"]) + ".json")
+        self.assertEqual(hashlib.sha256(sidecar.read_bytes()).hexdigest(), row["metadata_sha256"])
+        metadata = json.loads(sidecar.read_text())
+        self.assertEqual(metadata["route"], [1, 2, 3])
+        self.assertEqual(metadata["orders"], ["DepartArrival:1->2", "DepartArrival:2->3", "FoundCastle:50:2,27:True"])
+        witness = metadata["phase_evidence"]
+        self.assertEqual((witness["file"], witness["template"], witness["owner"]), ("ARMY__02.DAT", 2, 0))
+        self.assertGreater(witness["construction"], 0)
+        self.assertLess(witness["construction"], witness["construction_before"])
+        actor, = [a for a in metadata["state"]["actors"] if a["id"] == witness["actor_id"]]
+        self.assertEqual(actor["construction"], witness["construction"])
+        native = json.loads((repo / row["result"]).read_text())
+        self.assertTrue(all(native[k] for k in ("passed", "loaded_from_image", "no_peeking_after_policy", "roundtrip_loaded_from_image", "campaign_files_equal")))
+        self.assertEqual((native["map"], native["saved_tick"], native["continued_updates"], native["second_policy_extra_orders"]), (3, 53, 6000, 0))
+        for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+            self.assertEqual(native[field], "")
+
     def test_main1168_migrations_retain_two_pass_spawn_finding_and_conditional_calm(self):
         repo = ROOT.parents[2]
         proof = json.loads((ROOT / "c157-main1168-first-migrations.result.json").read_text())
