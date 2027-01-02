@@ -25,6 +25,6 @@ public partial class TestRunner
         castle.Health += 3; Run(1); Check(castle.CalmFor > 15, "A repair is no wound");
         b.SetGradeForTest(castle, 2); Run(1); b.CalmNowForTest(castle); Run(1); Check(castle.CalmBonus == 0 && b.CalmLeft(castle) == null, "A building below the third level has no calm");
         var theirs = b.Actors.First(a => a.Structure && a.Alive && a.Team != 0 && Skirmish.Gradable(a)); b.SetGradeForTest(theirs, 3); Run(1); b.CalmNowForTest(theirs); Run(1);
-        Check(theirs.CalmBonus == 0 && b.CalmLeft(theirs) == null, "The buildings of the computer have no calm");
+        Check(theirs.CalmBonus == Skirmish.CalmLevels && b.CalmLeft(theirs) == 0, "The buildings of the computer have their calm too (02.01.2027: «Да, и соседям»)");
     }
 }
