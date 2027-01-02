@@ -81,6 +81,7 @@ public partial class TestRunner : Node
                 case "remake-crafts": RemakeCraftChecks(); break; // 01.01.2027
                 case "remake-calm": RemakeCalmChecks(); break; // 01.01.2027
                 case "remake-steady-march": RemakeSteadyMarchChecks(); break; // 01.01.2027
+                case "remake-tower-rings": RemakeTowerRingChecks(); break; // 02.01.2027
                 case "remake-legend-auto": await RemakeLegendAutoChecks(); break; // C167
                 case "remake-legends": await RemakeLegendsChecks(); break; // C167
                 case "remake-statistics": RemakeStatisticsChecks(); break;

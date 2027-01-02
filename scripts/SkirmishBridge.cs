@@ -88,6 +88,7 @@ public sealed partial class Skirmish
         LogOrder("BuildBridge", null, from.X, from.Y, to.X, to.Y, LineIndex);   // the saves made before have no line: a bridge
         if (Paused || Outcome != "" || !Inside(from) || !Inside(to)) return 0;
         if (!Actors.Any(IsFactory)) { Log("Мосты, заборы и башни строят через завод."); return 0; }
+        int replaced = ClearBrokenFences(from, to);   // 02.01.2027: a new fence over the broken one
         var (start, target, _) = BridgeLine(from, to);
         if (!BridgeCellFree(start)) { Log("Здесь нельзя строить мост: первая секция не встаёт."); return 0; }
         var raw = Convert.FromHexString(LineTemplate.RawRecordHex);
@@ -107,6 +108,7 @@ public sealed partial class Skirmish
         SetResources(new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x1c)),
             BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x20)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x24))));
         int laid = Actors.Count - before;
+        if (replaced > 0) Log($"{LineTemplate.Name}: повреждённых секций снесено под новые — {replaced}.");
         Log(laid > 0 ? $"{LineTemplate.Name}: заложено секций — {laid}." : $"Здесь нельзя строить: {LineTemplate.Name.ToLowerInvariant()}.");
         return laid;
     }

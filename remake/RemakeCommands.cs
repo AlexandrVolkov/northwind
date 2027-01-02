@@ -34,7 +34,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
     {
         var card = new List<RemakeCommand>(); if (Turncoats().Count > 0) return TurncoatCard();
         foreach (var slot in game.Hud.Commands())
-            if (slot is { Present: true, Button: not null, Mode: not 7 } && !(slot.Mode == 9 && Single is { } room && (room.Smithy || game.Battle.QuickLab)) && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
+            if (slot is { Present: true, Button: not null, Mode: not 7 } && !(slot.Label == "Ремонт" && Single is { } fence && game.Battle.Unmendable(fence)) && !(slot.Mode == 9 && Single is { } room && (room.Smithy || game.Battle.QuickLab)) && Place(slot) is { } at)   // 7 «Выбор» only opens the list, which the card shows at once
                 card.Add(new(at.Cell, at.Key, slot.Label, slot, null, true, (game.PendingOrder, slot.Mode) is (2, 1) or (3, 2) or (4, 4) or (6, 6) or (8, 8) && !(slot.Mode == 1 && (PatrolArmed || Aim != UnitAct.None)) || slot.Mode == 5 && game.PlacingLeader));
         if (card.Find(c => c is { Key: "M", Slot.Mode: 1 }) is { } walk && card.Exists(c => c.Key == "A")) card.Add(walk with { Cell = 3, Key = "P", Label = "Патруль", Armed = PatrolArmed, Patrol = true });
         if (card.Find(c => c is { Key: "S", Slot: not null }) is { } stand && Soldiers() is { Count: > 0 } men) card.Add(stand with { Cell = 2, Key = "H", Label = "Держать позицию", Armed = men.TrueForAll(a => a.Holding), Hold = true });
@@ -61,7 +61,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         AddSmithy(card); AddResearch(card);
         if (Single is { } maker && RallyPoints.Produces(maker) && card.TrueForAll(c => c.Cell != 9) && (producers.Repeats(maker.Id) || Skirmish.QueueCount(maker) > 0))
             card.Add(new(9, "G", producers.Repeats(maker.Id) ? "Повтор заказов включён" : "Повторять заказы", null, null, true, producers.Repeats(maker.Id), Repeat: true));
-        if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
+        if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair && !game.Battle.Unmendable(building))
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true, Why: building.Index02 == 13 ? "С половины прочности, башня при этом не стреляет" : "Начинается с половины прочности, до полной"));
         AddGrade(card); AddMove(card);
         AddCrafts(card); AddLessons(card);
