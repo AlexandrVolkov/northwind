@@ -1,0 +1,28 @@
+{
+  "task": "C157",
+  "passed": true,
+  "scope": "Full Python889 after correct explicit37/38 historical format expectations and four native six-phase cohorts; followed by26 targeted save tests after aggregate-only integrity assertions. No C161 native/build completion claimed.",
+  "python": {
+    "tests": 889,
+    "skipped": 254,
+    "errors": 0,
+    "failures": 0,
+    "seconds": 45.802,
+    "log_sha256": "22fc64e4dd04175f70cf84b6147e9dce13125d1eba3850c02ec568a1e1d227b7",
+    "original_game_env": "NORTHWIND_GAME unset; original-input gated tests skipped"
+  },
+  "targeted_save_tests": {
+    "tests": 26,
+    "passed": true,
+    "log_sha256": "2b24361399520af0db908bbe394a49b2ed1b57925d0de260610d9717c4def4ed"
+  },
+  "active24": {
+    "path": "tests/fixtures/save-compatibility/c157-four-writers-map36-active24.result.json",
+    "sha256": "1da3c4ff1315e5ff7b768b6a14a6e3317e4334cd9b4bbc61a3ff1ae56a58564a"
+  },
+  "retained_first_failure": {
+    "log_sha256": "85c94ee3fae30c80d9280ba3c51f5eb3f1b68c0ef534b2eb6fffba7f49c3c1dd",
+    "cause": "New fixture test assumed every SAV v38; authentic1101 isv37. Header contract corrected specifically37 for1101 and38 for other writers; no native results changed."
+  },
+  "published_utc": "2027-01-02T09:27:19.263382+00:00"
+}

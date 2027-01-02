@@ -25,9 +25,16 @@ def save_rules(raw):
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
     def test_historical_map36_six_phase_cohorts(self):
-        for version in ("1123", "1119", "1112"):
+        repo = ROOT.parents[2]
+        aggregate = json.loads((ROOT / "c157-four-writers-map36-active24.result.json").read_text())
+        self.assertEqual(aggregate["counts"], dict(writers=4, cases=24, strict6000_pass=24, format37_cases=6, format38_cases=18))
+        self.assertEqual({(r["writer"], r["map"], r["phase"]) for r in aggregate["rows"]},
+                         {(w, m, p) for w in ("1101", "1112", "1119", "1123") for m in (3, 6) for p in ("construction", "forge", "lesson")})
+        for cohort in aggregate["cohorts"]:
+            self.assertEqual(hashlib.sha256((repo / cohort["path"]).read_bytes()).hexdigest(), cohort["sha256"])
+        for version_label in ("1123", "1119", "1112", "1101"):
             repo = ROOT.parents[2]
-            proof = json.loads((ROOT / f"c157-{version}-map36-six.result.json").read_text())
+            proof = json.loads((ROOT / f"c157-{version_label}-map36-six.result.json").read_text())
             self.assertEqual(proof["status"], "complete")
             self.assertEqual(proof["counts"], dict(requested_cases=6, strict_pass=6))
             self.assertEqual({(r["map"], r["phase"]) for r in proof["rows"]},
@@ -37,7 +44,7 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
                 raw = (repo / row["input"]).read_bytes()
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), row["input_sha256"])
                 version, rules = save_rules(raw)
-                self.assertEqual(version, 38)
+                self.assertEqual(version, 37 if version_label == "1101" else 38)
                 self.assertFalse(rules["TestMode"])
                 metadata_path = Path(str(repo / row["input"]) + ".json")
                 self.assertEqual(hashlib.sha256(metadata_path.read_bytes()).hexdigest(), row["metadata_sha256"])
