@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.mono.custom_build.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ERROR: C157 driver: System.InvalidOperationException: phase forge not reached by 20000
+   at HistoricalPhaseWriter.WriteSave() in /workspace/work/c157-1123-phase-writer/HistoricalPhaseWriter.cs:line 82
+   at HistoricalPhaseWriter._Ready() in /workspace/work/c157-1123-phase-writer/HistoricalPhaseWriter.cs:line 37
+   at: void HistoricalPhaseWriter._Ready() (res://HistoricalPhaseWriter.cs:37)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void HistoricalPhaseWriter._Ready() (/workspace/work/c157-1123-phase-writer/HistoricalPhaseWriter.cs:37)
+       [2] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2660)
+       [3] bool HistoricalPhaseWriter.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/work/c157-1123-phase-writer/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/HistoricalPhaseWriter_ScriptMethods.generated.cs:68)
+       [4] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/opt/src/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)

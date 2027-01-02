@@ -1,0 +1,24 @@
+{
+  "task": "C157",
+  "status": "scenario_not_reached",
+  "scope": "Historical1123 ordinary controller did not reach an active map3 smithy upgrade in20000 native updates. No SAV for this phase and no modern compatibility loader run; prior construction PASS retained.",
+  "phase": "forge",
+  "map": 3,
+  "requested_ticks": 20000,
+  "compatibility_loader_run": false,
+  "positive_cases_added": 0,
+  "first_slice": {
+    "path": "tests/fixtures/save-compatibility/c157-1123-map36-first1.result.json",
+    "sha256": "4041f0576a8d72f13aea4a7b66058dffb29bdba2c6a302f98f0a22dc80b80900"
+  },
+  "closed_cases": 1,
+  "expected_cases": 6,
+  "producer_error": "phase forge not reached by 20000",
+  "native_log": {
+    "path": "tests/fixtures/save-compatibility/phases-map36/1123-map3-forge-not-reached.log.txt",
+    "sha256": "e21a51d2c4169d048a9e70af057b3d85c5834cc7cacf56d227c1dc3390fd5937"
+  },
+  "stopped_original_series": true,
+  "diagnostic_next": "Independent external PhaseResumeInspector resumes the existing authentic map3/tick53 SAV on unchanged historical DLL and captures bounded observations and diagnostic SAV; no raw world edits.",
+  "published_utc": "2027-01-02T08:37:39.033810+00:00"
+}
