@@ -1,0 +1,27 @@
+from pathlib import Path
+import datetime,hashlib,json,os,shutil,subprocess,sys
+repo=Path('/workspace/northwind');project=Path('/workspace/work/c160-main1166');sys.path.insert(0,str(repo/'tools'))
+from native_run import data_fingerprint
+from hostile_world_matrix import build_report
+manifest=json.loads((project/'input-provenance.json').read_text());folder=repo/'build/hostile-world'/manifest['cohort'];state=Path('/workspace/work/c160-main1166-map2-profile2-meet120-progress.json')
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def status(name,**extra):
+ record=dict(task='C160',status=name,cohort=folder.name,map=2,profile=2,meet=120,seconds=5400,expected_cases=20,expected_pairs=10,utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),**extra)
+ state.write_text(json.dumps(record,indent=2)+'\n');print(name,extra,flush=True)
+def verify():
+ assert sha(project/'.godot/mono/temp/bin/Debug/Northwind.dll')==manifest['binary_sha256'],'DLL drift'
+ assert all(sha(project/k)==v for k,v in manifest['game_source_sha256'].items()),'game source drift'
+ assert all(sha(project/k)==v for k,v in manifest['trace_sources'].items()),'diagnostic source drift'
+ assert data_fingerprint(project)==manifest['runtime_data_sha256'],'data drift'
+ assert shutil.disk_usage(repo).free>=80*1024*1024,'preserve disk headroom before next pair'
+try:
+ status('starting')
+ for seed in range(1,11):
+  verify();status('running',seed=seed)
+  code=subprocess.run([sys.executable,'tools/hostile_world.py','/tmp/godot/godot-4.7.2-mono/godot.linuxbsd.editor.x86_64.mono','--project',str(project),'--maps','2','--profiles','2','--policies','1,0','--seed',str(seed),'--count','1','--seconds','5400','--meet','120','--timeout','7200','--max-legs','2','--resume'],cwd=repo).returncode
+  verify();report=build_report(folder,maps=(2,),profiles=(2,),seed=seed,count=1,seconds=5400,meets=(120,))
+  assert code==0 and report['counts']['valid_closed']==2 and report['counts']['paired_units']==1 and not report['counts']['native_invalid'],'pair incomplete or invalid'
+  total=build_report(folder,maps=(2,),profiles=(2,),seed=1,count=10,seconds=5400,meets=(120,));status('pair_closed',seed=seed,counts=total['counts'])
+ status('complete',counts=total['counts'])
+except Exception as error:
+ status('needs_review',error=str(error));raise
