@@ -188,6 +188,34 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
                     for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
                         self.assertEqual(result[field], "", field)
 
+    def test_main1167_complete_fixed36_and_seventeen_scenario_cohorts(self):
+        repo = ROOT.parents[2]
+        fixed = json.loads((ROOT / "c157-main1167-fixed36.result.json").read_text())
+        scenarios = json.loads((ROOT / "c157-main1167-scenarios17.result.json").read_text())
+        self.assertEqual(fixed["counts"], {"cases": 36, "strict_pass": 36})
+        self.assertEqual(scenarios["counts"], {"cases": 17, "strict_pass": 17, "active_phases": 12, "one_hop": 4, "combat": 1})
+        revisions = {r["source_revision"] for r in fixed["rows"]}
+        self.assertEqual(len(revisions), 4)
+        self.assertEqual({(r["source_revision"], r["map"], r["saved_tick"]) for r in fixed["rows"]}, {(rev, m, t) for rev in revisions for m in (1, 3, 6) for t in (500, 6000, 20000)})
+        self.assertEqual(len({r["input"] for r in scenarios["rows"]}), 17)
+        phases = [r for r in scenarios["rows"] if r["phase"] in ("construction", "forge", "lesson")]
+        self.assertEqual({(r["source_revision"], r["phase"]) for r in phases}, {(rev, phase) for rev in revisions for phase in ("construction", "forge", "lesson")})
+        self.assertEqual(sum(r["map"] == 2 for r in scenarios["rows"]), 4)
+        self.assertEqual(sum(r["phase"] == "combat" for r in scenarios["rows"]), 1)
+        for proof in (fixed, scenarios):
+            self.assertTrue(proof["passed"])
+            self.assertEqual(proof["loader_game_revision"], "9575cf8191733ab8b47c6a1af3d1ba48f65c9478")
+            for row in proof["rows"]:
+                source, result = repo / row["input"], repo / row["result"]
+                for path, digest in ((source, row["input_sha256"]), (Path(str(source) + ".json"), row["metadata_sha256"]), (result, row["result_sha256"])):
+                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+                metadata, data = json.loads(Path(str(source) + ".json").read_text()), json.loads(result.read_text())
+                self.assertEqual((metadata["source_revision"], metadata["map"], metadata.get("saved_tick", metadata["state"]["tick"])), (row["source_revision"], row["map"], row["saved_tick"]))
+                self.assertTrue(data["passed"] and data["loaded_from_image"] and data["no_peeking_after_policy"] and data["roundtrip_loaded_from_image"] and data["campaign_files_equal"])
+                self.assertEqual((data["continued_updates"], data["second_policy_extra_orders"]), (6000, 0))
+                for key in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                    self.assertEqual(data[key], "")
+
     def test_real_unfinished_lab_repair_survives_full_modern6000(self):
         proof = json.loads((ROOT / "c157-real-multistep-repair.result.json").read_text())
         repo = ROOT.parents[2]
