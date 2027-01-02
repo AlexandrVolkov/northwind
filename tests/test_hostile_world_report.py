@@ -32,6 +32,26 @@ def leg(hostile, seconds=10, premature=False):
 
 
 class HostileReportTests(unittest.TestCase):
+    def test_map2_army_first_pair_is_early_outcomes_and_censors_missing_war(self):
+        repo = Path(__file__).resolve().parents[1]
+        proof = json.loads((repo / "tests/fixtures/remake-hostile-map2-profile2-firstpair.result.json").read_text())
+        self.assertEqual(proof["identity"]["cohort_id"], "03148d817afadcb091fe7639")
+        self.assertEqual(proof["counts"], dict(expected_cases=2, valid_closed=2, complete_budget=0,
+                         early_outcome=2, findings=0, paired_units=1, active=0, pending=0,
+                         native_invalid=0, failed_attempts=0))
+        self.assertEqual({(c["map"], c["profile"], c["seed"], c["meet"], c["hostile"]) for c in proof["cases"]},
+                         {(2, 2, 1, 120, hostile) for hostile in (False, True)})
+        control, hostile = sorted(proof["cases"], key=lambda c: c["hostile"])
+        for case in (control, hostile):
+            self.assertFalse(case["complete"])
+            self.assertTrue(case["outcome"])
+            self.assertLess(case["duration"], 5400)
+            self.assertEqual(case["route"], [1, 2])
+            self.assertRegex(case["raw_log_sha256"], r"^[0-9a-f]{64}$")
+        self.assertIsNone(next(c for c in control["countries"] if c["slot"] == 3)["first_war"])
+        self.assertEqual(next(c for c in hostile["countries"] if c["slot"] == 3)["first_war"], 3000.192239036599)
+        self.assertEqual((control["ticks"], hostile["ticks"]), (78845, 81661))
+
     def test_map2_natural_contact_has_ten_complete_pairs_after_final_postcheck(self):
         repo = Path(__file__).resolve().parents[1]
         proof = json.loads((repo / "tests/fixtures/remake-hostile-map2-profile1-natural-tenpairs.result.json").read_text())
