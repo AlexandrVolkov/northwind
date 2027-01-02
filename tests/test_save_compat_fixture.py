@@ -12,6 +12,51 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_map3_forge_is_funded_by_actual_trade_and_preserves_active_queue(self):
+        repo = ROOT.parents[2]
+        proof = json.loads((ROOT / "c157-1123-map36-first2.result.json").read_text())
+        self.assertEqual(proof["counts"], dict(requested_cases=6, strict_pass=2))
+        self.assertEqual(proof["status"], "partial")
+        for item in proof["sources"]:
+            self.assertEqual(hashlib.sha256((repo / item["path"]).read_bytes()).hexdigest(), item["sha256"])
+        for path in proof["diagnostics"]:
+            self.assertIn(json.loads((repo / path).read_text())["status"], ("scenario_not_reached", "diagnostic_only"))
+        diagnostic = json.loads((ROOT / "c157-1123-map3-priority-diagnostic.result.json").read_text())
+        parent = repo / diagnostic["diagnostic_save"]
+        self.assertEqual(hashlib.sha256(parent.read_bytes()).hexdigest(), diagnostic["diagnostic_save_sha256"])
+        parent_meta_path = Path(str(parent) + ".json")
+        self.assertEqual(hashlib.sha256(parent_meta_path.read_bytes()).hexdigest(), diagnostic["metadata_sha256"])
+        parent_meta = json.loads(parent_meta_path.read_text())
+        self.assertFalse(parent_meta["phase_reached"])
+        self.assertEqual((parent_meta["saved_tick"], parent_meta["state"]["resources"]), (6053, [394, 279, 91, 6]))
+        row, = [r for r in proof["rows"] if r["phase"] == "forge"]
+        self.assertEqual((row["map"], row["saved_tick"], row["writer_variant"]), (3, 6101, "trading-v4"))
+        self.assertEqual(row["parent_input_sha256"], diagnostic["diagnostic_save_sha256"])
+        for field in ("input", "result"):
+            self.assertEqual(hashlib.sha256((repo / row[field]).read_bytes()).hexdigest(), row[field + "_sha256"])
+        meta_path = Path(str(repo / row["input"]) + ".json")
+        self.assertEqual(hashlib.sha256(meta_path.read_bytes()).hexdigest(), row["metadata_sha256"])
+        metadata = json.loads(meta_path.read_text())
+        self.assertTrue(metadata["phase_reached"] and metadata["loaded_from_image"] and metadata["rules"]["Trades"])
+        self.assertFalse(metadata["rules"]["TestMode"])
+        self.assertEqual(metadata["initial_difference"], "")
+        self.assertEqual(metadata["parent_input_sha256"], diagnostic["diagnostic_save_sha256"])
+        self.assertEqual(metadata["state"]["resources"], [394 - 200 - 80, 279, 91 + 100 - 150, 6])
+        self.assertIn("TradeForForge:ore:2", metadata["orders"])
+        self.assertFalse(any(o.startswith(("Train:", "Learn:")) for o in metadata["orders"]))
+        witness = metadata["phase_evidence"]
+        self.assertTrue(witness["smithy"])
+        self.assertEqual((witness["owner"], witness["construction"]), (0, 0))
+        self.assertGreater(witness["forge_work"], 0)
+        self.assertEqual(base64.b64decode(witness["forge_queue"])[0], 1)  # FootAttack
+        actor, = [a for a in metadata["state"]["actors"] if a["id"] == witness["actor_id"]]
+        self.assertEqual((actor["forge_queue"], actor["forge_work"]), (witness["forge_queue"], witness["forge_work"]))
+        native = json.loads((repo / row["result"]).read_text())
+        self.assertTrue(all(native[k] for k in ("passed", "loaded_from_image", "no_peeking_after_policy", "roundtrip_loaded_from_image", "campaign_files_equal")))
+        self.assertEqual((native["continued_updates"], native["second_policy_extra_orders"]), (6000, 0))
+        for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+            self.assertEqual(native[field], "")
+
     def test_historical1123_map3_castle_construction_survives_current1168(self):
         repo = ROOT.parents[2]
         proof = json.loads((ROOT / "c157-1123-map36-first1.result.json").read_text())

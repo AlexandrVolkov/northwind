@@ -1,0 +1,627 @@
+{
+  "task": "C157",
+  "status": "diagnostic_only",
+  "scope": "Resume historical1123 actual map3 construction53\u21926000 (5947 updates) with original ordinary controller. No active forge phase, no modern loader run, not an additional compatibility PASS.",
+  "input": "tests/fixtures/save-compatibility/phases-map36/1123-map3-construction.sav",
+  "input_sha256": "9f3cc15fa43b646945344769fb145bc1c702f01a8f9f081491ea9b6c2edb660b",
+  "diagnostic_save": "tests/fixtures/save-compatibility/phases-map36/1123-map3-forge-diagnostic6000.sav",
+  "diagnostic_save_sha256": "30d68a786de8acc6087202d1f49c13f3327b9d09c4273b0fc89ec80bb99d6fe1",
+  "metadata_sha256": "a9f6f22152e3918ab41b387ebfb94f65f2eea5a2f63bb707d4577e9715b41d5b",
+  "game_revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+  "game_binary_sha256": "3971fd80b88ed35d16de38c7a6cfc3c6e209afcc2d45cc63944f80039025a64e",
+  "driver_binary_sha256": "cfe57689f9b4e698470a045739cdb1c7a2835baed5b519ef22740de211459b78",
+  "native_log_sha256": "23d075fea861ec488723ab9f646ff4eb551428ca43d557a830e34a0027f1f4e8",
+  "rules": {
+    "Grades": true,
+    "Smithy": true,
+    "Skills": true,
+    "TestMode": false
+  },
+  "diagnosis": {
+    "gold_at_1000": 425,
+    "gold_at_2000": 85,
+    "gold_at_6000": 101,
+    "smithy_gold_price": 200,
+    "orders": [
+      "DepartArrival:1->2",
+      "DepartArrival:2->3",
+      "FoundCastle:50:2,27:True",
+      "BuildFarm:1048580",
+      "BuildBarracks:1048648",
+      "Train:1048648:0",
+      "Learn:1048648:Shields",
+      "Move:1048681:8,28"
+    ],
+    "observations": [
+      {
+        "tick": 53,
+        "resources": [
+          1000,
+          1000,
+          1000,
+          0
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 1,
+          "ConstructionRemaining": 27.79227199077253
+        },
+        "knows_smithy": false,
+        "actors": [
+          {
+            "id": 1048576,
+            "index": 20,
+            "Worker": false,
+            "Structure": false,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 50,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 27.79227199077253,
+            "Health": 1,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True"
+        ]
+      },
+      {
+        "tick": 1000,
+        "resources": [
+          500,
+          455,
+          425,
+          1
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 127,
+          "ConstructionRemaining": 0
+        },
+        "knows_smithy": false,
+        "actors": [
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 127,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048580,
+            "index": 9,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 70,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True",
+          "BuildFarm:1048580"
+        ]
+      },
+      {
+        "tick": 2000,
+        "resources": [
+          440,
+          375,
+          85,
+          0
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 127,
+          "ConstructionRemaining": 0
+        },
+        "knows_smithy": true,
+        "actors": [
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 127,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048580,
+            "index": 9,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 70,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048648,
+            "index": 3,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 80,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 30.044214978167247
+          },
+          {
+            "id": 1048681,
+            "index": 0,
+            "Worker": false,
+            "Structure": false,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 10,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True",
+          "BuildFarm:1048580",
+          "BuildBarracks:1048648",
+          "Train:1048648:0",
+          "Learn:1048648:Shields"
+        ]
+      },
+      {
+        "tick": 3000,
+        "resources": [
+          440,
+          375,
+          85,
+          2
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 127,
+          "ConstructionRemaining": 0
+        },
+        "knows_smithy": true,
+        "actors": [
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 127,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048580,
+            "index": 9,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 70,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048648,
+            "index": 3,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 80,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 30.044214978167247
+          },
+          {
+            "id": 1048681,
+            "index": 0,
+            "Worker": false,
+            "Structure": false,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 10,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True",
+          "BuildFarm:1048580",
+          "BuildBarracks:1048648",
+          "Train:1048648:0",
+          "Learn:1048648:Shields",
+          "Move:1048681:8,28"
+        ]
+      },
+      {
+        "tick": 4000,
+        "resources": [
+          440,
+          375,
+          85,
+          4
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 127,
+          "ConstructionRemaining": 0
+        },
+        "knows_smithy": true,
+        "actors": [
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 127,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048580,
+            "index": 9,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 70,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048648,
+            "index": 3,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 80,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 30.044214978167247
+          },
+          {
+            "id": 1048681,
+            "index": 0,
+            "Worker": false,
+            "Structure": false,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 10,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True",
+          "BuildFarm:1048580",
+          "BuildBarracks:1048648",
+          "Train:1048648:0",
+          "Learn:1048648:Shields",
+          "Move:1048681:8,28"
+        ]
+      },
+      {
+        "tick": 5000,
+        "resources": [
+          448,
+          383,
+          101,
+          6
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 127,
+          "ConstructionRemaining": 0
+        },
+        "knows_smithy": true,
+        "actors": [
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 127,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048580,
+            "index": 9,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 70,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048648,
+            "index": 3,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 80,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 30.044214978167247
+          },
+          {
+            "id": 1048681,
+            "index": 0,
+            "Worker": false,
+            "Structure": false,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 2,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True",
+          "BuildFarm:1048580",
+          "BuildBarracks:1048648",
+          "Train:1048648:0",
+          "Learn:1048648:Shields",
+          "Move:1048681:8,28"
+        ]
+      },
+      {
+        "tick": 6000,
+        "resources": [
+          448,
+          383,
+          101,
+          8
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 127,
+          "ConstructionRemaining": 0
+        },
+        "knows_smithy": true,
+        "actors": [
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 127,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048580,
+            "index": 9,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 70,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048648,
+            "index": 3,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 80,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 30.044214978167247
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True",
+          "BuildFarm:1048580",
+          "BuildBarracks:1048648",
+          "Train:1048648:0",
+          "Learn:1048648:Shields",
+          "Move:1048681:8,28"
+        ]
+      },
+      {
+        "tick": 6000,
+        "resources": [
+          448,
+          383,
+          101,
+          8
+        ],
+        "outcome": "",
+        "castle": {
+          "Alive": true,
+          "Standing": true,
+          "Health": 127,
+          "ConstructionRemaining": 0
+        },
+        "knows_smithy": true,
+        "actors": [
+          {
+            "id": 1048578,
+            "index": 2,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 127,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048580,
+            "index": 9,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 70,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 0
+          },
+          {
+            "id": 1048648,
+            "index": 3,
+            "Worker": false,
+            "Structure": true,
+            "Standing": true,
+            "ConstructionRemaining": 0,
+            "Health": 80,
+            "forge": null,
+            "forge_work": 0,
+            "lesson": 0,
+            "lesson_work": 30.044214978167247
+          }
+        ],
+        "orders": [
+          "DepartArrival:1->2",
+          "DepartArrival:2->3",
+          "FoundCastle:50:2,27:True",
+          "BuildFarm:1048580",
+          "BuildBarracks:1048648",
+          "Train:1048648:0",
+          "Learn:1048648:Shields",
+          "Move:1048681:8,28"
+        ]
+      }
+    ],
+    "source_price": {
+      "git_path": "scripts/SkirmishSmithy.cs",
+      "git_blob": "2ff37a7fc7894ddf36d51d1500a5130da7276272",
+      "sha256": "00ae222806d866d5384588f19ca647c10899b84bf73166d518a195c2675d2d26"
+    }
+  },
+  "sources": [
+    {
+      "path": "tests/fixtures/save-compatibility/phases-map36/resume-inspector.cs.txt",
+      "sha256": "124e0f0a36687cdc2d68cc56600730f71503ea6ec016052666e74050c6b16f84"
+    },
+    {
+      "path": "tests/fixtures/save-compatibility/phases-map36/resume-inspector.csproj.txt",
+      "sha256": "be680dd70ef887b7c030031e07d30fc01b43ca5290cf08c25764706cdad53d87"
+    },
+    {
+      "path": "tests/fixtures/save-compatibility/phases-map36/priority-writer.cs.txt",
+      "sha256": "b0229f5bc8638d0db020b905be57a841a115a04b7ff1ffaa57307c5ecf8b6089"
+    },
+    {
+      "path": "tests/fixtures/save-compatibility/phases-map36/priority-writer.csproj.txt",
+      "sha256": "ff84c3b46dfc680f7d1e30cba886af49556c4090927dde4327aadf8c0c4b2e12"
+    },
+    {
+      "path": "tests/fixtures/save-compatibility/phases-map36/priority-phases-series.py.txt",
+      "sha256": "8d8f8c4a71340ec19f67cd74a9c4b73be30a239c8851e6cd4f93e0641fb1076b"
+    }
+  ],
+  "next_attempt": "Separate priority writer defers ordinary Train and Learn only when requested phase is forge; resumes same original tick53 input. No resources/HP/records changed by the controller.",
+  "published_utc": "2027-01-02T08:41:22.356397+00:00"
+}
