@@ -25,7 +25,11 @@ public sealed partial class Skirmish
     private const byte StrongKey = 0x71;
     /// <summary>Towers with a machine or a scout, also where the scenario has given enough plain ones.</summary>
     public int CrownsWanted => Level < 3 || !Rules.TowerKinds ? 0 : Level / 2;
-    public int TowersWanted => Level == 0 ? 0 : 2 + Level;
+    public int TowersWanted => Level == 0 ? 0 : TowerRings ? Math.Max(RingTowers, 2 + Level) : 2 + Level;
+    /// <summary>02.01.2027 (Alexandr: «противники активнее создавали круговую оборону из башен, огороженных забором, суммарно должно быть около 40шт как минимум»): the towers of the ring of every strong neighbour.</summary>
+    public const int RingTowers = 40;
+    [field: ImageDefault] public bool TowerRings { get; private set; }
+    public void TakeTowerRings() { if (TowerRings) return; LogOrder("TowerRings", null); TowerRings = true; }
     public int SoldiersWanted => Level == 0 ? 0 : 20 + 9 * Level;
     public int FencesWanted => Level < 2 ? 0 : Math.Min(6, Level);   // lines, not segments
     private const int FenceLength = 6;
@@ -37,7 +41,7 @@ public sealed partial class Skirmish
         if (Level == 0 || slot == Rules.PlayerSlot || _participants[slot][0] != 2 || _aiBlocks[slot] is not { } ai) return;
         if (Rules.TowerKinds && Level >= 3) foreach (var t in Actors) if (t.Index02 == TowerIndex && t.Record[3] == slot && t is { Alive: true, TowerThought: false, ConstructionRemaining: > 0 }) CrownTower(t, slot);
         TidyOrders(ai, slot);   // after every turn: an order of the planner is carried out in the turn that makes it, and the barracks takes the money in the next update
-        if (((_globalTick + slot * 16) & 127) != 0) return;
+        if (((_globalTick + slot * 16) & 127) != 0) { if (TowerRings && ((_globalTick + slot * 16) & 31) == 0) Defend(slot, ai); return; }   // the ring is looked after four times as often
         FreeDoors(slot);
         // What the planner wants (the bytes of the character): people fed by farms, sawmills by the load, other buildings, mines of gold and metal.
         W32(ai, 0x4e, (uint)Math.Min(200, 90 + 12 * Level)); ai[0x1b] = (byte)(4 + Level / 3); ai[0x20] = (byte)(3 + Level / 3);
@@ -48,9 +52,15 @@ public sealed partial class Skirmish
         int barracks = own.Count(a => a.Index02 == 3);
         if (barracks > 0 && !own.Any(a => a.Index02 == 15) && KnowsBuilding(15, slot)) OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 5, StrongKey + 3, 0xc4, 0, 0, 0, 0, 15 | 2u << 8);
         if (barracks > 0 && barracks < 1 + Level / 3 && stores.Fourth >= 25 && stores is { First: > 400, Second: > 600, Third: > 1200 }) OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 5, StrongKey + 2, 0x70, 0, 0, 0, 0, 3 | 2u << 8);
+        Defend(slot, ai);
+    }
+    /// <summary>One order of the defence: a side of fence round a finished tower, else a new tower.</summary>
+    private void Defend(int slot, byte[] ai)
+    {
         for (int k = 0; k < 20; k++) if (ai[OriginalAiMilitary.Orders + k * 0x15] != 0xff && ai[OriginalAiMilitary.Orders + k * 0x15 + 1] == StrongKey) return;   // one of ours is still waiting
-        // The defence comes after the first farms and never takes the last of the stores.
-        if (own.Count(a => a.Index02 == 9) < 4 || !own.Any(a => a.Index02 == 4) || stores.Second < 450 || stores.Third < (ai[0x1a02] > 0 ? 500 : 1800)) return;
+        var own = Actors.Where(a => a.Alive && a.Structure && a.Record[3] == slot).ToList(); if (!own.Any(a => a.Index02 == 2)) return; var stores = AiResources(slot);
+        // The defence comes after the first farms and never takes the last of the stores; the ring (02.01.2027) wants less gold put by.
+        if (own.Count(a => a.Index02 == 9) < 4 || !own.Any(a => a.Index02 == 4) || stores.Second < 450 || stores.Third < (ai[0x1a02] > 0 || TowerRings ? 500 : 1800)) return;
         var towers = own.Where(a => a.Index02 == TowerIndex).ToList();
         if (FencesWanted > 0 && RingSide(slot, towers) is { } line)   // 01.01.2027: every tower standing is closed in by a fence on all four sides
             OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 3, StrongKey, 0xc4, (byte)line.From.X, (byte)line.From.Y, (byte)line.To.X, (byte)line.To.Y, FenceTemplate | 2u << 8);
@@ -100,16 +110,20 @@ public sealed partial class Skirmish
         float edge = houses.Max(a => a.Position.DistanceTo(home)) / 32; var walker = Actors.FirstOrDefault(a => a.Alive && !a.Structure && a.Record[3] == slot);
         float Angle(Vector2 at) => (at - home).Angle();
         static float Apart(float a, float b) { float d = Math.Abs(Mathf.Wrap(a - b, -Mathf.Pi, Mathf.Pi)); return d; }
-        for (int k = 0; k < 48; k++)
-            for (float reach = edge + 3; reach <= edge + 5; reach += 1)
+        // 02.01.2027 (TowerRings): forty towers do not fit in one circle three to five cells out, so the ring grows outwards, the inner circles first, a cell of way between two fences.
+        // A far mine makes the farthest house a poor measure of the edge there: the ring looks from the middle distance of the houses outwards, and then also between them.
+        float middle = TowerRings ? houses.Select(a => a.Position.DistanceTo(home) / 32).OrderBy(d => d).ElementAt(houses.Count / 2) : edge;
+        int angles = TowerRings ? 96 : 48, apart = TowerRings ? 5 : 6; float nearest = TowerRings ? 4 : edge + 3, farthest = TowerRings ? edge + 12 : edge + 5, inward = TowerRings ? 0.4f : 0.05f;
+        for (int k = 0; k < angles; k++)
+            for (float reach = nearest; reach <= farthest; reach += 1)
             {
-                float angle = k * Mathf.Tau / 48; var cell = (Vector2I)(home / 32 + Vector2.FromAngle(angle) * reach).Round(); var at = (Vector2)cell * 32;
-                float gap = towers.Count == 0 ? Mathf.Pi : towers.Min(t => Apart(Angle(t.Position), angle)), score = 4 * gap + 0.6f * Vector2.FromAngle(angle).Dot(way) - 0.05f * (reach - edge);
-                if (towers.Any(t => t.Cell.DistanceTo(cell) < 6) || score <= worth || !Free(TowerIndex, slot, cell)) continue;
+                float angle = k * Mathf.Tau / angles; var cell = (Vector2I)(home / 32 + Vector2.FromAngle(angle) * reach).Round(); var at = (Vector2)cell * 32;
+                float gap = towers.Count == 0 ? Mathf.Pi : towers.Min(t => Apart(Angle(t.Position), angle)), score = 4 * gap + 0.6f * Vector2.FromAngle(angle).Dot(way) - inward * Math.Abs(reach - (TowerRings ? middle + 4 : edge));
+                if (towers.Any(t => t.Cell.DistanceTo(cell) < apart) || score <= worth || !Free(TowerIndex, slot, cell)) continue;
                 if (walker != null && !RingFits(slot, walker, cell)) continue;
                 worth = score; best = cell;
             }
-        return best ?? NearTowerPlace(slot, own, towers);
+        return best ?? (TowerRings ? null : NearTowerPlace(slot, own, towers));   // the ring takes no tower it cannot close in
     }
     /// <summary>The twelve cells round a tower of 2 × 2 whose point is the cell (the footprint is cell − 1 .. cell), as four straight sides: top, bottom, left, right.</summary>
     private static (Vector2I From, Vector2I To)[] Ring(Vector2I cell) =>
@@ -137,11 +151,36 @@ public sealed partial class Skirmish
             foreach (var side in Ring(tower.Cell))
             {
                 var open = Cells(side).Where(c => !fences.Contains(c)).ToList(); if (open.Count == 0) continue;
+                if (TowerRings) ClearRingCells(slot, tower.Cell, open);   // 02.01.2027: his own men standing on the line of the fence step out of the ring
                 if (open.All(c => Free(FenceTemplate, slot, c))) return (open[0], open[^1]) is var (a, b) && (a.X == b.X || a.Y == b.Y) && open.Count == Math.Max(Math.Abs(b.X - a.X), Math.Abs(b.Y - a.Y)) + 1 ? (a, b) : (open[0], open[0]);
             }
         return null;
     }
 
+    internal string TowerPlaceStatsForTest(int slot)
+    {
+        var own = Actors.Where(a => a.Alive && a.Structure && a.Record[3] == slot).ToList(); var towers = own.Where(a => a.Index02 == TowerIndex).ToList(); var home = own.First(a => a.Index02 == 2).Position;
+        var houses = own.Where(a => a.Index02 is not (TowerIndex or FenceTemplate or 7 or 14 or 25)).ToList(); float edge = houses.Max(a => a.Position.DistanceTo(home)) / 32; var walker = Actors.FirstOrDefault(a => a.Alive && !a.Structure && a.Record[3] == slot);
+        int near = 0, notFree = 0, ring = 0, ok = 0, outside = 0;
+        for (int k = 0; k < 96; k++) for (float reach = 4; reach <= edge + 12; reach += 1)
+        {
+            var cell = (Vector2I)(home / 32 + Vector2.FromAngle(k * Mathf.Tau / 96) * reach).Round();
+            if (!Inside(cell)) { outside++; continue; } if (towers.Any(t => t.Cell.DistanceTo(cell) < 5)) { near++; continue; } if (!Free(TowerIndex, slot, cell)) { notFree++; continue; } if (walker != null && !RingFits(slot, walker, cell)) { ring++; continue; } ok++;
+        }
+        return $"edge {edge:0}, outside {outside}, near {near}, notFree {notFree}, ring {ring}, ok {ok}";
+    }
+    /// <summary>The own men that stand on the cells of a side of the fence are sent three cells further out, away from the tower; the fence goes up when they have gone.</summary>
+    private void ClearRingCells(int slot, Vector2I tower, List<Vector2I> cells)
+    {
+        int area = Map.Width * Map.Height;
+        foreach (var c in cells)
+            for (int plane = 1; plane <= 2; plane++)
+                if (Inside(c) && ActorOf(Occupancy.Cells[(plane - 1) * area + c.Y * Map.Width + c.X]) is { Alive: true, Structure: false } man && man.Record[3] == slot && !man.Stepping && man.Target == 0)
+                {
+                    var away = c - tower; var step = new Vector2I(Math.Sign(away.X), Math.Sign(away.Y)); if (step == Vector2I.Zero) step = Vector2I.Down;
+                    OrderMove(man, c + step * 3, 3);
+                }
+    }
     /// <summary>The place of before: 3..6 cells from one of the buildings, far from the other towers and rather on the side of the enemy (when the edge has none).</summary>
     private Vector2I? NearTowerPlace(int slot, List<SkirmishActor> own, List<SkirmishActor> towers)
     {

@@ -154,6 +154,8 @@ public sealed partial class Skirmish
                     case "WorkerCrafts": TakeWorkerCrafts(); break;   // 01.01.2027
                     case "CalmGrades": TakeCalmGrades(); break;   // 01.01.2027
                     case "SteadyMarch": TakeSteadyMarch(); break;   // 01.01.2027
+                    case "SolidFences": TakeSolidFences(); break;   // 02.01.2027
+                    case "TowerRings": TakeTowerRings(); break;   // 02.01.2027
                     case "OpenDoors": TakeOpenDoors(); break;
                     case "WarySites": TakeWarySites(); break;
                     case "LabScreen": For(b => TakeLabScreen(b, (byte)e.Ints[0], (byte)e.Ints[1])); break;

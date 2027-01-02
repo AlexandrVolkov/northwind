@@ -190,6 +190,7 @@ public sealed partial class Skirmish
     {
         LogOrder("Repair", [building.Id], byAi ? 1 : 0);
         if (Paused || Outcome != "" || (building.Team != 0 && !byAi) || !building.Structure || !building.Alive || building.Ruined || building.ConstructionRemaining > 0 || building.Repairing) return false;
+        if (Unmendable(building)) { if (!byAi) Log($"{building.Source.TemplateName}: не чинится. Постройте через завод новый поверх повреждённого."); return false; }   // 02.01.2027
         if ((sbyte)building.Record[0x19] >= building.Template.InitialCondition) { if (!byAi) Log($"{building.Source.TemplateName}: ремонт не нужен."); return false; }
         if (ScriptOrders(building) && !byAi)
         {
@@ -211,7 +212,7 @@ public sealed partial class Skirmish
         StartAutoRepairs();
         foreach (var b in Actors.Where(a => a.Repairing).ToArray())
         {
-            if (!b.Alive || b.Ruined || b.ConstructionRemaining > 0) { b.Repairing = false; b.Record[0x0f] = b.RepairFlags; continue; }
+            if (!b.Alive || b.Ruined || b.ConstructionRemaining > 0 || Unmendable(b)) { b.Repairing = false; b.Record[0x0f] = b.RepairFlags; continue; }
             var wallet = Wallet(b.Team);
             var m = OriginalBuildingRules.StepMaintenance(new(b.Record[0x19], b.Record[0x16], 1, BinaryPrimitives.ReadUInt16LittleEndian(b.Record.AsSpan(0x17))),
                 new(b.Template.InitialCondition, b.Parameters[0x57], new(BinaryPrimitives.ReadUInt32LittleEndian(b.Parameters.AsSpan(0x8c)),
