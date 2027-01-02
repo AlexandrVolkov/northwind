@@ -13,9 +13,9 @@ public sealed partial class Skirmish
     private const int LineBytes = 0x29, MillIndex = 23, ChurchIndex = 24, FarmIndex = 9, SawmillIndex = 4, MineIndex = 6, CastleIndex = 2, LabIndex = 12;
 
     /// <summary>Per cent over a building without a level: the farms, the mines, the mills, the church and the toughness of all.</summary>
-    public static int GradeShare(int grade) => grade switch { <= 0 => 0, 1 => 50, 2 => 100, _ => 200 };
+    public static int GradeShare(int grade) => grade switch { <= 0 => 0, 1 => 50, 2 => 100, 3 => 200, 4 => 300, _ => 400 };   // 4 and 5: the calm of a building of the last level (01.01.2027)
     /// <summary>Per cent for the towers (damage, speed, reach, sight) and for the castle (the border, the speed of building).</summary>
-    public static int TowerShare(int grade) => grade switch { <= 0 => 0, 1 => 25, 2 => 50, _ => 100 };
+    public static int TowerShare(int grade) => grade switch { <= 0 => 0, 1 => 25, 2 => 50, 3 => 100, 4 => 150, _ => 200 };
     /// <summary>The castle: per cent of every blow that its walls take away.</summary>
     public const int CastleArmour = 10;
 
@@ -32,7 +32,7 @@ public sealed partial class Skirmish
     /// <summary>The best level of the finished buildings of this kind the owner has.</summary>
     private int BestGrade(int owner, int index)
     {
-        int best = 0; if (Rules.Grades) foreach (var a in Actors) if (a.Grade > best && GradeIndex(a) == index && a.Record[3] == owner && a is { Standing: true, ConstructionRemaining: <= 0 }) best = a.Grade; // C166
+        int best = 0; if (Rules.Grades) foreach (var a in Actors) if (a.Power > best && GradeIndex(a) == index && a.Record[3] == owner && a is { Standing: true, ConstructionRemaining: <= 0 }) best = a.Power; // C166
         return best;
     }
 
@@ -63,10 +63,16 @@ public sealed partial class Skirmish
     public (double Left, double Share) GradeWork(SkirmishActor a) => a.GradeLeft <= 0 ? default : (a.GradeLeft / MillSpeed(a.Record[3]), 1 - a.GradeLeft / GradeSeconds(a.Grade + 1));
     private void SetGrade(SkirmishActor a, int grade)
     {
-        a.Grade = (byte)grade; a.GradeLeft = 0; var made = Convert.FromHexString(a.Template.RawRecordHex);
+        a.Grade = (byte)grade; a.GradeLeft = 0; if (grade < MaxGrade) a.CalmBonus = 0; ApplyGrade(a); if (grade > 0) Reveal(a);
+    }
+    /// <summary>The template of the building with the level that works (<see cref="SkirmishActor.Power"/>).</summary>
+    private void ApplyGrade(SkirmishActor a)
+    {
+        int grade = a.Power; var made = Convert.FromHexString(a.Template.RawRecordHex);
         if (GradeIndex(a) == FarmIndex) BinaryPrimitives.WriteUInt32LittleEndian(made.AsSpan(0x78), BinaryPrimitives.ReadUInt32LittleEndian(made.AsSpan(0x78)) * (uint)(100 + GradeShare(grade)) / 100); // C166
         if (GradeIndex(a) == TowerIndex) { made[0x72] += (byte)grade; made[0x47] += (byte)grade; made[0x75] = (byte)TowerLoading(TowerKind.Plain, grade); }
-        a.Parameters = made; if (grade > 0) Reveal(a); if (GradeIndex(a) == FarmIndex && a.Team == 0) RecountPopulation(); // C166: include a captured horde farm.
+        a.Parameters = made;
+        if (GradeIndex(a) == FarmIndex && a.Team == 0) RecountPopulation(); // C166: include a captured horde farm.
     }
     internal void SetGradeForTest(SkirmishActor a, int grade) => SetGrade(a, grade);
 
@@ -84,6 +90,7 @@ public sealed partial class Skirmish
                 if (a.GradeLeft <= 0) { SetGrade(a, a.Grade + 1); if (a.Team == 0) Log($"{a.Title}: уровень {a.Grade}."); }
             }
             if (a.Waiting != null || a.Lines != null || SideLinesOf(a) > 0) StepLines(a);
+            if (CalmGrades) Calm(a, dt);   // 01.01.2027
         }
         if ((_globalTick & 31) == 7) AutoGrade();
     }
@@ -97,14 +104,14 @@ public sealed partial class Skirmish
     /// <summary>A tower with a level looks also in the update in which it is loaded, else the step of eight updates would eat the difference.</summary>
     private static void LookWhenLoaded(SkirmishActor tower, byte loading) { if (tower.Grade > 0 && tower.Record[0x24] + 1 == loading) tower.Record[0x23] |= 7; }
     /// <summary>The cells a scout tower sees.</summary>
-    public static int ScoutSight(SkirmishActor tower) => ScoutRadius * (100 + TowerShare(tower.Grade)) / 100;
+    public static int ScoutSight(SkirmishActor tower) => ScoutRadius * (100 + TowerShare(tower.Power)) / 100;
     /// <summary>Over a longer way 9A1B scatters more: the crew of a level aims better.</summary>
     private static byte[] SteadyTower(SkirmishActor tower, byte[] shooter, byte accuracy)
     {
-        if (tower.Grade == 0) return shooter; var steady = shooter.ToArray(); steady[0x16] = (byte)Math.Max((int)steady[0x16], Math.Min(steady[0x16] + 0x18 * tower.Grade, (15 - accuracy) * 16 + 15)); return steady;
+        if (tower.Grade == 0) return shooter; var steady = shooter.ToArray(); steady[0x16] = (byte)Math.Max((int)steady[0x16], Math.Min(steady[0x16] + 0x18 * tower.Power, (15 - accuracy) * 16 + 15)); return steady;
     }
     /// <summary>A shot of a tower with a level is a byte longer than the records of the original and carries the level.</summary>
-    private static byte[] ShotRecord(SkirmishActor tower) { var shot = new byte[tower.Grade > 0 ? 0x23 : 0x22]; if (tower.Grade > 0) shot[0x22] = tower.Grade; return shot; }
+    private static byte[] ShotRecord(SkirmishActor tower) { var shot = new byte[tower.Grade > 0 ? 0x23 : 0x22]; if (tower.Grade > 0) shot[0x22] = (byte)tower.Power; return shot; }
     /// <summary>The level of the tower whose shot lands now.</summary>
     [ImageSkip] private int _shotGrade;
 
@@ -153,7 +160,7 @@ public sealed partial class Skirmish
     /// <summary>The steps of the training that the mill adds to the one of this update.</summary>
     private int MillSteps(int owner) => BestGrade(owner, MillIndex) switch { 0 => 0, 1 => _globalTick & 1, 2 => 1, _ => 2 };
     /// <summary>How many times faster this laboratory or smithy works: the mill and its own level, added together.</summary>
-    public double WorkSpeed(SkirmishActor house) => MillSpeed(house.Record[3]) + (GradeIndex(house) == LabIndex ? TowerShare(house.Grade) / 100.0 : 0); // C166
+    public double WorkSpeed(SkirmishActor house) => MillSpeed(house.Record[3]) + (GradeIndex(house) == LabIndex ? TowerShare(house.Power) / 100.0 : 0); // C166
     /// <summary>The counter for the laboratory CCCB, which takes its coins when it is zero, once in 256 updates: with a speed of s it is zero s times in 256 updates, evenly.</summary>
     private byte ResearchTick(SkirmishActor lab)
     {
@@ -165,13 +172,13 @@ public sealed partial class Skirmish
     /// <summary>The sawmill has cut a load: the boards over the ten of the original go to the owner's record.</summary>
     private uint MoreWood(SkirmishActor sawmill, uint wood)
     {
-        uint more = Rules.Grades ? wood * (uint)GradeShare(sawmill.Grade) / 100 : 0; if (more == 0 || sawmill.Record[3] >= _participants.Length) return 0;
+        uint more = Rules.Grades ? wood * (uint)GradeShare(sawmill.Power) / 100 : 0; if (more == 0 || sawmill.Record[3] >= _participants.Length) return 0;
         var p = _participants[sawmill.Record[3]]; BinaryPrimitives.WriteUInt32LittleEndian(p.AsSpan(0x1c), BinaryPrimitives.ReadUInt32LittleEndian(p.AsSpan(0x1c)) + more); return more;
     }
 
     // ---- the castle ----
     /// <summary>How far from this building the player may build.</summary>
-    public float ReachOf(SkirmishActor a) => (float)Rules.Economy.BuildRadius * (Rules.Grades && GradeIndex(a) == CastleIndex ? 1 + TowerShare(a.Grade) / 100f : 1); // C166
+    public float ReachOf(SkirmishActor a) => (float)Rules.Economy.BuildRadius * (Rules.Grades && GradeIndex(a) == CastleIndex ? 1 + TowerShare(a.Power) / 100f : 1); // C166
     public double BuildSpeed(int owner) => 1 + TowerShare(BestGrade(owner, CastleIndex)) / 100.0;
     /* a building is visited every 16 updates */ private bool BuildsFaster(int owner) => BestGrade(owner, CastleIndex) switch { 0 => false, 1 => (_globalTick >> 4 & 3) == 0, 2 => (_globalTick >> 4 & 1) == 0, _ => true };
     /// <summary>The steps a fire on a building burns before the people of an improved castle beat it down by a size (36 in a second).</summary>
@@ -185,7 +192,7 @@ public sealed partial class Skirmish
 
     // ---- the toughness ----
     /// <summary>What the building bears in per cent of one without a level: the health with its level, the castle also by its armour. The health itself is a signed byte of the original's record, so the blows are made smaller instead.</summary>
-    public int Toughness(SkirmishActor a) => !Rules.Grades || a.Grade == 0 || !a.Structure ? 100 : 100 + GradeShare(a.Grade);
+    public int Toughness(SkirmishActor a) => !Rules.Grades || a.Grade == 0 || !a.Structure ? 100 : 100 + GradeShare(a.Power);
     private int Chance(int below) => _terrainCatalog.NextRandomByte() * below >> 8;
     /// <summary>After a blow on somebody who had the health <paramref name="before"/>: the shot of a tower with a level takes more, a building with a level loses less. The parts of a point are chances.</summary>
     private void GradedBlow(SkirmishActor? victim, int before)
@@ -194,7 +201,7 @@ public sealed partial class Skirmish
         if (_shotGrade > 0) lost += (lost * TowerShare(_shotGrade) + Chance(100)) / 100;
         if (victim.Structure && victim.Grade > 0)
         {
-            int part = lost * 100; if (GradeIndex(victim) == CastleIndex) part = part * (100 - CastleArmour * victim.Grade) / 100; // C166
+            int part = lost * 100; if (GradeIndex(victim) == CastleIndex) part = part * (100 - CastleArmour * victim.Power) / 100; // C166
             int whole = Toughness(victim); lost = (part + Chance(whole)) / whole;
         }
         victim.Health = before - lost;

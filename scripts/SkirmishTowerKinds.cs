@@ -58,7 +58,7 @@ public sealed partial class Skirmish
     {
         var machine = Convert.FromHexString(TemplateOf(TowerTop(tower.TowerKind)).RawRecordHex); var made = tower.Parameters.ToArray();
         foreach (int at in new[] { 0x70, 0x71, 0x74, 0x75 }) made[at] = machine[at];
-        if (tower.Grade > 0) made[0x75] = (byte)TowerLoading(tower.TowerKind, tower.Grade);
+        if (tower.Grade > 0) made[0x75] = (byte)TowerLoading(tower.TowerKind, tower.Power);
         return made;
     }
     /// <summary>The stone or the bolt from the top of a tower: the effect of the original with a steadier aim.</summary>

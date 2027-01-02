@@ -23,9 +23,10 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || !MoveFits(house, cell)) return null;
         var price = MovePrice(house); if (!CanAfford(price)) { Log(MissingResources(price)); return null; }
         var have = Resources; var left = new ResourceQuad(have.First - price.First, have.Second - price.Second, have.Third - price.Third, have.Fourth); Book(LedgerKind.Build, house.Record[3], have, left); SetResources(left);
-        Occupancy.ClearReference(house.Id);
+        Occupancy.ClearReference(house.Id); var was = house.Position;
         BinaryPrimitives.WriteUInt32LittleEndian(house.Record.AsSpan(4), OriginalWorkerDelivery.BuildingAnchor((byte)cell.X, house.Parameters[3])); BinaryPrimitives.WriteUInt32LittleEndian(house.Record.AsSpan(8), OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, house.Parameters[4]));
         Occupancy.WriteFootprint(house.Parameters[3], house.Parameters[4], house.Record[0x0d], (uint)house.Position.X, (uint)house.Position.Y, house.Id);
+        Fx.MoveMarks(EffectParent(house), (int)(house.Position.X - was.X), (int)(house.Position.Y - was.Y));   // 01.01.2027: its flag goes with it
         if (IsMine(house))
         {   // the ore is that of the new place, as for a new mine
             var ore = OriginalMineRules.Initialize(Map.Cells, Map.Width, Map.Height, (uint)house.Position.X, (uint)house.Position.Y);

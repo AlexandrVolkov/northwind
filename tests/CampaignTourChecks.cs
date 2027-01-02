@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -164,7 +165,9 @@ public partial class TestRunner
                 .Where(w => episode.MapAt(w.To.X, w.To.Y) is var m && m != 0 && m != from && m != 10).Select(w => (w.Direction, w.To, Edge: reach.Where(c => OriginalCampaignExit.Direction(c.X, c.Y, battle.Map.Width, battle.Map.Height) == w.Direction).OrderBy(c => c.DistanceSquaredTo(battle.Hero.Cell)).ToArray())).ToArray();
             if (talk) GD.Print($"TOUR {who} map {from}: the leader at {battle.Hero.Cell}, reach {reach.Count} cells, edges {string.Join(" ", ways.Select(w => $"{w.Direction}:{w.Edge.Length}"))}");
             bool again = Visits % 3 == 2; var way = ways.OrderBy(w => w.Edge.Length == 0).ThenBy(w => _seen.GetValueOrDefault(w.To) * (again ? -1 : 1)).ThenBy(_ => _random.Next()).First();
-            var edge = way.Edge;
+            // The traps of the original lie before some edges (map 1: (126, 39), (126, 43); map 2: (1, 36), (2, 40)): the leader is not sent onto them, nor the troop.
+            var traps = battle.Pits.Select(r => new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) >> 5))).ToList();
+            var edge = way.Edge.Where(c => traps.TrueForAll(t => Math.Max(Math.Abs(t.X - c.X), Math.Abs(t.Y - c.Y)) > 2)).ToArray(); if (edge.Length == 0) edge = way.Edge;
             var men = Men.OrderBy(a => a.Cell.DistanceSquaredTo(battle.Hero.Cell)).Take(12).ToArray();
             for (int attempt = 0; attempt < 3 && Battle == battle && edge.Length > 0; attempt++)
             {
