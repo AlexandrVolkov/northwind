@@ -11,7 +11,66 @@ import unittest
 ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
+def save_rules(raw):
+    payload = zlib.decompress(raw, -15)
+    at, length = 4, 0
+    for shift in range(0, 35, 7):
+        byte = payload[at]
+        at += 1
+        length |= (byte & 127) << shift
+        if byte < 128:
+            return struct.unpack_from("<i", payload)[0], json.loads(payload[at:at + length])
+    raise ValueError("Invalid BinaryWriter string length")
+
+
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_historical1123_complete_map36_six_active_phases(self):
+        repo = ROOT.parents[2]
+        proof = json.loads((ROOT / "c157-1123-map36-six.result.json").read_text())
+        self.assertEqual(proof["status"], "complete")
+        self.assertEqual(proof["counts"], dict(requested_cases=6, strict_pass=6))
+        self.assertEqual({(r["map"], r["phase"]) for r in proof["rows"]},
+                         {(m, p) for m in (3, 6) for p in ("construction", "forge", "lesson")})
+        self.assertEqual(len(proof["rows"]), 6)
+        for row in proof["rows"]:
+            raw = (repo / row["input"]).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), row["input_sha256"])
+            version, rules = save_rules(raw)
+            self.assertEqual(version, 38)
+            self.assertFalse(rules["TestMode"])
+            metadata_path = Path(str(repo / row["input"]) + ".json")
+            self.assertEqual(hashlib.sha256(metadata_path.read_bytes()).hexdigest(), row["metadata_sha256"])
+            metadata = json.loads(metadata_path.read_text())
+            self.assertEqual(metadata["route"], [1, 2, 3] if row["map"] == 3 else [1, 2, 3, 6])
+            self.assertEqual(metadata["phase"], row["phase"])
+            witness = metadata["phase_evidence"]
+            self.assertEqual(witness["owner"], 0)
+            actor, = [a for a in metadata["state"]["actors"] if a["id"] == witness["actor_id"]]
+            if row["phase"] == "construction":
+                self.assertGreater(witness["construction"], 0)
+                self.assertLess(witness["construction"], witness["construction_before"])
+                self.assertEqual(actor["construction"], witness["construction"])
+            else:
+                self.assertTrue(metadata["phase_reached"] and metadata["loaded_from_image"])
+                self.assertEqual(metadata["initial_difference"], "")
+                self.assertEqual(hashlib.sha256((repo / row["parent_input"]).read_bytes()).hexdigest(), row["parent_input_sha256"])
+                if row["phase"] == "forge":
+                    self.assertTrue(witness["smithy"])
+                    self.assertEqual(base64.b64decode(witness["forge_queue"])[0], 1)
+                    self.assertGreater(witness["forge_work"], 0)
+                    self.assertEqual(actor["forge_work"], witness["forge_work"])
+                else:
+                    self.assertGreater(witness["lesson"], 0)
+                    self.assertGreater(witness["lesson_work"], 0)
+                    self.assertEqual((actor["lesson"], actor["lesson_work"]), (witness["lesson"], witness["lesson_work"]))
+            path = repo / row["result"]
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), row["result_sha256"])
+            native = json.loads(path.read_text())
+            self.assertTrue(all(native[k] for k in ("passed", "loaded_from_image", "no_peeking_after_policy", "roundtrip_loaded_from_image", "campaign_files_equal")))
+            self.assertEqual((native["continued_updates"], native["second_policy_extra_orders"]), (6000, 0))
+            for field in ("initial_difference", "second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                self.assertEqual(native[field], "")
+
     def test_map3_forge_is_funded_by_actual_trade_and_preserves_active_queue(self):
         repo = ROOT.parents[2]
         proof = json.loads((ROOT / "c157-1123-map36-first2.result.json").read_text())
@@ -101,17 +160,9 @@ class HistoricalSaveFixtureTests(unittest.TestCase):
             raw = (repo / row["input"]).read_bytes()
             self.assertEqual(hashlib.sha256(raw).hexdigest(), row["input_sha256"])
             self.assertEqual(hashlib.sha256(Path(str(repo / row["input"]) + ".json").read_bytes()).hexdigest(), row["metadata_sha256"])
-            payload = zlib.decompress(raw, -15)
-            self.assertEqual(struct.unpack_from("<i", payload)[0], 38)
-            at, length, shift = 4, 0, 0
-            while True:
-                byte = payload[at]
-                at += 1
-                length |= (byte & 127) << shift
-                if byte < 128:
-                    break
-                shift += 7
-            self.assertEqual(json.loads(payload[at:at + length]), rules[row["input"]])
+            version, actual_rules = save_rules(raw)
+            self.assertEqual(version, 38)
+            self.assertEqual(actual_rules, rules[row["input"]])
             native_path = repo / row["result"]
             self.assertEqual(hashlib.sha256(native_path.read_bytes()).hexdigest(), row["result_sha256"])
             native = json.loads(native_path.read_text())
