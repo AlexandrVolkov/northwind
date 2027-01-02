@@ -25,7 +25,7 @@ public sealed partial class Skirmish
     private const byte StrongKey = 0x71;
     /// <summary>Towers with a machine or a scout, also where the scenario has given enough plain ones.</summary>
     public int CrownsWanted => Level < 3 || !Rules.TowerKinds ? 0 : Level / 2;
-    public int TowersWanted => Level == 0 ? 0 : TowerRings ? Math.Max(RingTowers, 2 + Level) : 2 + Level;
+    public int TowersWanted => Level == 0 ? 0 : TowerRings && TowerClusters ? int.MaxValue : TowerRings ? Math.Max(RingTowers, 2 + Level) : 2 + Level;   // 02.01.2027, Alexandr: «40 это как ориентир … если есть ресурсы то можно расширяться бесконечно»
     /// <summary>02.01.2027 (Alexandr: «противники активнее создавали круговую оборону из башен, огороженных забором, суммарно должно быть около 40шт как минимум»): the towers of the ring of every strong neighbour.</summary>
     public const int RingTowers = 40;
     [field: ImageDefault] public bool TowerRings { get; private set; }
@@ -62,9 +62,12 @@ public sealed partial class Skirmish
         // The defence comes after the first farms and never takes the last of the stores; the ring (02.01.2027) wants less gold put by.
         if (own.Count(a => a.Index02 == 9) < 4 || !own.Any(a => a.Index02 == 4) || stores.Second < 450 || stores.Third < (ai[0x1a02] > 0 || TowerRings ? 500 : 1800)) return;
         var towers = own.Where(a => a.Index02 == TowerIndex).ToList();
-        if (FencesWanted > 0 && RingSide(slot, towers) is { } line)   // 01.01.2027: every tower standing is closed in by a fence on all four sides
+        bool groups = TowerRings && TowerClusters;
+        // Beyond the forty the ring grows on while the stores are rich: the economy and the army first.
+        bool rich = stores is { First: >= 600, Second: >= 1500, Third: >= 2500 }, more = groups && towers.Count >= RingTowers;   // 02.01.2027: towers in groups of four, one fence round each group
+        if (FencesWanted > 0 && (groups ? ClusterSide(slot, towers) : RingSide(slot, towers)) is { } line)   // 01.01.2027: every tower standing is closed in by a fence on all four sides
             OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 3, StrongKey, 0xc4, (byte)line.From.X, (byte)line.From.Y, (byte)line.To.X, (byte)line.To.Y, FenceTemplate | 2u << 8);
-        else if ((towers.Count < TowersWanted || towers.Count(t => t.TowerKind != TowerKind.Plain) < CrownsWanted) && TowerPlace(slot, own, towers) is { } cell)
+        else if ((towers.Count < TowersWanted || towers.Count(t => t.TowerKind != TowerKind.Plain) < CrownsWanted) && (!more || rich) && (groups ? ClusterTower(slot, own, towers) : TowerPlace(slot, own, towers)) is { } cell)
             OriginalAiMilitary.Request(ai, OriginalAiMilitary.Orders, 3, StrongKey, 0xc4, (byte)cell.X, (byte)cell.Y, (byte)cell.X, (byte)cell.Y, TowerIndex | 2u << 8);
     }
 

@@ -149,10 +149,10 @@ public partial class TestRunner
             if (talk) GD.Print($"TOUR {who} map {MapAssets.Current}: image {data.Image.Length / 1024} KB, the journal in {Stopwatch.GetElapsedTime(at).TotalSeconds:0.0} s {(differ == "" ? "the same" : "DIFFERS")}");
         }
         /// <summary>The cells the leader can walk to now: other units do not count as walls.</summary>
-        private HashSet<Vector2I> Reachable()
+        private HashSet<Vector2I> Reachable(Func<Vector2I, bool>? avoid = null)
         {
             var battle = Battle; var hero = battle.Hero; var seen = new HashSet<Vector2I> { hero.Cell }; var queue = new Queue<Vector2I>(seen); int area = battle.Map.Width * battle.Map.Height;
-            bool Open(Vector2I c) => battle.Inside(c) && (battle.CanStand(hero, c) || battle.ActorOf(battle.Occupancy.Cells[area + c.Y * battle.Map.Width + c.X]) is { Structure: false, Scenery: false });
+            bool Open(Vector2I c) => battle.Inside(c) && avoid?.Invoke(c) != true && (battle.CanStand(hero, c) || battle.ActorOf(battle.Occupancy.Cells[area + c.Y * battle.Map.Width + c.X]) is { Structure: false, Scenery: false });
             while (queue.Count > 0) { var c = queue.Dequeue(); for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { var n = c + new Vector2I(dx, dy); if (!seen.Contains(n) && Open(n)) { seen.Add(n); queue.Enqueue(n); } } }
             return seen;
         }
@@ -160,20 +160,30 @@ public partial class TestRunner
         private async Task Leave(int fallen = 0)
         {
             var episode = CampaignEpisode.Load(); var here = Place; int from = MapAssets.Current; var battle = Battle;
+            var traps = battle.Pits.Select(r => new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) >> 5))).ToList();
             var reach = Reachable();
+            // A pit covers its cell and the cells left of and above it (the leader fell at (1, 40) and (2, 39) by the pit (2, 40) of the map 2).
+            int Room(Vector2I c) => traps.Count == 0 ? 99 : traps.Min(t => Math.Max(Math.Max(t.X - 1 - c.X, c.X - t.X), Math.Max(t.Y - 1 - c.Y, c.Y - t.Y)));
+            var clear = Reachable(c => Room(c) < 1);   // the cells the leader reaches without stepping into a pit
+            bool Safe(Vector2I c) => Room(c) >= 1 && clear.Contains(c);
             var ways = new[] { 0, 2, 4, 6 }.Select(d => (Direction: d, To: (X: here.X + OriginalCampaignExit.Steps[d].Item1, Y: here.Y + OriginalCampaignExit.Steps[d].Item2)))
                 .Where(w => episode.MapAt(w.To.X, w.To.Y) is var m && m != 0 && m != from && m != 10).Select(w => (w.Direction, w.To, Edge: reach.Where(c => OriginalCampaignExit.Direction(c.X, c.Y, battle.Map.Width, battle.Map.Height) == w.Direction).OrderBy(c => c.DistanceSquaredTo(battle.Hero.Cell)).ToArray())).ToArray();
             if (talk) GD.Print($"TOUR {who} map {from}: the leader at {battle.Hero.Cell}, reach {reach.Count} cells, edges {string.Join(" ", ways.Select(w => $"{w.Direction}:{w.Edge.Length}"))}");
-            bool again = Visits % 3 == 2; var way = ways.OrderBy(w => w.Edge.Length == 0).ThenBy(w => _seen.GetValueOrDefault(w.To) * (again ? -1 : 1)).ThenBy(_ => _random.Next()).First();
-            // The traps of the original lie before some edges (map 1: (126, 39), (126, 43); map 2: (1, 36), (2, 40)): the leader is not sent onto them, nor the troop.
-            var traps = battle.Pits.Select(r => new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) >> 5))).ToList();
-            var edge = way.Edge.Where(c => traps.TrueForAll(t => Math.Max(Math.Abs(t.X - c.X), Math.Abs(t.Y - c.Y)) > 2)).ToArray(); if (edge.Length == 0) edge = way.Edge;
+            bool again = Visits % 3 == 2; var way = ways.OrderBy(w => w.Edge.Length == 0).ThenBy(w => _seen.GetValueOrDefault(w.To) * (again ? -1 : 1)).ThenBy(w => !w.Edge.Any(Safe)).ThenBy(_ => _random.Next()).First();
+            // The traps of the original lie before some edges (map 1: (126, 39), (126, 43); map 2: (1, 36), (2, 40)): the leader is not sent onto them, nor the troop, and an edge with no cell clear of them is taken last.
+            var edge = way.Edge.Where(Safe).OrderByDescending(c => Math.Min(Room(c), 3)).ThenBy(c => c.DistanceSquaredTo(battle.Hero.Cell)).ToArray(); if (edge.Length == 0) edge = way.Edge;
+            // Near a pit (map 1: (126, 39), (126, 43) before the eastern edge; map 2: (1, 36), (2, 40) on the western one) the leader first walks to a cell
+            // a few steps inside, clear of the pits, and from there straight on to the edge, so that the path does not cut across a pit.
+            Vector2I? Stage(Vector2I goal) => Room(goal) >= 6 ? null : clear.Where(c => Math.Max(Math.Abs(c.X - goal.X), Math.Abs(c.Y - goal.Y)) is >= 3 and <= 5 && Room(c) >= 2)
+                .OrderByDescending(c => Math.Min(Room(c), 4)).ThenBy(c => c.DistanceSquaredTo(goal)).Select(c => (Vector2I?)c).FirstOrDefault();
             var men = Men.OrderBy(a => a.Cell.DistanceSquaredTo(battle.Hero.Cell)).Take(12).ToArray();
             for (int attempt = 0; attempt < 3 && Battle == battle && edge.Length > 0; attempt++)
             {
                 var goal = edge[attempt * (edge.Length - 1) / 3]; var gate = edge.OrderBy(c => c.DistanceSquaredTo(goal)).Take(7).ToArray();
                 for (int k = 0; k < men.Length; k++) if (men[k].Alive && !men[k].Removed) battle.Move([men[k].Id], gate[Math.Min(gate.Length - 1, 1 + k % 6)]);
-                for (int k = 0; k < 300 && Battle == battle && men.Any(a => a.Alive && !a.Removed); k++) await Step();   // the troop goes ahead
+                // the troop goes ahead, up to the edge (a far edge takes the men a while; a troop left behind does not go over with the leader)
+                for (int k = 0; k < 4000 && Battle == battle && men.Any(a => a.Alive && !a.Removed && (k < 300 || a.Cell.DistanceSquaredTo(goal) > 8 * 8)); k++) { await Step(); if (k % 400 == 399) for (int m = 0; m < men.Length; m++) if (men[m].Alive && !men[m].Removed && (men[m].Record[0x2d] & 15) != 2) battle.Move([men[m].Id], gate[Math.Min(gate.Length - 1, 1 + m % 6)]); }
+                if (Stage(goal) is { } side) { battle.Move([battle.Hero.Id], side); for (int k = 0; k < 6000 && Battle == battle && battle.Hero.Alive && battle.Hero.Cell.DistanceSquaredTo(side) > 1; k++) { await Step(); if (k % 100 == 99 && (battle.Hero.Record[0x2d] & 15) != 2) battle.Move([battle.Hero.Id], side); } if (Battle != battle) break; }
                 var last = battle.Hero.Cell; battle.Move([battle.Hero.Id], goal);
                 for (int k = 0, still = 0; k < 8000 && still < 8 && Battle == battle; k++)
                 {

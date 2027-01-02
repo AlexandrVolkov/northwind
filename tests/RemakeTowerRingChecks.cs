@@ -2,7 +2,7 @@ using System.Linq;
 using Godot;
 using Northwind;
 
-/// <summary>02.01.2027: the strong neighbours build a ring of at least forty towers, each closed in by a fence; a fence is never mended, only built anew over the broken one (docs/remake.md, «Кольцо башен», «Забор не чинится»).</summary>
+/// <summary>02.01.2027: the strong neighbours build a ring of at least forty towers, in groups of three or four, each group closed in by one fence; a fence is never mended, only built anew over the broken one (docs/remake.md, «Кольцо башен», «Забор не чинится»).</summary>
 public partial class TestRunner
 {
     private void RemakeTowerRingChecks()
@@ -11,25 +11,31 @@ public partial class TestRunner
         try
         {
             // The ring of the neighbour of map 1 at the top level, with stores enough.
-            using var b = StrongBattle(1, 6); b.Recording = true; b.TakeTowerRings(); b.TakeSolidFences(); b.TakeTowerRings(); int slot = b.Rules.EnemySlot;
+            using var b = StrongBattle(1, 6); b.Recording = true; b.TakeTowerRings(); b.TakeSolidFences(); b.TakeTowerRings(); b.TakeTowerClusters(); int slot = b.Rules.EnemySlot;
             Check(b.TowerRings && b.Journal.Count(e => e.Op == "TowerRings") == 1 && b.TowersWanted >= Skirmish.RingTowers, $"The ring is one order of the journal and wants {b.TowersWanted} towers");
             int ticks = int.TryParse(System.Environment.GetEnvironmentVariable("RING_TICKS"), out int t) ? t : 60000; var watch = new SoakWatch(b);
             int Towers() => b.Actors.Count(a => a.Alive && a.Record[3] == slot && a.Index02 == 13 && a.ConstructionRemaining <= 0);
-            bool AllRinged() { var f = b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 5).Select(a => a.Cell).ToHashSet(); return b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 13 && a.ConstructionRemaining <= 0)
-                .All(tw => Enumerable.Range(-2, 4).All(y => Enumerable.Range(-2, 4).All(x => !(x is -2 or 1 || y is -2 or 1) || f.Contains(tw.Cell + new Vector2I(x, y))))); }
+            bool Fenced(Vector2I a, System.Collections.Generic.HashSet<Vector2I> f) { for (int y = -2; y <= 3; y++) for (int x = -2; x <= 3; x++) if ((x is -2 or 3 || y is -2 or 3) && !f.Contains(a + new Vector2I(x, y))) return false; return true; }
+            System.Collections.Generic.HashSet<Vector2I> Fence() => b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 5).Select(a => a.Cell).ToHashSet();
+            bool AllRinged() { var f = Fence(); return b.ClustersOf(slot).All(a => Fenced(a, f)); }
             for (int k = 0; k < ticks && !(Towers() >= Skirmish.RingTowers && k % 200 == 0 && AllRinged()); k++)
             {
                 watch.Step(k, () => b.Advance(1 / 18.2)); if (k % 200 == 0) b.SetAiResources(slot, new(20000, 20000, 20000, 60));
                 if (k % 6000 == 0) GD.Print($"ring {k}: towers {Towers()}, fence {b.Actors.Count(a => a.Alive && a.Record[3] == slot && a.Index02 == 5)}");
             }
-            var fence = b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 5).Select(a => a.Cell).ToHashSet(); var towers = b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 13 && a.ConstructionRemaining <= 0).ToList();
-            bool Ringed(SkirmishActor tower) { for (int y = -2; y <= 1; y++) for (int x = -2; x <= 1; x++) if ((x is -2 or 1 || y is -2 or 1) && !fence.Contains(tower.Cell + new Vector2I(x, y))) return false; return true; }
-            int ringed = towers.Count(Ringed); var home = b.Actors.First(a => a.Alive && a.Record[3] == slot && a.Index02 == 2).Cell;
-            foreach (var open in towers.Where(x => !Ringed(x)).Take(6)) GD.Print($"open ring at {open.Cell}: {string.Join(" ", Enumerable.Range(-2, 4).SelectMany(y => Enumerable.Range(-2, 4).Select(x => open.Cell + new Vector2I(x, y))).Where(c => !fence.Contains(c) && (c.X - open.Cell.X is -2 or 1 || c.Y - open.Cell.Y is -2 or 1)).Select(c => $"{c}:{b.ActorOf(b.Occupancy.Cells[b.Map.Width * b.Map.Height + c.Y * b.Map.Width + c.X])?.Source.TemplateName ?? "-"}/{b.TerrainByte(c) & 7}"))}");
-            GD.Print($"places: {b.TowerPlaceStatsForTest(slot)}");
-            GD.Print($"ring: towers {towers.Count}, closed in {ringed}, distance {towers.Min(x => x.Cell.DistanceTo(home)):0}..{towers.Max(x => x.Cell.DistanceTo(home)):0}");
+            var fence = Fence(); var towers = b.Actors.Where(a => a.Alive && a.Record[3] == slot && a.Index02 == 13 && a.ConstructionRemaining <= 0).ToList(); var groups = b.ClustersOf(slot).ToList();
+            int InGroup(Vector2I a) => towers.Count(t => t.Cell.X >= a.X && t.Cell.X <= a.X + 2 && t.Cell.Y >= a.Y && t.Cell.Y <= a.Y + 2);
+            int fenced = groups.Count(a => Fenced(a, fence)), grouped = groups.Sum(InGroup);
+            GD.Print($"ring: towers {towers.Count}, groups {groups.Count} ({string.Join(" ", groups.Select(InGroup))}), fenced {fenced}");
             Check(towers.Count >= Skirmish.RingTowers, $"The neighbour stands {towers.Count} towers round his settlement (at least {Skirmish.RingTowers})");
-            Check(ringed >= towers.Count - 3, $"and closes them in by fences on all sides ({ringed} of {towers.Count})");
+            Check(grouped == towers.Count && groups.All(a => InGroup(a) is 3 or 4 || InGroup(a) < 3 && groups.Last() == a), $"in groups of three or four ({string.Join(" ", groups.Select(InGroup))})");
+            Check(fenced >= groups.Count - 1, $"and every group is closed in by one fence on all sides ({fenced} of {groups.Count}; {fence.Count} segments for {towers.Count} towers)");
+            // With the stores rich the ring grows on beyond the forty.
+            for (int k = 0; k < 9000; k++) { b.Advance(1 / 18.2); if (k % 200 == 0) b.SetAiResources(slot, new(20000, 20000, 20000, 60)); }
+            int later = b.Actors.Count(a => a.Alive && a.Record[3] == slot && a.Index02 == 13);
+            GD.Print($"ring later: towers {later}, groups {b.ClustersOf(slot).Count()}, {b.ClusterStatsForTest(slot)}");
+            Check(b.TowersWanted > 1000 && later > Skirmish.RingTowers, $"With the stores rich the ring grows on beyond {Skirmish.RingTowers}, as far as his land allows ({later})");
+            string twin = ImageTwin(b); Check(twin == "", $"The world of a save goes on in the same way ({twin})");
             Check(watch.Findings.All(f => f.Value.Count == 0), $"Nothing breaks the invariants ({string.Join(" | ", watch.Findings.Where(f => f.Value.Count > 0).Select(f => f.Key + ": " + f.Value.FirstOrDefault()))})");
             // No fence is mended: neither the neighbour's nor the player's, neither by itself nor by «Ремонт».
             var theirs = b.Actors.First(a => a.Alive && a.Record[3] == slot && a.Index02 == 5 && a.ConstructionRemaining <= 0); theirs.Health = theirs.Template.InitialCondition / 2; int hurt = theirs.Health;
