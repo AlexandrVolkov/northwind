@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "input": "f722-legacy-legends-map1.sav",
+  "passed": false,
+  "source_revision": "f7221bdb33a8046e907df0a59bd6c4b18c08a35f",
+  "loader_revision": "main:35f0510a",
+  "input_sha256": "355f6ba13aa287d79ac95a81522c7d79d85123e29d16f22e8d9b4b3d6d0e8a7c",
+  "loaded_from_image": true,
+  "image_refused": "",
+  "map": 1,
+  "saved_tick": 6500,
+  "initial_difference": "",
+  "legends_before_policy": true,
+  "legend_life_before_policy": false,
+  "legend_life_sites_before_policy": [
+    {
+      "key": "polevik",
+      "fallen": false,
+      "fell_tick": 0,
+      "next_wander": 0,
+      "rises": 0,
+      "wanders": 0,
+      "health": 275
+    },
+    {
+      "key": "svyatogor",
+      "fallen": false,
+      "fell_tick": 0,
+      "next_wander": 0,
+      "rises": 0,
+      "wanders": 0,
+      "health": 0
+    },
+    {
+      "key": "leshy",
+      "fallen": false,
+      "fell_tick": 0,
+      "next_wander": 0,
+      "rises": 0,
+      "wanders": 0,
+      "health": 0
+    }
+  ],
+  "legend_life_orders_before_policy": 0,
+  "worker_crafts_before_policy": false,
+  "calm_grades_before_policy": false,
+  "steady_march_before_policy": false,
+  "legends_hero_like_before_policy": false,
+  "hero_migration_orders_before_policy": 0,
+  "legend_stats_before_policy": {
+    "attack": 150,
+    "armour": 0,
+    "actors": [
+      {
+        "id": "polevik",
+        "health": 275,
+        "max": 300,
+        "experience": 10
+      },
+      {
+        "id": "svyatogor",
+        "health": 0,
+        "max": 300,
+        "experience": 0
+      },
+      {
+        "id": "leshy",
+        "health": 0,
+        "max": 300,
+        "experience": 0
+      }
+    ]
+  },
+  "error": "Unknown TakeLegendLife guard; update the isolated driver before claiming current parity"
+}

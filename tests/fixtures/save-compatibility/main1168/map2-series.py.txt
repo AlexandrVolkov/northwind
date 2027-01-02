@@ -1,0 +1,25 @@
+from pathlib import Path
+import json,hashlib,subprocess,os,shutil,sys,datetime
+repo=Path('/workspace/northwind');work=Path('/workspace/work');project=work/'c157-main1168-loader';sys.path.insert(0,str(repo/'tools'));from native_run import data_fingerprint
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+proof=json.loads((project/'input-provenance.json').read_text());proof['driver_binary_sha256']=sha(project/'.godot/mono/temp/bin/Debug/ModernLoader.dll');proof['csproj_sha256']=sha(project/'ModernLoader.csproj');proof['build_log_sha256']=sha(work/'c157-main1168-loader-build.log')
+(work/'c157-main1168-input-lock.json').write_text(json.dumps(proof,indent=2)+'\n')
+cases=[('1123-onehop-map2-500','tests/fixtures/save-compatibility/journey/1123-onehop-map2-500.sav')]
+rows=[];state=work/'c157-main1168-map2-progress.json';out=repo/'build/save-compatibility/c157-main1168-map2';out.mkdir(exist_ok=True)
+def status(name,**extra):
+ state.write_text(json.dumps(dict(task='C157',status=name,scope='Two existing inputs with preexisting legends or map2; initial map1 spawning separately failed immediate policy idempotence',input_lock=proof,rows=rows,utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),**extra),indent=2)+'\n');print(name,extra,flush=True)
+def verify():
+ assert sha(project/'SaveCompatDriver.cs')==proof['loader_source_sha256'] and sha(project/'.godot/mono/temp/bin/Debug/ModernLoader.dll')==proof['driver_binary_sha256']
+ assert sha(project/'.godot/mono/temp/bin/Debug/Northwind.dll')==proof['game_binary_sha256']
+ assert all(sha(project/k)==v for k,v in proof['policy_sources'].items());assert data_fingerprint(project)==proof['runtime_data_sha256'];assert shutil.disk_usage(repo).free>64*1024*1024
+try:
+ for case,input in cases:
+  verify();source=repo/input;before=sha(source);meta=Path(str(source)+'.json');status('running',case=case);dest=out/(case+'.result');log=work/('c157-main1168-'+case+'.log');base=work/('c157-main1168-'+case+'-runtime');env=os.environ.copy();env.update(C157_MODE='load',C157_REVISION='main:35f0510a',C157_INPUT=str(source),C157_OUTPUT=str(dest),DOTNET_PROCESSOR_COUNT='1',XDG_CONFIG_HOME=str(base/'config'),XDG_DATA_HOME=str(base/'data'),XDG_CACHE_HOME=str(base/'cache'))
+  with log.open('w') as f:code=subprocess.run(['/tmp/godot/godot-4.7.2-mono/godot.linuxbsd.editor.x86_64.mono','--headless','--path',str(project),'SaveCompatDriver.tscn'],stdout=f,stderr=subprocess.STDOUT,env=env,timeout=1800).returncode
+  verify();result=Path(str(dest)+'.json');r=json.loads(result.read_text());assert code==0 and r.get('passed') is True,str(r.get('error','native failure'));assert not any(l.startswith('ERROR:') for l in log.read_text().splitlines())
+  assert all(r.get(k) is True for k in ['loaded_from_image','no_peeking_after_policy','roundtrip_loaded_from_image','campaign_files_equal','worker_crafts_after_policy','steady_march_after_policy']);assert r['continued_updates']==6000 and r['second_policy_extra_orders']==0
+  assert all(r[k]=='' for k in ['initial_difference','second_policy_difference','roundtrip_difference','roundtrip_after_100_difference']);assert sha(source)==before
+  rows.append(dict(case=case,status='PASS',input=input,input_sha256=before,metadata_sha256=sha(meta),result=str(result.relative_to(repo)),result_sha256=sha(result),native_log_sha256=sha(log)));status('case_closed',case=case)
+ status('complete')
+except Exception as error:
+ status('needs_review',error=str(error));raise

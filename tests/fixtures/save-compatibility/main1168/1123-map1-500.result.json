@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "input": "1123-map1-500.sav",
+  "passed": false,
+  "source_revision": "9c3a1b7367195a89a6204f533396ce5e713c6a55",
+  "loader_revision": "main:35f0510a",
+  "input_sha256": "9415779289501784b42256bc17633a0d924559b2953b8e14131f3ce0e48dfecc",
+  "loaded_from_image": true,
+  "image_refused": "",
+  "map": 1,
+  "saved_tick": 500,
+  "initial_difference": "",
+  "legends_before_policy": false,
+  "legend_life_before_policy": false,
+  "legend_life_sites_before_policy": [],
+  "legend_life_orders_before_policy": 0,
+  "worker_crafts_before_policy": false,
+  "calm_grades_before_policy": false,
+  "steady_march_before_policy": false,
+  "legends_hero_like_before_policy": false,
+  "hero_migration_orders_before_policy": 0,
+  "legend_stats_before_policy": {
+    "attack": 0,
+    "armour": 0,
+    "actors": []
+  },
+  "legends_after_policy": true,
+  "legend_life_after_policy": false,
+  "legend_life_sites_after_policy": [
+    {
+      "key": "polevik",
+      "fallen": false,
+      "fell_tick": 0,
+      "next_wander": 0,
+      "rises": 0,
+      "wanders": 0,
+      "health": 300
+    },
+    {
+      "key": "svyatogor",
+      "fallen": false,
+      "fell_tick": 0,
+      "next_wander": 0,
+      "rises": 0,
+      "wanders": 0,
+      "health": 300
+    },
+    {
+      "key": "leshy",
+      "fallen": false,
+      "fell_tick": 0,
+      "next_wander": 0,
+      "rises": 0,
+      "wanders": 0,
+      "health": 300
+    }
+  ],
+  "legend_life_orders_after_policy": 0,
+  "worker_crafts_after_policy": true,
+  "calm_grades_after_policy": true,
+  "steady_march_after_policy": true,
+  "legends_hero_like_after_policy": true,
+  "hero_migration_orders_after_policy": 0,
+  "legend_stats_after_policy": {
+    "attack": 210,
+    "armour": 2,
+    "actors": [
+      {
+        "id": "polevik",
+        "health": 300,
+        "max": 300,
+        "experience": 127
+      },
+      {
+        "id": "svyatogor",
+        "health": 300,
+        "max": 300,
+        "experience": 127
+      },
+      {
+        "id": "leshy",
+        "health": 300,
+        "max": 300,
+        "experience": 127
+      }
+    ]
+  },
+  "no_peeking_after_policy": true,
+  "second_policy_difference": "battle._legendLife (byte 511 of 1632965/1632965, objects 2683/2683)",
+  "second_policy_extra_orders": 1,
+  "error": "Live policy was not idempotent: battle._legendLife (byte 511 of 1632965/1632965, objects 2683/2683)"
+}

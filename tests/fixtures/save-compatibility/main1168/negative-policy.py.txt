@@ -1,0 +1,13 @@
+from pathlib import Path
+import shutil,subprocess,os,json,hashlib
+work=Path('/workspace/work');repo=Path('/workspace/northwind');src=work/'c157-main1168-loader';dst=work/'c157-main1168-negative-guard';assert not dst.exists();dst.mkdir()
+for name in ['SaveCompatDriver.cs','SaveCompatDriver.tscn','project.godot']:shutil.copy2(src/name,dst/name)
+for name in ['data','assets']:(dst/name).symlink_to(src/name,target_is_directory=True)
+shutil.copytree(src/'.godot/mono/temp/bin/Debug',dst/'.godot/mono/temp/bin/Debug');(dst/'remake').mkdir()
+for name in ['RemakeOverlay.cs','Legends.cs']:shutil.copy2(src/'remake'/name,dst/'remake'/name)
+p=dst/'remake/Legends.cs';s=p.read_text();needle='&& !battle.LegendsAlive &&';assert s.count(needle)==1;p.write_text(s.replace(needle,'&& battle.LegendsAlive &&'))
+source=repo/'tests/fixtures/save-compatibility/main1167/f722-legacy-legends-map1.sav';out=repo/'build/save-compatibility/c157-main1168-negative-guard';out.mkdir(exist_ok=True);log=work/'c157-main1168-negative-guard.log';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();before=sha(source)
+env=os.environ.copy();base=work/'c157-main1168-negative-runtime';env.update(C157_MODE='load',C157_REVISION='main:35f0510a',C157_INPUT=str(source),C157_OUTPUT=str(out/'unknown-life-guard.result'),DOTNET_PROCESSOR_COUNT='1',XDG_CONFIG_HOME=str(base/'config'),XDG_DATA_HOME=str(base/'data'),XDG_CACHE_HOME=str(base/'cache'))
+with log.open('w') as f:code=subprocess.run(['/tmp/godot/godot-4.7.2-mono/godot.linuxbsd.editor.x86_64.mono','--headless','--path',str(dst),'SaveCompatDriver.tscn'],env=env,stdout=f,stderr=subprocess.STDOUT,timeout=180).returncode
+result=json.loads((out/'unknown-life-guard.result.json').read_text());assert code!=0 and not result['passed'] and result['initial_difference']=='' and result['loaded_from_image'] is True and 'Unknown TakeLegendLife guard' in result['error'];assert sha(source)==before
+(work/'c157-main1168-negative-guard-proof.json').write_text(json.dumps(dict(passed=True,native_exit=code,input=str(source.relative_to(repo)),input_sha256=before,original_policy_sha256=sha(src/'remake/Legends.cs'),mutated_policy_sha256=sha(p),unchanged_game_binary_sha256=sha(dst/'.godot/mono/temp/bin/Debug/Northwind.dll'),result=str((out/'unknown-life-guard.result.json').relative_to(repo)),result_sha256=sha(out/'unknown-life-guard.result.json'),native_log_sha256=sha(log),mutation='Only copied diagnostic Legends.cs guard negation removed; no game DLL/data/input changes',refused_before_policy=True),indent=2)+'\n');print('unknown LegendLife guard rejected before policy; SAV and game DLL unchanged')

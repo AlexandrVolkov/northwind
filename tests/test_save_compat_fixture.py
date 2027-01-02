@@ -3,6 +3,8 @@
 import hashlib
 import base64
 import json
+import struct
+import zlib
 from pathlib import Path
 import unittest
 
@@ -10,6 +12,64 @@ ROOT = Path(__file__).resolve().parent / "fixtures/save-compatibility"
 
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
+    def test_main1168_migrations_retain_two_pass_spawn_finding_and_conditional_calm(self):
+        repo = ROOT.parents[2]
+        proof = json.loads((ROOT / "c157-main1168-first-migrations.result.json").read_text())
+        self.assertEqual(proof["status"], "partial_with_policy_finding")
+        self.assertEqual(proof["counts"], dict(strict_pass=2, policy_findings=1, negative_controls=1))
+        self.assertEqual(proof["input_lock"]["game_revision"], "35f0510a952e32585a6c795d3cbf8c39784b5efa")
+        self.assertNotEqual(proof["input_lock"]["game_binary_sha256"], "891343a0c02ecd4d115c962a7458e501f1bf10af10d827563165cf143e500605")
+        for item in proof["sources"]:
+            self.assertEqual(hashlib.sha256((repo / item["path"]).read_bytes()).hexdigest(), item["sha256"])
+        rules = {item["path"]: item["rules"] for item in proof["input_rules"]}
+        for row in proof["rows"]:
+            raw = (repo / row["input"]).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), row["input_sha256"])
+            self.assertEqual(hashlib.sha256(Path(str(repo / row["input"]) + ".json").read_bytes()).hexdigest(), row["metadata_sha256"])
+            payload = zlib.decompress(raw, -15)
+            self.assertEqual(struct.unpack_from("<i", payload)[0], 38)
+            at, length, shift = 4, 0, 0
+            while True:
+                byte = payload[at]
+                at += 1
+                length |= (byte & 127) << shift
+                if byte < 128:
+                    break
+                shift += 7
+            self.assertEqual(json.loads(payload[at:at + length]), rules[row["input"]])
+            native_path = repo / row["result"]
+            self.assertEqual(hashlib.sha256(native_path.read_bytes()).hexdigest(), row["result_sha256"])
+            native = json.loads(native_path.read_text())
+            self.assertTrue(native["loaded_from_image"] and native["no_peeking_after_policy"])
+            self.assertEqual(native["initial_difference"], "")
+            self.assertEqual(native["calm_grades_after_policy"], rules[row["input"]]["Grades"])
+            self.assertTrue(native["worker_crafts_after_policy"] and native["steady_march_after_policy"])
+            if row["status"] == "strict_pass":
+                self.assertTrue(native["passed"] and native["roundtrip_loaded_from_image"] and native["campaign_files_equal"])
+                self.assertEqual(native["continued_updates"], 6000)
+                self.assertEqual(native["second_policy_extra_orders"], 0)
+                for field in ("second_policy_difference", "roundtrip_difference", "roundtrip_after_100_difference"):
+                    self.assertEqual(native[field], "")
+                if row["case"] == "f722-legacy-legends":
+                    self.assertFalse(native["legend_life_before_policy"])
+                    self.assertTrue(native["legend_life_after_policy"])
+                    self.assertEqual((native["legend_life_orders_before_policy"], native["legend_life_orders_after_policy"]), (0, 1))
+                    self.assertEqual([a["health"] for a in native["legend_life_sites_after_policy"]], [275, 0, 0])
+            else:
+                self.assertFalse(native["passed"] or native["legend_life_after_policy"])
+                self.assertEqual(native["second_policy_extra_orders"], 1)
+                self.assertIn("battle._legendLife", native["second_policy_difference"])
+                self.assertNotIn("continued_updates", native)
+        negative = proof["negative_control"]
+        path = repo / negative["result"]
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), negative["result_sha256"])
+        result = json.loads(path.read_text())
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["loaded_from_image"])
+        self.assertEqual(result["initial_difference"], "")
+        self.assertIn("Unknown TakeLegendLife guard", result["error"])
+        self.assertEqual(proof["collector_reconciliation"]["native_world_reruns"], 0)
+
     def test_c165_real_national_wars_use_required2000_and_retain_6000_defeat(self):
         proof = json.loads((ROOT / "c165-war-two-writers.result.json").read_text())
         repo = ROOT.parents[2]
