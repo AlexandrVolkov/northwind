@@ -25,7 +25,7 @@ def save_rules(raw):
 
 class HistoricalSaveFixtureTests(unittest.TestCase):
     def test_historical_map36_six_phase_cohorts(self):
-        for version in ("1123", "1119"):
+        for version in ("1123", "1119", "1112"):
             repo = ROOT.parents[2]
             proof = json.loads((ROOT / f"c157-{version}-map36-six.result.json").read_text())
             self.assertEqual(proof["status"], "complete")
