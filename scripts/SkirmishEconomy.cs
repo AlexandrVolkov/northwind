@@ -82,6 +82,7 @@ public sealed partial class Skirmish
     {
         if ((actor.Record[0x0d] & 3) == 2) return false;
         var cell = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
+        if (actor.LegendName != null && IsLocalLegend(actor)) return (actor.VisibleTo & (byte)(1 << player)) == 0;   // 01.01.2027: the forest hides no legend («видны юнитам как будто они не в лесу»)
         return (actor.VisibleTo & (byte)(1 << player)) == 0 || InForestCell(cell) && !Scouted(cell, player);
     }
     /// <summary>The trees stand over the man, even when a scout tower shows him: he is known to be there and is still not drawn on top of them. Without the scout towers (the port) nothing more than <see cref="HiddenFrom"/>.</summary>

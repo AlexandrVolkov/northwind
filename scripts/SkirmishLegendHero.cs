@@ -53,6 +53,7 @@ public sealed partial class Skirmish
     private void MournLegend(LocalLegend site)
     {
         site.Fallen = true;
+        if (_legendLife) TakeLegendSpoils(site);   // 01.01.2027
         bool won = ActorOf(site.LastAttacker) is { } killer && killer.Record[3] == Rules.PlayerSlot;
         Log(won ? $"Повержена местная легенда: {site.Name}!" : $"Местная легенда {site.Name} пала");
         LegendFell?.Invoke(site, won);

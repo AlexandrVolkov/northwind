@@ -18,7 +18,7 @@ public sealed partial class Skirmish
 
     private void LogOrder(string op, IEnumerable<uint>? ids, params int[] ints)
     {
-        if (!_inTick) { EndHold(op, ids, ints); EndErrands(op, ids, ints); }
+        if (!_inTick) { EndHold(op, ids, ints); EndErrands(op, ids, ints); EndMarch(op, ids); }
         if (!Recording || _replaying || _inTick) return;
         Journal.Add(new ReplayEvent(op, ids?.ToArray() ?? [], ints));
     }
@@ -105,6 +105,7 @@ public sealed partial class Skirmish
                     case "HordeForge": TakeHordeForge(); break; // C166
                     case "Legends": TakeLegends(); break; // C167
                     case "HeroLegends": TakeHeroLegends(); break; // 31.12
+                    case "LegendLife": TakeLegendLife(); break; // 01.01.2027
                     case "WildBeasts": TakeWildBeasts(); break;
                     case "EvenTax": TakeEvenTax(); break;
                     case "Crowds": TakeCrowds(); break;
@@ -131,6 +132,8 @@ public sealed partial class Skirmish
                     case "LearnCancel": For(b => CancelLesson(b)); break;
                     case "LabLesson": For(b => StartLabLesson(b, (byte)e.Ints[0])); break;   // 31.12
                     case "LabLessonCancel": For(b => CancelLabLesson(b)); break;
+                    case "Craft": For(b => StartCraft(b, (WorkerCraft)e.Ints[0])); break;   // 01.01.2027
+                    case "CraftCancel": For(b => CancelCraft(b)); break;
                     case "Skill": UseSkill(e.Ids, (SkillKind)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2]), (uint)e.Ints[3]); break;
                     case "SkillAuto": SetSkillAuto(e.Ids, (SkillKind)e.Ints[0], e.Ints[1] != 0); break;
                     case "Skills": TakeSkillState(e.Ints.Select(v => (byte)v).ToArray()); break;
@@ -148,6 +151,9 @@ public sealed partial class Skirmish
                     case "Research": For(b => { if (ResearchRows().FirstOrDefault(r => r.Id == e.Ints[0]) is { } row) StartResearch(b, row); }); break;
                     case "QuickLab": TakeQuickLab(); break;
                     case "LabLessons": TakeLabLessons(); break;   // 31.12
+                    case "WorkerCrafts": TakeWorkerCrafts(); break;   // 01.01.2027
+                    case "CalmGrades": TakeCalmGrades(); break;   // 01.01.2027
+                    case "SteadyMarch": TakeSteadyMarch(); break;   // 01.01.2027
                     case "OpenDoors": TakeOpenDoors(); break;
                     case "WarySites": TakeWarySites(); break;
                     case "LabScreen": For(b => TakeLabScreen(b, (byte)e.Ints[0], (byte)e.Ints[1])); break;

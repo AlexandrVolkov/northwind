@@ -194,6 +194,19 @@ public sealed class SkirmishEffects
         }
     }
 
+    /// <summary>NOT the original (the moving of a building, 01.01.2027, Alexandr: «если над ними есть флаг, то он остаётся на старом месте»): the flag of a finished building and its sparks
+    /// (ARMY__02 1Ch/1Dh, ARMY__01 1Dh/1Eh; the script keeps the building at +12) go with it. Returns how many.</summary>
+    public int MoveMarks(uint parentRel, int dx, int dy)
+    {
+        int moved = 0;
+        foreach (var r in _store)
+        {
+            if (r[0] == 0xff || BitConverter.ToUInt32(r, 0x12) != parentRel || !(r[1] == 2 && r[0] is 0x1c or 0x1d || r[1] == 1 && r[0] is 0x1d or 0x1e)) continue;
+            BitConverter.GetBytes((uint)(BitConverter.ToUInt32(r, 7) + dx)).CopyTo(r, 7); BitConverter.GetBytes((uint)(BitConverter.ToUInt32(r, 0xc) + dy)).CopyTo(r, 0xc); moved++;
+        }
+        return moved;
+    }
+
     /// <summary>The record in the slot of the pool (for the tests).</summary>
     public byte[] Record(int index) => (byte[])(_store[index] ?? throw new InvalidOperationException("empty slot")).Clone();
 

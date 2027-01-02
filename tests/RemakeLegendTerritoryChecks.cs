@@ -26,9 +26,10 @@ public partial class TestRunner
                 }
                 typeof(Skirmish).GetField("_extendedReceiver", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(b, (DamageReceiver)Observe);
                 int spent = 0;
-                for (; spent < 2000 && source != legend.Id && prey.Alive; spent++) HordeSteps(b, 1);
+                for (; spent < (team == 4 ? 600 : 2000) && source != legend.Id && prey.Alive; spent++) HordeSteps(b, 1);
                 GD.Print($"C167 territory {site.Key} team {team}: {spent} updates, hp={prey.Health}, source={source:X}/{legend.Id:X}, damage={damage}, actor={legend.Cell}");
-                Check(source == legend.Id && damage == b.LegendAttack - prey.Parameters[0x44], $"{site.Key} automatically reaches and strikes team {team} with the native {b.LegendAttack}-point attack");
+                if (team == 4) Check(source != legend.Id && prey.Alive, $"{site.Key} leaves the beast of the forest alone (01.01.2027: «звери в лесу» and the legends do not touch one another)");
+                else Check(source == legend.Id && damage == b.LegendAttack - prey.Parameters[0x44], $"{site.Key} automatically reaches and strikes team {team} with the native {b.LegendAttack}-point attack");
                 Check(site.Square.HasPoint(legend.Cell) && !site.WasHit, "Unprovoked territorial combat stays inside the home square");
                 Check(b.Diplomacy.Hostile.SequenceEqual(diplomacy), "Tactical hostility does not invent a national war with owner 5");
             }

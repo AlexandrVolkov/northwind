@@ -2,7 +2,7 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
-public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None, byte? Research = null, GradeAct Grade = GradeAct.None, SkillKind? Lesson = null);
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false, TowerKind Tower = TowerKind.Plain, bool Patrol = false, bool Repeat = false, bool Hold = false, bool Smithy = false, UpgradeKind? Upgrade = null, int Page = -1, string Why = "", UnitAct Act = UnitAct.None, byte? Research = null, GradeAct Grade = GradeAct.None, SkillKind? Lesson = null, WorkerCraft Craft = WorkerCraft.None);
 /// <summary>What the remake itself does with the selected units.</summary>
 public enum UnitAct { None, Heal, Veterans, Wounded, Trek, Together, Retreat, Form, LabPace, LabMore, LabLess, Stay, Walk, Home, Strike }
 
@@ -64,7 +64,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true, Why: building.Index02 == 13 ? "С половины прочности, башня при этом не стреляет" : "Начинается с половины прочности, до полной"));
         AddGrade(card); AddMove(card);
-        AddLessons(card);
+        AddCrafts(card); AddLessons(card);
         if (First is { Structure: false }) OwnLetters(card);
         return card;
     }
@@ -136,6 +136,7 @@ public sealed partial class RemakeCommands(SkirmishMain game, Producers producer
         { if (!(Skirmish.LabTopicOf(classroom) == labTopic ? game.Battle.CancelLabLesson(classroom) : game.Battle.StartLabLesson(classroom, labTopic))) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Research is { } topic) { if (Single is not { } lab || game.Battle.ResearchRows().FirstOrDefault(r => r.Id == topic) is not { } row || !game.Battle.StartResearch(lab, row)) return false; game.InterfaceSound(SkirmishMain.OrderSound); Tell?.Invoke($"{Topics[topic].Title}: {LabTime(lab)}"); return true; }
         if (command.Lesson is { } lesson) return PressLesson(lesson);
+        if (command.Craft != WorkerCraft.None) return PressCraft(command.Craft);
         if (command.Page >= 0) { _page = command.Page; return true; }
         if (command.Upgrade is { } upgrade) { if (Single is not { } forge || !game.Battle.Forge(forge, upgrade)) return false; game.InterfaceSound(SkirmishMain.OrderSound); return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;

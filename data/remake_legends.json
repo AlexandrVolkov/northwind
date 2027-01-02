@@ -11,6 +11,12 @@
     "note": "31.12, Alexandr: the strike of the leader at the top of his experience ×30, his health ×6 (300: «1500 здоровья - это слишком, давай 300 оставим»), armour 2",
     "armour": 2
   },
+  "spoils": {
+    "metal": 300,
+    "wood": 300,
+    "gold": 1000,
+    "note": "01.01.2027: what the one who lays a legend low takes (chosen by Claude, Alexandr: «писать сколько ресурсов мы получили»)"
+  },
   "pending_choices": "Squares 8x8, 8x8, 6x6 and the existing warrior guise chosen by Codex, awaiting the user's decision; native terrain/occupancy and gameplay checked, roads reviewed visually without a decoded road flag.",
   "legends": [
     {

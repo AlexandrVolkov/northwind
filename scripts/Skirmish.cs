@@ -251,6 +251,12 @@ public sealed partial class SkirmishActor // C167: optional extended health live
     [field: ImageDefault] internal byte Tuned { get; set; }
     /// <summary>The level of the building (<see cref="SkirmishRules.Grades"/>), 0..3, and the seconds of work to the next one; 0: nobody works on it.</summary>
     [field: ImageDefault] public byte Grade { get; internal set; }
+    /// <summary>01.01.2027 (<see cref="Skirmish.CalmGrades"/>): the levels a building of the last level has over it after five minutes without a wound (2: «как за 4 и 5 уровень»), the seconds of its calm and its health at the last step.</summary>
+    [field: ImageDefault] internal byte CalmBonus { get; set; }
+    [field: ImageDefault] public double CalmFor { get; internal set; }
+    [field: ImageDefault] internal int CalmHealth { get; set; }
+    /// <summary>The level that works: <see cref="Grade"/> and the bonus of the calm.</summary>
+    public int Power => Grade + CalmBonus;
     [field: ImageDefault] internal double GradeLeft { get; set; }
     /// <summary>The player has told this tower not to improve by itself.</summary>
     [field: ImageDefault] public bool NoAutoGrade { get; internal set; }
@@ -1231,7 +1237,7 @@ public sealed partial class Skirmish : IDisposable
             if (!Rules.OldMoveCell && ordered.Count == 1 && TakesOrders(actor) && !IsServiceCell(destination, actor.Team))
             {
                 actor.Target = 0; actor.Goal = destination; actor.ResumeGoal = null; actor.ReplanTimer = 0; actor.LastJob = null;
-                actor.Record[0x22] = (byte)destination.X; actor.Record[0x23] = (byte)destination.Y; WriteOrder(actor, 0x48); accepted++;
+                actor.Record[0x22] = (byte)destination.X; actor.Record[0x23] = (byte)destination.Y; WriteOrder(actor, 0x48); accepted++; BeginMarch(actor, destination);
                 continue;
             }
             // First pass keeps out of the rings around the service buildings (the way to a mine, a sawmill, the castle must stay open), the second takes any cell.
@@ -1250,7 +1256,7 @@ public sealed partial class Skirmish : IDisposable
                 if (led) { actor.Record[0x22] = (byte)goal.X; actor.Record[0x23] = (byte)goal.Y; WriteOrder(actor, 0x48); }
                 else if (actor.Stepping) actor.Route.Clear();
                 foreach (var cell in FootprintCells(actor, goal)) used.Add((cell, actor.Record[0x0d] & 3));
-                assigned = true; accepted++;
+                assigned = true; accepted++; BeginMarch(actor, goal);
             }
         }
         Log(accepted > 0 ? $"Приказ движения: {accepted} отр. · цель отмечена на карте." : "До указанного места нет прохода.");
@@ -1451,8 +1457,8 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         StepLegendWorld(); // C167: one saved clock per object pass, source cleanup and pending births.
-        Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepLabLessons(dt); StepTurncoats(dt); });   // G196
-        Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.packs", StepPacks);   // G190, G196
+        Prof("remake.rules", () => { CheatStep(); StepSmithies(dt); StepGrades(dt); StepSkills(dt); StepLabLessons(dt); StepCrafts(dt); StepTurncoats(dt); });   // G196
+        Prof("remake.wilds", StepWilds); Prof("remake.survival", StepSurvival); Prof("remake.mills", WatchMills); Prof("remake.marches", WatchMarches); Prof("remake.steady", StepMarches); Prof("remake.packs", StepPacks);   // G190, G196
         Prof("pass", () => WalkPool(dt));
         Prof("flow", () => { if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); }); _poolStep = 0;   // G196; 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
@@ -2276,6 +2282,7 @@ public sealed partial class Skirmish : IDisposable
         EffectSound(effect, sound);
         if (effect[0] is 4 or 5) AddSpark(effect, hit.X, hit.Y);
         if (victim is { Alive: false }) Kill(victim);
+        if (victim == null && WorkerCrafts) SharpAxe(worker);   // 01.01.2027: «Острые топоры»
     }
 
     private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact) { using var source = LegendDamageFrom(actor.Id); _striker = actor.Id; LandImpact(actor, target, impact); _striker = 0; }

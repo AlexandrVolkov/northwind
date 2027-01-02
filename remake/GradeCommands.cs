@@ -41,7 +41,7 @@ public sealed partial class RemakeCommands
         {
             9 => [$"Людей больше на {share} %, а с ними и дани"], 4 => [$"С каждой ноши дерева: {10 + share / 10} (+{share} %)"], 6 => [$"С каждой ноши руды: {100 + share} (+{share} %)"],
             23 => [$"Наём, кузница, наука и улучшения", $"быстрее на {share} % (считается лучшая мельница)"], 24 => [$"Золота с налога больше на {share} %", "(считается лучшая церковь)"],
-            3 or 15 or 22 => level == 1 ? ["Очередь: 8 заказов"] : [$"Очередь: {(level == 2 ? 10 : 15)} заказов", $"Готовит по {level} бойца сразу"],
+            3 or 15 or 22 => level == 1 ? ["Очередь: 8 заказов"] : [$"Очередь: {(level == 2 ? 10 : 15)} заказов", $"Готовит по {Math.Min(level, Skirmish.MaxGrade)} бойца сразу"],
             12 => [$"{(a.Smithy ? "Ковка" : "Исследования")} быстрее на {tower} % (вместе с мельницей)"],
             13 when a.TowerKind == TowerKind.Scout => [$"Видит на {Skirmish.ScoutRadius * (100 + tower) / 100} клеток"], 13 => [$"Урон и скорость +{tower} %, дальность +{level}"],
             2 => [$"Стройка быстрее, граница шире на {tower} %", $"Удары слабее на {Skirmish.CastleArmour * level} %, пожары тушатся сами"], _ => [],
@@ -100,7 +100,14 @@ public partial class RemakePanel
     /// <summary>The panel shows the work of the building and has no room for the lines of its level.</summary>
     private bool Occupied(SkirmishActor house) => house.Smithy ? game.Battle.ForgeWork(house).Queue.Length > 0 : Skirmish.IsPlayerLab(house) ? game.Battle.Researching(house) != null : RallyPoints.Produces(house) && Skirmish.QueueCount(house) > 0 || game.Hud.QueueSlots().Any(s => s != 0xff);
     /// <summary>What the building has from its level (the wish of the user, 27.12.2026); nothing without a level.</summary>
-    public List<string> GradeLines(SkirmishActor house) => house is { Structure: true, Team: 0, Grade: > 0 } ? RemakeCommands.GradeText(game.Battle, house, house.Grade) : [];
+    public List<string> GradeLines(SkirmishActor house)
+    {
+        if (house is not { Structure: true, Team: 0, Grade: > 0 }) return [];
+        var lines = RemakeCommands.GradeText(game.Battle, house, house.Power);
+        if (game.Battle.CalmLeft(house) is { } left)   // 01.01.2027: the calm of the last level
+            lines.Add(left <= 0 ? "Без повреждений 5 минут: сила уровней IV и V" : $"Без повреждений ещё {Math.Ceiling(left / 60):0} мин: сила уровней IV и V");
+        return lines;
+    }
     private float DrawGradeLines(SkirmishActor house, Vector2 at, float room)
     {
         float down = 0; foreach (string line in GradeLines(house)) { if (at.Y + down + 20 > InfoRect.End.Y) break; Write(line, at + new Vector2(0, down), Fit(_font, line, 18, room), Ready); down += 23; }
