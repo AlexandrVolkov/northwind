@@ -34,8 +34,9 @@ public static class LegendModels
         if (actor.LegendName is not { } name || !Models.TryGetValue(name, out var model) || !battle.IsLocalLegend(actor)) return null;
         return actor.Dying && Falls.TryGetValue((name, "NESW"[(actor.Record[0x25] & 7) >> 1].ToString()), out var fall) ? (File, fall.Key) : (File, model.Key);
     }
-    /// <summary>For <see cref="SkirmishMain.OverTreesOf"/> (31.12, Alexandr: «Да, показывать»): the Leshy, himself a tree, stands over the trees of his forest; the other legends hide in it as everybody.</summary>
-    public static bool OverTrees(Skirmish battle, SkirmishActor actor) => actor.LegendName is { } name && Models.TryGetValue(name, out var model) && model.Kind == "leshy" && battle.IsLocalLegend(actor);
+    /// <summary>For <see cref="SkirmishMain.OverTreesOf"/>: every legend stands over the trees of the forest (31.12 the Leshy, Alexandr: «Да, показывать»; 01.01.2027 all of them:
+    /// «местные легенды пусть все будут видны в лесу как леший»).</summary>
+    public static bool OverTrees(Skirmish battle, SkirmishActor actor) => actor.LegendName != null && battle.IsLocalLegend(actor);
     /// <summary>For <see cref="SkirmishMain.CorpseLookOf"/>: the corpse of a legend keeps its last frame and decays in the frames of its army, here those of its own model.</summary>
     public static (string File, int Template)? CorpseLook(Skirmish battle, byte[] corpse)
     {

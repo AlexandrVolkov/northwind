@@ -61,7 +61,7 @@ public sealed partial class Skirmish
                     bool granted = horde
                         ? OriginalOreRules.Grant(record, visitor!.Parameters, ArmyTemplate(record[0], OriginalOreRules.HordeOreWorker), ArmyTemplate(record[0], OriginalOreRules.HordeTimberWorker), cargo, _terrainCatalog.NextRandomByte, true)
                         : OriginalOreRules.Grant(record, visitor!.Parameters, WorkerVariant(OriginalOreRules.OreWorker), WorkerVariant(OriginalOreRules.TimberWorker), cargo, _terrainCatalog.NextRandomByte);
-                    if (granted) { ApplyWorkerTemplate(visitor); visitor.Haul = Rules.Grades ? mine.Grade : (byte)0; }
+                    if (granted) { ApplyWorkerTemplate(visitor); visitor.Haul = Rules.Grades ? (byte)mine.Power : (byte)0; }
                     return granted;
                 },
                 (cargo, radius) =>

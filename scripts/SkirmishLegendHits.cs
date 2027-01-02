@@ -63,6 +63,7 @@ public sealed partial class Skirmish
         }
         foreach (var site in _legends!)
             if (site.Actor is { Alive: false } && !site.Fallen) MournLegend(site);
+        RaiseLegends();   // 01.01.2027
         PlaceLegends();
     }
     internal long LegendTicksForTest => _legendTicks;

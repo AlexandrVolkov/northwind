@@ -20,6 +20,10 @@ public sealed class LocalLegend
     [ImageDefault] public int Wound;
     /// <summary>Its fall has been told (<see cref="Skirmish.LegendFell"/>).</summary>
     [ImageDefault] public bool Fallen;
+    /// <summary>01.01.2027 («Жизнь легенд»): when it fell (<see cref="Skirmish.LegendRiseSeconds"/> later it rises), when it walks next, how often it rose and walked, and the last spoils it gave.</summary>
+    [ImageDefault] public long FellTick, NextWander, WalkEnds;
+    [ImageDefault] public int Rises, Wanders, SpoilsMetal, SpoilsWood, SpoilsGold;
+    [ImageDefault] public int SpoilsOwner;
 }
 
 public sealed partial class SkirmishActor

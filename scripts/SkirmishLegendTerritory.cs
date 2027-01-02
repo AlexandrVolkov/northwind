@@ -11,7 +11,9 @@ public sealed partial class Skirmish
     private bool LegendRecentHit(LocalLegend site) => site.WasHit
         && _legendTicks - site.LastHitTick <= (long)Math.Ceiling(LegendHitGraceSeconds * Rules.TicksPerSecond);
     private LocalLegend? LegendSite(SkirmishActor actor) => actor.LegendName == null ? null : _legends?.FirstOrDefault(s => ReferenceEquals(s.Actor, actor));
-    private bool LegendCandidate(SkirmishActor actor, SkirmishActor other) => other != actor && other.Alive && !other.Removed
+    /// <summary>01.01.2027 (Alexandr: «птицы местных легенд не трогают, также как и звери в лесу»): the beasts and the birds and the legends leave one another alone.</summary>
+    private bool WildOne(SkirmishActor? a) => a is { LegendName: null } && (a.Source.TemplateFile == FaunaFile || IsBird(a));
+    private bool LegendCandidate(SkirmishActor actor, SkirmishActor other) => other != actor && other.Alive && !other.Removed && !WildOne(other)
         && !other.Scenery && !IsGroundItem(other) && !IsContainer(other) && !IsCaptive(other)
         && ((BitConverter.ToUInt32(actor.Parameters, 0x74) >> (other.Record[0x0d] & 3)) & 1) != 0;
     private bool LegendTurn(SkirmishActor actor)
@@ -48,7 +50,9 @@ public sealed partial class Skirmish
             .OrderBy(a => Apart(actor.Cell, a.Cell)).ThenBy(a => a.Id).FirstOrDefault();
         if (target == null)
         {
-            if (actor.Target != 0 || actor.Goal != null || actor.Route.Count != 0) StopLegend(actor);
+            // A walk of its own square (01.01.2027) may take a while; any other walk, or one that did not end in time, stops as before.
+            if (actor.Target != 0 || (actor.Goal != null || actor.Route.Count != 0) && !(_legendLife && _legendTicks <= site.WalkEnds)) StopLegend(actor);
+            LegendWander(site, actor);   // 01.01.2027: a calm legend walks its square
             OriginalBrainUpdate(actor);
             return true;
         }
@@ -66,11 +70,13 @@ public sealed partial class Skirmish
     private uint LegendTacticalMask(byte owner, SkirmishActor? seeker, uint ordinary)
     {
         if (!LegendTracking) return ordinary;
-        return owner == LegendOwner ? (1u << Diplomacy.Count) - 1 : ordinary | 1u << LegendOwner;
+        return owner == LegendOwner ? (1u << Diplomacy.Count) - 1 : WildOne(seeker) ? ordinary & ~(1u << LegendOwner) : ordinary | 1u << LegendOwner;
     }
     private bool LegendSearchIgnores(SkirmishActor? seeker, SkirmishActor candidate)
     {
-        if (seeker == null || LegendSite(seeker) is not { } site) return false;
+        if (seeker == null) return false;
+        if (WildOne(seeker) && candidate.LegendName != null && IsLocalLegend(candidate)) return true;   // 01.01.2027
+        if (LegendSite(seeker) is not { } site) return false;
         if (site.Returning || !LegendCandidate(seeker, candidate)) return true;
         // The native moving search must not replace the current aggressor with a passer-by.
         if (LegendRecentHit(site) && Find(site.LastAttacker) is { } aggressor && LegendCandidate(seeker, aggressor))

@@ -578,6 +578,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             else if (command.Smithy) SmithyFace(r, light);
             else if (command.Upgrade is { } upgrade) UpgradePicture(upgrade, r, light, true);
             else if (command.Lesson is { } lesson) LessonPicture(command, lesson, r, light);
+            else if (command.Craft != WorkerCraft.None) CraftPicture(command, r, light);
             else if (command.Page >= 0) PagePicture(command.Page, r, light);
             else if (command.Research is { } topic) ResearchPicture(command, topic, r, light);
             else if (command.Grade != GradeAct.None) GradePicture(command, r, light);
